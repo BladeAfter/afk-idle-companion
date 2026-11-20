@@ -11,41 +11,31 @@ import { compact } from "@/lib/format";
 import mapArt from "@/assets/campaign/map.webp";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { Modal } from "./Modal";
+import { GameArt, type GameArtName } from "./GameArt";
 
 /** Stage marker positions (% of the map area), snake path: row 1 left→right, row 2 right→left. */
 const NODES: [number, number][] = [[13, 30], [32, 25], [51, 29], [70, 24], [87, 31], [86, 52], [68, 57], [50, 52], [31, 58], [13, 52]];
-
 type StageState = "done" | "cur" | "lock";
 
 function StageNode({ s, state, selected, onSelect, x, y }: { s: number; state: StageState; selected: boolean; onSelect: () => void; x: number; y: number }) {
   return (
-    <button
-      type="button"
-      disabled={state === "lock"}
-      onClick={onSelect}
-      aria-label={`Fase ${stageLabel(s)}`}
-      className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-transform duration-200 ${selected ? "z-10 scale-110" : "scale-95"}`}
-      style={{ left: `${x}%`, top: `${y}%` }}
-    >
+    <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-transform duration-200 ${selected ? "z-10 scale-110" : "scale-95"}`} style={{ left: `${x}%`, top: `${y}%` }}>
       {state === "cur" && <span aria-hidden className="animate-pulse-glow absolute -top-2 h-14 w-14 rounded-full bg-gold/40 blur-md" />}
-      <span className={`relative grid h-11 w-10 place-items-center rounded-t-full rounded-b-md border-2 text-base shadow-lg ${state === "done" ? "border-gold bg-panel text-gold-soft" : state === "cur" ? "border-gold-soft bg-gold-gradient text-panel-strong glow-gold" : "border-ink-dim/40 bg-panel-strong/80 text-ink-dim/70"}`}>
-        {state === "lock" ? "🔒" : "⚔"}
+      <span className={`relative grid h-12 w-11 place-items-center rounded-t-full rounded-b-md border-2 shadow-lg ${state === "done" ? "border-gold bg-panel text-gold-soft" : state === "cur" ? "border-gold-soft bg-gold-gradient glow-gold" : "border-ink-dim/40 bg-panel-strong/80"}`}>
+        <GameArt name={state === "lock" ? "lock" : "swords"} className={`h-10 w-10 ${state === "lock" ? "opacity-45 saturate-0" : ""}`} />
       </span>
       <span className={`-mt-1 rounded-md border px-1.5 font-display text-[11px] font-bold leading-4 ${state === "lock" ? "border-ink-dim/30 bg-panel-strong/90 text-ink-dim" : "border-gold/70 bg-panel-strong text-gold-soft"}`}>{stageLabel(s)}</span>
-      <span className="text-[9px] leading-3 tracking-tighter">
-        {[0, 1, 2].map((i) => <span key={i} className={state === "done" ? "text-gold" : "text-ink-dim/40"}>★</span>)}
-      </span>
+      <span className={`font-ui text-[8px] font-bold uppercase leading-3 ${state === "done" ? "text-gold-soft" : "text-ink-dim"}`}>{state === "done" ? "Concluída" : state === "cur" ? "Atual" : "Bloqueada"}</span>
     </button>
   );
 }
 
-function Reward({ icon, value, tone }: { icon: string; value: string; tone: string }) {
-  return (
-    <div className={`relative grid h-11 w-11 place-items-center rounded-lg border border-gold/50 ${tone}`}>
-      <span className="text-xl">{icon}</span>
-      <span className="absolute -bottom-1 right-0.5 font-display text-[10px] font-bold text-ink drop-shadow">{value}</span>
-    </div>
-  );
+function Reward({ art, value }: { art: GameArtName; value: string }) {
+  return <div className="relative grid h-12 w-12 place-items-center rounded-lg border border-gold/50 bg-panel"><GameArt name={art} className="h-11 w-11" /><span className="absolute -bottom-1 right-0.5 rounded bg-panel-strong/90 px-0.5 font-display text-[10px] font-bold text-ink drop-shadow">{value}</span></div>;
+}
+
+function InlineArt({ name }: { name: GameArtName }) {
+  return <GameArt name={name} className="inline-block h-4 w-4 align-[-3px]" />;
 }
 
 export function CampaignScreen() {
@@ -82,7 +72,6 @@ export function CampaignScreen() {
     window.__lovableEvents?.track?.("project.afk_rewards_claimed", { gold: l.gold, exp: l.exp, diamonds: l.diamonds }); setMsg(`+${compact(l.gold)} ouro · +${compact(l.exp)} EXP`);
     setTimeout(() => setCollecting(false), 600);
   };
-
   const pts = NODES.map(([x, y]) => `${x},${y}`).join(" ");
 
   return (
@@ -90,35 +79,26 @@ export function CampaignScreen() {
       <img src={mapArt} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-panel-strong/70 via-transparent to-panel-strong/80" />
 
-      {/* Top bar */}
       <header className="relative z-20 flex items-center gap-2 px-2 pt-safe pt-2">
-        <Link to="/" className="game-frame rounded-full px-2.5 py-1 font-display text-xs font-bold text-gold-soft">←</Link>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-gold-gradient truncate font-display text-xl font-bold leading-6">Campaign</h1>
-          <p className="truncate text-[10px] text-ink-dim">Chapter {chapter + 1} · Clover Kingdom</p>
-        </div>
-        <span className="game-frame shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold">⚡ {g.energy}</span>
-        <span className="game-frame shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold">💰 {compact(g.gold)}</span>
+        <Link to="/" className="game-frame rounded-full px-2.5 py-1 font-display text-[10px] font-bold text-gold-soft">Voltar</Link>
+        <div className="min-w-0 flex-1"><h1 className="text-gold-gradient truncate font-display text-xl font-bold leading-6">Campaign</h1><p className="truncate text-[10px] text-ink-dim">Chapter {chapter + 1} · Clover Kingdom</p></div>
+        <span className="game-frame flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-bold"><InlineArt name="energy" />{g.energy}</span>
+        <span className="game-frame flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-bold"><InlineArt name="gold" />{compact(g.gold)}</span>
       </header>
 
-      {/* AFK rewards */}
-      <section className="game-frame relative z-20 ml-auto mr-2 mt-2 flex w-[62%] items-center gap-2 rounded-xl px-2 py-1.5">
-        <span className={`text-3xl ${collecting ? "animate-bounce" : "animate-float"}`}>🎁</span>
+      <section className="game-frame relative z-20 ml-auto mr-2 mt-2 flex w-[65%] items-center gap-1.5 rounded-xl px-2 py-1.5">
+        <GameArt name="chest" className={`h-12 w-12 ${collecting ? "animate-bounce" : "animate-float"}`} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-xs font-bold text-gold-soft">AFK Rewards</p>
-          <p className="text-[10px] text-ink-dim">💰 {compact(rate.gold)}/m · ✨ {compact(rate.exp)}/m</p>
+          <p className="whitespace-nowrap text-[9px] text-ink-dim"><InlineArt name="gold" /> {compact(rate.gold)}/m · <InlineArt name="exp" /> {compact(rate.exp)}/m</p>
           <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-panel-strong"><div className="h-full bg-gold-gradient transition-all" style={{ width: `${fill * 100}%` }} /></div>
-          <p className="text-[9px] text-ink-dim">💰 {compact(idle.gold)} · máx. 12h</p>
+          <p className="text-[9px] text-ink-dim"><InlineArt name="gold" /> {compact(idle.gold)} · máx. 12h</p>
         </div>
         <button onClick={collect} className="bg-gold-gradient shrink-0 rounded-lg px-2.5 py-1.5 font-display text-xs font-bold text-panel-strong active:scale-95">Coletar</button>
       </section>
 
-      {/* Stage map */}
       <div className="relative z-10 flex-1">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-          <polyline points={pts} fill="none" stroke="var(--gold-soft)" strokeOpacity="0.35" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 6 }} />
-          <polyline points={pts} fill="none" stroke="var(--gold)" strokeWidth="2" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
-        </svg>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden><polyline points={pts} fill="none" stroke="var(--gold-soft)" strokeOpacity="0.35" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 6 }} /><polyline points={pts} fill="none" stroke="var(--gold)" strokeWidth="2" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" /></svg>
         {NODES.map(([x, y], i) => {
           const s = chapter * STAGES_PER_CHAPTER + i + 1;
           const state: StageState = s < g.stage ? "done" : s === g.stage ? "cur" : "lock";
@@ -126,47 +106,28 @@ export function CampaignScreen() {
         })}
       </div>
 
-      {/* Pre-battle panel */}
       <section key={sel} className="game-frame animate-fade-in relative z-20 mx-2 mb-1.5 rounded-2xl px-3 pb-2.5 pt-1.5">
         <p className="text-gold-gradient text-center font-display text-lg font-bold leading-6">Stage {stageLabel(sel)}</p>
         <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center text-center">
-          <div><p className="text-[10px] text-ink-dim">Seu poder</p><p className="font-display text-base font-bold">⚔ {compact(myPower)}</p></div>
+          <div><p className="text-[10px] text-ink-dim">Seu poder</p><p className="font-display text-base font-bold"><InlineArt name="swords" /> {compact(myPower)}</p></div>
           <p className="text-gold-gradient font-display text-2xl font-black italic">VS</p>
-          <div><p className="text-[10px] text-ink-dim">Poder inimigo</p><p className={`font-display text-base font-bold ${enemyPower > myPower ? "text-alert" : "text-ink"}`}>⚔ {compact(enemyPower)}</p></div>
+          <div><p className="text-[10px] text-ink-dim">Poder inimigo</p><p className={`font-display text-base font-bold ${enemyPower > myPower ? "text-alert" : "text-ink"}`}><InlineArt name="swords" /> {compact(enemyPower)}</p></div>
         </div>
         <p className="mt-1 text-center text-[10px] uppercase tracking-widest text-ink-dim">Inimigos</p>
-        <div className="mt-1 flex justify-center gap-1.5">
-          {enemies.map((h) => (
-            <div key={h.id} className="relative h-12 w-12 overflow-hidden rounded-lg border-2 border-alert/70">
-              <img src={h.portraitAsset} alt={h.name} className="h-full w-full object-cover object-[50%_25%] grayscale-[40%] hue-rotate-180" />
-            </div>
-          ))}
-        </div>
+        <div className="mt-1 flex justify-center gap-1.5">{enemies.map((h) => <div key={h.id} className="relative h-12 w-12 overflow-hidden rounded-lg border-2 border-alert/70"><img src={h.portraitAsset} alt={h.name} className="h-full w-full object-cover object-[50%_25%] grayscale-[40%] hue-rotate-180" /></div>)}</div>
         <p className="mt-1.5 text-center text-[10px] uppercase tracking-widest text-ink-dim">Recompensas</p>
-        <div className="mt-1 flex justify-center gap-2">
-          <Reward icon="💰" value={compact(rew.gold)} tone="bg-panel" />
-          <Reward icon="💎" value={String(rew.diamonds)} tone="bg-panel" />
-          <Reward icon="✨" value={compact(rew.exp)} tone="bg-panel" />
-        </div>
+        <div className="mt-1 flex justify-center gap-2"><Reward art="gold" value={compact(rew.gold)} /><Reward art="diamond" value={String(rew.diamonds)} /><Reward art="exp" value={compact(rew.exp)} /></div>
         <div className="mt-2.5 flex gap-2">
-        <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="game-frame shrink-0 rounded-xl px-3 font-display text-xs font-bold text-gold-soft active:scale-95">🔮 IA</button>
-        <button onClick={fight} className="bg-gold-gradient glow-gold flex-1 rounded-xl py-2.5 font-display text-lg font-bold uppercase tracking-widest text-panel-strong transition-transform active:scale-95">
-          {isCur ? <>⚔ Batalhar · ⚡{STAGE_ENERGY_COST}</> : sel < g.stage ? "Concluída · ir para atual" : "Bloqueada"}
-        </button>
+          <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="game-frame flex shrink-0 items-center gap-1 rounded-xl px-2 font-display text-xs font-bold text-gold-soft active:scale-95"><GameArt name="oracle" className="h-8 w-8" />IA</button>
+          <button onClick={fight} className="bg-gold-gradient glow-gold flex-1 rounded-xl py-2.5 font-display text-lg font-bold uppercase tracking-widest text-panel-strong transition-transform active:scale-95">{isCur ? <span className="flex items-center justify-center gap-2"><GameArt name="swords" className="h-7 w-7" />Batalhar · <GameArt name="energy" className="h-6 w-6" />{STAGE_ENERGY_COST}</span> : sel < g.stage ? "Concluída · ir para atual" : "Bloqueada"}</button>
         </div>
         {msg && <p className="mt-1 text-center text-xs text-gold-soft">{msg}</p>}
       </section>
 
       <ScreenTabs />
-
       {advisor && <AdvisorPanel stage={sel} onClose={() => setAdvisor(false)} onApply={(f) => { saveFormation(f); force((x) => x + 1); setMsg("Formação recomendada aplicada"); }} />}
       {battle && <BattleView setup={battle} onEnd={(win) => { setBattle(null); setResult({ win, ...(win ? { r: actions.winStage() } : {}) }); if (!win) actions.lose(); }} />}
-      {result && (
-        <Modal title={result.win ? "Vitória!" : "Derrota"} onClose={() => setResult(null)}>
-          {result.r ? <p className="text-sm">💰 +{compact(result.r.gold)} · ✨ +{compact(result.r.exp)} · 💎 +{result.r.diamonds}</p>
-            : <p className="text-sm text-ink-dim">Evolua seus heróis (Heroes → Upgrade) ou mude a formação e tente de novo.</p>}
-        </Modal>
-      )}
+      {result && <Modal title={result.win ? "Vitória!" : "Derrota"} onClose={() => setResult(null)}>{result.r ? <p className="flex items-center justify-center gap-2 text-sm"><InlineArt name="gold" />+{compact(result.r.gold)} · <InlineArt name="exp" />+{compact(result.r.exp)} · <InlineArt name="diamond" />+{result.r.diamonds}</p> : <p className="text-sm text-ink-dim">Evolua seus heróis (Heroes → Upgrade) ou mude a formação e tente de novo.</p>}</Modal>}
     </div>
   );
 }

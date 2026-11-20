@@ -16,6 +16,7 @@ function stageOpponent(stage: number) {
 }
 import { recommendFormation, type AdvisorResult } from "@/lib/advisor.functions";
 import type { Formation } from "@/game/heroes/formation";
+import { GameArt } from "./GameArt";
 
 export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onApply: (f: Formation) => void; onClose: () => void; stage?: number }) {
   const g = useGame();
@@ -47,8 +48,8 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-panel-strong/80 p-3 sm:items-center" onClick={onClose}>
       <div className="game-frame max-h-[92dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-2xl p-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h2 className="text-gold-gradient font-display text-lg font-bold">🔮 Conselheiro de Batalha</h2>
-          <button onClick={onClose} aria-label="Fechar" className="text-gold-soft">✕</button>
+          <h2 className="text-gold-gradient flex items-center gap-2 font-display text-lg font-bold"><GameArt name="oracle" className="h-10 w-10" />Conselheiro de Batalha</h2>
+          <button onClick={onClose} aria-label="Fechar" className="game-frame rounded-full px-2.5 py-1 font-display text-[10px] font-bold text-gold-soft">Fechar</button>
         </div>
         <p className="text-[11px] text-ink-dim">Escolha os heróis (ou nenhum para usar todos), descreva o oponente e o objetivo.</p>
         {stage !== undefined && (

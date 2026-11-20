@@ -4,6 +4,7 @@ import { makeUnit, simulate, unitPower, type BattleEvent, type Unit } from "@/ga
 import arena from "@/assets/battle/arena.webp";
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
+import { GameArt } from "./GameArt";
 
 export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string }
 
@@ -168,13 +169,13 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
           <span className="game-frame rounded-full px-[3cqw] py-[1cqw] font-display font-bold text-ink">{setup.title}</span>
           <div className="flex flex-col items-center gap-[1cqw]">
             <div className="flex items-center gap-[1.5cqw] rounded-full bg-panel-strong/80 px-[3cqw] py-[0.8cqw] font-ui font-black tabular-nums ring-1 ring-gold-deep">
-              <span className="text-gold-soft">⚔ {fmt(pAlly)}</span>
+              <span className="flex items-center gap-[1cqw] text-gold-soft"><GameArt name="swords" className="h-[5cqw] w-[5cqw]" />{fmt(pAlly)}</span>
               <span className="text-gold-gradient font-display">VS</span>
-              <span className="text-gold-soft">{fmt(pEnemy)} ⚔</span>
+              <span className="flex items-center gap-[1cqw] text-gold-soft">{fmt(pEnemy)}<GameArt name="swords" className="h-[5cqw] w-[5cqw]" /></span>
             </div>
-            <span className="rounded-full bg-panel-strong/80 px-[2.5cqw] py-[0.4cqw] font-ui font-black tabular-nums text-ink ring-1 ring-gold-deep">⌛ {String(Math.floor(clock / 60)).padStart(2, "0")}:{String(clock % 60).padStart(2, "0")}</span>
+            <span className="rounded-full bg-panel-strong/80 px-[2.5cqw] py-[0.4cqw] font-ui font-black tabular-nums text-ink ring-1 ring-gold-deep">{String(Math.floor(clock / 60)).padStart(2, "0")}:{String(clock % 60).padStart(2, "0")}</span>
           </div>
-          <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Pausar"} className="game-frame rounded-xl px-[2.5cqw] py-[1cqw] font-display font-bold text-gold-soft">{paused ? "▶" : "❚❚"}</button>
+          <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Pausar"} className="game-frame rounded-xl px-[2.5cqw] py-[1cqw] font-display text-[2.6cqw] font-bold text-gold-soft">{paused ? "Seguir" : "Pausa"}</button>
         </div>
 
         {/* Bottom HUD */}
@@ -198,7 +199,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
             {[1, 2].map((s) => (
               <button key={s} onClick={() => setSpeed(s)} className={`rounded-full px-[3cqw] py-[1cqw] ring-2 ${speed === s ? "ring-gold text-gold-soft glow-gold" : "ring-gold-deep text-ink-dim"} bg-panel-strong/80`}>x{s}</button>
             ))}
-            <button onClick={skip} disabled={ended !== null} className="ml-auto rounded-full bg-panel-strong/80 px-[3cqw] py-[1cqw] text-ink-dim ring-2 ring-gold-deep">Pular ⏭</button>
+            <button onClick={skip} disabled={ended !== null} className="ml-auto rounded-full bg-panel-strong/80 px-[3cqw] py-[1cqw] text-ink-dim ring-2 ring-gold-deep">Pular</button>
           </div>
         </div>
 

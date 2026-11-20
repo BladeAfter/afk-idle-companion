@@ -12,3 +12,5 @@
 - [x] Validar os valores reais na tela inicial e no perfil
 - [x] Remover VIP 6 e Lv.120 da arte da interface, sem números sobrepostos
 - [x] Renderizar nível 1 e VIP 0 diretamente sobre a arte limpa
+- [x] Substituir emojis e ícones vetoriais do jogo por ilustrações premium padronizadas
+- [x] Validar Campanha, cards, equipamentos e navegação no celular

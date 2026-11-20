@@ -2,11 +2,11 @@ import type { HeroDef } from "@/game/heroes/types";
 import { levelScale } from "./economy";
 
 export type EquipSlot = "weapon" | "armor" | "accessory" | "boots";
-export const EQUIP_SLOTS: { id: EquipSlot; name: string; icon: string; stat: string }[] = [
-  { id: "weapon", name: "Arma", icon: "⚔️", stat: "ATK +5%/nível" },
-  { id: "armor", name: "Armadura", icon: "🛡️", stat: "DEF +5%/nível" },
-  { id: "accessory", name: "Amuleto", icon: "📿", stat: "HP +5%/nível" },
-  { id: "boots", name: "Botas", icon: "👢", stat: "SPD +2/nível" },
+export const EQUIP_SLOTS: { id: EquipSlot; name: string; stat: string }[] = [
+  { id: "weapon", name: "Arma", stat: "ATK +5%/nível" },
+  { id: "armor", name: "Armadura", stat: "DEF +5%/nível" },
+  { id: "accessory", name: "Amuleto", stat: "HP +5%/nível" },
+  { id: "boots", name: "Botas", stat: "SPD +2/nível" },
 ];
 export const MAX_EQUIP_LEVEL = 30;
 export const MAX_SKILL_LEVEL = 10;
