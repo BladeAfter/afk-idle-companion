@@ -10,3 +10,5 @@
 - [x] Corrigir o visual dos cards conforme as três capturas enviadas
 - [x] Iniciar toda conta no nível 1 e VIP 0, com todos os heróis no nível 1
 - [x] Validar os valores reais na tela inicial e no perfil
+- [x] Remover VIP 6 e Lv.120 da arte da interface, sem números sobrepostos
+- [x] Renderizar nível 1 e VIP 0 diretamente sobre a arte limpa
