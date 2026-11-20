@@ -1,6 +1,8 @@
 import type { HeroClass, HeroDef } from "./types";
 
 const cards = import.meta.glob("@/assets/heroes/black-clover/*/card.webp", { eager: true, import: "default" }) as Record<string, string>;
+const battles = import.meta.glob("@/assets/heroes/black-clover/*/battle.webp", { eager: true, import: "default" }) as Record<string, string>;
+const battle = (id: string) => Object.entries(battles).find(([k]) => k.includes(`/${id}/`))?.[1] ?? null;
 const card = (id: string) => Object.entries(cards).find(([k]) => k.includes(`/${id}/`))?.[1] ?? "";
 
 const BASE: Record<HeroClass, [number, number, number, number]> = {
@@ -43,7 +45,7 @@ export const BLACK_CLOVER_HEROES: HeroDef[] = raw.map(([id, name, element, cls, 
       { name: ult, kind: "ultimate", description: `Signature ultimate of ${name}.` },
     ],
     portraitAsset: card(id),
-    battleAsset: null,
+    battleAsset: battle(id),
     animationConfig: { states: { idle: null, attack: null, skill: null, ultimate: null, hit: null, victory: null, defeat: null } },
   };
 });

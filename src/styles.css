@@ -245,3 +245,34 @@
   mix-blend-mode: screen;
   animation: nav-activate 220ms ease-out both;
 }
+
+/* ===== Battle arena ===== */
+:root {
+  --fx-antimagic: oklch(0.58 0.24 25);
+  --fx-wind: oklch(0.82 0.22 145);
+  --fx-water: oklch(0.72 0.16 235);
+  --fx-fire: oklch(0.75 0.2 55);
+  --fx-lightning: oklch(0.9 0.17 100);
+  --fx-dark: oklch(0.6 0.25 305);
+  --fx-light: oklch(0.95 0.12 90);
+  --fx-nature: oklch(0.75 0.17 130);
+  --fx-arcane: oklch(0.75 0.15 280);
+  --hp-ally: oklch(0.78 0.2 145);
+  --hp-enemy: oklch(0.62 0.23 25);
+}
+@keyframes unit-breathe { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.035) translateY(-1%); } }
+@keyframes unit-hit { 0% { transform: translateX(0); filter: brightness(2.2) saturate(0.4); } 30% { transform: translateX(-6%); } 60% { transform: translateX(4%); filter: brightness(1.4); } 100% { transform: translateX(0); filter: none; } }
+@keyframes unit-death { 0% { opacity: 1; transform: rotate(0) translateY(0); } 40% { filter: brightness(2) grayscale(1); } 100% { opacity: 0; transform: rotate(-80deg) translateY(25%); filter: grayscale(1); } }
+@keyframes unit-victory { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-14%) scale(1.04); } }
+@keyframes unit-cast { 0% { transform: translateX(0) scale(1); } 40% { transform: translateX(-4%) scale(1.04, 0.96); } 70% { transform: translateX(6%) scale(1.06); } 100% { transform: translateX(0) scale(1); } }
+@keyframes dmg-float { 0% { opacity: 0; transform: translate(-50%, 10%) scale(0.6); } 15% { opacity: 1; transform: translate(-50%, -20%) scale(1.25); } 30% { transform: translate(-50%, -30%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -140%) scale(0.95); } }
+@keyframes fx-burst { 0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2) rotate(0); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6) rotate(40deg); } }
+@keyframes fx-slash { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-35deg) scaleX(0.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-35deg) scaleX(1.4); } }
+@keyframes ult-flash { 0% { opacity: 0; } 20% { opacity: 0.55; } 100% { opacity: 0; } }
+@keyframes banner-in { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); letter-spacing: 0.6em; } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); letter-spacing: 0.08em; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ambient-mote { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translateY(-120px) translateX(20px); opacity: 0; } }
+@utility unit-idle { animation: unit-breathe 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@utility unit-hit { animation: unit-hit 320ms ease-out; transform-origin: 50% 100%; }
+@utility unit-dead { animation: unit-death 700ms ease-in forwards; transform-origin: 30% 100%; }
+@utility unit-win { animation: unit-victory 700ms ease-in-out 3; transform-origin: 50% 100%; }
+@utility unit-cast { animation: unit-cast 420ms ease-out; transform-origin: 50% 100%; }
