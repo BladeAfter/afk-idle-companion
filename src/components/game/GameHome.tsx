@@ -10,13 +10,14 @@ import { Modal } from "./Modal";
 import { actions, teamPower, useGame } from "@/game/core/store";
 
 const pct = (v: number, t: number) => `${(v / t) * 100}%`;
-const fmt = (n: number) => Math.floor(n).toLocaleString("en-US");
+/** Compact premium numbers: 12.58M, 356K. */
+const fmt = (n: number) => { n = Math.floor(n); if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B"; if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M"; if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K"; return n.toLocaleString("en-US"); };
 const ROUTES: Record<string, "/heroes" | "/campaign"> = { "nav-heroes": "/heroes", campaign: "/campaign", "nav-battle": "/campaign" };
 
 /** Live number boxes that cover the baked-in numbers (source px). */
 function LiveBox({ x, y, w, h, children, size = 2.0 }: { x: number; y: number; w: number; h: number; children: React.ReactNode; size?: number }) {
   return (
-    <div className="pointer-events-none absolute flex items-center justify-center rounded-md font-ui text-shadow-game font-extrabold text-ink"
+    <div className="pointer-events-none absolute flex items-center justify-center rounded-md font-ui text-shadow-game font-black tracking-wide tabular-nums text-ink"
       style={{ left: pct(x, STAGE_W), top: pct(y, STAGE_H), width: pct(w, STAGE_W), height: pct(h, STAGE_H), fontSize: `${size}cqw` }}>
       {children}
     </div>
@@ -50,6 +51,7 @@ export function GameHome() {
           <LiveBox x={486} y={20} w={110} h={38}>{fmt(g.gold)}</LiveBox>
           <LiveBox x={706} y={20} w={110} h={38}>{fmt(g.diamonds)}</LiveBox>
           <LiveBox x={926} y={20} w={110} h={38}>{g.energy}/240</LiveBox>
+          <LiveBox x={136} y={14} w={140} h={42} size={2.6}><span className="truncate font-ui normal-case tracking-wide text-gold-soft">{g.playerName}</span></LiveBox>
           <LiveBox x={180} y={100} w={160} h={38} size={2.7}><span className="text-gold-soft">{fmt(teamPower())}</span></LiveBox>
         </>)}
         {HOTSPOTS.map((h) => (

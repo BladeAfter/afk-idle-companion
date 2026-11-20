@@ -5,11 +5,13 @@ import { BACK_SLOTS, FRONT_SLOTS, emptyFormation, loadFormation, placeHero, remo
 import { BattleSprite } from "./BattleSprite";
 import { HeroCard } from "./HeroCard";
 import { ScreenShell } from "./ScreenShell";
+import { AdvisorPanel } from "./AdvisorPanel";
 
 export function FormationScreen() {
   const [f, setF] = useState<Formation>(emptyFormation);
   const [slot, setSlot] = useState(0);
   const [saved, setSaved] = useState(false);
+  const [advisor, setAdvisor] = useState(false);
   useEffect(() => setF(loadFormation()), []);
   const total = f.reduce((s, id) => s + (id ? power(scaledHero(heroById(id)!)) : 0), 0);
 
@@ -31,11 +33,13 @@ export function FormationScreen() {
       </div>
       <div className="mb-3 flex gap-2">
         <p className="flex-1 text-xs text-ink-dim">Escolha um espaço e toque num herói. Toque de novo num espaço selecionado para remover.</p>
+        <button onClick={() => setAdvisor(true)} className="game-frame rounded-lg px-3 font-display text-xs font-bold text-gold-soft">🔮 IA</button>
         <button onClick={() => { saveFormation(f); setSaved(true); setTimeout(() => setSaved(false), 1200); }} className="bg-gold-gradient rounded-lg px-4 font-display text-xs font-bold uppercase text-panel-strong">{saved ? "Salvo!" : "Salvar"}</button>
       </div>
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
         {ALL_HEROES.map((h) => <HeroCard key={h.id} hero={h} dim={f.includes(h.id)} onClick={() => { const n = placeHero(f, slot, h.id); setF(n); const e = n.findIndex((x) => !x); if (e >= 0) setSlot(e); }} />)}
       </div>
+      {advisor && <AdvisorPanel onClose={() => setAdvisor(false)} onApply={(n) => { setF(n); saveFormation(n); }} />}
     </ScreenShell>
   );
 }

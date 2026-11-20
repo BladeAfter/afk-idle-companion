@@ -11,6 +11,7 @@ export interface GameState {
   lastDaily: string; signinDay: number; signinLast: string; mailClaimed: string[];
   stats: { stagesWon: number; summons: number; upgrades: number; battles: number; idleClaims: number };
   questsClaimed: string[];
+  playerName: string;
 }
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -18,7 +19,7 @@ const fresh = (): GameState => ({
   gold: 12_580_000, diamonds: 356_000, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
   stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {},
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
-  stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [],
+  stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
 });
 
 let state: GameState = fresh();
@@ -40,6 +41,10 @@ export function useGame(): GameState {
   return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => { load(); return state; }, () => server);
 }
 export const getGame = () => { load(); return state; };
+/** Replace the whole state (used when a cloud save is loaded). */
+export function replaceGame(next: Partial<GameState>) { load(); state = { ...fresh(), ...next, stats: { ...fresh().stats, ...(next.stats ?? {}) } }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
+export function setPlayerName(name: string) { set({ playerName: name }); }
+export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 
 export const heroLevel = (id: string) => getGame().heroLevels[id] ?? 1;
 export function scaledHero(h: HeroDef, lvl = heroLevel(h.id)): HeroDef {

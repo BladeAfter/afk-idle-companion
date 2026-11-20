@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { startCloudSync } from "../game/core/cloud";
 
 function NotFoundComponent() {
   return (
@@ -112,6 +113,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script src="https://telegram.org/js/telegram-web-app.js" async />
       </head>
       <body>
         {children}
@@ -123,6 +125,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    // Telegram's script loads async; retry briefly until it is present.
+    let n = 0; const id = setInterval(() => { if (window.Telegram?.WebApp || ++n > 20) { clearInterval(id); void startCloudSync(); } }, 150);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
