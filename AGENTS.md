@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Game UI lives in src/components/game/ (one component per screen region); rules/state stay out of visual components for future integration.
+- Game UI lives in src/components/game/; the home screen is a fixed-aspect stage (scene image + UI overlay image) with clickable hotspots defined in homeLayout.ts in source-image pixels, so buttons get behaviour later without touching the art.
