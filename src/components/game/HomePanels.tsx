@@ -19,6 +19,8 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
   switch (id) {
     case "profile": return (
       <Modal title="Profile" onClose={onClose}>
+        <Row><span className="flex-1">Player level</span><b className="text-gold-soft">{g.playerLevel}</b></Row>
+        <Row><span className="flex-1">VIP</span><b className="text-gold-soft">{g.vip}</b></Row>
         <Row><span className="flex-1">Team power</span><b className="text-gold-soft">{fmt(teamPower())}</b></Row>
         <Row><span className="flex-1">Campaign</span><b>{stageLabel(g.stage)}</b></Row>
         <Row><span className="flex-1">Tower floor</span><b>{g.towerFloor}</b></Row>

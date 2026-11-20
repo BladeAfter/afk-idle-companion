@@ -13,23 +13,26 @@ export interface GameState {
   stats: { stagesWon: number; summons: number; upgrades: number; battles: number; idleClaims: number };
   questsClaimed: string[];
   playerName: string;
+  playerLevel: number;
+  vip: number;
 }
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
-const fresh = (): GameState => ({
+export const freshGame = (): GameState => ({
   gold: 12_580_000, diamonds: 356_000, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
   stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {},
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
+  playerLevel: 1, vip: 0,
 });
 
-let state: GameState = fresh();
+let state: GameState = freshGame();
 let loaded = false;
 const subs = new Set<() => void>();
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) state = { ...fresh(), ...s, stats: { ...fresh().stats, ...s.stats } }; } catch { /* ignore */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) state = { ...freshGame(), ...s, stats: { ...freshGame().stats, ...s.stats } }; } catch { /* ignore */ }
 }
 function set(patch: Partial<GameState> | ((s: GameState) => Partial<GameState>)) {
   load();
@@ -37,13 +40,13 @@ function set(patch: Partial<GameState> | ((s: GameState) => Partial<GameState>))
   localStorage.setItem(KEY, JSON.stringify(state));
   subs.forEach((f) => f());
 }
-const server = fresh();
+const server = freshGame();
 export function useGame(): GameState {
   return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => { load(); return state; }, () => server);
 }
 export const getGame = () => { load(); return state; };
 /** Replace the whole state (used when a cloud save is loaded). */
-export function replaceGame(next: Partial<GameState>) { load(); state = { ...fresh(), ...next, stats: { ...fresh().stats, ...(next.stats ?? {}) } }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
+export function replaceGame(next: Partial<GameState>) { load(); state = { ...freshGame(), ...next, stats: { ...freshGame().stats, ...(next.stats ?? {}) } }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
 export function setPlayerName(name: string) { set({ playerName: name }); }
 export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 

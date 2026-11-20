@@ -55,6 +55,8 @@ export function GameHome() {
           <LiveBox x={706} y={20} w={110} h={38}>{fmt(g.diamonds)}</LiveBox>
           <LiveBox x={926} y={20} w={110} h={38}>{g.energy}/240</LiveBox>
           <LiveBox x={136} y={14} w={140} h={42} size={2.6}><span className="truncate font-ui normal-case tracking-wide text-gold-soft">{g.playerName}</span></LiveBox>
+          <LiveBox x={136} y={51} w={96} h={34} size={2.2}><span className="rounded-md bg-panel-strong/95 px-2 py-0.5 text-ink">Lv.{g.playerLevel}</span></LiveBox>
+          <LiveBox x={285} y={3} w={106} h={47} size={2.1}><span className="grid h-full w-full place-items-center rounded-full border border-gold text-gold-soft" style={{ background: "linear-gradient(180deg, var(--rarity-lr), var(--panel-strong))" }}>VIP {g.vip}</span></LiveBox>
           <LiveBox x={180} y={100} w={160} h={38} size={2.7}><span className="text-gold-soft">{fmt(teamPower())}</span></LiveBox>
         </>)}
         {HOTSPOTS.filter((h) => h.id === activeTab).map((h) => (

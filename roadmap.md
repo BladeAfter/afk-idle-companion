@@ -8,3 +8,5 @@
 - [x] Confirmar as 20 artes sem cards vazios e com fallback identificado
 - [x] Validar filtros, ordenação, evolução e layout mobile
 - [x] Corrigir o visual dos cards conforme as três capturas enviadas
+- [x] Iniciar toda conta no nível 1 e VIP 0, com todos os heróis no nível 1
+- [x] Validar os valores reais na tela inicial e no perfil
