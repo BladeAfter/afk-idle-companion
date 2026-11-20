@@ -1,0 +1,32 @@
+export type Rarity = "R" | "SR" | "SSR" | "UR";
+export type HeroClass = "Warrior" | "Mage" | "Support" | "Fighter" | "Assassin" | "Tank";
+export type AnimState = "idle" | "attack" | "skill" | "ultimate" | "hit" | "victory" | "defeat";
+export const ANIM_STATES: AnimState[] = ["idle", "attack", "skill", "ultimate", "hit", "victory", "defeat"];
+
+export interface Skill { name: string; kind: "basic" | "skill" | "ultimate"; description: string }
+export interface AnimationConfig {
+  /** Asset per state; null = not produced yet (no fake animation). */
+  states: Record<AnimState, string | null>;
+}
+export interface HeroDef {
+  id: string;
+  universe: string; // "black-clover", later "naruto", "bleach"...
+  name: string;
+  rarity: Rarity;
+  element: string;
+  class: HeroClass;
+  stars: number;
+  level: number;
+  maxHp: number;
+  attack: number;
+  defense: number;
+  speed: number;
+  skills: Skill[];
+  portraitAsset: string;
+  /** Transparent battle sprite; null until a cut-out asset exists. */
+  battleAsset: string | null;
+  animationConfig: AnimationConfig;
+}
+
+export const power = (h: Pick<HeroDef, "maxHp" | "attack" | "defense" | "speed">) =>
+  Math.round(h.maxHp * 0.1 + h.attack * 2 + h.defense * 1.5 + h.speed * 3);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import scene from "@/assets/home-scene.webp";
 import ui from "@/assets/home-ui.webp";
 import { AmbientEffects } from "./AmbientEffects";
@@ -7,6 +8,7 @@ import { HOTSPOTS, STAGE_H, STAGE_W } from "./homeLayout";
 const pct = (v: number, t: number) => `${(v / t) * 100}%`;
 
 export function GameHome() {
+  const navigate = useNavigate();
   const [toast, setToast] = useState<string | null>(null);
   const ping = (label: string) => {
     setToast(label);
@@ -27,7 +29,7 @@ export function GameHome() {
           <button
             key={h.id}
             aria-label={h.label}
-            onClick={() => ping(h.label)}
+            onClick={() => (h.id === "nav-heroes" ? navigate({ to: "/heroes" }) : ping(h.label))}
             className="absolute rounded-2xl transition-all duration-150 active:scale-95 active:bg-gold-soft/20"
             style={{ left: pct(h.x, STAGE_W), top: pct(h.y, STAGE_H), width: pct(h.w, STAGE_W), height: pct(h.h, STAGE_H) }}
           />
