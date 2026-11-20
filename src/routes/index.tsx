@@ -1,23 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { GameHome } from "@/components/game/GameHome";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Aetherfall — Idle RPG" },
+      { name: "description", content: "Enter a world of floating isles, crystal ruins and magic in this premium anime idle RPG." },
+      { property: "og:title", content: "Aetherfall — Idle RPG" },
+      { property: "og:description", content: "Enter a world of floating isles, crystal ruins and magic in this premium anime idle RPG." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: GameHome,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
