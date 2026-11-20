@@ -27,7 +27,7 @@ export function HeroesScreen() {
       <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
         <button onClick={() => setFilter("all")} className={`${chip} ${filter === "all" ? "border-gold bg-gold-gradient text-panel-strong" : "border-gold-deep/50 text-ink-dim"}`}>Todos</button>
         {RARITIES.map((r) => (
-          <button key={r} onClick={() => setFilter(r)} style={rarityVars(r)} className={`${chip} border-[var(--r)] ${filter === r ? "rarity-badge text-panel-strong" : "text-[var(--r)]"}`}>{RARITY[r].pt}</button>
+          <button key={r} onClick={() => setFilter(r)} style={rarityVars(r)} className={`${chip} border-[var(--r)] ${filter === r ? "rarity-badge text-panel-strong" : "text-[var(--r)]"}`}>{RARITY[r].label}</button>
         ))}
       </div>
       <div className="mb-3 flex items-center gap-1.5 text-[11px] text-ink-dim">

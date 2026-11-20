@@ -25,9 +25,9 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
   const stats = [["HP", hero.maxHp], ["ATK", hero.attack], ["DEF", hero.defense], ["SPD", hero.speed]] as const;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-panel-strong/80 p-3 sm:items-center" onClick={onClose}>
-      <div style={rarityVars(rarity)} className="rarity-frame animate-rarity-aura animate-fade-up max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl" onClick={(e) => e.stopPropagation()}>
+      <div style={rarityVars(rarity)} className={`rarity-frame ${RARITY[rarity].animation} animate-fade-up max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl`} onClick={(e) => e.stopPropagation()}>
         <div className="relative">
-          <div className="relative aspect-[10/7] overflow-hidden bg-panel"><img src={hero.portraitAsset} alt={hero.name} className="h-full w-full object-contain" /></div>
+          <div className="relative aspect-[10/7] overflow-hidden bg-panel">{hero.portraitAsset ? <img src={hero.portraitAsset} alt={hero.name} className="h-full w-full object-contain" /> : <span role="img" aria-label={`${hero.name}: arte pendente`} className="grid h-full place-items-center font-display text-sm text-ink-dim">Arte pendente</span>}</div>
           <button onClick={onClose} aria-label="Close" className="game-frame absolute right-2 top-2 h-8 w-8 rounded-full text-gold-soft">✕</button>
         </div>
         <div className="space-y-3 p-4">

@@ -1,16 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { ascendCost, currentRarity } from "./rarity";
 import { ALL_HEROES } from "@/game/heroes";
+import { RARITIES, RARITY, ascendCost, currentRarity } from "./rarity";
 
-describe("rarity", () => {
-  it("an EPIC hero ascends to LEGENDARY then MYTHIC and stops there", () => {
-    expect(currentRarity("epic", 0)).toBe("epic");
-    expect(currentRarity("epic", 1)).toBe("legendary");
-    expect(currentRarity("epic", 2)).toBe("mythic");
-    expect(currentRarity("epic", 5)).toBe("mythic");
+describe("gacha rarities", () => {
+  it("uses exactly the six ordered tiers N, R, SR, SSR, UR and LR", () => {
+    expect(RARITIES).toEqual(["n", "r", "sr", "ssr", "ur", "lr"]);
+    expect(RARITIES.map((r) => RARITY[r].label)).toEqual(["N", "R", "SR", "SSR", "UR", "LR"]);
   });
-  it("mythic cannot ascend further", () => { expect(ascendCost("mythic")).toBeNull(); });
-  it("heroes use all five rarities (not all SSR)", () => {
-    expect(new Set(ALL_HEROES.map((h) => h.rarity)).size).toBe(5);
+
+  it("evolves one tier at a time and stops at LR", () => {
+    expect(RARITIES.map((_, step) => currentRarity("n", step))).toEqual(["n", "r", "sr", "ssr", "ur", "lr"]);
+    expect(currentRarity("n", 20)).toBe("lr");
+    expect(ascendCost("lr")).toBeNull();
+  });
+
+  it("preserves the four existing shard costs", () => {
+    expect([ascendCost("n"), ascendCost("r"), ascendCost("sr"), ascendCost("ssr")]).toEqual([20, 40, 60, 100]);
+  });
+
+  it("loads a real portrait for every one of the 20 heroes", () => {
+    expect(ALL_HEROES).toHaveLength(20);
+    expect(ALL_HEROES.every((h) => h.portraitAsset.length > 0)).toBe(true);
+    expect(new Set(ALL_HEROES.map((h) => h.portraitAsset)).size).toBe(20);
+  });
+
+  it("uses all six base rarities and reserves initial LR for Asta, Yuno and Julius", () => {
+    expect(new Set(ALL_HEROES.map((h) => h.rarity))).toEqual(new Set(RARITIES));
+    expect(ALL_HEROES.filter((h) => h.rarity === "lr").map((h) => h.id)).toEqual(["bc-asta", "bc-yuno", "bc-julius"]);
   });
 });
