@@ -27,7 +27,7 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-panel-strong/80 p-3 sm:items-center" onClick={onClose}>
       <div style={rarityVars(rarity)} className="rarity-frame animate-rarity-aura animate-fade-up max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="relative">
-          <div className="relative aspect-[10/7] overflow-hidden"><img src={hero.portraitAsset} alt={hero.name} className="absolute left-1/2 top-[-31%] w-[160%] max-w-none -translate-x-1/2" /></div>
+          <div className="relative aspect-[10/7] overflow-hidden bg-panel"><img src={hero.portraitAsset} alt={hero.name} className="h-full w-full object-contain" /></div>
           <button onClick={onClose} aria-label="Close" className="game-frame absolute right-2 top-2 h-8 w-8 rounded-full text-gold-soft">✕</button>
         </div>
         <div className="space-y-3 p-4">

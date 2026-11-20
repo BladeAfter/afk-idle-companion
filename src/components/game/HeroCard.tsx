@@ -18,9 +18,8 @@ export function HeroCard({ hero: base, onClick, dim, selected }: { hero: HeroDef
       style={rarityVars(rarity)}
       className={`rarity-frame group relative overflow-hidden rounded-lg text-left transition active:scale-95 ${ANIM[rarity]} ${selected ? "scale-105" : ""} ${dim ? "opacity-40" : ""}`}
     >
-      {/* Art is cropped to the character so the original baked badge/nameplate stays hidden; the file is untouched. */}
-      <div className="relative aspect-[10/7] overflow-hidden">
-        <img src={hero.portraitAsset} alt={hero.name} loading="lazy" className="absolute left-1/2 top-[-31%] w-[160%] max-w-none -translate-x-1/2" />
+      <div className="relative aspect-[10/7] overflow-hidden bg-panel">
+        <img src={hero.portraitAsset} alt={hero.name} loading="lazy" className="h-full w-full object-contain" />
         {rarity === "legendary" && <span aria-hidden className="animate-rarity-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-gold-soft/40 to-transparent" />}
         <RarityBadge rarity={rarity} className="absolute left-0.5 top-0.5" />
         <span className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full border bg-panel-strong/85 text-[11px]" style={{ borderColor: cfg.color }} title={hero.element}>{elementIcon(hero.element)}</span>
