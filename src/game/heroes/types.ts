@@ -1,4 +1,4 @@
-export type Rarity = "R" | "SR" | "SSR" | "UR";
+export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythic";
 export type HeroClass = "Warrior" | "Mage" | "Support" | "Fighter" | "Assassin" | "Tank";
 export type AnimState = "idle" | "attack" | "skill" | "ultimate" | "hit" | "victory" | "defeat";
 export const ANIM_STATES: AnimState[] = ["idle", "attack", "skill", "ultimate", "hit", "victory", "defeat"];
@@ -12,6 +12,7 @@ export interface HeroDef {
   id: string;
   universe: string; // "black-clover", later "naruto", "bleach"...
   name: string;
+  /** Base rarity when obtained; current rarity comes from ascension (core/rarity.ts). */
   rarity: Rarity;
   element: string;
   class: HeroClass;

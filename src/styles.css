@@ -282,3 +282,34 @@
 
 @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @utility animate-fade-in { animation: fade-in 0.25s ease-out; }
+
+/* ---- Hero rarity frames (universal, driven by --r / --r2 set per card) ---- */
+:root {
+  --rarity-common: oklch(0.72 0.17 145);
+  --rarity-common-soft: oklch(0.88 0.1 145);
+  --rarity-rare: oklch(0.66 0.17 245);
+  --rarity-rare-soft: oklch(0.86 0.09 230);
+  --rarity-epic: oklch(0.6 0.22 305);
+  --rarity-epic-soft: oklch(0.82 0.12 310);
+  --rarity-legendary: oklch(0.82 0.15 82);
+  --rarity-legendary-soft: oklch(0.94 0.08 90);
+  --rarity-mythic: oklch(0.6 0.23 25);
+}
+@utility rarity-frame {
+  border: 2px solid var(--r);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--r) 35%, var(--panel-strong)), var(--panel-strong) 70%);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--r2) 55%, transparent) inset, 0 0 10px -2px color-mix(in oklab, var(--r) 70%, transparent);
+}
+@utility rarity-badge {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--r) 85%, white), var(--r) 55%, color-mix(in oklab, var(--r) 60%, black));
+  border: 1px solid var(--r2);
+}
+@keyframes rarity-pulse { 0%,100% { box-shadow: 0 0 0 1px color-mix(in oklab, var(--r2) 55%, transparent) inset, 0 0 8px -2px var(--r); } 50% { box-shadow: 0 0 0 1px var(--r2) inset, 0 0 16px 0 var(--r); } }
+@keyframes rarity-aura { 0% { filter: hue-rotate(0deg) brightness(1); } 50% { filter: hue-rotate(-12deg) brightness(1.25); } 100% { filter: hue-rotate(0deg) brightness(1); } }
+@keyframes rarity-sheen { 0%,75% { transform: translateX(-130%) skewX(-20deg); } 100% { transform: translateX(260%) skewX(-20deg); } }
+@utility animate-rarity-pulse { animation: rarity-pulse 2.6s ease-in-out infinite; }
+@utility animate-rarity-aura { animation: rarity-pulse 1.8s ease-in-out infinite, rarity-aura 3s ease-in-out infinite; }
+@utility animate-rarity-sheen { animation: rarity-sheen 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-rarity-pulse, .animate-rarity-aura, .animate-rarity-sheen { animation: none; }
+}

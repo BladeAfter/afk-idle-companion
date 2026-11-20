@@ -1,4 +1,4 @@
-import type { HeroClass, HeroDef } from "./types";
+import type { HeroClass, HeroDef, Rarity } from "./types";
 
 const cards = import.meta.glob("@/assets/heroes/black-clover/*/card.webp", { eager: true, import: "default" }) as Record<string, string>;
 const battles = import.meta.glob("@/assets/heroes/black-clover/*/battle.webp", { eager: true, import: "default" }) as Record<string, string>;
@@ -33,11 +33,18 @@ const raw: [string, string, string, HeroClass, string, string][] = [
   ["vanessa", "Vanessa Enoteca", "Thread", "Support", "Thread Cradle", "Red Thread of Fate"],
 ];
 
+const RARITY_OF: Record<string, Rarity> = {
+  asta: "mythic", yuno: "mythic", noelle: "mythic", yami: "mythic", julius: "mythic",
+  licht: "legendary", patry: "legendary", william: "legendary", fuegoleon: "legendary", mereoleona: "legendary",
+  charlotte: "epic", jack: "epic", zora: "epic", langris: "epic", finral: "epic",
+  magna: "rare", luck: "rare", henry: "rare", vanessa: "common", gauche: "common",
+};
+
 export const BLACK_CLOVER_HEROES: HeroDef[] = raw.map(([id, name, element, cls, sk, ult], i) => {
   const [hp, atk, def, spd] = BASE[cls];
   const v = 1 + ((i * 7) % 11) / 100;
   return {
-    id: `bc-${id}`, universe: "black-clover", name, rarity: "SSR", element, class: cls, stars: 5, level: 1,
+    id: `bc-${id}`, universe: "black-clover", name, rarity: RARITY_OF[id] ?? "common", element, class: cls, stars: 5, level: 1,
     maxHp: Math.round(hp * v), attack: Math.round(atk * v), defense: Math.round(def * v), speed: Math.round(spd * v),
     skills: [
       { name: "Basic Attack", kind: "basic", description: `A quick ${element.toLowerCase()} strike.` },

@@ -4,10 +4,11 @@ import { loadFormation } from "@/game/heroes/formation";
 import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, type Equip, type EquipSlot, type SkillLv } from "./progression";
 import { ENERGY_MAX, SUMMON_COST, UPGRADE_COST, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
 
+import { ascendCost, currentRarity, rarityRank } from "./rarity";
 export interface GameState {
   gold: number; diamonds: number; energy: number; energyAt: number; exp: number;
   stage: number; idleSince: number; towerFloor: number; arenaPoints: number;
-  heroLevels: Record<string, number>; equip: Record<string, Equip>; skills: Record<string, SkillLv>; shards: Record<string, number>;
+  heroLevels: Record<string, number>; equip: Record<string, Equip>; skills: Record<string, SkillLv>; shards: Record<string, number>; ascend: Record<string, number>;
   lastDaily: string; signinDay: number; signinLast: string; mailClaimed: string[];
   stats: { stagesWon: number; summons: number; upgrades: number; battles: number; idleClaims: number };
   questsClaimed: string[];
@@ -17,7 +18,7 @@ const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
 const fresh = (): GameState => ({
   gold: 12_580_000, diamonds: 356_000, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
-  stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {},
+  stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {},
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
 });
@@ -105,6 +106,15 @@ export const actions = {
     set((s) => ({ exp: s.exp - cost, skills: { ...s.skills, [id]: { ...k, [which]: lvl + 1 } } }));
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "exp", amount: cost, reason: "skill" });
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: which, level: lvl + 1 });
+    return true;
+  },
+  /** Spend shards to raise a hero's rarity one tier (frame/badge/stars only). */
+  ascend(id: string): boolean {
+    const h = ALL_HEROES.find((x) => x.id === id); if (!h) return false;
+    const s = getGame(); const cur = currentRarity(h.rarity, s.ascend[id] ?? 0); const cost = ascendCost(cur);
+    if (cost === null || (s.shards[id] ?? 0) < cost) return false;
+    set((st) => ({ shards: { ...st.shards, [id]: (st.shards[id] ?? 0) - cost }, ascend: { ...st.ascend, [id]: (st.ascend[id] ?? 0) + 1 } }));
+    window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "rarity", level: rarityRank(cur) + 2 });
     return true;
   },
   summon(): HeroDef | null {
