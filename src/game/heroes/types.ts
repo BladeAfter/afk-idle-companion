@@ -26,6 +26,8 @@ export interface HeroDef {
   /** Transparent battle sprite; null until a cut-out asset exists. */
   battleAsset: string | null;
   animationConfig: AnimationConfig;
+  /** Player skill levels; battle damage multipliers derive from these. */
+  skillLevels?: { skill: number; ultimate: number };
 }
 
 export const power = (h: Pick<HeroDef, "maxHp" | "attack" | "defense" | "speed">) =>

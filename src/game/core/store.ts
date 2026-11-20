@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
+import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, type Equip, type EquipSlot, type SkillLv } from "./progression";
 import { ENERGY_MAX, SUMMON_COST, UPGRADE_COST, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
 
 export interface GameState {
   gold: number; diamonds: number; energy: number; energyAt: number; exp: number;
   stage: number; idleSince: number; towerFloor: number; arenaPoints: number;
-  heroLevels: Record<string, number>; shards: Record<string, number>;
+  heroLevels: Record<string, number>; equip: Record<string, Equip>; skills: Record<string, SkillLv>; shards: Record<string, number>;
   lastDaily: string; signinDay: number; signinLast: string; mailClaimed: string[];
   stats: { stagesWon: number; summons: number; upgrades: number; battles: number; idleClaims: number };
   questsClaimed: string[];
@@ -15,7 +16,7 @@ const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
 const fresh = (): GameState => ({
   gold: 12_580_000, diamonds: 356_000, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
-  stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, shards: {},
+  stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {},
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [],
 });
@@ -42,8 +43,8 @@ export const getGame = () => { load(); return state; };
 
 export const heroLevel = (id: string) => getGame().heroLevels[id] ?? 1;
 export function scaledHero(h: HeroDef, lvl = heroLevel(h.id)): HeroDef {
-  const s = levelScale(lvl);
-  return { ...h, level: lvl, maxHp: Math.round(h.maxHp * s), attack: Math.round(h.attack * s), defense: Math.round(h.defense * s) };
+  const g = getGame();
+  return applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills());
 }
 export function battleTeam(): HeroDef[] {
   const f = loadFormation();
@@ -61,30 +62,52 @@ export const actions = {
     set((s) => ({ gold: s.gold + l.gold, exp: s.exp + l.exp, diamonds: s.diamonds + l.diamonds, idleSince: Date.now(), stats: { ...s.stats, idleClaims: s.stats.idleClaims + 1 } }));
     return l;
   },
-  spendEnergy(n: number) { if (getGame().energy < n) return false; set((s) => ({ energy: s.energy - n, energyAt: s.energy >= ENERGY_MAX ? Date.now() : s.energyAt })); return true; },
+  spendEnergy(n: number) { if (getGame().energy < n) return false; window.__lovableEvents?.track?.("project.resource_spent", { resource: "energy", amount: n, reason: "campaign" }); set((s) => ({ energy: s.energy - n, energyAt: s.energy >= ENERGY_MAX ? Date.now() : s.energyAt })); return true; },
   winStage() {
-    const r = stageRewards(getGame().stage);
+    const stage = getGame().stage; const r = stageRewards(stage);
+    window.__lovableEvents?.track?.("project.campaign_battle", { stage, result: "win" });
     set((s) => ({ stage: s.stage + 1, gold: s.gold + r.gold, exp: s.exp + r.exp, diamonds: s.diamonds + r.diamonds, stats: { ...s.stats, stagesWon: s.stats.stagesWon + 1, battles: s.stats.battles + 1 } }));
     return r;
   },
-  lose() { set((s) => ({ stats: { ...s.stats, battles: s.stats.battles + 1 } })); },
+  lose() { window.__lovableEvents?.track?.("project.campaign_battle", { stage: getGame().stage, result: "loss" }); set((s) => ({ stats: { ...s.stats, battles: s.stats.battles + 1 } })); },
   addGold: (n: number) => set((s) => ({ gold: s.gold + n })),
   addDiamonds: (n: number) => set((s) => ({ diamonds: s.diamonds + n })),
   buy(cost: number, give: Partial<Pick<GameState, "gold" | "energy">>) {
     if (getGame().diamonds < cost) return false;
     set((s) => ({ diamonds: s.diamonds - cost, gold: s.gold + (give.gold ?? 0), energy: Math.min(ENERGY_MAX * 2, s.energy + (give.energy ?? 0)) }));
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: give.gold ? "buy_gold" : "buy_energy" });
     return true;
   },
   upgrade(id: string) {
     const lvl = heroLevel(id); const cost = UPGRADE_COST(lvl);
     if (lvl >= MAX_HERO_LEVEL || getGame().gold < cost) return false;
     set((s) => ({ gold: s.gold - cost, heroLevels: { ...s.heroLevels, [id]: lvl + 1 }, stats: { ...s.stats, upgrades: s.stats.upgrades + 1 } }));
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: cost, reason: "hero_level" });
+    window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "level", level: lvl + 1 });
+    return true;
+  },
+  upgradeEquip(id: string, slot: EquipSlot) {
+    const e = getGame().equip[id] ?? emptyEquip(); const lvl = e[slot]; const cost = equipCost(lvl);
+    if (lvl >= MAX_EQUIP_LEVEL || getGame().gold < cost) return false;
+    set((s) => ({ gold: s.gold - cost, equip: { ...s.equip, [id]: { ...e, [slot]: lvl + 1 } } }));
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: cost, reason: "equipment" });
+    window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: slot, level: lvl + 1 });
+    return true;
+  },
+  upgradeSkill(id: string, which: keyof SkillLv) {
+    const k = getGame().skills[id] ?? baseSkills(); const lvl = k[which]; const cost = skillCost(lvl);
+    if (lvl >= MAX_SKILL_LEVEL || getGame().exp < cost) return false;
+    set((s) => ({ exp: s.exp - cost, skills: { ...s.skills, [id]: { ...k, [which]: lvl + 1 } } }));
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "exp", amount: cost, reason: "skill" });
+    window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: which, level: lvl + 1 });
     return true;
   },
   summon(): HeroDef | null {
     if (getGame().diamonds < SUMMON_COST) return null;
     const h = ALL_HEROES[Math.floor(Math.random() * ALL_HEROES.length)]!;
     set((s) => ({ diamonds: s.diamonds - SUMMON_COST, shards: { ...s.shards, [h.id]: (s.shards[h.id] ?? 0) + 10 }, stats: { ...s.stats, summons: s.stats.summons + 1 } }));
+    window.__lovableEvents?.track?.("project.summon", { hero_id: h.id });
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: SUMMON_COST, reason: "summon" });
     return h;
   },
   claimDaily() { if (getGame().lastDaily === today()) return false; set((s) => ({ lastDaily: today(), gold: s.gold + 50_000, diamonds: s.diamonds + 100, energy: Math.min(ENERGY_MAX * 2, s.energy + 60) })); return true; },

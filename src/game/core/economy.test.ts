@@ -21,3 +21,22 @@ describe("economy", () => {
     expect(r.win).toBe(true);
   });
 });
+
+import { applyProgress, emptyEquip } from "./progression";
+describe("progression", () => {
+  const asta = ALL_HEROES[0]!;
+  it("weapon level 10 gives +50% attack", () => {
+    const h = applyProgress(asta, 1, { ...emptyEquip(), weapon: 10 });
+    expect(h.attack).toBe(Math.round(asta.attack * 1.5));
+  });
+  it("boots add 2 speed per level", () => {
+    expect(applyProgress(asta, 1, { ...emptyEquip(), boots: 5 }).speed).toBe(asta.speed + 10);
+  });
+  it("upgraded skills deal more damage in battle", () => {
+    const team = ALL_HEROES.slice(0, 5);
+    const foes = () => team.map((h, i) => makeUnit(h, "enemy", i, 1));
+    const dmg = (lvl: number) => simulate(team.map((h, i) => makeUnit({ ...h, skillLevels: { skill: lvl, ultimate: lvl } }, "ally", i, 1)), foes(), 7)
+      .events.filter((e) => e.attacker.startsWith("ally")).slice(0, 10).reduce((s, e) => s + e.damage, 0);
+    expect(dmg(10)).toBeGreaterThan(dmg(1));
+  });
+});

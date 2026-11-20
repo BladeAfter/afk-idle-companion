@@ -2,10 +2,12 @@ import { useState } from "react";
 import { power, type HeroDef } from "@/game/heroes";
 import { actions, scaledHero, useGame } from "@/game/core/store";
 import { UPGRADE_COST } from "@/game/core/economy";
+import { EQUIP_SLOTS, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost, skillMult, ultMult } from "@/game/core/progression";
 import { useNavigate } from "@tanstack/react-router";
 
 export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: () => void }) {
   const [note, setNote] = useState<string | null>(null);
+  const [tab, setTab] = useState<"info" | "Equipment" | "Skills">("info");
   const g = useGame();
   const navigate = useNavigate();
   const hero = scaledHero(base, g.heroLevels[base.id] ?? 1);
@@ -13,7 +15,7 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
   const act = (b: string) => {
     if (b === "Upgrade") setNote(actions.upgrade(hero.id) ? `Nível ${hero.level + 1}!` : "Ouro insuficiente");
     else if (b === "Formation") navigate({ to: "/formation" });
-    else setNote(`${b}: em desenvolvimento.`);
+    else setTab((t) => (t === b ? "info" : (b as "Equipment" | "Skills")));
   };
   const stats = [["HP", hero.maxHp], ["ATK", hero.attack], ["DEF", hero.defense], ["SPD", hero.speed]] as const;
   return (
@@ -37,14 +39,34 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
               </div>
             ))}
           </div>
-          <div className="space-y-1.5">
+          {tab === "Equipment" && (
+            <div className="space-y-1.5">
+              {EQUIP_SLOTS.map((sl) => { const lv = (g.equip[base.id] ?? emptyEquip())[sl.id]; const c = equipCost(lv); return (
+                <div key={sl.id} className="flex items-center gap-2 rounded-lg bg-panel px-3 py-2">
+                  <span className="text-xl">{sl.icon}</span>
+                  <div className="flex-1"><div className="text-sm font-bold">{sl.name} <span className="text-gold-soft">+{lv}</span></div><div className="text-[10px] text-ink-dim">{sl.stat}</div></div>
+                  <button disabled={lv >= MAX_EQUIP_LEVEL} onClick={() => setNote(actions.upgradeEquip(base.id, sl.id) ? `${sl.name} +${lv + 1}!` : "Ouro insuficiente")} className="bg-gold-gradient rounded-lg px-2 py-1 font-display text-[10px] font-bold text-panel-strong disabled:opacity-40">{lv >= MAX_EQUIP_LEVEL ? "MAX" : `💰 ${c.toLocaleString()}`}</button>
+                </div>); })}
+            </div>
+          )}
+          {tab === "Skills" && (
+            <div className="space-y-1.5">
+              <p className="text-[10px] text-ink-dim">Usa Hero EXP: {Math.floor(g.exp).toLocaleString()} (ganho na campanha e no AFK)</p>
+              {(["skill", "ultimate"] as const).map((k) => { const lv = (g.skills[base.id] ?? baseSkills())[k]; const sk = hero.skills.find((x) => x.kind === k)!; const c = skillCost(lv); const m = k === "skill" ? skillMult(lv) : ultMult(lv); return (
+                <div key={k} className="flex items-center gap-2 rounded-lg bg-panel px-3 py-2">
+                  <div className="flex-1"><div className="text-sm font-bold">{sk.name} <span className="text-gold-soft">Lv.{lv}</span></div><div className="text-[10px] text-ink-dim">Dano x{m.toFixed(1)}</div></div>
+                  <button disabled={lv >= MAX_SKILL_LEVEL} onClick={() => setNote(actions.upgradeSkill(base.id, k) ? `${sk.name} Lv.${lv + 1}!` : "EXP insuficiente")} className="bg-gold-gradient rounded-lg px-2 py-1 font-display text-[10px] font-bold text-panel-strong disabled:opacity-40">{lv >= MAX_SKILL_LEVEL ? "MAX" : `✨ ${c.toLocaleString()}`}</button>
+                </div>); })}
+            </div>
+          )}
+          {tab === "info" && <div className="space-y-1.5">
             {hero.skills.map((s) => (
               <div key={s.name} className="rounded-lg bg-panel px-3 py-2">
                 <div className="text-sm font-bold text-ink">{s.name} <span className="text-[10px] uppercase text-arcane">{s.kind}</span></div>
                 <div className="text-xs text-ink-dim">{s.description}</div>
               </div>
             ))}
-          </div>
+          </div>}
           <div className="grid grid-cols-4 gap-2">
             {["Upgrade", "Equipment", "Skills", "Formation"].map((b) => (
               <button key={b} onClick={() => act(b)} className="bg-gold-gradient rounded-lg py-2 font-display text-[10px] font-bold uppercase text-panel-strong active:scale-95">{b === "Upgrade" ? `Up · ${cost.toLocaleString()}` : b}</button>

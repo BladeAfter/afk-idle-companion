@@ -1,4 +1,5 @@
 import type { HeroDef } from "@/game/heroes/types";
+import { skillMult, ultMult } from "./progression";
 
 export interface Unit { uid: string; side: "ally" | "enemy"; hero: HeroDef; hp: number; maxHp: number; atk: number; def: number; spd: number; slot: number }
 export interface BattleEvent { attacker: string; target: string; damage: number; kind: "attack" | "skill" | "ultimate"; targetHp: number }
@@ -30,7 +31,8 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
       const t = pool[Math.floor(rand() * pool.length)]!;
       const n = (actions.get(u.uid) ?? 0) + 1; actions.set(u.uid, n);
       const kind: BattleEvent["kind"] = n % 4 === 0 ? "ultimate" : n % 2 === 0 ? "skill" : "attack";
-      const mult = kind === "ultimate" ? 2.4 : kind === "skill" ? 1.5 : 1;
+      const sl = u.hero.skillLevels ?? { skill: 1, ultimate: 1 };
+      const mult = kind === "ultimate" ? ultMult(sl.ultimate) : kind === "skill" ? skillMult(sl.skill) : 1;
       const raw = u.atk * mult * (0.9 + rand() * 0.2) - t.def * 0.5;
       const damage = Math.max(Math.round(raw), Math.round(u.atk * 0.15));
       t.hp = Math.max(0, t.hp - damage);
