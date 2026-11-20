@@ -16,7 +16,7 @@ const ROUTES: Record<string, "/heroes" | "/campaign"> = { "nav-heroes": "/heroes
 /** Live number boxes that cover the baked-in numbers (source px). */
 function LiveBox({ x, y, w, h, children, size = 2.0 }: { x: number; y: number; w: number; h: number; children: React.ReactNode; size?: number }) {
   return (
-    <div className="pointer-events-none absolute flex items-center justify-center rounded-md bg-panel-strong font-ui font-extrabold text-ink"
+    <div className="pointer-events-none absolute flex items-center justify-center rounded-md font-ui text-shadow-game font-extrabold text-ink"
       style={{ left: pct(x, STAGE_W), top: pct(y, STAGE_H), width: pct(w, STAGE_W), height: pct(h, STAGE_H), fontSize: `${size}cqw` }}>
       {children}
     </div>
@@ -47,10 +47,10 @@ export function GameHome() {
         <AmbientEffects />
         <img src={ui} alt="" width={STAGE_W} height={STAGE_H} className="pointer-events-none absolute inset-0 h-full w-full" />
         {mounted && (<>
-          <LiveBox x={478} y={14} w={112} h={36}>{fmt(g.gold)}</LiveBox>
-          <LiveBox x={696} y={14} w={112} h={36}>{fmt(g.diamonds)}</LiveBox>
-          <LiveBox x={918} y={14} w={112} h={36}>{g.energy}/240</LiveBox>
-          <LiveBox x={178} y={92} w={150} h={40} size={2.9}><span className="text-gold-gradient">{fmt(teamPower())}</span></LiveBox>
+          <LiveBox x={486} y={20} w={110} h={38}>{fmt(g.gold)}</LiveBox>
+          <LiveBox x={706} y={20} w={110} h={38}>{fmt(g.diamonds)}</LiveBox>
+          <LiveBox x={926} y={20} w={110} h={38}>{g.energy}/240</LiveBox>
+          <LiveBox x={180} y={100} w={160} h={38} size={2.7}><span className="text-gold-soft">{fmt(teamPower())}</span></LiveBox>
         </>)}
         {HOTSPOTS.map((h) => (
           <button key={h.id} aria-label={h.label} onClick={() => open(h.id)}
