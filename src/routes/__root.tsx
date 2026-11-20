@@ -113,7 +113,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-        <script src="https://telegram.org/js/telegram-web-app.js" async />
       </head>
       <body>
         {children}
@@ -126,8 +125,22 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
-    // Telegram's script loads async; retry briefly until it is present.
-    let n = 0; const id = setInterval(() => { if (window.Telegram?.WebApp || ++n > 20) { clearInterval(id); void startCloudSync(); } }, 150);
+    // Load Telegram after hydration: its script mutates <html>, which must match SSR first.
+    let script = document.querySelector<HTMLScriptElement>("script[data-telegram-web-app]");
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://telegram.org/js/telegram-web-app.js";
+      script.async = true;
+      script.dataset["telegramWebApp"] = "true";
+      document.head.appendChild(script);
+    }
+    let n = 0;
+    const id = setInterval(() => {
+      if (window.Telegram?.WebApp || ++n > 20) {
+        clearInterval(id);
+        void startCloudSync();
+      }
+    }, 150);
     return () => clearInterval(id);
   }, []);
 

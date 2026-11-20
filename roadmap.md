@@ -14,3 +14,4 @@
 - [x] Renderizar nível 1 e VIP 0 diretamente sobre a arte limpa
 - [x] Substituir emojis e ícones vetoriais do jogo por ilustrações premium padronizadas
 - [x] Validar Campanha, cards, equipamentos e navegação no celular
+- [x] Eliminar erros de hidratação da Campanha e do script do Telegram

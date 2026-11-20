@@ -47,7 +47,13 @@ export function CampaignScreen() {
   const [sel, setSel] = useState(g.stage);
   const [collecting, setCollecting] = useState(false);
   const [advisor, setAdvisor] = useState(false);
-  useEffect(() => { const t = setInterval(() => { actions.tick(); force((x) => x + 1); }, 1000); return () => clearInterval(t); }, []);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const update = () => { actions.tick(); setNow(Date.now()); };
+    update();
+    const t = setInterval(update, 1000);
+    return () => clearInterval(t);
+  }, []);
   useEffect(() => { setSel(g.stage); }, [g.stage]);
 
   const chapter = Math.floor((g.stage - 1) / STAGES_PER_CHAPTER);
@@ -55,9 +61,9 @@ export function CampaignScreen() {
   const enemyPower = teamUnitPower(enemies, enemyScale(sel));
   const myPower = teamPower();
   const rew = stageRewards(sel);
-  const idle = actions.pendingIdle();
+  const idle = now === 0 ? { gold: 0, exp: 0, diamonds: 0 } : actions.pendingIdle();
   const rate = idleRatePerMin(g.stage);
-  const fill = Math.min(1, (Date.now() - getGame().idleSince) / IDLE_CAP_MS);
+  const fill = now === 0 ? 0 : Math.min(1, Math.max(0, now - getGame().idleSince) / IDLE_CAP_MS);
   const isCur = sel === g.stage;
 
   const fight = () => {
