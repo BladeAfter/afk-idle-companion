@@ -3,11 +3,11 @@ import { power, type HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, type BattleEvent, type Unit } from "@/game/core/battle";
 import arena from "@/assets/battle/arena.webp";
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
-import { fxColor, isMelee, slotPos } from "./battle/arenaLayout";
+import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
 
 export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string }
 
-type Fx = { id: number; kind: "burst" | "slash" | "bolt"; x: number; y: number; color: string; big?: boolean; tx?: number; ty?: number };
+type Fx = { id: number; kind: "burst" | "slash" | "bolt"; x: number; y: number; color: string; big?: boolean; img?: string; tx?: number; ty?: number };
 type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"] };
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -80,7 +80,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
     } else {
       setAnim((s) => ({ ...s, [a.uid]: e.kind === "attack" ? "attack" : "skill" }));
       const id = uid.current++;
-      setFx((f) => [...f, { id, kind: "bolt", x: ap.x - dir * 4, y: ap.y - 14, tx: tp.x, ty: tp.y - 12, color, big: e.kind !== "attack" }]);
+      setFx((f) => [...f, { id, kind: "bolt", x: ap.x - dir * 4, y: ap.y - 14, tx: tp.x, ty: tp.y - 12, color, big: e.kind !== "attack", img: elementFx(a.hero.element) }]);
       later(D * 0.5, () => setFx((f) => f.filter((x) => x.id !== id)));
     }
 
@@ -88,7 +88,9 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
       setHp((m) => new Map(m).set(t.uid, e.targetHp));
       setAnim((s) => ({ ...s, [t.uid]: e.targetHp <= 0 ? "death" : "hit" }));
       const fid = uid.current++, did = uid.current++;
-      setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate" }]);
+      const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate", img: elementFx(a.hero.element) }] : [];
+      setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate", img: melee ? slashFx(a.hero.element) : elementFx(a.hero.element) }, ...extra]);
+      later(650, () => setFx((f) => f.filter((x) => !extra.some((y) => y.id === x.id))));
       setDmg((d) => [...d, { id: did, x: tp.x + (Math.random() * 6 - 3), y: tp.y - 22, value: e.damage, crit: e.kind !== "attack", side: t.side }]);
       setEnergy((en) => ({ ...en, [a.uid]: e.kind === "ultimate" ? 0 : Math.min(3, (en[a.uid] ?? 0) + 1) }));
       later(600, () => setFx((f) => f.filter((x) => x.id !== fid)));
@@ -137,7 +139,11 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
         })}
 
         {/* VFX */}
-        {fx.map((f) => f.kind === "bolt" ? <Bolt key={f.id} f={f} speed={speed} /> : (
+        {fx.map((f) => f.kind === "bolt" ? <Bolt key={f.id} f={f} speed={speed} /> : f.img ? (
+          <img key={f.id} src={f.img} alt="" className="pointer-events-none absolute z-[2000]"
+            style={{ left: `${f.x}%`, top: `${f.y}%`, width: f.big ? "48%" : f.kind === "slash" ? "30%" : "26%", filter: `drop-shadow(0 0 8px ${f.color})`,
+              transform: `translate(-50%, -50%)${f.kind === "slash" ? "" : ""}`, animation: `${f.kind === "slash" ? "fx-swing" : "fx-sprite"} 560ms ease-out forwards` }} />
+        ) : (
           <div key={f.id} className="pointer-events-none absolute z-[2000]" style={{ left: `${f.x}%`, top: `${f.y}%`, width: f.big ? "34%" : "18%", aspectRatio: f.kind === "slash" ? "3 / 1" : "1",
             background: f.kind === "slash" ? `linear-gradient(90deg, transparent, ${f.color} 40%, var(--color-ink) 50%, ${f.color} 60%, transparent)` : `radial-gradient(circle, var(--color-ink) 0 8%, ${f.color} 18%, transparent 65%)`,
             borderRadius: f.kind === "slash" ? "50%" : "9999px", filter: `drop-shadow(0 0 10px ${f.color})`, mixBlendMode: "screen",
@@ -211,6 +217,11 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
 function Bolt({ f, speed }: { f: Fx; speed: number }) {
   const [go, setGo] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true))); return () => cancelAnimationFrame(r); }, []);
+  if (f.img) return (
+    <img src={f.img} alt="" className="pointer-events-none absolute z-[2000]"
+      style={{ left: `${go ? f.tx : f.x}%`, top: `${go ? f.ty : f.y}%`, width: f.big ? "16%" : "11%", transform: "translate(-50%, -50%)",
+        filter: `drop-shadow(0 0 10px ${f.color})`, animation: "fx-spin 400ms linear infinite", transition: `left ${300 / speed}ms ease-in, top ${300 / speed}ms ease-in` }} />
+  );
   return (
     <div className="pointer-events-none absolute z-[2000] rounded-full"
       style={{ left: `${go ? f.tx : f.x}%`, top: `${go ? f.ty : f.y}%`, width: f.big ? "7%" : "4.5%", aspectRatio: "1", transform: "translate(-50%, -50%)",

@@ -24,3 +24,22 @@ export function fxColor(element: string): string {
   if (e.includes("tree") || e.includes("briar")) return "var(--fx-nature)";
   return "var(--fx-arcane)";
 }
+
+const fxImgs = import.meta.glob("@/assets/battle/fx/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+const fxImg = (n: string) => Object.entries(fxImgs).find(([k]) => k.endsWith(`/${n}.webp`))?.[1] ?? "";
+
+/** Element → special-attack effect sprite (magic bursts, projectiles). */
+export function elementFx(element: string): string {
+  const e = element.toLowerCase();
+  if (e.includes("anti")) return fxImg("antimagic");
+  if (e.includes("wind")) return fxImg("wind");
+  if (e.includes("water")) return fxImg("water");
+  if (e.includes("fire")) return fxImg("fire");
+  if (e.includes("light") && e.includes("ning")) return fxImg("lightning");
+  if (e.includes("dark") || e.includes("trap") || e.includes("thread")) return fxImg("dark");
+  if (e.includes("tree") || e.includes("briar")) return fxImg("nature");
+  if (e.includes("light") || e.includes("time") || e.includes("mirror") || e.includes("star")) return fxImg("light");
+  return fxImg("dark");
+}
+/** Sword/blade swing sprite for melee hits. */
+export const slashFx = (element: string) => fxImg(element.toLowerCase().includes("anti") ? "antimagic" : "slash");

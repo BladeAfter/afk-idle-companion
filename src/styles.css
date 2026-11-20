@@ -276,3 +276,6 @@
 @utility unit-dead { animation: unit-death 700ms ease-in forwards; transform-origin: 30% 100%; }
 @utility unit-win { animation: unit-victory 700ms ease-in-out 3; transform-origin: 50% 100%; }
 @utility unit-cast { animation: unit-cast 420ms ease-out; transform-origin: 50% 100%; }
+@keyframes fx-sprite { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-20deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25) rotate(15deg); } }
+@keyframes fx-swing { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-70deg) scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(25deg) scale(1.15); } }
+@keyframes fx-spin { to { rotate: 360deg; } }
