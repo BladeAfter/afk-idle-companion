@@ -231,3 +231,17 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-cloud-slow, .animate-cloud-fast, .animate-float, .animate-rise, .animate-pulse-glow, .animate-shine { animation: none; }
 }
+
+/* Bottom menu: active tab highlight (one at a time, short activation, no infinite loop). */
+@keyframes nav-activate {
+  0% { opacity: 0; transform: scale(0.92); }
+  60% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@utility nav-active-glow {
+  border: 2px solid color-mix(in oklab, var(--color-gold) 90%, transparent);
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in oklab, var(--color-gold) 30%, transparent), transparent 70%);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--color-gold) 55%, transparent), inset 0 0 12px color-mix(in oklab, var(--color-gold) 35%, transparent);
+  mix-blend-mode: screen;
+  animation: nav-activate 220ms ease-out both;
+}

@@ -33,8 +33,11 @@ export function GameHome() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); actions.tick(); const t = setInterval(actions.tick, 5000); return () => clearInterval(t); }, []);
 
+  // Single source of truth for the bottom-menu highlight: exactly one tab glows.
+  const [activeTab, setActiveTab] = useState("nav-home");
   const open = (id: string) => {
-    if (id === "nav-home") return;
+    if (id.startsWith("nav-")) setActiveTab(id);
+    if (id === "nav-home") { setPanel(null); return; }
     const r = ROUTES[id];
     if (r) navigate({ to: r }); else setPanel(id);
   };
@@ -54,13 +57,17 @@ export function GameHome() {
           <LiveBox x={136} y={14} w={140} h={42} size={2.6}><span className="truncate font-ui normal-case tracking-wide text-gold-soft">{g.playerName}</span></LiveBox>
           <LiveBox x={180} y={100} w={160} h={38} size={2.7}><span className="text-gold-soft">{fmt(teamPower())}</span></LiveBox>
         </>)}
+        {HOTSPOTS.filter((h) => h.id === activeTab).map((h) => (
+          <div key={`glow-${h.id}`} aria-hidden className={`nav-active-glow pointer-events-none absolute ${h.id === "nav-battle" ? "rounded-full" : "rounded-2xl"}`}
+            style={{ left: pct(h.x, STAGE_W), top: pct(h.y, STAGE_H), width: pct(h.w, STAGE_W), height: pct(h.h, STAGE_H) }} />
+        ))}
         {HOTSPOTS.map((h) => (
-          <button key={h.id} aria-label={h.label} onClick={() => open(h.id)}
+          <button key={h.id} aria-label={h.label} aria-current={h.id === activeTab ? "page" : undefined} onClick={() => open(h.id)}
             className="absolute rounded-2xl transition-all duration-150 active:scale-95 active:bg-gold-soft/20"
             style={{ left: pct(h.x, STAGE_W), top: pct(h.y, STAGE_H), width: pct(h.w, STAGE_W), height: pct(h.h, STAGE_H) }} />
         ))}
       </main>
-      {panel && <HomePanel id={panel} onClose={() => setPanel(null)} startBattle={(setup, onResult) => { setPanel(null); setBattle({ setup, onResult }); }} />}
+      {panel && <HomePanel id={panel} onClose={() => { setPanel(null); setActiveTab("nav-home"); }} startBattle={(setup, onResult) => { setPanel(null); setBattle({ setup, onResult }); }} />}
       {battle && <BattleView setup={battle.setup} onEnd={(w) => { battle.onResult(w); setBattle(null); setResult(w); }} />}
       {result !== null && <Modal title={result ? "Vitória!" : "Derrota"} onClose={() => setResult(null)}><p className="text-sm text-ink-dim">{result ? "Recompensas adicionadas." : "Fortaleça seu time e tente de novo."}</p></Modal>}
     </div>
