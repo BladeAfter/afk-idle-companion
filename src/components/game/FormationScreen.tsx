@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ALL_HEROES, heroById, power } from "@/game/heroes";
+import { scaledHero } from "@/game/core/store";
 import { BACK_SLOTS, FRONT_SLOTS, emptyFormation, loadFormation, placeHero, removeHero, saveFormation, type Formation } from "@/game/heroes/formation";
 import { BattleSprite } from "./BattleSprite";
 import { HeroCard } from "./HeroCard";
@@ -10,7 +11,7 @@ export function FormationScreen() {
   const [slot, setSlot] = useState(0);
   const [saved, setSaved] = useState(false);
   useEffect(() => setF(loadFormation()), []);
-  const total = f.reduce((s, id) => s + (id ? power(heroById(id)!) : 0), 0);
+  const total = f.reduce((s, id) => s + (id ? power(scaledHero(heroById(id)!)) : 0), 0);
 
   const Slot = ({ i }: { i: number }) => {
     const h = f[i] ? heroById(f[i]!) : undefined;

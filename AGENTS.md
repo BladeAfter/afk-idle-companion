@@ -31,3 +31,4 @@ use the editor.
 
 - Game UI lives in src/components/game/; the home screen is a fixed-aspect stage (scene image + UI overlay image) with clickable hotspots defined in homeLayout.ts in source-image pixels, so buttons get behaviour later without touching the art.
 - Heroes live in src/game/heroes/ as data (HeroDef per universe file, registered in index.ts); battle units render via BattleSprite, which uses per-state animation assets when present and a marked placeholder otherwise.
+- Game rules are pure functions in src/game/core/ (economy.ts, battle.ts, tested); player progress lives in core/store.ts (localStorage, useSyncExternalStore) and screens call its actions.

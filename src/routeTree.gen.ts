@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CampaignRouteImport } from './routes/campaign'
 import { Route as FormationRouteImport } from './routes/formation'
 import { Route as HeroesRouteImport } from './routes/heroes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampaignRoute = CampaignRouteImport.update({
+  id: '/campaign',
+  path: '/campaign',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FormationRoute = FormationRouteImport.update({
@@ -31,30 +37,34 @@ const HeroesRoute = HeroesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
   '/heroes': typeof HeroesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
   '/heroes': typeof HeroesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
   '/heroes': typeof HeroesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/formation' | '/heroes'
+  fullPaths: '/' | '/campaign' | '/formation' | '/heroes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/formation' | '/heroes'
-  id: '__root__' | '/' | '/formation' | '/heroes'
+  to: '/' | '/campaign' | '/formation' | '/heroes'
+  id: '__root__' | '/' | '/campaign' | '/formation' | '/heroes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CampaignRoute: typeof CampaignRoute
   FormationRoute: typeof FormationRoute
   HeroesRoute: typeof HeroesRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campaign': {
+      id: '/campaign'
+      path: '/campaign'
+      fullPath: '/campaign'
+      preLoaderRoute: typeof CampaignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/formation': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CampaignRoute: CampaignRoute,
   FormationRoute: FormationRoute,
   HeroesRoute: HeroesRoute,
 }

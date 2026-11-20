@@ -1,0 +1,42 @@
+import type { HeroDef } from "@/game/heroes/types";
+
+export interface Unit { uid: string; side: "ally" | "enemy"; hero: HeroDef; hp: number; maxHp: number; atk: number; def: number; spd: number; slot: number }
+export interface BattleEvent { attacker: string; target: string; damage: number; kind: "attack" | "skill" | "ultimate"; targetHp: number }
+export interface BattleResult { units: Unit[]; events: BattleEvent[]; win: boolean }
+
+export function makeUnit(hero: HeroDef, side: Unit["side"], slot: number, scale: number): Unit {
+  const hp = Math.round(hero.maxHp * scale);
+  return { uid: `${side}-${slot}`, side, hero, hp, maxHp: hp, atk: Math.round(hero.attack * scale), def: Math.round(hero.defense * scale), spd: hero.speed, slot };
+}
+
+/** Deterministic seeded RNG so battles are reproducible. */
+function rng(seed: number) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+
+export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 15): BattleResult {
+  const units = [...allies, ...enemies].map((u) => ({ ...u }));
+  const start = units.map((u) => ({ ...u }));
+  const rand = rng(seed);
+  const actions = new Map<string, number>();
+  const events: BattleEvent[] = [];
+  const alive = (side: Unit["side"]) => units.filter((u) => u.side === side && u.hp > 0);
+  for (let r = 0; r < maxRounds && alive("ally").length && alive("enemy").length; r++) {
+    for (const u of [...units].sort((a, b) => b.spd - a.spd)) {
+      if (u.hp <= 0) continue;
+      const foes = alive(u.side === "ally" ? "enemy" : "ally");
+      if (!foes.length) break;
+      // front line (slots 0-1) is targeted first
+      const front = foes.filter((f) => f.slot < 2);
+      const pool = front.length ? front : foes;
+      const t = pool[Math.floor(rand() * pool.length)]!;
+      const n = (actions.get(u.uid) ?? 0) + 1; actions.set(u.uid, n);
+      const kind: BattleEvent["kind"] = n % 4 === 0 ? "ultimate" : n % 2 === 0 ? "skill" : "attack";
+      const mult = kind === "ultimate" ? 2.4 : kind === "skill" ? 1.5 : 1;
+      const raw = u.atk * mult * (0.9 + rand() * 0.2) - t.def * 0.5;
+      const damage = Math.max(Math.round(raw), Math.round(u.atk * 0.15));
+      t.hp = Math.max(0, t.hp - damage);
+      events.push({ attacker: u.uid, target: t.uid, damage, kind, targetHp: t.hp });
+    }
+  }
+  const win = alive("enemy").length === 0 && alive("ally").length > 0;
+  return { units: start, events, win };
+}

@@ -1,8 +1,20 @@
 import { useState } from "react";
 import { power, type HeroDef } from "@/game/heroes";
+import { actions, scaledHero, useGame } from "@/game/core/store";
+import { UPGRADE_COST } from "@/game/core/economy";
+import { useNavigate } from "@tanstack/react-router";
 
-export function HeroDetails({ hero, onClose }: { hero: HeroDef; onClose: () => void }) {
+export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: () => void }) {
   const [note, setNote] = useState<string | null>(null);
+  const g = useGame();
+  const navigate = useNavigate();
+  const hero = scaledHero(base, g.heroLevels[base.id] ?? 1);
+  const cost = UPGRADE_COST(hero.level);
+  const act = (b: string) => {
+    if (b === "Upgrade") setNote(actions.upgrade(hero.id) ? `Nível ${hero.level + 1}!` : "Ouro insuficiente");
+    else if (b === "Formation") navigate({ to: "/formation" });
+    else setNote(`${b}: em desenvolvimento.`);
+  };
   const stats = [["HP", hero.maxHp], ["ATK", hero.attack], ["DEF", hero.defense], ["SPD", hero.speed]] as const;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-panel-strong/80 p-3 sm:items-center" onClick={onClose}>
@@ -35,10 +47,10 @@ export function HeroDetails({ hero, onClose }: { hero: HeroDef; onClose: () => v
           </div>
           <div className="grid grid-cols-4 gap-2">
             {["Upgrade", "Equipment", "Skills", "Formation"].map((b) => (
-              <button key={b} onClick={() => setNote(b)} className="bg-gold-gradient rounded-lg py-2 font-display text-[10px] font-bold uppercase text-panel-strong active:scale-95">{b}</button>
+              <button key={b} onClick={() => act(b)} className="bg-gold-gradient rounded-lg py-2 font-display text-[10px] font-bold uppercase text-panel-strong active:scale-95">{b === "Upgrade" ? `Up · ${cost.toLocaleString()}` : b}</button>
             ))}
           </div>
-          {note && <p className="text-center text-xs text-ink-dim">{note}: em desenvolvimento.</p>}
+          {note && <p className="text-center text-xs text-ink-dim">{note} · Ouro: {Math.floor(g.gold).toLocaleString()}</p>}
         </div>
       </div>
     </div>
