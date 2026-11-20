@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { power, type HeroDef } from "@/game/heroes";
-import { makeUnit, simulate, type BattleEvent, type Unit } from "@/game/core/battle";
+import { makeUnit, simulate, unitPower, type BattleEvent, type Unit } from "@/game/core/battle";
 import arena from "@/assets/battle/arena.webp";
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
@@ -116,8 +116,8 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
   };
 
   const allies = result.units.filter((u) => u.side === "ally");
-  const pAlly = allies.reduce((s, u) => s + power(u.hero), 0);
-  const pEnemy = result.units.filter((u) => u.side === "enemy").reduce((s, u) => s + power(u.hero), 0);
+  const pAlly = allies.reduce((s, u) => s + unitPower(u), 0);
+  const pEnemy = result.units.filter((u) => u.side === "enemy").reduce((s, u) => s + unitPower(u), 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">

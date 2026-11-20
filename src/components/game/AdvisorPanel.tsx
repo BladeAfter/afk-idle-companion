@@ -1,15 +1,29 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ALL_HEROES, heroById } from "@/game/heroes";
-import { scaledHero } from "@/game/core/store";
+import { battleTeam, scaledHero, useGame } from "@/game/core/store";
+import { enemyTeam } from "@/game/core/enemies";
+import { makeUnit } from "@/game/core/battle";
+import { enemyScale, stageLabel } from "@/game/core/economy";
+
+/** Describes a campaign stage's enemy lineup (real scaled stats) for the model. */
+function stageOpponent(stage: number) {
+  const list = enemyTeam(stage).map((h, i) => {
+    const u = makeUnit(h, "enemy", i, enemyScale(stage));
+    return `${i < 2 ? "frente" : "trás"}: ${h.name} (${h.element}, ${h.class}) HP ${u.maxHp} ATK ${u.atk} DEF ${u.def} SPD ${u.spd}`;
+  });
+  return `Fase ${stageLabel(stage)} — ${list.join("; ")}`.slice(0, 300);
+}
 import { recommendFormation, type AdvisorResult } from "@/lib/advisor.functions";
 import type { Formation } from "@/game/heroes/formation";
 
-export function AdvisorPanel({ onApply, onClose }: { onApply: (f: Formation) => void; onClose: () => void }) {
+export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onApply: (f: Formation) => void; onClose: () => void; stage?: number }) {
+  const g = useGame();
+  const [stage, setStage] = useState<number | undefined>(initialStage);
   const ask = useServerFn(recommendFormation);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [opponent, setOpponent] = useState("");
-  const [objective, setObjective] = useState("");
+  const [picked, setPicked] = useState<string[]>(() => (initialStage ? battleTeam().map((h) => h.id) : []));
+  const [opponent, setOpponent] = useState(initialStage ? stageOpponent(initialStage) : "");
+  const [objective, setObjective] = useState(initialStage ? `Vencer a fase ${stageLabel(initialStage)} da campanha` : "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<AdvisorResult | null>(null);
@@ -37,6 +51,13 @@ export function AdvisorPanel({ onApply, onClose }: { onApply: (f: Formation) => 
           <button onClick={onClose} aria-label="Fechar" className="text-gold-soft">✕</button>
         </div>
         <p className="text-[11px] text-ink-dim">Escolha os heróis (ou nenhum para usar todos), descreva o oponente e o objetivo.</p>
+        {stage !== undefined && (
+          <label className="flex items-center gap-2 text-xs text-ink-dim">Fase
+            <select value={stage} onChange={(e) => { const s = Number(e.target.value); setStage(s); setOpponent(stageOpponent(s)); setObjective(`Vencer a fase ${stageLabel(s)} da campanha`); setRes(null); }} className="flex-1 rounded-lg bg-panel px-2 py-1.5 text-sm text-ink">
+              {Array.from({ length: g.stage }, (_, i) => i + 1).reverse().map((s) => <option key={s} value={s}>{stageLabel(s)}</option>)}
+            </select>
+          </label>
+        )}
         <div className="grid grid-cols-5 gap-1.5">
           {ALL_HEROES.map((h) => (
             <button key={h.id} onClick={() => toggle(h.id)} className={`overflow-hidden rounded-md border-2 ${picked.includes(h.id) ? "border-gold glow-gold" : "border-transparent opacity-60"}`}>

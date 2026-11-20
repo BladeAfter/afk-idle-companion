@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.afk_rewards_claimed": {
+      "event_schema_version": 1,
+      "description": "Player collected AFK rewards from the Campaign chest.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gold",
+          "exp",
+          "diamonds"
+        ],
+        "properties": {
+          "gold": {
+            "type": "number"
+          },
+          "exp": {
+            "type": "number"
+          },
+          "diamonds": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "project.campaign_battle_started": {
+      "event_schema_version": 1,
+      "description": "A campaign battle started after energy was spent.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "energy_cost"
+        ],
+        "properties": {
+          "stage": {
+            "type": "number"
+          },
+          "energy_cost": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "project.campaign_stage_selected": {
+      "event_schema_version": 1,
+      "description": "Player tapped a stage marker on the Campaign map.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "state"
+        ],
+        "properties": {
+          "stage": {
+            "type": "number"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "cur",
+              "lock"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

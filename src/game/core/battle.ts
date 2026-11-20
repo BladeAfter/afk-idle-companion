@@ -10,6 +10,10 @@ export function makeUnit(hero: HeroDef, side: Unit["side"], slot: number, scale:
   return { uid: `${side}-${slot}`, side, hero, hp, maxHp: hp, atk: Math.round(hero.attack * scale), def: Math.round(hero.defense * scale), spd: hero.speed, slot };
 }
 
+/** Power of a unit as it actually fights (after stage/level scaling). Shared by Campaign preview and battle HUD. */
+export const unitPower = (u: Pick<Unit, "maxHp" | "atk" | "def" | "spd">) => Math.round(u.maxHp * 0.1 + u.atk * 2 + u.def * 1.5 + u.spd * 3);
+export const teamUnitPower = (heroes: HeroDef[], scale: number) => heroes.reduce((s, h, i) => s + unitPower(makeUnit(h, "enemy", i, scale)), 0);
+
 /** Deterministic seeded RNG so battles are reproducible. */
 function rng(seed: number) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
 

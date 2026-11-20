@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 import { IDLE_CAP_MS, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, enemyScale, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
 import { actions, battleTeam, getGame, teamPower, useGame } from "@/game/core/store";
 import { enemyTeam } from "@/game/core/enemies";
-import { power } from "@/game/heroes";
+import { teamUnitPower } from "@/game/core/battle";
+import { saveFormation } from "@/game/heroes/formation";
+import { AdvisorPanel } from "./AdvisorPanel";
+import { ScreenTabs } from "./ScreenTabs";
 import { compact } from "@/lib/format";
 import mapArt from "@/assets/campaign/map.webp";
 import { BattleView, type BattleSetup } from "./BattleView";
@@ -53,12 +56,13 @@ export function CampaignScreen() {
   const [msg, setMsg] = useState<string | null>(null);
   const [sel, setSel] = useState(g.stage);
   const [collecting, setCollecting] = useState(false);
+  const [advisor, setAdvisor] = useState(false);
   useEffect(() => { const t = setInterval(() => { actions.tick(); force((x) => x + 1); }, 1000); return () => clearInterval(t); }, []);
   useEffect(() => { setSel(g.stage); }, [g.stage]);
 
   const chapter = Math.floor((g.stage - 1) / STAGES_PER_CHAPTER);
   const enemies = enemyTeam(sel);
-  const enemyPower = Math.round(enemies.reduce((s, h) => s + power(h), 0) * enemyScale(sel));
+  const enemyPower = teamUnitPower(enemies, enemyScale(sel));
   const myPower = teamPower();
   const rew = stageRewards(sel);
   const idle = actions.pendingIdle();
@@ -70,10 +74,12 @@ export function CampaignScreen() {
     if (!isCur) { setSel(g.stage); return; }
     if (!actions.spendEnergy(STAGE_ENERGY_COST)) { setMsg("Energia insuficiente"); return; }
     setMsg(null);
+    window.__lovableEvents?.track?.("project.campaign_battle_started", { stage: g.stage, energy_cost: STAGE_ENERGY_COST });
     setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed: g.stage * 31 + g.stats.battles, title: `Stage ${stageLabel(g.stage)}` });
   };
   const collect = () => {
-    const l = actions.claimIdle(); setCollecting(true); setMsg(`+${compact(l.gold)} ouro · +${compact(l.exp)} EXP`);
+    const l = actions.claimIdle(); setCollecting(true);
+    window.__lovableEvents?.track?.("project.afk_rewards_claimed", { gold: l.gold, exp: l.exp, diamonds: l.diamonds }); setMsg(`+${compact(l.gold)} ouro · +${compact(l.exp)} EXP`);
     setTimeout(() => setCollecting(false), 600);
   };
 
@@ -116,12 +122,12 @@ export function CampaignScreen() {
         {NODES.map(([x, y], i) => {
           const s = chapter * STAGES_PER_CHAPTER + i + 1;
           const state: StageState = s < g.stage ? "done" : s === g.stage ? "cur" : "lock";
-          return <StageNode key={s} s={s} state={state} selected={s === sel} onSelect={() => setSel(s)} x={x} y={y} />;
+          return <StageNode key={s} s={s} state={state} selected={s === sel} onSelect={() => { setSel(s); window.__lovableEvents?.track?.("project.campaign_stage_selected", { stage: s, state }); }} x={x} y={y} />;
         })}
       </div>
 
       {/* Pre-battle panel */}
-      <section key={sel} className="game-frame animate-fade-in relative z-20 mx-2 mb-2 rounded-2xl px-3 pb-3 pt-2 pb-safe">
+      <section key={sel} className="game-frame animate-fade-in relative z-20 mx-2 mb-1.5 rounded-2xl px-3 pb-2.5 pt-1.5">
         <p className="text-gold-gradient text-center font-display text-lg font-bold leading-6">Stage {stageLabel(sel)}</p>
         <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center text-center">
           <div><p className="text-[10px] text-ink-dim">Seu poder</p><p className="font-display text-base font-bold">⚔ {compact(myPower)}</p></div>
@@ -142,12 +148,18 @@ export function CampaignScreen() {
           <Reward icon="💎" value={String(rew.diamonds)} tone="bg-panel" />
           <Reward icon="✨" value={compact(rew.exp)} tone="bg-panel" />
         </div>
-        <button onClick={fight} className="bg-gold-gradient glow-gold mt-2.5 w-full rounded-xl py-2.5 font-display text-lg font-bold uppercase tracking-widest text-panel-strong transition-transform active:scale-95">
+        <div className="mt-2.5 flex gap-2">
+        <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="game-frame shrink-0 rounded-xl px-3 font-display text-xs font-bold text-gold-soft active:scale-95">🔮 IA</button>
+        <button onClick={fight} className="bg-gold-gradient glow-gold flex-1 rounded-xl py-2.5 font-display text-lg font-bold uppercase tracking-widest text-panel-strong transition-transform active:scale-95">
           {isCur ? <>⚔ Batalhar · ⚡{STAGE_ENERGY_COST}</> : sel < g.stage ? "Concluída · ir para atual" : "Bloqueada"}
         </button>
+        </div>
         {msg && <p className="mt-1 text-center text-xs text-gold-soft">{msg}</p>}
       </section>
 
+      <ScreenTabs />
+
+      {advisor && <AdvisorPanel stage={sel} onClose={() => setAdvisor(false)} onApply={(f) => { saveFormation(f); force((x) => x + 1); setMsg("Formação recomendada aplicada"); }} />}
       {battle && <BattleView setup={battle} onEnd={(win) => { setBattle(null); setResult({ win, ...(win ? { r: actions.winStage() } : {}) }); if (!win) actions.lose(); }} />}
       {result && (
         <Modal title={result.win ? "Vitória!" : "Derrota"} onClose={() => setResult(null)}>
