@@ -8,6 +8,7 @@ import { RARITY, ascendCost, currentRarity } from "@/game/core/rarity";
 import { HeroStars } from "./HeroStars";
 import { fxColor } from "./battle/arenaLayout";
 import { GameArt, type GameArtName } from "./GameArt";
+import stump from "@/assets/ui/stump-pedestal.webp";
 import forest from "@/assets/landscape/forest.webp.asset.json";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
@@ -45,11 +46,11 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
         </div>
 
         <div className="hero-details-name">
-          <div><span className="hero-element-badge" style={{ background: fxColor(hero.element) }} aria-label={`Elemento ${hero.element}`}>{hero.element.charAt(0)}</span><h2>{hero.name}</h2></div>
+          <div className="hero-details-titlebar"><span className="hero-element-badge" style={{ background: fxColor(hero.element) }} aria-label={`Elemento ${hero.element}`}>{hero.element.charAt(0)}</span><h2>{hero.name}</h2></div>
           <HeroStars baseStars={base.stars} ascension={starAscension} />
         </div>
         <div className="hero-details-hero">
-          <div className="hero-details-pedestal" aria-hidden />
+          <img src={stump} alt="" aria-hidden className="hero-details-stump" />
           <img src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} />
         </div>
         {onChange && heroes.length > 1 && <>
@@ -58,22 +59,25 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
         </>}
         <div className="hero-details-meta"><span>{hero.element} · {hero.class}</span><span>Poder {power(hero).toLocaleString("pt-BR")}</span></div>
 
-        <section className="reference-panel hero-details-panel absolute bottom-[5%] right-[7%] top-[7%] flex w-[41%] flex-col p-[1.4%]">
+        <section className="reference-panel hero-details-panel hd-scroll absolute bottom-[5%] right-[7%] top-[7%] flex w-[41%] flex-col p-[1.4%]">
           <h3 className="shrink-0 text-center font-display text-[1.7cqw] font-black">{tabTitle}</h3>
           <div className="reference-panel-inner hero-details-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
-            <div className="mb-[3%] flex items-center justify-between font-ui text-[1.05cqw] font-black">
-              <span>Lv. {hero.level}</span><span>{RARITY[rarity].label} · {shards}{aCost !== null ? `/${aCost}` : ""} fragmentos</span>
-            </div>
-            {tab === "info" && <>
-              <p className="hero-details-class">{hero.class} · {hero.element}</p>
-              <div className="grid grid-cols-2 gap-[2%]">{stats.map(([k, v]) => <div key={k} className="reference-stat"><span>{k}</span><b>{v.toLocaleString("pt-BR")}</b></div>)}</div>
-              <button onClick={() => setNote(actions.upgrade(hero.id) ? `Nível ${hero.level + 1}!` : "Ouro insuficiente")} className="reference-button-green mt-[3%] flex w-full items-center justify-center gap-[1cqw] rounded-[0.7cqw] py-[2%] font-display text-[1.25cqw] font-black">
-                Evoluir · <GameArt name="gold" className="h-[1.8cqw] w-[1.8cqw]" />{cost.toLocaleString("pt-BR")}
-              </button>
-              <button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })} className="reference-button-green mt-[2%] w-full rounded-[0.7cqw] py-[1.5%] font-display text-[1.15cqw] font-black">Ascender estrelas</button>
-              <button disabled={aCost === null || shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? "Raridade evoluída!" : "Fragmentos insuficientes")} className="reference-button mt-[2%] w-full rounded-[0.7cqw] py-[1.5%] font-display text-[0.9cqw] font-black disabled:opacity-40">{aCost === null ? "Raridade máxima" : `Evoluir raridade · ${aCost} fragmentos`}</button>
-              <div className="mt-[3%] space-y-[1.5%]">{hero.skills.map((s) => <div key={s.name} className="rounded-[0.6cqw] bg-wood-dark/35 px-[3%] py-[2%] text-parchment"><p className="font-display text-[1.05cqw] font-bold">{s.name}</p><p className="font-ui text-[0.9cqw] text-parchment/75">{s.description}</p></div>)}</div>
-            </>}
+            {tab === "info" && <div className="hd-info">
+              <div className="hd-top"><span className="hd-power"><GameArt name="swords" />{power(hero).toLocaleString("pt-BR")}</span><span className="hd-lv">LV: <b>{hero.level}/{Math.max(30, Math.ceil(hero.level / 30) * 30)}</b></span></div>
+              <p className="hd-label">Camada</p>
+              <div className="hd-hexes">{[0, 1, 2, 3].map((i) => <span key={i} className={i < Math.min(4, starAscension) ? "is-on" : ""} />)}</div>
+              <p className="hd-label">Elevar</p>
+              <div className="hd-elevate">
+                <div className="hd-cost"><span><GameArt name="exp" />{shards}</span><span><GameArt name="gold" />{cost.toLocaleString("pt-BR")}</span></div>
+                <button onClick={() => setNote(actions.upgrade(hero.id) ? `Nível ${hero.level + 1}!` : "Ouro insuficiente")} className="hd-up" aria-label={`Subir nível por ${cost} ouro`}><span aria-hidden /></button>
+              </div>
+              <div className="hd-stats">
+                <div className="hd-class"><span>{hero.class}</span><button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })} aria-label="Ascender estrelas">★</button></div>
+                {stats.map(([k, v], i) => <div key={k} className="hd-row"><span><i className={`hd-ico is-${i}`} aria-hidden />{["HP", "Ataque", "Armadura", "Velocidade"][i]}</span><b>{v.toLocaleString("pt-BR")}</b></div>)}
+              </div>
+              <div className="hd-skills">{hero.skills.slice(0, 3).map((sk, i) => <button key={sk.name} onClick={() => setTab("Skills")} className={`hd-skill ${i === 0 ? "is-on" : ""}`} style={{ ["--c" as string]: fxColor(hero.element) }} title={sk.name} aria-label={sk.name}><span>{sk.name.charAt(0)}</span></button>)}{Array.from({ length: Math.max(0, 3 - hero.skills.length) }).map((_, i) => <span key={i} className="hd-skill" aria-hidden><span>?</span></span>)}</div>
+              {aCost !== null && <button disabled={shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? "Raridade evoluída!" : "Fragmentos insuficientes")} className="hd-rarity">{RARITY[rarity].label} · evoluir raridade {shards}/{aCost}</button>}
+            </div>}
             {tab === "Equipment" && <>
               <div className="hero-equipment-board">
                 {EQUIP_SLOTS.map((sl) => {
@@ -104,8 +108,6 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
         <div className="absolute right-[1%] top-[16%] flex w-[5%] flex-col gap-[1cqw]">
           <button onClick={() => setTab("info")} className={`reference-side-tab ${tab === "info" ? "is-active" : ""}`} aria-label="Informações"><GameArt name="heroes" className="h-[3cqw] w-[3cqw]" /></button>
           <button onClick={() => setTab("Equipment")} className={`reference-side-tab ${tab === "Equipment" ? "is-active" : ""}`} aria-label="Equipamentos"><GameArt name="armor" className="h-[3cqw] w-[3cqw]" /></button>
-          <button onClick={() => setTab("Skills")} className={`reference-side-tab ${tab === "Skills" ? "is-active" : ""}`} aria-label="Habilidades"><GameArt name="oracle" className="h-[3cqw] w-[3cqw]" /></button>
-          <button onClick={() => navigate({ to: "/formation" })} className="reference-side-tab" aria-label="Formação"><GameArt name="formation" className="h-[3cqw] w-[3cqw]" /></button>
         </div>
       </div>
     </div>
