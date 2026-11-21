@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { power, type HeroDef } from "@/game/heroes";
+import { ALL_HEROES, power, type HeroDef } from "@/game/heroes";
 import { actions, scaledHero, useGame } from "@/game/core/store";
 import { UPGRADE_COST } from "@/game/core/economy";
 import { EQUIP_SLOTS, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost, skillMult, ultMult } from "@/game/core/progression";
@@ -12,12 +12,20 @@ import forest from "@/assets/landscape/forest.webp.asset.json";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
-export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: () => void }) {
+export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose }: { hero: HeroDef; heroes?: HeroDef[]; onChange?: (hero: HeroDef) => void; onClose: () => void }) {
   const [note, setNote] = useState<string | null>(null);
   const [tab, setTab] = useState<"info" | "Equipment" | "Skills">("info");
   const g = useGame();
   const navigate = useNavigate();
   const hero = scaledHero(base, g.heroLevels[base.id] ?? 1);
+  const currentIndex = Math.max(0, heroes.findIndex((item) => item.id === base.id));
+  const cycleHero = (direction: -1 | 1) => {
+    const next = heroes[(currentIndex + direction + heroes.length) % heroes.length];
+    if (!next || !onChange) return;
+    setNote(null);
+    setTab("info");
+    onChange(next);
+  };
   const cost = UPGRADE_COST(hero.level);
   const rarity = currentRarity(base.rarity, g.ascend?.[base.id] ?? 0);
   const starAscension = g.starAscend?.[base.id] ?? 0;
@@ -44,6 +52,10 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
           <div className="hero-details-pedestal" aria-hidden />
           <img src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} />
         </div>
+        {onChange && heroes.length > 1 && <>
+          <button onClick={() => cycleHero(-1)} className="hero-details-arrow is-previous" aria-label="Herói anterior"><span aria-hidden /></button>
+          <button onClick={() => cycleHero(1)} className="hero-details-arrow is-next" aria-label="Próximo herói"><span aria-hidden /></button>
+        </>}
         <div className="hero-details-meta"><span>{hero.element} · {hero.class}</span><span>Poder {power(hero).toLocaleString("pt-BR")}</span></div>
 
         <section className="reference-panel hero-details-panel absolute bottom-[5%] right-[7%] top-[7%] flex w-[41%] flex-col p-[1.4%]">

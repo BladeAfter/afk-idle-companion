@@ -52,7 +52,7 @@ export function HeroesScreen() {
         <span className="reference-side-tab"><GameArt name="heroes" className="h-[3.5cqw] w-[3.5cqw]" /></span>
         <span className="reference-side-tab is-secondary"><GameArt name="chest" className="h-[3.5cqw] w-[3.5cqw]" /></span>
       </div>
-      {sel && <HeroDetails hero={sel} onClose={() => setSel(null)} />}
+      {sel && <HeroDetails hero={sel} heroes={list.map(({ h }) => h)} onChange={setSel} onClose={() => setSel(null)} />}
     </LandscapeStage>
   );
 }
