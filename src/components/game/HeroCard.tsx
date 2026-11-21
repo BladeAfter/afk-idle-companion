@@ -16,11 +16,11 @@ export function HeroCard({ hero: base, onClick, dim, selected }: { hero: HeroDef
       style={rarityVars(rarity)}
       className={`rarity-frame group relative overflow-hidden rounded-lg text-left transition active:scale-95 ${cfg.animation} ${selected ? "scale-105" : ""} ${dim ? "opacity-40" : ""}`}
     >
-      <div className="relative aspect-[10/7] overflow-hidden bg-panel">
+      <div className="relative aspect-[10/7] overflow-hidden bg-panel [container-type:inline-size]">
         {hero.portraitAsset ? <img src={hero.portraitAsset} alt={hero.name} loading="lazy" className="h-full w-full object-contain" /> : <span role="img" aria-label={`${hero.name}: arte pendente`} className="grid h-full place-items-center p-2 text-center font-display text-[10px] text-ink-dim">Arte pendente</span>}
         {cfg.sheen && <span aria-hidden className="animate-rarity-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-gold-soft/40 to-transparent" />}
         {cfg.particles && <span aria-hidden className="rarity-particles pointer-events-none absolute inset-0" />}
-        <RarityBadge rarity={rarity} className="absolute left-0.5 top-0.5" />
+        <RarityBadge rarity={rarity} className="absolute left-0 top-0" />
         <span className="absolute bottom-0.5 left-0.5 rounded-sm bg-panel-strong/85 px-1 font-ui text-[9px] font-black leading-tight text-ink">Lv.{hero.level}</span>
       </div>
       <div className="border-t px-1 pb-0.5 pt-0.5 text-center" style={{ borderColor: cfg.color }}>

@@ -304,8 +304,11 @@
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--r2) 55%, transparent) inset, 0 0 10px -2px color-mix(in oklab, var(--r) 70%, transparent);
 }
 @utility rarity-badge {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--r) 85%, white), var(--r) 55%, color-mix(in oklab, var(--r) 60%, black));
+  background: radial-gradient(circle at 50% 24%, color-mix(in oklab, var(--r) 78%, var(--panel)) 0, color-mix(in oklab, var(--r) 45%, var(--panel-strong)) 58%, var(--panel-strong) 100%);
   border: 1px solid var(--r2);
+  clip-path: polygon(50% 0, 88% 12%, 100% 48%, 88% 82%, 50% 100%, 12% 82%, 0 48%, 12% 12%);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--r2) 72%, transparent) inset, 0 0 0 5px color-mix(in oklab, var(--r) 35%, transparent) inset, 0 2px 8px color-mix(in oklab, var(--r) 55%, transparent);
+  text-shadow: 0 1px 2px var(--panel-strong);
 }
 .rarity-particles {
   opacity: 0.8;

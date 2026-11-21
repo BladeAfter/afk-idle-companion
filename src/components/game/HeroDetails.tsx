@@ -30,11 +30,14 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-panel-strong/80 p-3 sm:items-center" onClick={onClose}>
       <div style={rarityVars(rarity)} className={`rarity-frame ${RARITY[rarity].animation} animate-fade-up max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl`} onClick={(e) => e.stopPropagation()}>
         <div className="relative">
-          <div className="relative aspect-[10/7] overflow-hidden bg-panel">{hero.portraitAsset ? <img src={hero.portraitAsset} alt={hero.name} className="h-full w-full object-contain" /> : <span role="img" aria-label={`${hero.name}: arte pendente`} className="grid h-full place-items-center font-display text-sm text-ink-dim">Arte pendente</span>}</div>
-          <button onClick={onClose} aria-label="Close" className="game-frame absolute right-2 top-2 rounded-full px-2.5 py-1 font-display text-[10px] font-bold text-gold-soft">Fechar</button>
+          <div className="relative aspect-[10/7] overflow-hidden bg-panel [container-type:inline-size]">
+            {hero.portraitAsset ? <img src={hero.portraitAsset} alt={hero.name} className="h-full w-full object-contain" /> : <span role="img" aria-label={`${hero.name}: arte pendente`} className="grid h-full place-items-center font-display text-sm text-ink-dim">Arte pendente</span>}
+            <RarityBadge rarity={rarity} className="absolute left-0 top-0" />
+          </div>
+          <button onClick={onClose} aria-label="Close" className="game-frame absolute right-2 top-2 z-30 rounded-full px-2.5 py-1 font-display text-[10px] font-bold text-gold-soft">Fechar</button>
         </div>
         <div className="space-y-3 p-4">
-          <div className="flex items-baseline justify-between"><h2 className="text-gold-gradient font-display text-xl font-bold">{hero.name}</h2><span className="flex items-center gap-1.5 font-display text-sm font-bold text-gold"><RarityBadge rarity={rarity} className="!text-[10px]" /> Lv.{hero.level}</span></div>
+          <div className="flex items-baseline justify-between"><h2 className="text-gold-gradient font-display text-xl font-bold">{hero.name}</h2><span className="font-display text-sm font-bold text-gold">Lv.{hero.level}</span></div>
           <p className="text-xs text-ink-dim">{hero.element} · {hero.class} · <span style={{ color: RARITY[rarity].color }}>{RARITY[rarity].stars} estrelas</span> · Power {power(hero).toLocaleString()}</p>
           <div className="flex items-center gap-2 rounded-lg bg-panel px-3 py-2 text-xs">
             <span className="flex-1">Raridade base <b>{RARITY[base.rarity].pt}</b> → atual <b style={{ color: RARITY[rarity].color }}>{RARITY[rarity].pt}</b><br /><span className="text-[10px] text-ink-dim">Fragmentos: {shards}{aCost !== null ? ` / ${aCost}` : ""} (via Summon)</span></span>

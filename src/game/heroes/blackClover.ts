@@ -1,6 +1,7 @@
 import type { HeroClass, HeroDef, Rarity } from "./types";
 
-const cards = import.meta.glob("@/assets/heroes/black-clover/*/card.webp", { eager: true, import: "default" }) as Record<string, string>;
+// Clean derivatives have no baked-in rarity; card.webp originals remain untouched.
+const cards = import.meta.glob("@/assets/heroes/black-clover/*/portrait.webp", { eager: true, import: "default" }) as Record<string, string>;
 const battles = import.meta.glob("@/assets/heroes/black-clover/*/battle.webp", { eager: true, import: "default" }) as Record<string, string>;
 const battle = (id: string) => Object.entries(battles).find(([k]) => k.includes(`/${id}/`))?.[1] ?? null;
 const card = (id: string) => Object.entries(cards).find(([k]) => k.includes(`/${id}/`))?.[1] ?? "";
