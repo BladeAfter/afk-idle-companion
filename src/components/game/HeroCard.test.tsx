@@ -9,7 +9,7 @@ describe("hero rarity frame and evolution stars", () => {
     render(<HeroCard hero={yuno} />);
     expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Yuno,/ })).toHaveAttribute("data-rarity", "lr");
-    expect(screen.getByLabelText("5 estrelas de evolução")).toHaveTextContent("★★★★★");
+    expect(screen.getByLabelText("6 estrelas · Mítico")).toHaveTextContent("★★★★★★");
     expect(screen.getByRole("img", { name: "Yuno" })).toHaveAttribute("src", expect.stringContaining("portrait.webp"));
   });
 
@@ -25,10 +25,10 @@ describe("hero rarity frame and evolution stars", () => {
     const { rerender } = render(<HeroCard hero={noelle} />);
     expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Noelle/ })).toHaveAttribute("data-rarity", "ssr");
-    expect(screen.getByLabelText("4 estrelas de evolução")).toHaveTextContent("★★★★");
+    expect(screen.getByLabelText("4 estrelas · Épico")).toHaveTextContent("★★★★");
     rerender(<HeroCard hero={yami} />);
     expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Yami/ })).toHaveAttribute("data-rarity", "ur");
-    expect(screen.getByLabelText("5 estrelas de evolução")).toHaveTextContent("★★★★★");
+    expect(screen.getByLabelText("5 estrelas · Lendário")).toHaveTextContent("★★★★★");
   });
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MISSIONS, missionClaimId, missionPeriodKey, missionProgress, type MissionPeriod } from "@/game/core/missions";
+import { MISSIONS, missionClaimId, missionFragmentHero, missionPeriodKey, missionProgress, type MissionPeriod } from "@/game/core/missions";
 import { actions, useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
@@ -43,6 +43,7 @@ export function MissionsPanel({ onClose, initialPeriod = "daily" }: { onClose: (
                 <span className="flex items-center gap-1"><GameArt name="gold" className="h-4 w-4" />{compact(mission.rewards.gold)}</span>
                 <span className="flex items-center gap-1"><GameArt name="diamond" className="h-4 w-4" />{mission.rewards.diamonds}</span>
                 <span className="flex items-center gap-1"><GameArt name="exp" className="h-4 w-4" />{compact(mission.rewards.exp)}</span>
+                <span>{mission.rewards.fragments} fragmentos · {missionFragmentHero(mission).name}</span>
               </div>
             </article>
           );

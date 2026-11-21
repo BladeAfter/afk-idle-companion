@@ -41,7 +41,7 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
       </Modal>);
     case "daily": return (
       <Modal title="Daily Reward" onClose={onClose}>
-        <Row><span className="flex-1">50,000 gold · 100 <Res name="diamond" /> · 60 <Res name="energy" /></span><GoldBtn disabled={actions.isToday(g.lastDaily)} onClick={() => flash(actions.claimDaily() ? "Recompensa recebida!" : "Já recebido hoje")}>{actions.isToday(g.lastDaily) ? "Recebido" : "Receber"}</GoldBtn></Row><Note />
+        <Row><span className="flex-1">50,000 gold · 100 <Res name="diamond" /> · 60 <Res name="energy" /> · 10 fragmentos</span><GoldBtn disabled={actions.isToday(g.lastDaily)} onClick={() => flash(actions.claimDaily() ? "Recompensa recebida!" : "Já recebido hoje")}>{actions.isToday(g.lastDaily) ? "Recebido" : "Receber"}</GoldBtn></Row><Note />
       </Modal>);
     case "welfare": case "events": return (
       <Modal title={id === "events" ? "Events · 7-Day Login" : "Welfare · Sign-in"} onClose={onClose}>

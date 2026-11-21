@@ -18,22 +18,23 @@ describe("gacha rarities", () => {
     expect([ascendCost("n"), ascendCost("r"), ascendCost("sr"), ascendCost("ssr")]).toEqual([20, 40, 60, 100]);
   });
 
-  it("loads a real portrait for every one of the 20 heroes", () => {
-    expect(ALL_HEROES).toHaveLength(20);
+  it("loads a real, unique portrait for every one of the 100 heroes", () => {
+    expect(ALL_HEROES).toHaveLength(100);
     expect(ALL_HEROES.every((h) => h.portraitAsset.length > 0)).toBe(true);
-    expect(new Set(ALL_HEROES.map((h) => h.portraitAsset)).size).toBe(20);
+    expect(new Set(ALL_HEROES.map((h) => h.portraitAsset)).size).toBe(100);
+    expect(new Set(ALL_HEROES.map((h) => h.id)).size).toBe(100);
   });
 
   it("uses all six base rarities and reserves initial LR for Asta, Yuno and Julius", () => {
     expect(new Set(ALL_HEROES.map((h) => h.rarity))).toEqual(new Set(RARITIES));
-    expect(ALL_HEROES.filter((h) => h.rarity === "lr").map((h) => h.id)).toEqual(["bc-asta", "bc-yuno", "bc-julius"]);
+    expect(ALL_HEROES.filter((h) => h.rarity === "lr").map((h) => h.id).slice(0, 3)).toEqual(["bc-asta", "bc-yuno", "bc-julius"]);
   });
 
-  it("keeps evolution stars separate from rarity and caps them at five", () => {
+  it("keeps evolution stars separate from rarity and caps them at ten", () => {
     expect(currentStars(1, 0)).toBe(1);
     expect(currentStars(1, 2)).toBe(3);
-    expect(currentStars(4, 20)).toBe(5);
-    expect(ALL_HEROES.every((h) => h.stars >= 1 && h.stars <= 5)).toBe(true);
-    expect(ALL_HEROES.filter((h) => h.rarity === "lr").every((h) => h.stars === 5)).toBe(true);
+    expect(currentStars(4, 20)).toBe(10);
+    expect(ALL_HEROES.every((h) => h.stars >= 1 && h.stars <= 6)).toBe(true);
+    expect(ALL_HEROES.filter((h) => h.rarity === "lr").every((h) => h.stars >= 1 && h.stars <= 10)).toBe(true);
   });
 });

@@ -10,8 +10,8 @@ import { ScreenShell } from "./ScreenShell";
 
 export function ProgressScreen() {
   const g = useGame();
-  const heroes = ALL_HEROES.map((hero) => ({ hero, level: g.heroLevels[hero.id] ?? 1, ascensions: g.ascend[hero.id] ?? 0 }));
-  const evolved = heroes.filter((item) => isHeroEvolved(item.level, item.ascensions));
+  const heroes = ALL_HEROES.map((hero) => ({ hero, level: g.heroLevels[hero.id] ?? 1, ascensions: g.ascend[hero.id] ?? 0, starAscensions: g.starAscend[hero.id] ?? 0 }));
+  const evolved = heroes.filter((item) => isHeroEvolved(item.level, item.ascensions) || item.starAscensions > 0);
   const ascended = heroes.filter((item) => item.ascensions > 0);
   const completedStages = Math.max(0, g.stage - 1);
 
@@ -29,7 +29,7 @@ export function ProgressScreen() {
       <div className="mt-3 grid grid-cols-3 gap-2">
         <ProgressStat art="exp" label="Nível" value={String(g.playerLevel)} detail="Nível da conta" />
         <ProgressStat art="diamond" label="VIP" value={String(g.vip)} detail="Status atual" />
-        <ProgressStat art="heroes" label="Evoluídos" value={`${evolved.length}/${ALL_HEROES.length}`} detail="Nível ou raridade evoluída" />
+        <ProgressStat art="heroes" label="Evoluídos" value={`${evolved.length}/${ALL_HEROES.length}`} detail="Nível, raridade ou estrelas" />
       </div>
 
       <section className="game-frame mt-3 rounded-2xl p-3">
@@ -39,6 +39,7 @@ export function ProgressScreen() {
           <JourneyRow label="Fases concluídas" value={String(completedStages)} />
           <JourneyRow label="Poder da equipe" value={compact(teamPower())} />
           <JourneyRow label="Raridades evoluídas" value={String(ascended.length)} />
+          <JourneyRow label="Ascensões de estrelas" value={String(g.ascensionHistory.length)} />
           <JourneyRow label="Batalhas" value={String(g.stats.battles)} />
           <JourneyRow label="Invocações" value={String(g.stats.summons)} />
         </div>

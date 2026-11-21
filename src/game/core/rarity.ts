@@ -28,11 +28,8 @@ export function currentRarity(base: Rarity, ascensions = 0): Rarity {
   return RARITIES[Math.min(RARITIES.length - 1, rarityRank(base) + Math.max(0, ascensions))]!;
 }
 
-/** Evolution stars are independent from the six rarity tiers and capped at five. */
-export const MAX_HERO_STARS = 5;
-export function currentStars(baseStars: number, ascensions = 0): number {
-  return Math.min(MAX_HERO_STARS, Math.max(1, Math.floor(baseStars) + Math.max(0, Math.floor(ascensions))));
-}
+/** Evolution stars are independent from the six rarity tiers and capped at ten. */
+export { currentStars, MAX_HERO_STARS } from "./stars";
 
 const ASCEND_COSTS: Record<Rarity, number | null> = { n: 20, r: 40, sr: 60, ssr: 100, ur: 150, lr: null };
 /** Shards needed to ascend from a rarity to the next; null at LR. */

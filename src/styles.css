@@ -161,6 +161,16 @@
   --gold: oklch(0.83 0.13 85);
   --gold-deep: oklch(0.62 0.12 70);
   --gold-soft: oklch(0.93 0.07 92);
+  --star-common: oklch(0.75 0.015 260);
+  --star-uncommon: var(--leaf);
+  --star-rare: var(--azure);
+  --star-epic: var(--arcane);
+  --star-legendary: var(--gold-soft);
+  --star-mythic: var(--alert);
+  --star-ascended: var(--alert);
+  --star-celestial: oklch(0.88 0.12 200);
+  --star-divine: oklch(0.95 0.1 100);
+  --star-supreme: var(--gold-soft);
   --arcane: oklch(0.68 0.17 290);
   --azure: oklch(0.72 0.13 235);
   --panel: oklch(0.18 0.04 280 / 0.72);
@@ -649,7 +659,7 @@
 .formation-reference-action { top: 77%; height: 11%; font-size: 0.85cqw; }
 .formation-reference-action.is-advisor { left: 15.2%; width: 14.6%; color: var(--parchment-light); text-shadow: 0 0.12cqw 0.2cqw var(--leaf-dark); }
 .formation-reference-action.is-save { left: 31.1%; width: 14.9%; }
-.formation-reference-grid { position: absolute; z-index: 12; left: 52.6%; top: 18.5%; display: grid; width: 38%; height: 68%; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 0.55cqw; }
+.formation-reference-grid { position: absolute; z-index: 12; left: 52.6%; top: 18.5%; display: grid; width: 38%; height: 68%; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 7.5cqw; align-content: start; gap: 0.55cqw; overflow-y: auto; scrollbar-color: var(--gold) var(--wood-dark); }
 .formation-reference-grid .reference-hero-card { width: 100%; height: 100%; aspect-ratio: auto; }
 
 .battle-integrated-control { position: relative; width: 5.8cqw; height: 5.8cqw; flex: 0 0 auto; border-radius: 999px; font-size: 0.68cqw; }
@@ -696,3 +706,52 @@
 .hero-equipment-slot.is-future-top { left: 36%; top: 1%; cursor: default; opacity: 0.65; }
 .hero-equipment-slot.is-future-bottom { left: 36%; top: 73%; cursor: default; opacity: 0.65; }
 .hero-equipment-hint { margin-top: 0.4cqw; text-align: center; font-size: 0.7cqw; font-weight: 800; }
+
+/* Evolution stars are independent from rarity; 6–10 stars wrap into two compact rows. */
+.hero-evolution-stars { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gold-soft); font-weight: 900; line-height: 0.9; letter-spacing: 0.04em; text-align: center; text-shadow: 0 0.1cqw 0.2cqw var(--wood-dark), 0 0 0.5cqw currentColor; }
+.hero-evolution-stars > span { display: block; white-space: nowrap; }
+.hero-details-name .hero-evolution-stars { margin-top: 0.25cqw; font-size: 1.25cqw; }
+.battle-unit-stars { position: absolute; left: 50%; top: -12%; z-index: 4; transform: translateX(-50%); font-size: 0.65cqw; letter-spacing: -0.04em; }
+.hero-original-name { position: absolute; z-index: 3; left: 3%; bottom: 15%; width: 94%; overflow: hidden; color: var(--parchment-light); font: 900 6.5cqw var(--font-ui); text-align: center; text-overflow: ellipsis; text-shadow: 0 0.1cqw 0.18cqw var(--wood-dark); white-space: nowrap; }
+
+/* Native-game ascension scene: illustrated stage, compact stats and tier-driven VFX. */
+.ascension-hero-stage { position: absolute; z-index: 12; left: 5%; top: 11%; width: 46%; height: 82%; }
+.ascension-ring { position: absolute; left: 50%; bottom: 0; width: 74%; aspect-ratio: 1; transform: translateX(-50%) scaleY(0.52); filter: drop-shadow(0 0 1.2cqw var(--star-color)); }
+.ascension-ring img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ascension-ring img:first-child { animation: summon-reference-spin 18s linear infinite; }
+.ascension-ring img:last-child { animation: summon-reference-spin 11s linear infinite reverse; }
+.ascension-identity { position: absolute; z-index: 4; left: 0; top: 0; width: 100%; text-align: center; }
+.ascension-identity h1 { color: var(--parchment-light); font: 900 2.1cqw var(--font-display); text-shadow: 0 0.16cqw 0.28cqw var(--wood-dark); }
+.ascension-identity .hero-evolution-stars { margin-top: 0.35cqw; font-size: 1.5cqw; }
+.ascension-hero-art { position: absolute; z-index: 3; left: 50%; bottom: 7%; width: 76%; height: 75%; transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 0 1cqw var(--star-color)); animation: ascension-float 3.2s ease-in-out infinite; }
+.ascension-classification { position: absolute; z-index: 4; left: 10%; bottom: 0; width: 80%; color: var(--star-color); font: 900 0.85cqw var(--font-ui); text-align: center; text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); }
+.ascension-particles { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.ascension-particles i { position: absolute; left: calc(4% + var(--i) * 5.5%); bottom: calc(8% + var(--i) * 1.2%); width: 0.45cqw; height: 0.45cqw; border-radius: 50%; background: var(--star-color); box-shadow: 0 0 0.6cqw var(--star-color); animation: ascension-particle 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * -0.17s); }
+.ascension-hero-stage.tier-6 .ascension-hero-art, .ascension-hero-stage.tier-7 .ascension-hero-art { filter: drop-shadow(0 0 1.6cqw var(--star-color)); }
+.ascension-hero-stage.tier-8 .ascension-hero-art, .ascension-hero-stage.tier-9 .ascension-hero-art { animation: ascension-float 3.2s ease-in-out infinite, ascension-celestial 1.8s ease-in-out infinite alternate; }
+.ascension-energy-wings { position: absolute; z-index: 1; left: 50%; top: 25%; width: 90%; height: 50%; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 70%, var(--gold-soft), transparent 65%); clip-path: polygon(50% 65%, 0 0, 16% 75%, 42% 100%, 50% 72%, 58% 100%, 84% 75%, 100% 0); opacity: 0.75; filter: drop-shadow(0 0 1.2cqw var(--hp-enemy)); animation: ascension-wings 1.8s ease-in-out infinite alternate; }
+.ascension-stat-panel { position: absolute; z-index: 15; right: 6%; top: 16%; width: 39%; padding: 1.4cqw 1.8cqw; border: 0.22cqw solid var(--gold-soft); border-radius: 1.3cqw; background: color-mix(in oklab, var(--parchment-light) 94%, var(--gold)); box-shadow: 0 0 0 0.18cqw var(--gold-deep), inset 0 0 1.5cqw color-mix(in oklab, var(--gold) 20%, transparent); color: var(--wood-dark); }
+.ascension-panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6cqw; font: 900 1.25cqw var(--font-display); }
+.ascension-panel-heading strong { color: var(--gold-deep); }
+.ascension-stat-row { display: grid; grid-template-columns: 1fr 1fr 1.3fr; align-items: center; min-height: 2.3cqw; padding: 0.25cqw 0.55cqw; border-bottom: 0.08cqw solid color-mix(in oklab, var(--gold-deep) 25%, transparent); font: 800 0.85cqw var(--font-ui); }
+.ascension-stat-row strong { text-align: right; }
+.ascension-stat-row b { color: var(--leaf-dark); text-align: right; }
+.ascension-stat-row small { display: block; font-size: 0.62cqw; }
+.ascension-fragment-line { display: flex; justify-content: space-between; margin-top: 0.8cqw; font: 900 0.85cqw var(--font-ui); }
+.ascension-fragment-track { height: 0.65cqw; margin-top: 0.35cqw; overflow: hidden; border-radius: 999px; background: var(--wood); }
+.ascension-fragment-track > span { display: block; height: 100%; border-radius: inherit; background: var(--gradient-gold); transition: width 350ms ease-out; }
+.ascension-cost { margin-top: 0.4cqw; font: 800 0.72cqw var(--font-ui); text-align: center; }
+.ascension-main-button { width: 100%; margin-top: 0.75cqw; padding: 0.75cqw; border: 0.16cqw solid var(--parchment-light); border-radius: 0.8cqw; background: var(--gradient-gold); box-shadow: 0 0 0 0.12cqw var(--gold-deep); color: var(--wood-dark); font: 900 1.35cqw var(--font-display); cursor: pointer; }
+.ascension-main-button:disabled { cursor: default; opacity: 0.5; filter: grayscale(0.5); }
+.ascension-message { min-height: 1.4cqw; margin-top: 0.5cqw; font: 800 0.7cqw var(--font-ui); text-align: center; }
+.ascension-success { position: absolute; z-index: 40; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; pointer-events: none; background: radial-gradient(circle, color-mix(in oklab, var(--gold-soft) 65%, transparent), transparent 58%); animation: ascension-success 1.25s ease-out both; }
+.ascension-success span { color: var(--gold-soft); font: 900 6cqw var(--font-display); text-shadow: 0 0 1.2cqw var(--gold-deep); }
+.ascension-success strong { color: var(--parchment-light); font: 900 2.5cqw var(--font-display); text-shadow: 0 0.2cqw 0.4cqw var(--wood-dark); }
+@keyframes ascension-float { 50% { transform: translateX(-50%) translateY(-1.2%); } }
+@keyframes ascension-particle { 0% { opacity: 0; transform: translateY(2cqw) scale(0.5); } 45% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9cqw) scale(1.2); } }
+@keyframes ascension-celestial { to { filter: drop-shadow(0 0 2.2cqw var(--star-color)) brightness(1.18); } }
+@keyframes ascension-wings { to { opacity: 1; transform: translateX(-50%) scale(1.04); } }
+@keyframes ascension-success { 0% { opacity: 0; transform: scale(0.65); } 25% { opacity: 1; } 70% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) {
+  .ascension-ring img, .ascension-hero-art, .ascension-particles i, .ascension-energy-wings, .ascension-success { animation: none; }
+}

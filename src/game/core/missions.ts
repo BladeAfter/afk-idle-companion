@@ -1,3 +1,5 @@
+import { ALL_HEROES, type HeroDef } from "@/game/heroes";
+
 export type MissionPeriod = "daily" | "weekly";
 export type MissionMetric = "stagesWon" | "upgrades" | "summons" | "idleClaims";
 export type MissionStats = Record<string, Partial<Record<MissionMetric, number>>>;
@@ -8,16 +10,16 @@ export interface MissionDef {
   title: string;
   metric: MissionMetric;
   target: number;
-  rewards: { gold: number; diamonds: number; exp: number };
+  rewards: { gold: number; diamonds: number; exp: number; fragments: number };
 }
 
 export const MISSIONS: MissionDef[] = [
-  { id: "daily-stages", period: "daily", title: "Vencer 3 fases da Campanha", metric: "stagesWon", target: 3, rewards: { gold: 30_000, diamonds: 60, exp: 300 } },
-  { id: "daily-upgrades", period: "daily", title: "Evoluir heróis 5 vezes", metric: "upgrades", target: 5, rewards: { gold: 25_000, diamonds: 40, exp: 200 } },
-  { id: "daily-idle", period: "daily", title: "Coletar recompensas AFK 2 vezes", metric: "idleClaims", target: 2, rewards: { gold: 20_000, diamonds: 30, exp: 150 } },
-  { id: "weekly-stages", period: "weekly", title: "Vencer 15 fases da Campanha", metric: "stagesWon", target: 15, rewards: { gold: 150_000, diamonds: 300, exp: 1_500 } },
-  { id: "weekly-upgrades", period: "weekly", title: "Evoluir heróis 20 vezes", metric: "upgrades", target: 20, rewards: { gold: 120_000, diamonds: 220, exp: 1_200 } },
-  { id: "weekly-summons", period: "weekly", title: "Invocar heróis 5 vezes", metric: "summons", target: 5, rewards: { gold: 100_000, diamonds: 250, exp: 1_000 } },
+  { id: "daily-stages", period: "daily", title: "Vencer 3 fases da Campanha", metric: "stagesWon", target: 3, rewards: { gold: 30_000, diamonds: 60, exp: 300, fragments: 10 } },
+  { id: "daily-upgrades", period: "daily", title: "Evoluir heróis 5 vezes", metric: "upgrades", target: 5, rewards: { gold: 25_000, diamonds: 40, exp: 200, fragments: 10 } },
+  { id: "daily-idle", period: "daily", title: "Coletar recompensas AFK 2 vezes", metric: "idleClaims", target: 2, rewards: { gold: 20_000, diamonds: 30, exp: 150, fragments: 10 } },
+  { id: "weekly-stages", period: "weekly", title: "Vencer 15 fases da Campanha", metric: "stagesWon", target: 15, rewards: { gold: 150_000, diamonds: 300, exp: 1_500, fragments: 30 } },
+  { id: "weekly-upgrades", period: "weekly", title: "Evoluir heróis 20 vezes", metric: "upgrades", target: 20, rewards: { gold: 120_000, diamonds: 220, exp: 1_200, fragments: 30 } },
+  { id: "weekly-summons", period: "weekly", title: "Invocar heróis 5 vezes", metric: "summons", target: 5, rewards: { gold: 100_000, diamonds: 250, exp: 1_000, fragments: 30 } },
 ];
 
 export function missionPeriodKey(period: MissionPeriod, date = new Date()): string {
@@ -46,3 +48,7 @@ export function missionProgress(mission: MissionDef, stats: MissionStats, date =
 }
 
 export const missionClaimId = (mission: MissionDef, date = new Date()) => `${missionPeriodKey(mission.period, date)}:${mission.id}`;
+export function missionFragmentHero(mission: MissionDef): HeroDef {
+  const hash = [...mission.id].reduce((total, letter) => total + letter.charCodeAt(0), 0);
+  return ALL_HEROES[hash % ALL_HEROES.length]!;
+}

@@ -35,3 +35,9 @@
 - [x] Ajustar o sistema de heróis e estrelas conforme as novas referências
 - [x] Invocação: textos, contadores, Pular Cena e botões iguais à referência (image-53), mantendo os custos reais visíveis
 - [x] Invocação única: herói centralizado no altar, sem recorte no cabelo, nome/estrelas e botões Ok/Convocar/10/100 como a referência (image-56)
+- [x] Ampliar a coleção para 100 heróis, preservando os 20 atuais e seguindo as referências enviadas
+- [x] Implementar estrelas de 1 a 10, classificações, cores e multiplicadores de ATK/HP/DEF, com velocidade limitada
+- [x] Criar ascensão permanente com custos, validação no servidor, operação atômica e histórico
+- [x] Criar tela premium de ascensão e integrar estrelas/atributos a cards, formação, batalhas, invocação e ranking
+- [x] Testar custos, multiplicadores, persistência local, concorrência no banco e o fluxo visual de ascensão
+- [ ] Validar autenticação e sincronização com uma conta real do Telegram (requer abrir o Mini App no Telegram)

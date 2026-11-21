@@ -40,7 +40,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ascend_hero_stars: {
+        Args: {
+          p_base_hero: Json
+          p_expected_stars: number
+          p_hero_id: string
+          p_request_id: string
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

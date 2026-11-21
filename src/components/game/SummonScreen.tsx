@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { actions, useGame } from "@/game/core/store";
 import { SUMMON_COST } from "@/game/core/economy";
-import { currentStars } from "@/game/core/rarity";
+import { HeroStars } from "./HeroStars";
 import { compact } from "@/lib/format";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 import ringOuter from "@/assets/landscape/summon-ring-outer.png.asset.json";
@@ -124,7 +124,7 @@ export function SummonScreen() {
         <span className="summon-reference-feature-up">UP</span>
         <span className="summon-reference-feature-plus" aria-hidden>+</span>
         <img src={featured.portraitAsset} alt={featured.name} />
-        <span className="summon-reference-feature-stars" aria-label={`${currentStars(featured.stars, g.ascend?.[featured.id] ?? 0)} estrelas de evolução`}>{"★".repeat(currentStars(featured.stars, g.ascend?.[featured.id] ?? 0))}</span>
+        <HeroStars baseStars={featured.stars} ascension={g.starAscend?.[featured.id] ?? 0} className="summon-reference-feature-stars" />
         <strong>{g.stats.summons % 500}/500</strong>
       </Link>}
 
@@ -142,7 +142,6 @@ export function SummonScreen() {
 
       {results && results.length === 1 && results[0] && (() => {
         const hero = results[0];
-        const stars = currentStars(hero.stars, g.ascend?.[hero.id] ?? 0);
         return (
           <div className={`summon-single-reveal ${skip ? "is-skipped" : ""}`} role="dialog" aria-label={`Resultado da invocação: ${hero.name}`}>
             <img src={singleAltar.url} alt="" className="summon-single-bg" />
@@ -151,7 +150,7 @@ export function SummonScreen() {
             <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
             <div className="summon-single-title">
               <p className="summon-reference-single-name">{hero.name}</p>
-              <p className="summon-reference-single-stars" aria-label={`${stars} estrelas de evolução`}>{"★".repeat(stars)}</p>
+              <HeroStars baseStars={hero.stars} ascension={g.starAscend?.[hero.id] ?? 0} className="summon-reference-single-stars" />
             </div>
             <img src={hero.summonAsset ?? hero.battleAsset ?? hero.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className="summon-single-hero" />
             <span className="sr-only">Nível 1 · +10 fragmentos</span>

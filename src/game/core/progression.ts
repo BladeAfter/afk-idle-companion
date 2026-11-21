@@ -1,5 +1,6 @@
 import type { HeroDef } from "@/game/heroes/types";
 import { levelScale } from "./economy";
+import { starMultiplier, starSpeedMultiplier } from "./stars";
 
 export type EquipSlot = "weapon" | "armor" | "accessory" | "boots";
 export const EQUIP_SLOTS: { id: EquipSlot; name: string; stat: string }[] = [
@@ -25,14 +26,15 @@ export const ultMult = (lvl: number) => 2.4 + 0.2 * (lvl - 1);
 /** A hero counts as evolved after gaining a level or ascending in rarity. */
 export const isHeroEvolved = (level: number, ascensions: number) => level > 1 || ascensions > 0;
 
-export function applyProgress(h: HeroDef, level: number, equip: Equip = emptyEquip(), skills: SkillLv = baseSkills()): HeroDef {
+export function applyProgress(h: HeroDef, level: number, equip: Equip = emptyEquip(), skills: SkillLv = baseSkills(), stars = h.stars): HeroDef {
   const s = levelScale(level);
+  const star = starMultiplier(stars);
   return {
-    ...h, level,
-    maxHp: Math.round(h.maxHp * s * (1 + 0.05 * equip.accessory)),
-    attack: Math.round(h.attack * s * (1 + 0.05 * equip.weapon)),
-    defense: Math.round(h.defense * s * (1 + 0.05 * equip.armor)),
-    speed: h.speed + 2 * equip.boots,
+    ...h, level, stars,
+    maxHp: Math.round(h.maxHp * s * star * (1 + 0.05 * equip.accessory)),
+    attack: Math.round(h.attack * s * star * (1 + 0.05 * equip.weapon)),
+    defense: Math.round(h.defense * s * star * (1 + 0.05 * equip.armor)),
+    speed: Math.round(h.speed * starSpeedMultiplier(stars)) + 2 * equip.boots,
     skillLevels: skills,
   };
 }

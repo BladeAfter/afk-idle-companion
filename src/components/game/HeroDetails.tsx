@@ -4,7 +4,8 @@ import { actions, scaledHero, useGame } from "@/game/core/store";
 import { UPGRADE_COST } from "@/game/core/economy";
 import { EQUIP_SLOTS, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost, skillMult, ultMult } from "@/game/core/progression";
 import { useNavigate } from "@tanstack/react-router";
-import { RARITY, ascendCost, currentRarity, currentStars } from "@/game/core/rarity";
+import { RARITY, ascendCost, currentRarity } from "@/game/core/rarity";
+import { HeroStars } from "./HeroStars";
 import { fxColor } from "./battle/arenaLayout";
 import { GameArt, type GameArtName } from "./GameArt";
 import forest from "@/assets/landscape/forest.webp.asset.json";
@@ -19,7 +20,7 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
   const hero = scaledHero(base, g.heroLevels[base.id] ?? 1);
   const cost = UPGRADE_COST(hero.level);
   const rarity = currentRarity(base.rarity, g.ascend?.[base.id] ?? 0);
-  const stars = currentStars(base.stars, g.ascend?.[base.id] ?? 0);
+  const starAscension = g.starAscend?.[base.id] ?? 0;
   const aCost = ascendCost(rarity);
   const shards = g.shards[base.id] ?? 0;
   const stats = [["HP", hero.maxHp], ["ATK", hero.attack], ["DEF", hero.defense], ["SPD", hero.speed]] as const;
@@ -37,7 +38,7 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
 
         <div className="hero-details-name">
           <div><span className="hero-element-badge" style={{ background: fxColor(hero.element) }} aria-label={`Elemento ${hero.element}`}>{hero.element.charAt(0)}</span><h2>{hero.name}</h2></div>
-          <p aria-label={`${stars} estrelas de evolução`}>{"★".repeat(stars)}</p>
+          <HeroStars baseStars={base.stars} ascension={starAscension} />
         </div>
         <div className="hero-details-hero">
           <div className="hero-details-pedestal" aria-hidden />
@@ -57,7 +58,8 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
               <button onClick={() => setNote(actions.upgrade(hero.id) ? `Nível ${hero.level + 1}!` : "Ouro insuficiente")} className="reference-button-green mt-[3%] flex w-full items-center justify-center gap-[1cqw] rounded-[0.7cqw] py-[2%] font-display text-[1.25cqw] font-black">
                 Evoluir · <GameArt name="gold" className="h-[1.8cqw] w-[1.8cqw]" />{cost.toLocaleString("pt-BR")}
               </button>
-              <button disabled={aCost === null || shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? "Raridade evoluída!" : "Fragmentos insuficientes")} className="reference-button mt-[2%] w-full rounded-[0.7cqw] py-[1.5%] font-display text-[1.05cqw] font-black disabled:opacity-40">{aCost === null ? "Raridade máxima" : `Evoluir raridade · ${aCost} fragmentos`}</button>
+              <button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })} className="reference-button-green mt-[2%] w-full rounded-[0.7cqw] py-[1.5%] font-display text-[1.15cqw] font-black">Ascender estrelas</button>
+              <button disabled={aCost === null || shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? "Raridade evoluída!" : "Fragmentos insuficientes")} className="reference-button mt-[2%] w-full rounded-[0.7cqw] py-[1.5%] font-display text-[0.9cqw] font-black disabled:opacity-40">{aCost === null ? "Raridade máxima" : `Evoluir raridade · ${aCost} fragmentos`}</button>
               <div className="mt-[3%] space-y-[1.5%]">{hero.skills.map((s) => <div key={s.name} className="rounded-[0.6cqw] bg-wood-dark/35 px-[3%] py-[2%] text-parchment"><p className="font-display text-[1.05cqw] font-bold">{s.name}</p><p className="font-ui text-[0.9cqw] text-parchment/75">{s.description}</p></div>)}</div>
             </>}
             {tab === "Equipment" && <>

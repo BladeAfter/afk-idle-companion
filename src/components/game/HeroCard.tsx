@@ -1,6 +1,7 @@
 import { power, type HeroDef } from "@/game/heroes";
 import { scaledHero, useGame } from "@/game/core/store";
-import { RARITY, currentRarity, currentStars } from "@/game/core/rarity";
+import { RARITY, currentRarity } from "@/game/core/rarity";
+import { HeroStars } from "./HeroStars";
 import { compact } from "@/lib/format";
 import { rarityVars } from "./RarityBadge";
 import { fxColor } from "./battle/arenaLayout";
@@ -10,7 +11,7 @@ export function HeroCard({ hero: base, onClick, dim, selected }: { hero: HeroDef
   const hero = scaledHero(base, g.heroLevels[base.id] ?? 1);
   const rarity = currentRarity(base.rarity, g.ascend?.[base.id] ?? 0);
   const cfg = RARITY[rarity];
-  const stars = currentStars(base.stars, g.ascend?.[base.id] ?? 0);
+  const starAscension = g.starAscend?.[base.id] ?? 0;
   return (
     <button
       onClick={onClick}
@@ -24,7 +25,8 @@ export function HeroCard({ hero: base, onClick, dim, selected }: { hero: HeroDef
         {cfg.sheen && <span aria-hidden className="animate-rarity-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-gold-soft/40 to-transparent" />}
         <span className="hero-element-badge absolute left-[3%] top-[3%]" style={{ background: fxColor(hero.element) }} aria-label={`Elemento ${hero.element}`}>{hero.element.charAt(0)}</span>
         <span className="reference-level absolute right-[3%] top-[3%] rounded-full px-[4%] font-ui text-[7cqw] font-black leading-[1.5] text-ink">{hero.level}</span>
-        <span className="absolute inset-x-0 bottom-[2%] text-center font-ui text-[7cqw] leading-none tracking-[-0.12em] text-gold-soft text-shadow-game" aria-label={`${stars} estrelas de evolução`}>{"★".repeat(stars)}</span>
+        {base.universe !== "black-clover" && <span className="hero-original-name">{hero.name}</span>}
+        <HeroStars baseStars={base.stars} ascension={starAscension} className="absolute inset-x-0 bottom-[2%] font-ui text-[6cqw]" />
       </span>
     </button>
   );

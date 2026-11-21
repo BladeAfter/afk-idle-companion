@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { displayName, verifyInitData } from "./telegram.server";
+import { preserveServerAscension } from "./cloudsave-policy";
 
 async function auth(initData: string) {
   const token = process.env["TELEGRAM_BOT_TOKEN"];
@@ -30,7 +31,10 @@ export const writeCloudSave = createServerFn({ method: "POST" })
     const user = await auth(data.initData);
     const parsed = JSON.parse(data.data) as Record<string, unknown>;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("game_saves").update({ data: parsed as never, player_name: displayName(user).slice(0, 64), updated_at: new Date().toISOString() }).eq("telegram_id", user.id);
+    const { data: row, error: readError } = await supabaseAdmin.from("game_saves").select("data").eq("telegram_id", user.id).maybeSingle();
+    if (readError) throw new Error("Save failed");
+    const protectedData = preserveServerAscension(parsed, (row?.data ?? {}) as Record<string, unknown>);
+    const { error } = await supabaseAdmin.from("game_saves").update({ data: protectedData as never, player_name: displayName(user).slice(0, 64), updated_at: new Date().toISOString() }).eq("telegram_id", user.id);
     if (error) throw new Error("Save failed");
     return { ok: true };
   });

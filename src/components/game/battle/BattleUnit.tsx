@@ -1,5 +1,6 @@
 import type { HeroDef } from "@/game/heroes";
 import { depthScale } from "./arenaLayout";
+import { HeroStars } from "../HeroStars";
 
 export type UnitAnim = "idle" | "run" | "attack" | "skill" | "hit" | "death" | "victory";
 
@@ -13,6 +14,7 @@ export function BattleUnit({ hero, side, x, y, anim, hpPct, moving }: {
     <div className="pointer-events-none absolute" data-anim-state={anim}
       style={{ left: `${x}%`, top: `${y}%`, width: `${10.5 * s}%`, transform: "translate(-50%, -100%)", zIndex: Math.round(y * 10),
         transition: moving ? "left 260ms cubic-bezier(.3,.7,.4,1), top 260ms cubic-bezier(.3,.7,.4,1)" : "left 300ms ease-in-out, top 300ms ease-in-out" }}>
+      {anim !== "death" && <HeroStars baseStars={hero.stars} className="battle-unit-stars" />}
       {anim !== "death" && (
         <div className="absolute -top-[6%] left-1/2 h-[3.2%] min-h-[4px] w-[62%] -translate-x-1/2 overflow-hidden rounded-full bg-panel-strong/90 ring-1 ring-panel-strong">
           <div className="h-full transition-[width] duration-300" style={{ width: `${hpPct}%`, background: side === "ally" ? "var(--hp-ally)" : "var(--hp-enemy)" }} />

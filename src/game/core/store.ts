@@ -5,12 +5,14 @@ import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_
 import { ENERGY_MAX, SUMMON_COST, UPGRADE_COST, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
 
 import { ascendCost, currentRarity, rarityRank } from "./rarity";
-import { addMissionProgress, MISSIONS, missionClaimId, missionProgress, type MissionStats } from "./missions";
+import { currentStars, starAscensionCost, type AscensionHistoryEntry, type HeroStarStats } from "./stars";
+import { addMissionProgress, MISSIONS, missionClaimId, missionFragmentHero, missionProgress, type MissionStats } from "./missions";
 import { guildScore } from "./guild";
 export interface GameState {
   gold: number; diamonds: number; energy: number; energyAt: number; exp: number;
   stage: number; idleSince: number; towerFloor: number; arenaPoints: number;
   heroLevels: Record<string, number>; equip: Record<string, Equip>; skills: Record<string, SkillLv>; shards: Record<string, number>; ascend: Record<string, number>;
+  starAscend: Record<string, number>; calculatedStats: Record<string, HeroStarStats>; ascensionHistory: AscensionHistoryEntry[];
   lastDaily: string; signinDay: number; signinLast: string; mailClaimed: string[];
   stats: { stagesWon: number; summons: number; upgrades: number; battles: number; idleClaims: number };
   questsClaimed: string[];
@@ -24,7 +26,7 @@ const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
 export const freshGame = (): GameState => ({
   gold: 12_580_000, diamonds: 356_000, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
-  stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {},
+  stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {}, starAscend: {}, calculatedStats: {}, ascensionHistory: [],
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 },
@@ -50,19 +52,26 @@ export function useGame(): GameState {
 }
 export const getGame = () => { load(); return state; };
 /** Replace the whole state (used when a cloud save is loaded). */
-export function replaceGame(next: Partial<GameState>) { load(); state = { ...freshGame(), ...next, stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
+export function replaceGame(next: Partial<GameState>) { load(); state = { ...freshGame(), ...next, starAscend: next.starAscend ?? {}, calculatedStats: next.calculatedStats ?? {}, ascensionHistory: next.ascensionHistory ?? [], stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
 export function setPlayerName(name: string) { set({ playerName: name }); }
 export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 
 export const heroLevel = (id: string) => getGame().heroLevels[id] ?? 1;
 export function scaledHero(h: HeroDef, lvl = heroLevel(h.id)): HeroDef {
   const g = getGame();
-  return applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills());
+  const stars = currentStars(h.stars, g.starAscend[h.id]);
+  const local = applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills(), stars);
+  const authoritative = g.calculatedStats[h.id];
+  return authoritative?.stars === stars && authoritative.level === lvl ? { ...local, maxHp: authoritative.maxHp, attack: authoritative.attack, defense: authoritative.defense, speed: authoritative.speed } : local;
+}
+export function previewHeroStars(h: HeroDef, stars: number, lvl = heroLevel(h.id)): HeroDef {
+  const g = getGame();
+  return applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills(), stars);
 }
 export function battleTeam(): HeroDef[] {
   const f = loadFormation();
   const ids = f.filter(Boolean) as string[];
-  const team = ids.length ? ids.map((id) => heroById(id)!).filter(Boolean) : [...ALL_HEROES].sort((a, b) => power(b) - power(a)).slice(0, 5);
+  const team = ids.length ? ids.map((id) => heroById(id)!).filter(Boolean) : [...ALL_HEROES].sort((a, b) => power(scaledHero(b)) - power(scaledHero(a))).slice(0, 5);
   return team.map((h) => scaledHero(h));
 }
 export const teamPower = () => battleTeam().reduce((s, h) => s + power(h), 0);
@@ -94,7 +103,7 @@ export const actions = {
   upgrade(id: string) {
     const lvl = heroLevel(id); const cost = UPGRADE_COST(lvl);
     if (lvl >= MAX_HERO_LEVEL || getGame().gold < cost) return false;
-    set((s) => ({ gold: s.gold - cost, heroLevels: { ...s.heroLevels, [id]: lvl + 1 }, stats: { ...s.stats, upgrades: s.stats.upgrades + 1 }, missionStats: addMissionProgress(s.missionStats, "upgrades") }));
+    set((s) => { const calculated = { ...s.calculatedStats }; delete calculated[id]; return { gold: s.gold - cost, heroLevels: { ...s.heroLevels, [id]: lvl + 1 }, calculatedStats: calculated, stats: { ...s.stats, upgrades: s.stats.upgrades + 1 }, missionStats: addMissionProgress(s.missionStats, "upgrades") }; });
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: cost, reason: "hero_level" });
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "level", level: lvl + 1 });
     return true;
@@ -102,7 +111,7 @@ export const actions = {
   upgradeEquip(id: string, slot: EquipSlot) {
     const e = getGame().equip[id] ?? emptyEquip(); const lvl = e[slot]; const cost = equipCost(lvl);
     if (lvl >= MAX_EQUIP_LEVEL || getGame().gold < cost) return false;
-    set((s) => ({ gold: s.gold - cost, equip: { ...s.equip, [id]: { ...e, [slot]: lvl + 1 } } }));
+    set((s) => { const calculated = { ...s.calculatedStats }; delete calculated[id]; return { gold: s.gold - cost, equip: { ...s.equip, [id]: { ...e, [slot]: lvl + 1 } }, calculatedStats: calculated }; });
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: cost, reason: "equipment" });
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: slot, level: lvl + 1 });
     return true;
@@ -115,7 +124,22 @@ export const actions = {
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: which, level: lvl + 1 });
     return true;
   },
-  /** Spend shards to raise a hero's rarity one tier (frame/badge/stars only). */
+  /** Spend fragments and gold to permanently raise evolution stars, never base rarity. */
+  ascendStars(id: string): boolean {
+    const h = ALL_HEROES.find((x) => x.id === id); if (!h) return false;
+    const s = getGame(); const from = currentStars(h.stars, s.starAscend[id]); const cost = starAscensionCost(from);
+    if (!cost || (s.shards[id] ?? 0) < cost.fragments || s.gold < cost.gold) return false;
+    const to = from + 1;
+    const entry: AscensionHistoryEntry = { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${id}-${to}`, heroId: id, fromStars: from, toStars: to, fragments: cost.fragments, gold: cost.gold, at: Date.now() };
+    set((st) => ({ gold: st.gold - cost.gold, shards: { ...st.shards, [id]: (st.shards[id] ?? 0) - cost.fragments }, starAscend: { ...st.starAscend, [id]: (st.starAscend[id] ?? 0) + 1 }, ascensionHistory: [entry, ...st.ascensionHistory].slice(0, 100), stats: { ...st.stats, upgrades: st.stats.upgrades + 1 } }));
+    const updated = scaledHero(h);
+    set((st) => ({ calculatedStats: { ...st.calculatedStats, [id]: { stars: to, level: updated.level, maxHp: updated.maxHp, attack: updated.attack, defense: updated.defense, speed: updated.speed, power: power(updated) } } }));
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "hero_fragments", amount: cost.fragments, reason: "star_ascension", hero_id: id });
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: cost.gold, reason: "star_ascension", hero_id: id });
+    window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "star_ascension", from, to });
+    return true;
+  },
+  /** Spend shards to raise a hero's rarity one tier (frame/badge only). */
   ascend(id: string): boolean {
     const h = ALL_HEROES.find((x) => x.id === id); if (!h) return false;
     const s = getGame(); const cur = currentRarity(h.rarity, s.ascend[id] ?? 0); const cost = ascendCost(cur);
@@ -132,7 +156,7 @@ export const actions = {
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: SUMMON_COST, reason: "summon" });
     return h;
   },
-  claimDaily() { if (getGame().lastDaily === today()) return false; set((s) => ({ lastDaily: today(), gold: s.gold + 50_000, diamonds: s.diamonds + 100, energy: Math.min(ENERGY_MAX * 2, s.energy + 60) })); return true; },
+  claimDaily() { if (getGame().lastDaily === today()) return false; const hero = ALL_HEROES[new Date().getUTCDate() % ALL_HEROES.length]!; set((s) => ({ lastDaily: today(), gold: s.gold + 50_000, diamonds: s.diamonds + 100, energy: Math.min(ENERGY_MAX * 2, s.energy + 60), shards: { ...s.shards, [hero.id]: (s.shards[hero.id] ?? 0) + 10 } })); return true; },
   signIn() {
     const s = getGame(); if (s.signinLast === today()) return null;
     const day = (s.signinDay % 7) + 1; const dia = day === 7 ? 500 : 50 * day;
@@ -144,8 +168,9 @@ export const actions = {
     const mission = MISSIONS.find((item) => item.id === id); if (!mission) return false;
     const s = getGame(); const claimId = missionClaimId(mission);
     if (s.questsClaimed.includes(claimId) || missionProgress(mission, s.missionStats) < mission.target) return false;
-    set((current) => ({ gold: current.gold + mission.rewards.gold, diamonds: current.diamonds + mission.rewards.diamonds, exp: current.exp + mission.rewards.exp, questsClaimed: [...current.questsClaimed, claimId] }));
-    window.__lovableEvents?.track?.("project.campaign_mission_completed", { mission_id: mission.id, period: mission.period, stage: s.stage, reward_gold: mission.rewards.gold, reward_diamonds: mission.rewards.diamonds, reward_exp: mission.rewards.exp });
+    const fragmentHero = missionFragmentHero(mission);
+    set((current) => ({ gold: current.gold + mission.rewards.gold, diamonds: current.diamonds + mission.rewards.diamonds, exp: current.exp + mission.rewards.exp, shards: { ...current.shards, [fragmentHero.id]: (current.shards[fragmentHero.id] ?? 0) + mission.rewards.fragments }, questsClaimed: [...current.questsClaimed, claimId] }));
+    window.__lovableEvents?.track?.("project.campaign_mission_completed", { mission_id: mission.id, period: mission.period, stage: s.stage, reward_gold: mission.rewards.gold, reward_diamonds: mission.rewards.diamonds, reward_exp: mission.rewards.exp, reward_fragments: mission.rewards.fragments, hero_id: fragmentHero.id });
     return true;
   },
   guildBattle(win: boolean, guildId: string) {

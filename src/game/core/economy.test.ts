@@ -23,14 +23,15 @@ describe("economy", () => {
 });
 
 import { applyProgress, emptyEquip } from "./progression";
+import { starMultiplier, starSpeedMultiplier } from "./stars";
 describe("progression", () => {
   const asta = ALL_HEROES[0]!;
   it("weapon level 10 gives +50% attack", () => {
     const h = applyProgress(asta, 1, { ...emptyEquip(), weapon: 10 });
-    expect(h.attack).toBe(Math.round(asta.attack * 1.5));
+    expect(h.attack).toBe(Math.round(asta.attack * 1.5 * starMultiplier(asta.stars)));
   });
   it("boots add 2 speed per level", () => {
-    expect(applyProgress(asta, 1, { ...emptyEquip(), boots: 5 }).speed).toBe(asta.speed + 10);
+    expect(applyProgress(asta, 1, { ...emptyEquip(), boots: 5 }).speed).toBe(Math.round(asta.speed * starSpeedMultiplier(asta.stars)) + 10);
   });
   it("upgraded skills deal more damage in battle", () => {
     const team = ALL_HEROES.slice(0, 5);

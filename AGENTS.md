@@ -36,4 +36,5 @@ use the editor.
 - Cloud save is keyed by verified Telegram Mini App initData (lib/telegram.server.ts HMAC check); game_saves is only touched by server functions with the admin client, no client RLS policies — the app has no Supabase Auth users.
 - AI battle advisor runs in lib/advisor.functions.ts via @lovable.dev/ai-gateway (Responses, json_schema) — prompts stay server-side.
 - Analytics: window.__lovableEvents.track calls live in core/store.ts actions (project.campaign_battle, summon, resource_spent, hero_upgraded).
-- Hero rarity: HeroDef.rarity is the base rarity from data; current rarity = core/rarity.ts currentRarity(base, GameState.ascend) and only changes frame/badge/stars, never stats — keeps any future collection working without name checks.
+- Hero rarity: HeroDef.rarity is the base rarity from data; current rarity = core/rarity.ts currentRarity(base, GameState.ascend) and only changes frame/badge, never stats.
+- Evolution stars are separate from rarity: core/stars.ts owns the 1–10 multipliers/costs, GameState.starAscend stores progress, and verified Telegram ascension goes through the atomic database function so concurrent/repeated requests cannot double-spend or duplicate rewards.

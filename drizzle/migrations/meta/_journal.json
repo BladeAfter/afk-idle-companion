@@ -8,6 +8,13 @@
       "when": 1795203618402,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795300996997,
+      "tag": "0001_atomic_hero_star_ascension",
+      "breakpoints": true
     }
   ]
 }

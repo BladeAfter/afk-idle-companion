@@ -9,7 +9,7 @@ import { LandscapeStage } from "./LandscapeStage";
 import { rarityVars } from "./RarityBadge";
 import { GameArt } from "./GameArt";
 
-type Sort = "power" | "level" | "rarity" | "element";
+type Sort = "power" | "level" | "rarity" | "element" | "stars";
 
 export function HeroesScreen() {
   const g = useGame();
@@ -19,7 +19,7 @@ export function HeroesScreen() {
   const list = useMemo(() => {
     const rows = ALL_HEROES.map((h) => { const s = scaledHero(h, g.heroLevels[h.id] ?? 1); return { h, r: currentRarity(h.rarity, g.ascend?.[h.id] ?? 0), p: power(s), lv: s.level }; });
     return rows.filter((x) => filter === "all" || x.r === filter).sort((a, b) =>
-      sort === "power" ? b.p - a.p : sort === "level" ? b.lv - a.lv || b.p - a.p : sort === "element" ? a.h.element.localeCompare(b.h.element) : rarityRank(b.r) - rarityRank(a.r) || b.p - a.p);
+      sort === "power" ? b.p - a.p : sort === "level" ? b.lv - a.lv || b.p - a.p : sort === "element" ? a.h.element.localeCompare(b.h.element) : sort === "stars" ? (g.starAscend[b.h.id] ?? 0) + b.h.stars - ((g.starAscend[a.h.id] ?? 0) + a.h.stars) || b.p - a.p : rarityRank(b.r) - rarityRank(a.r) || b.p - a.p);
   }, [g, filter, sort]);
 
   return (
@@ -37,7 +37,7 @@ export function HeroesScreen() {
           <label className="ml-auto flex items-center gap-[0.5cqw] font-ui text-[1.1cqw] font-black">
             Layout
             <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="reference-select rounded-full px-[0.8cqw] py-[0.25cqw] font-ui text-[1.05cqw] font-bold">
-              <option value="rarity">Raridade</option><option value="power">Poder</option><option value="level">Nível</option><option value="element">Elemento</option>
+              <option value="rarity">Raridade</option><option value="stars">Estrelas</option><option value="power">Poder</option><option value="level">Nível</option><option value="element">Elemento</option>
             </select>
           </label>
         </div>
