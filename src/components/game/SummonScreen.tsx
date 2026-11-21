@@ -7,6 +7,7 @@ import { compact } from "@/lib/format";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 import ringOuter from "@/assets/landscape/summon-ring-outer.png.asset.json";
 import ringInner from "@/assets/landscape/summon-ring-inner.png.asset.json";
+import singleAltar from "@/assets/landscape/summon-single-altar.webp.asset.json";
 import { HeroCard } from "./HeroCard";
 import { LandscapeStage } from "./LandscapeStage";
 
@@ -137,21 +138,36 @@ export function SummonScreen() {
 
       {message && <p role="status" className="summon-reference-message">{message}</p>}
 
-      {results && (
-        <div className={`summon-reference-results ${results.length === 1 ? "is-single" : ""} ${skip ? "is-skipped" : ""}`} role="dialog" aria-label="Resultado da invocação">
+      {results && results.length === 1 && results[0] && (() => {
+        const hero = results[0];
+        const stars = currentStars(hero.stars, g.ascend?.[hero.id] ?? 0);
+        return (
+          <div className={`summon-single-reveal ${skip ? "is-skipped" : ""}`} role="dialog" aria-label={`Resultado da invocação: ${hero.name}`}>
+            <img src={singleAltar.url} alt="" className="summon-single-bg" />
+            <div className="summon-reference-diamonds" aria-label={`${g.diamonds} diamantes`}>{compact(g.diamonds)}</div>
+            <div className="summon-single-progress-fill" style={{ width: `${((g.stats.summons % 1000) / 1000) * 21.6}%` }} aria-hidden />
+            <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
+            <div className="summon-single-title">
+              <p className="summon-reference-single-name">{hero.name}</p>
+              <p className="summon-reference-single-stars" aria-label={`${stars} estrelas de evolução`}>{"★".repeat(stars)}</p>
+            </div>
+            <img src={hero.summonAsset ?? hero.battleAsset ?? hero.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className="summon-single-hero" />
+            <span className="sr-only">Nível 1 · +10 fragmentos</span>
+            <button type="button" onClick={() => setResults(null)} className="summon-single-btn left-[17.3%]"><strong>Ok</strong></button>
+            <button type="button" onClick={() => { setResults(null); perform(1); }} className="summon-single-btn left-[34.4%]"><strong>Convocar</strong><span>{compact(SUMMON_COST)} diamantes</span></button>
+            <button type="button" onClick={() => { setResults(null); perform(10); }} className="summon-single-btn left-[51.5%]"><strong>Convocar 10</strong><span>{compact(SUMMON_COST * 10)} diamantes</span></button>
+            <button type="button" onClick={() => { setResults(null); perform(100); }} className="summon-single-btn left-[68.6%]"><strong>Convocar 100</strong><span>{compact(SUMMON_COST * 100)} diamantes</span></button>
+            {message && <p role="status" className="summon-single-message">{message}</p>}
+          </div>
+        );
+      })()}
+
+      {results && results.length > 1 && (
+        <div className={`summon-reference-results ${skip ? "is-skipped" : ""}`} role="dialog" aria-label="Resultado da invocação">
           <button type="button" onClick={() => setResults(null)} className="summon-reference-back">Voltar</button>
-          {results.length === 1 && results[0] ? (
-            <div className="summon-reference-single">
-              <p className="summon-reference-single-name">{results[0].name}</p>
-              <p className="summon-reference-single-stars" aria-label={`${currentStars(results[0].stars, g.ascend?.[results[0].id] ?? 0)} estrelas de evolução`}>{"★".repeat(currentStars(results[0].stars, g.ascend?.[results[0].id] ?? 0))}</p>
-              <img src={results[0].battleAsset ?? results[0].showcaseAsset ?? results[0].portraitAsset} alt={results[0].name} />
-              <span className="sr-only">Nível 1 · +10 fragmentos</span>
-            </div>
-          ) : (
-            <div className="summon-reference-grid">
-              {results.map((hero, index) => <HeroCard key={`${hero.id}-${index}`} hero={hero} />)}
-            </div>
-          )}
+          <div className="summon-reference-grid">
+            {results.map((hero, index) => <HeroCard key={`${hero.id}-${index}`} hero={hero} />)}
+          </div>
           <button type="button" onClick={() => setResults(null)} className="reference-button summon-reference-again">Invocar novamente</button>
         </div>
       )}

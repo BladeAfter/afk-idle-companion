@@ -5,6 +5,8 @@ import { RARITY, currentStars } from "@/game/core/rarity";
 const cards = import.meta.glob("@/assets/heroes/black-clover/*/portrait.webp", { eager: true, import: "default" }) as Record<string, string>;
 const battles = import.meta.glob("@/assets/heroes/black-clover/*/battle.webp", { eager: true, import: "default" }) as Record<string, string>;
 const showcases = import.meta.glob("@/assets/heroes/black-clover/*/showcase.webp", { eager: true, import: "default" }) as Record<string, string>;
+const summons = import.meta.glob("@/assets/heroes/black-clover/*/summon.webp", { eager: true, import: "default" }) as Record<string, string>;
+const summonArt = (id: string) => Object.entries(summons).find(([k]) => k.includes(`/${id}/`))?.[1];
 const battle = (id: string) => Object.entries(battles).find(([k]) => k.includes(`/${id}/`))?.[1] ?? null;
 const card = (id: string) => Object.entries(cards).find(([k]) => k.includes(`/${id}/`))?.[1] ?? "";
 const showcase = (id: string) => Object.entries(showcases).find(([k]) => k.includes(`/${id}/`))?.[1] ?? "";
@@ -58,6 +60,7 @@ export const BLACK_CLOVER_HEROES: HeroDef[] = raw.map(([id, name, element, cls, 
     portraitAsset: card(id),
     showcaseAsset: showcase(id),
     battleAsset: battle(id),
+    ...(summonArt(id) ? { summonAsset: summonArt(id) } : {}),
     animationConfig: { states: { idle: null, attack: null, skill: null, ultimate: null, hit: null, victory: null, defeat: null } },
   };
 });

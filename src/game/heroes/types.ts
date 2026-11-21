@@ -26,6 +26,8 @@ export interface HeroDef {
   portraitAsset: string;
   /** Premium framed illustration used only on the hero details screen. */
   showcaseAsset?: string;
+  /** Clean, uncropped full-body art for the single-summon reveal; falls back to battleAsset. */
+  summonAsset?: string;
   /** Transparent battle sprite; null until a cut-out asset exists. */
   battleAsset: string | null;
   animationConfig: AnimationConfig;
