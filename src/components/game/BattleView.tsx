@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, summarizeBattle, unitPower, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
-import arena from "@/assets/landscape/battle.webp.asset.json";
+import arena from "@/assets/landscape/battle-reference.webp.asset.json";
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
-import { GameArt } from "./GameArt";
 
 export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string }
 
@@ -167,23 +166,28 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
           </div>
         )}
 
-        {/* Compact horizontal HUD */}
-        <div className="absolute inset-x-0 top-0 z-[2300] flex items-start justify-between p-[1.4cqw]">
-          <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Pausar"} className="reference-circle-button grid h-[3.8cqw] w-[3.8cqw] place-items-center font-display text-[1.2cqw] font-black">{paused ? "▶" : "Ⅱ"}</button>
+        {/* Controls sit directly on the painted frames in the arena artwork. */}
+        <div className="absolute inset-x-0 top-0 z-[2300] flex items-start justify-between p-[0.8cqw]">
+          <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Pausar"} className="integrated-art-button battle-integrated-control is-pause">{paused ? "Seguir" : "Pausa"}</button>
           <div className="flex flex-col items-center text-ink text-shadow-game">
             <span className="font-display text-[1.5cqw] font-black uppercase">{setup.title}</span>
             <span className="font-ui text-[1cqw] font-black">Rodada {Math.min(result.events.length, Math.max(1, idx + 1))}</span>
             <span className="reference-resource mt-[0.3cqw] rounded-full px-[1cqw] py-[0.2cqw] font-ui text-[0.8cqw] font-black tabular-nums">{String(Math.floor(clock / 60)).padStart(2, "0")}:{String(clock % 60).padStart(2, "0")} · Dano {fmt(liveDamage)}</span>
           </div>
-          <div className="flex gap-[0.4cqw]">{[1, 2].map((s) => <button key={s} onClick={() => setSpeed(s)} className={`reference-circle-button grid h-[3.8cqw] w-[3.8cqw] place-items-center font-ui text-[1.1cqw] font-black ${speed === s ? "glow-gold" : "opacity-70"}`}>x{s}</button>)}</div>
+          <div className="flex gap-[0.45cqw]">{[1, 2].map((s) => <button key={s} onClick={() => setSpeed(s)} className={`integrated-art-button battle-integrated-control is-speed ${speed === s ? "is-active" : ""}`}>x{s}</button>)}</div>
         </div>
-        <div className="absolute left-[2%] top-[12%] z-[2300] flex items-center gap-[0.5cqw] rounded-full bg-wood-dark/75 px-[0.8cqw] py-[0.3cqw] font-ui text-[0.8cqw] font-black text-gold-soft ring-1 ring-gold-deep"><GameArt name="swords" className="h-[1.6cqw] w-[1.6cqw]" />{fmt(pAlly)} <span>VS</span> {fmt(pEnemy)}</div>
+        <div className="absolute left-[2%] top-[14%] z-[2300] rounded-full bg-wood-dark/75 px-[0.8cqw] py-[0.3cqw] font-ui text-[0.8cqw] font-black text-gold-soft ring-1 ring-gold-deep">Poder {fmt(pAlly)} <span>VS</span> {fmt(pEnemy)}</div>
 
-        {/* Reference-style corner controls; health stays above each unit. */}
-        <div className="absolute inset-x-0 bottom-[2%] z-[2300] flex items-end justify-between px-[2%]">
-          <button onClick={() => setAuto((v) => !v)} className={`reference-circle-button grid h-[4.2cqw] w-[4.2cqw] place-items-center font-display text-[0.85cqw] font-black ${auto ? "glow-gold" : "opacity-60"}`}>AUTO</button>
-          <div className="flex gap-[0.35cqw]">{allies.map((u) => { const h = hp.get(u.uid) ?? 0; const en = energy[u.uid] ?? 0; return <div key={u.uid} className={`relative h-[3.1cqw] w-[3.1cqw] overflow-hidden rounded-full border-2 ${en >= 3 ? "border-gold-soft glow-gold" : "border-gold-deep"} ${h <= 0 ? "opacity-35 grayscale" : ""}`}><img src={u.hero.portraitAsset} alt={u.hero.name} className="h-full w-full object-cover" /><span className="absolute inset-x-0 bottom-0 h-[0.35cqw] bg-wood-dark"><span className="block h-full bg-energy" style={{ width: `${(en / 3) * 100}%` }} /></span></div>; })}</div>
-          <button onClick={skip} disabled={ended !== null} className="reference-circle-button grid h-[4.2cqw] w-[4.2cqw] place-items-center font-display text-[0.85cqw] font-black disabled:opacity-40">Pular</button>
+        <div className="absolute inset-x-0 bottom-[3%] z-[2300] flex items-end justify-between px-[2.5%]">
+          <button onClick={() => setAuto((v) => !v)} className={`integrated-art-button battle-integrated-control is-auto ${auto ? "is-active" : ""}`}>Auto</button>
+          <div className="flex gap-[2.4cqw]">{Array.from({ length: 5 }, (_, slot) => {
+            const u = allies.find((unit) => unit.slot === slot);
+            if (!u) return <span key={slot} aria-hidden className="battle-reference-portrait" />;
+            const h = hp.get(u.uid) ?? 0;
+            const en = energy[u.uid] ?? 0;
+            return <div key={u.uid} className={`battle-reference-portrait ${en >= 3 ? "is-ready" : ""} ${h <= 0 ? "opacity-35 grayscale" : ""}`}><img src={u.hero.portraitAsset} alt={u.hero.name} className="h-full w-full rounded-full object-cover" /><span className="absolute inset-x-[8%] bottom-0 h-[0.35cqw] overflow-hidden rounded-full bg-wood-dark"><span className="block h-full bg-energy" style={{ width: `${(en / 3) * 100}%` }} /></span></div>;
+          })}</div>
+          <button onClick={skip} disabled={ended !== null} className="integrated-art-button battle-integrated-control is-skip">Pular</button>
         </div>
 
         {paused && ended === null && <div className="absolute inset-0 z-[2250] flex items-center justify-center bg-panel-strong/50 font-display text-[5cqw] font-black text-gold-gradient">PAUSA</div>}

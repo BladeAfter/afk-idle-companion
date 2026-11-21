@@ -5,11 +5,13 @@ import map from "@/assets/landscape/map.webp.asset.json";
 import battle from "@/assets/landscape/battle.webp.asset.json";
 import summon from "@/assets/landscape/summon-reference.webp.asset.json";
 import kingdom from "@/assets/landscape/home-reference.webp.asset.json";
+import campaign from "@/assets/landscape/campaign-reference.webp.asset.json";
+import formation from "@/assets/landscape/formation-reference.webp.asset.json";
 import { useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 
-const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, kingdom: kingdom.url } as const;
+const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, kingdom: kingdom.url, campaign: campaign.url, formation: formation.url } as const;
 
 /** Fixed 20:9 game stage used by the reference-style screens. */
 export function LandscapeStage({ scene, title, label, back = false, resources = true, children }: {

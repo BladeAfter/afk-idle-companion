@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { IDLE_CAP_MS, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, enemyScale, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
 import { actions, battleTeam, getGame, teamPower, useGame } from "@/game/core/store";
 import { enemyTeam } from "@/game/core/enemies";
@@ -6,11 +7,9 @@ import { teamUnitPower, type BattleSummary } from "@/game/core/battle";
 import type { GuildOpponent } from "@/game/core/guild";
 import { saveFormation } from "@/game/heroes/formation";
 import { AdvisorPanel } from "./AdvisorPanel";
-import { ScreenTabs } from "./ScreenTabs";
 import { compact } from "@/lib/format";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { Modal } from "./Modal";
-import { GameArt, type GameArtName } from "./GameArt";
 import { MissionsPanel } from "./MissionsPanel";
 import { GuildWarPanel } from "./GuildWarPanel";
 import { LandscapeStage } from "./LandscapeStage";
@@ -20,18 +19,14 @@ type StageState = "done" | "cur" | "lock";
 
 function StageNode({ s, state, selected, onSelect, x, y }: { s: number; state: StageState; selected: boolean; onSelect: () => void; x: number; y: number }) {
   return (
-    <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-transform ${selected ? "z-10 scale-110" : "scale-95"}`} style={{ left: `${x}%`, top: `${y}%` }}>
-      {state === "cur" && <span aria-hidden className="animate-pulse-glow absolute -top-2 h-[4cqw] w-[4cqw] rounded-full bg-gold/40 blur-md" />}
-      <span className={`reference-circle-button relative grid h-[3.7cqw] w-[3.7cqw] place-items-center ${state === "lock" ? "opacity-45 saturate-0" : ""}`}>
-        <GameArt name={state === "lock" ? "lock" : "swords"} className="h-[2.7cqw] w-[2.7cqw]" />
-      </span>
-      <span className="reference-location-label -mt-[0.2cqw] rounded-full px-[0.6cqw] font-display text-[0.85cqw] font-bold text-gold-soft">{stageLabel(s)}</span>
+    <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`campaign-reference-node ${selected ? "is-selected" : ""} ${state === "lock" ? "is-locked" : ""}`} style={{ left: `${x}%`, top: `${y}%` }}>
+      {stageLabel(s)}
     </button>
   );
 }
 
-function Reward({ art, value }: { art: GameArtName; value: string }) {
-  return <div className="relative grid h-[3.3cqw] w-[3.3cqw] place-items-center rounded-[0.6cqw] border border-gold-deep bg-wood-dark/30"><GameArt name={art} className="h-[2.8cqw] w-[2.8cqw]" /><span className="absolute -bottom-[0.4cqw] right-0 rounded bg-wood-dark px-[0.25cqw] font-ui text-[0.7cqw] font-bold text-parchment">{value}</span></div>;
+function Reward({ label, value }: { label: string; value: string }) {
+  return <span className="campaign-reference-reward"><small>{label}</small><strong>{value}</strong></span>;
 }
 
 export function CampaignScreen() {
@@ -58,7 +53,7 @@ export function CampaignScreen() {
   const chapter = Math.floor((g.stage - 1) / STAGES_PER_CHAPTER);
   const enemies = enemyTeam(sel);
   const enemyPower = teamUnitPower(enemies, enemyScale(sel));
-  const myPower = teamPower();
+  const myPower = now === 0 ? 0 : teamPower();
   const rew = stageRewards(sel);
   const idle = now === 0 ? { gold: 0, exp: 0, diamonds: 0 } : actions.pendingIdle();
   const rate = idleRatePerMin(g.stage);
@@ -85,9 +80,15 @@ export function CampaignScreen() {
   const pts = NODES.map(([x, y]) => `${x},${y}`).join(" ");
 
   return (
-    <LandscapeStage scene="map" title={`Campanha · Reino ${chapter + 1}`} back>
-      <div className="absolute bottom-[16%] left-[3%] top-[13%] w-[61%]">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden><polyline points={pts} fill="none" stroke="var(--gold-soft)" strokeOpacity="0.6" strokeWidth="2" strokeDasharray="3 2" vectorEffect="non-scaling-stroke" /></svg>
+    <LandscapeStage scene="campaign" resources={false} label={`Campanha · Reino ${chapter + 1}`}>
+      <Link to="/" aria-label="Voltar para Home" className="reference-hotspot campaign-reference-back" />
+      <span className="campaign-reference-resource is-gold">{compact(g.gold)}</span>
+      <span className="campaign-reference-resource is-diamond">{compact(g.diamonds)}</span>
+      <span className="campaign-reference-round-value is-energy" aria-label={`Energia ${g.energy}`}>{g.energy}</span>
+      <span className="campaign-reference-round-value is-stage">{stageLabel(sel)}</span>
+
+      <div className="campaign-reference-map">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden><polyline points={pts} fill="none" stroke="var(--gold-soft)" strokeOpacity="0.75" strokeWidth="2" strokeDasharray="3 2" vectorEffect="non-scaling-stroke" /></svg>
         {NODES.map(([x, y], i) => {
           const s = chapter * STAGES_PER_CHAPTER + i + 1;
           const state: StageState = s < g.stage ? "done" : s === g.stage ? "cur" : "lock";
@@ -95,37 +96,37 @@ export function CampaignScreen() {
         })}
       </div>
 
-      <div className="absolute left-[2%] top-[12%] flex gap-[0.7cqw]">
-        <button onClick={() => setMissions(true)} className="reference-button flex items-center gap-[0.4cqw] rounded-full px-[1cqw] py-[0.4cqw] font-display text-[0.9cqw] font-black"><GameArt name="chest" className="h-[2cqw] w-[2cqw]" />Missões</button>
-        <button onClick={() => setGuildWar(true)} className="reference-button flex items-center gap-[0.4cqw] rounded-full px-[1cqw] py-[0.4cqw] font-display text-[0.9cqw] font-black"><GameArt name="heroes" className="h-[2cqw] w-[2cqw]" />Guildas</button>
-      </div>
-
-      <section key={sel} className="reference-panel animate-fade-in absolute bottom-[16%] right-[2%] top-[13%] flex w-[32%] flex-col p-[1.2%] text-wood-dark">
-        <h2 className="text-center font-display text-[1.8cqw] font-black">Fase {stageLabel(sel)}</h2>
-        <div className="mt-[2%] grid grid-cols-[1fr_auto_1fr] items-center text-center">
-          <div><p className="text-[0.85cqw]">Seu poder</p><p className="font-display text-[1.15cqw] font-black">{compact(myPower)}</p></div>
-          <p className="font-display text-[1.6cqw] font-black italic">VS</p>
-          <div><p className="text-[0.85cqw]">Poder inimigo</p><p className={`font-display text-[1.15cqw] font-black ${enemyPower > myPower ? "text-alert" : ""}`}>{compact(enemyPower)}</p></div>
+      <section key={sel} className="campaign-reference-details animate-fade-in">
+        <h1>Fase {stageLabel(sel)}</h1>
+        <div className="campaign-reference-powers">
+          <span>Seu poder<strong>{now === 0 ? "—" : compact(myPower)}</strong></span>
+          <b>VS</b>
+          <span>Poder inimigo<strong className={enemyPower > myPower ? "text-alert" : ""}>{compact(enemyPower)}</strong></span>
         </div>
-        <p className="mt-[3%] text-center text-[0.8cqw] font-black uppercase">Inimigos</p>
-        <div className="mt-[1%] flex justify-center gap-[0.4cqw]">{enemies.map((h) => <div key={h.id} className="h-[3.2cqw] w-[3.2cqw] overflow-hidden rounded-[0.5cqw] border-2 border-gold-deep bg-wood"><img src={h.portraitAsset} alt={h.name} className="h-full w-full object-contain" /></div>)}</div>
-        <p className="mt-[3%] text-center text-[0.8cqw] font-black uppercase">Recompensas</p>
-        <div className="mt-[1%] flex justify-center gap-[0.8cqw]"><Reward art="gold" value={compact(rew.gold)} /><Reward art="diamond" value={String(rew.diamonds)} /><Reward art="exp" value={compact(rew.exp)} /></div>
-        <div className="mt-auto flex gap-[0.6cqw] pt-[3%]">
-          <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="reference-button flex items-center gap-[0.3cqw] rounded-[0.7cqw] px-[0.7cqw] font-display text-[0.85cqw] font-black"><GameArt name="oracle" className="h-[2.2cqw] w-[2.2cqw]" />IA</button>
-          <button onClick={fight} className="reference-button-green flex flex-1 items-center justify-center gap-[0.5cqw] rounded-[0.7cqw] py-[0.6cqw] font-display text-[1.25cqw] font-black"><GameArt name="swords" className="h-[2.2cqw] w-[2.2cqw]" />{isCur ? `Batalha · ${STAGE_ENERGY_COST}` : sel < g.stage ? "Ir para atual" : "Bloqueada"}</button>
-        </div>
-        {msg && <p className="mt-[1%] text-center text-[0.75cqw] font-bold">{msg}</p>}
+        <p>Inimigos</p>
+        <div className="campaign-reference-enemies">{enemies.map((h) => <img key={h.id} src={h.portraitAsset} alt={h.name} />)}</div>
+        <p>Recompensas</p>
+        <div className="campaign-reference-rewards"><Reward label="Ouro" value={compact(rew.gold)} /><Reward label="Diamantes" value={String(rew.diamonds)} /><Reward label="EXP" value={compact(rew.exp)} /></div>
       </section>
 
-      <section className="reference-panel absolute bottom-[3%] left-[3%] flex h-[12%] w-[60%] items-center gap-[1cqw] px-[1.2%]">
-        <GameArt name="chest" className={`h-[4.5cqw] w-[4.5cqw] ${collecting ? "animate-bounce" : "animate-float"}`} />
-        <div className="min-w-0 flex-1"><p className="font-display text-[1.05cqw] font-black">Recompensas AFK</p><p className="text-[0.8cqw]">{compact(rate.gold)} ouro/m · {compact(rate.exp)} EXP/m · máx. 12h</p><div className="mt-[0.3cqw] h-[0.55cqw] overflow-hidden rounded-full bg-wood-dark"><div className="h-full bg-gold-gradient" style={{ width: `${fill * 100}%` }} /></div></div>
-        <span className="font-ui text-[0.9cqw] font-black">+{compact(idle.gold)}</span>
-        <button onClick={collect} className="reference-button-green rounded-[0.7cqw] px-[1.4cqw] py-[0.6cqw] font-display text-[1cqw] font-black">Obter</button>
-      </section>
+      <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-formation">Formação</Link>
+      <Link to="/heroes" className="integrated-art-button campaign-reference-main-action is-heroes">Heróis</Link>
+      <button onClick={fight} className="integrated-art-button campaign-reference-main-action is-battle">{isCur ? `Batalha · ${STAGE_ENERGY_COST}` : sel < g.stage ? "Ir para atual" : "Bloqueada"}</button>
+      <button onClick={collect} className={`integrated-art-button campaign-reference-main-action is-afk ${collecting ? "is-collecting" : ""}`} title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}>
+        <span>Obter AFK</span><small>+{compact(idle.gold)}</small><i><b style={{ width: `${fill * 100}%` }} /></i>
+      </button>
+      <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="integrated-art-button campaign-reference-main-action is-advisor">IA</button>
+      {msg && <p className="campaign-reference-message">{msg}</p>}
 
-      <div className="absolute bottom-0 right-[2%] z-30 w-[31%]"><ScreenTabs /></div>
+      <nav className="campaign-reference-nav" aria-label="Navegação da Campanha">
+        <Link to="/" className="integrated-art-button is-home">Home</Link>
+        <Link to="/heroes" className="integrated-art-button is-heroes">Heróis</Link>
+        <Link to="/campaign" aria-current="page" className="integrated-art-button is-campaign">Campanha</Link>
+        <Link to="/formation" className="integrated-art-button is-formation">Formação</Link>
+        <button onClick={() => setMissions(true)} className="integrated-art-button is-missions">Missões</button>
+        <button onClick={() => setGuildWar(true)} className="integrated-art-button is-guilds">Guildas</button>
+      </nav>
+
       {advisor && <AdvisorPanel stage={sel} onClose={() => setAdvisor(false)} onApply={(f) => { saveFormation(f); force((x) => x + 1); setMsg("Formação recomendada aplicada"); }} />}
       {missions && <MissionsPanel onClose={() => setMissions(false)} />}
       {guildWar && <GuildWarPanel onClose={() => setGuildWar(false)} onChallenge={challengeGuild} />}

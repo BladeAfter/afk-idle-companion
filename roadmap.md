@@ -23,3 +23,5 @@
 - [x] Refazer a Invocação horizontal com cenário, círculo mágico e resultados como nas referências
 - [x] Corrigir as diferenças visuais apontadas nas novas capturas da Invocação e da Home
 - [x] Remover os ícones soltos e revisar Home e Invocação com botões ilustrados fiéis às referências
+- [x] Integrar as artes e remover ícones soltos na Campanha, Formação e Batalha
+- [x] Ajustar a área de batalha da Campanha conforme a referência mais recente
