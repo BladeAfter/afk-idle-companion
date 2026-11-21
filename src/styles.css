@@ -463,3 +463,41 @@
 @media (prefers-reduced-motion: reduce) {
   .reference-dock-button, .reference-hero-card { transition: none; }
 }
+
+/* ===== Summoning chamber ===== */
+.summon-progress {
+  color: var(--gold-soft);
+  background: var(--wood-dark);
+  border: 0.16cqw solid var(--gold-deep);
+  box-shadow: inset 0 0.2cqw 0.4cqw color-mix(in oklab, var(--panel-strong) 70%, transparent);
+}
+.summon-progress-fill { background: linear-gradient(90deg, var(--wood), var(--gold-deep)); }
+.summon-type {
+  color: var(--parchment-light);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--fx-water) 38%, var(--panel-strong)), color-mix(in oklab, var(--panel) 90%, transparent));
+  border: 0.16cqw solid color-mix(in oklab, var(--fx-water) 70%, var(--gold-soft));
+  box-shadow: inset 0 0 1cqw color-mix(in oklab, var(--fx-water) 24%, transparent), 0 0.4cqw 0.8cqw color-mix(in oklab, var(--panel-strong) 60%, transparent);
+  text-shadow: 0 0.12cqw 0.25cqw var(--panel-strong);
+}
+.summon-type[data-tone="heroic"] { background: linear-gradient(100deg, color-mix(in oklab, var(--rarity-lr) 55%, var(--panel)), color-mix(in oklab, var(--panel) 90%, transparent)); border-color: var(--gold-soft); }
+.summon-type[data-tone="friend"] { background: linear-gradient(100deg, color-mix(in oklab, var(--rarity-sr) 40%, var(--panel-strong)), color-mix(in oklab, var(--panel) 90%, transparent)); border-color: var(--rarity-sr-soft); }
+.summon-type:hover { filter: brightness(1.12); }
+.summon-type-cost { background: color-mix(in oklab, var(--panel-strong) 75%, transparent); border: 0.1cqw solid color-mix(in oklab, var(--gold-soft) 45%, transparent); }
+.summon-selected { background: var(--rarity-lr); border: 0.16cqw solid var(--parchment-light); box-shadow: 0 0 0.6cqw var(--rarity-lr); }
+.summon-circle { filter: drop-shadow(0 0 1.2cqw var(--fx-water)); }
+.summon-ring { animation: fx-spin 24s linear infinite; }
+.summon-ring-inner { animation: fx-spin 15s linear infinite reverse; opacity: 0.72; }
+.summon-circle.is-casting { animation: summon-cast 750ms ease-in-out both; }
+.summon-circle.is-casting .summon-ring { animation-duration: 1.2s; }
+.summon-circle.is-revealing { opacity: 0.38; transform: translate(-50%, -50%) scale(1.12); }
+.summon-rarity { color: var(--gold-soft); background: var(--rarity-lr); border: 0.12cqw solid var(--gold-soft); text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); }
+.summon-stars { color: var(--gold-soft); text-shadow: 0 0 0.6cqw var(--gold); }
+.summon-hero-reveal { filter: drop-shadow(0 0 1.4cqw var(--fx-water)); animation: summon-hero-in 500ms ease-out both; }
+.summon-results { background: radial-gradient(ellipse, color-mix(in oklab, var(--panel-strong) 76%, transparent), transparent 72%); }
+.summon-result-card { background: var(--gradient-gold); border: 0.15cqw solid var(--gold-soft); box-shadow: 0 0 0 0.12cqw var(--wood-dark), 0 0 0.8cqw color-mix(in oklab, var(--fx-water) 65%, transparent); }
+.summon-message { background: color-mix(in oklab, var(--panel-strong) 94%, transparent); border: 0.14cqw solid var(--gold-soft); box-shadow: 0 0.3cqw 1cqw var(--panel-strong); }
+@keyframes summon-cast { 0% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.82); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.16); filter: drop-shadow(0 0 2.5cqw var(--fx-water)) brightness(1.6); } 100% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); } }
+@keyframes summon-hero-in { from { opacity: 0; transform: translateY(8%) scale(0.7); filter: brightness(3) drop-shadow(0 0 2cqw var(--fx-water)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .summon-ring, .summon-ring-inner, .summon-circle.is-casting, .summon-hero-reveal { animation: none; }
+}

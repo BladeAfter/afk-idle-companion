@@ -3,11 +3,13 @@ import { Link } from "@tanstack/react-router";
 import forest from "@/assets/landscape/forest.webp.asset.json";
 import map from "@/assets/landscape/map.webp.asset.json";
 import battle from "@/assets/landscape/battle.webp.asset.json";
+import summon from "@/assets/landscape/summon.webp.asset.json";
+import kingdom from "@/assets/landscape/kingdom.webp.asset.json";
 import { useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 
-const SCENES = { forest: forest.url, map: map.url, battle: battle.url } as const;
+const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, kingdom: kingdom.url } as const;
 
 /** Fixed 20:9 game stage used by the reference-style screens. */
 export function LandscapeStage({ scene, title, back = false, resources = true, children }: {

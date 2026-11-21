@@ -14,6 +14,7 @@ import { Route as CampaignRouteImport } from './routes/campaign'
 import { Route as FormationRouteImport } from './routes/formation'
 import { Route as HeroesRouteImport } from './routes/heroes'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as SummonRouteImport } from './routes/summon'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const ProgressRoute = ProgressRouteImport.update({
   path: '/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SummonRoute = SummonRouteImport.update({
+  id: '/summon',
+  path: '/summon',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/formation': typeof FormationRoute
   '/heroes': typeof HeroesRoute
   '/progress': typeof ProgressRoute
+  '/summon': typeof SummonRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/formation': typeof FormationRoute
   '/heroes': typeof HeroesRoute
   '/progress': typeof ProgressRoute
+  '/summon': typeof SummonRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,22 @@ export interface FileRoutesById {
   '/formation': typeof FormationRoute
   '/heroes': typeof HeroesRoute
   '/progress': typeof ProgressRoute
+  '/summon': typeof SummonRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/campaign' | '/formation' | '/heroes' | '/progress'
+  fullPaths:
+    '/' | '/campaign' | '/formation' | '/heroes' | '/progress' | '/summon'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/campaign' | '/formation' | '/heroes' | '/progress'
-  id: '__root__' | '/' | '/campaign' | '/formation' | '/heroes' | '/progress'
+  to: '/' | '/campaign' | '/formation' | '/heroes' | '/progress' | '/summon'
+  id:
+    | '__root__'
+    | '/'
+    | '/campaign'
+    | '/formation'
+    | '/heroes'
+    | '/progress'
+    | '/summon'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +94,7 @@ export interface RootRouteChildren {
   FormationRoute: typeof FormationRoute
   HeroesRoute: typeof HeroesRoute
   ProgressRoute: typeof ProgressRoute
+  SummonRoute: typeof SummonRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/summon': {
+      id: '/summon'
+      path: '/summon'
+      fullPath: '/summon'
+      preLoaderRoute: typeof SummonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +150,7 @@ const rootRouteChildren: RootRouteChildren = {
   FormationRoute: FormationRoute,
   HeroesRoute: HeroesRoute,
   ProgressRoute: ProgressRoute,
+  SummonRoute: SummonRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

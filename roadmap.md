@@ -20,3 +20,5 @@
 - [x] Calcular dano real com atributos dos heróis e mostrar o resultado na batalha
 - [x] Adicionar batalha de guilda com ranking e analytics de vitórias/derrotas na Campanha
 - [x] Reproduzir as referências em formato horizontal na Home, coleção, detalhes, formação, Campanha e batalha
+- [x] Refazer a Invocação horizontal com cenário, círculo mágico e resultados como nas referências
+- [x] Corrigir as diferenças visuais apontadas nas novas capturas da Invocação e da Home
