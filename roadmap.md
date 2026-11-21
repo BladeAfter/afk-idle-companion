@@ -22,3 +22,4 @@
 - [x] Reproduzir as referências em formato horizontal na Home, coleção, detalhes, formação, Campanha e batalha
 - [x] Refazer a Invocação horizontal com cenário, círculo mágico e resultados como nas referências
 - [x] Corrigir as diferenças visuais apontadas nas novas capturas da Invocação e da Home
+- [x] Remover os ícones soltos e revisar Home e Invocação com botões ilustrados fiéis às referências
