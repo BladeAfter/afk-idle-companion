@@ -1,3 +1,4 @@
+import { ElementChart, ElementIcon } from "./ElementIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, summarizeBattle, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
@@ -8,7 +9,7 @@ import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLay
 export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string }
 
 type Fx = { id: number; kind: "burst" | "slash" | "bolt"; x: number; y: number; color: string; big?: boolean; img?: string; tx?: number; ty?: number };
-type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"]; detail: string };
+type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"]; detail: string; tag?: "advantage" | "resist" | undefined };
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** Real-time 5v5 arena: replays the deterministic simulation as a visible, animated fight. */
@@ -31,6 +32,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
   const [banner, setBanner] = useState<{ id: number; text: string; color?: string } | null>({ id: 0, text: "BATTLE START" });
   const [flash, setFlash] = useState<{ id: number; color: string } | null>(null);
   const [ended, setEnded] = useState<null | boolean>(null);
+  const [chart, setChart] = useState(false);
   const [clock, setClock] = useState(90);
   const uid = useRef(1);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -91,7 +93,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
       const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate", img: elementFx(a.hero.element) }] : [];
       setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate", img: melee ? slashFx(a.hero.element) : elementFx(a.hero.element) }, ...extra]);
       later(650, () => setFx((f) => f.filter((x) => !extra.some((y) => y.id === x.id))));
-      setDmg((d) => [...d, { id: did, x: tp.x + (Math.random() * 6 - 3), y: tp.y - 22, value: e.damage, crit: e.kind !== "attack", side: t.side, detail: `ATK ${fmt(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${fmt(e.defense)}` }]);
+      setDmg((d) => [...d, { id: did, x: tp.x + (Math.random() * 6 - 3), y: tp.y - 22, value: e.damage, crit: e.kind !== "attack", side: t.side, tag: e.element, detail: `ATK ${fmt(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${fmt(e.defense)}` }]);
       setEnergy((en) => ({ ...en, [a.uid]: e.kind === "ultimate" ? 0 : Math.min(3, (en[a.uid] ?? 0) + 1) }));
       later(600, () => setFx((f) => f.filter((x) => x.id !== fid)));
       later(1100, () => setDmg((d) => d.filter((x) => x.id !== did)));
@@ -150,6 +152,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
           <span key={d.id} className="pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game"
             style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "3.4cqw" : "2.5cqw", color: d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>
             -{fmt(d.value)}
+            {d.tag && <small className={`battle-elem-tag is-${d.tag}`}>{d.tag === "advantage" ? "ADVANTAGE" : "RESIST"}</small>}
           </span>
         ))}
         {flash && <div key={flash.id} className="pointer-events-none absolute inset-0 z-[1900]" style={{ background: `radial-gradient(circle at 50% 55%, ${flash.color}, transparent 70%)`, animation: "ult-flash 700ms ease-out forwards" }} />}
@@ -167,12 +170,13 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
           <small>Rodada</small>
           <b>{Math.min(result.events.length, Math.max(1, idx + 1))}</b>
         </div>
-        <button onClick={() => setSpeed((v) => (v === 1 ? 2 : 1))} className="battle-hud-speed" aria-label={`Velocidade x${speed}`}><i aria-hidden />x{speed}</button>
+        <button onClick={() => setSpeed((v) => (v === 1 ? 2 : 1))} className="battle-hud-speed" aria-label={`Velocidade x${speed}`}><i aria-hidden><ElementIcon element="lightning" className="h-full w-full" /></i>x{speed}</button>
         {(["ally", "enemy"] as const).map((side) => (
-          <div key={side} className={`battle-hud-emblem is-${side}`} aria-hidden>
-            {Array.from({ length: 6 }, (_, i) => { const u = result.units.filter((x) => x.side === side)[i]; return <span key={i} style={u ? { background: `radial-gradient(circle at 35% 30%, var(--parchment-light), ${fxColor(u.hero.element)} 55%)` } : undefined} />; })}
-          </div>
+          <button key={side} type="button" onClick={() => { setPaused(true); setChart(true); }} aria-label="Vantagens elementais" className={`battle-hud-emblem is-${side}`}>
+            {Array.from({ length: 6 }, (_, i) => { const u = result.units.filter((x) => x.side === side)[i]; return <span key={i}>{u && <ElementIcon element={u.hero.element} className="h-full w-full" />}</span>; })}
+          </button>
         ))}
+        {chart && <ElementChart onClose={() => { setChart(false); setPaused(false); }} />}
 
         {paused && ended === null && <div className="battle-pause-menu"><p>Pausa</p><button onClick={() => setPaused(false)}>Continuar</button><button onClick={() => { setPaused(false); skip(); }}>Pular batalha</button></div>}
         {ended !== null && (

@@ -35,3 +35,22 @@ export const HOTSPOTS: Hotspot[] = [
   { id: "quests", label: "Lista de missões", x: 1051, y: 481, w: 70, h: 89 },
   { id: "nav-home", label: "Início", x: 1121, y: 459, w: 110, h: 111 },
 ];
+
+/** Vertical home: hotspots in % of the 955 × 1647 portrait art (plaques and bottom menu are painted in). */
+export const PORTRAIT_SPOTS: { id: string; label: string; x: number; y: number; w: number; h: number }[] = [
+  { id: "arena", label: "Arena", x: 2, y: 10, w: 26, h: 16 },
+  { id: "campaign", label: "Campanha", x: 30, y: 13, w: 42, h: 27 },
+  { id: "tower", label: "Torre", x: 74, y: 9, w: 24, h: 17 },
+  { id: "events", label: "Fortuna", x: 2, y: 28, w: 26, h: 14 },
+  { id: "nav-guild", label: "Guilda", x: 75, y: 28, w: 24, h: 15 },
+  { id: "welfare", label: "Templo", x: 2, y: 43, w: 26, h: 15 },
+  { id: "nav-summon", label: "Círculo de Convocação", x: 30, y: 43, w: 40, h: 18 },
+  { id: "nav-heroes", label: "Heróis", x: 74, y: 44, w: 24, h: 16 },
+  { id: "nav-market", label: "Mercado", x: 2, y: 59, w: 40, h: 17 },
+  { id: "mail", label: "Correio", x: 68, y: 61, w: 30, h: 15 },
+  { id: "nav-battle", label: "Menu Campanha", x: 4, y: 88, w: 19, h: 11 },
+  { id: "nav-heroes", label: "Menu Heróis", x: 23, y: 88, w: 18, h: 11 },
+  { id: "nav-home", label: "Início", x: 41, y: 85, w: 18, h: 14 },
+  { id: "quests", label: "Missões", x: 59, y: 88, w: 18, h: 11 },
+  { id: "nav-bag", label: "Sacola", x: 77, y: 88, w: 19, h: 11 },
+];

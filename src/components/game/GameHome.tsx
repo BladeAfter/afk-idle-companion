@@ -4,8 +4,9 @@ import { actions, useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { HomePanel } from "./HomePanels";
 import { BattleView, type BattleSetup } from "./BattleView";
-import { LandscapeStage } from "./LandscapeStage";
-import { HOTSPOTS, STAGE_H, STAGE_W } from "./homeLayout";
+import { GameArt, type GameArtName } from "./GameArt";
+import homeArt from "@/assets/landscape/home-vertical.webp.asset.json";
+import { PORTRAIT_SPOTS } from "./homeLayout";
 
 export function GameHome() {
   const g = useGame();
@@ -30,29 +31,23 @@ export function GameHome() {
   };
 
   return (
-    <LandscapeStage scene="kingdom" resources={false} label="Aetherfall — Reino de Aether">
-      {HOTSPOTS.map((spot) => (
-        <button
-          key={`${spot.id}-${spot.x}-${spot.y}`}
-          type="button"
-          aria-label={spot.label}
-          aria-current={spot.id === "nav-home" ? "page" : undefined}
-          data-hotspot={spot.id}
-          onClick={() => open(spot.id)}
-          className={`reference-hotspot ${spot.id === "nav-home" ? "is-active" : ""}`}
-          style={{
-            left: `${(spot.x / STAGE_W) * 100}%`,
-            top: `${(spot.y / STAGE_H) * 100}%`,
-            width: `${(spot.w / STAGE_W) * 100}%`,
-            height: `${(spot.h / STAGE_H) * 100}%`,
-          }}
-        />
-      ))}
-
-      <div className="home-reference-resource left-[38.2%]" aria-label={`${g.gold} ouro`}>{compact(g.gold)}</div>
-      <div className="home-reference-resource left-[53.4%]" aria-label={`${g.diamonds} diamantes`}>{compact(g.diamonds)}</div>
-      <div className="home-reference-level">Lv.{g.playerLevel}</div>
-
+    <div className="reference-viewport">
+      <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+      <main className="portrait-stage" aria-label="Aetherfall — Reino de Aether">
+        <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        {PORTRAIT_SPOTS.map((s) => (
+          <button key={s.label} type="button" data-hotspot={s.id} onClick={() => open(s.id)} aria-label={s.label} className="portrait-spot"
+            style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%` }}>
+          </button>
+        ))}
+        <header className="portrait-top">
+          <button type="button" onClick={() => open("profile")} className="portrait-profile" aria-label="Abrir perfil">
+            <span className="portrait-avatar"><GameArt name="heroes" className="h-full w-full" /></span>
+            <span className="min-w-0"><b className="block truncate">{g.playerName ?? "Viajante"}</b><small>Lv.{g.playerLevel} <em>VIP {g.vip ?? 0}</em></small></span>
+          </button>
+          <button type="button" onClick={() => open("gold")} className="portrait-res"><GameArt name="gold" className="h-[7cqw] w-[7cqw]" />{compact(g.gold)}<i>+</i></button>
+          <button type="button" onClick={() => open("diamonds")} className="portrait-res"><GameArt name="diamond" className="h-[7cqw] w-[7cqw]" />{compact(g.diamonds)}<i>+</i></button>
+        </header>
       {panel && <HomePanel id={panel} onClose={() => setPanel(null)} startBattle={(setup, onResult) => { setBattle(setup); setOnBattleResult(() => onResult); setPanel(null); }} />}
       {battle && (
         <BattleView
@@ -60,6 +55,7 @@ export function GameHome() {
           onEnd={(win) => { onBattleResult?.(win); setBattle(null); }}
         />
       )}
-    </LandscapeStage>
+      </main>
+    </div>
   );
 }

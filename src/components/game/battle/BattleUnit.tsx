@@ -1,3 +1,4 @@
+import { ElementIcon } from "../ElementIcon";
 import type { HeroDef } from "@/game/heroes";
 import { depthScale, fxColor } from "./arenaLayout";
 
@@ -15,7 +16,7 @@ export function BattleUnit({ hero, side, x, y, anim, hpPct, moving }: {
         transition: moving ? "left 260ms cubic-bezier(.3,.7,.4,1), top 260ms cubic-bezier(.3,.7,.4,1)" : "left 300ms ease-in-out, top 300ms ease-in-out" }}>
       {anim !== "death" && (
         <div className="battle-unit-hp">
-          <b>{hero.level}</b><i style={{ background: fxColor(hero.element) }} aria-hidden />
+          <b>{hero.level}</b><ElementIcon element={hero.element} className="" />
           <span><span style={{ width: `${hpPct}%` }} /></span>
         </div>
       )}

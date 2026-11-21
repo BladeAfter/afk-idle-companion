@@ -1,3 +1,5 @@
+import { ElementIcon } from "./ElementIcon";
+import { ELEMENTS, toElement, weakTo } from "@/game/core/elements";
 import { useState } from "react";
 import { ALL_HEROES, power, type HeroDef } from "@/game/heroes";
 import { actions, scaledHero, useGame } from "@/game/core/store";
@@ -46,7 +48,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
         </div>
 
         <div className="hero-details-name">
-          <div className="hero-details-titlebar"><span className="hero-element-badge" style={{ background: fxColor(hero.element) }} aria-label={`Elemento ${hero.element}`}>{hero.element.charAt(0)}</span><h2>{hero.name}</h2></div>
+          <div className="hero-details-titlebar"><ElementIcon element={hero.element} className="h-[2.6cqw] w-[2.6cqw]" /><h2>{hero.name}</h2></div>
           <HeroStars baseStars={base.stars} ascension={starAscension} />
         </div>
         <div className="hero-details-hero">
@@ -57,7 +59,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <button onClick={() => cycleHero(-1)} className="hero-details-arrow is-previous" aria-label="Herói anterior"><span aria-hidden /></button>
           <button onClick={() => cycleHero(1)} className="hero-details-arrow is-next" aria-label="Próximo herói"><span aria-hidden /></button>
         </>}
-        <div className="hero-details-meta"><span>{hero.element} · {hero.class}</span><span>Poder {power(hero).toLocaleString("pt-BR")}</span></div>
+        <div className="hero-details-meta"><span>{ELEMENTS[toElement(hero.element)].name} · forte vs {ELEMENTS[ELEMENTS[toElement(hero.element)].strongVs].name} (+25%) · fraco vs {ELEMENTS[weakTo(toElement(hero.element))].name}</span><span>Poder {power(hero).toLocaleString("pt-BR")}</span></div>
 
         <section className="reference-panel hero-details-panel hd-scroll absolute bottom-[5%] right-[7%] top-[7%] flex w-[41%] flex-col p-[1.4%]">
           <h3 className="shrink-0 text-center font-display text-[1.7cqw] font-black">{tabTitle}</h3>

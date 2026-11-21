@@ -43,3 +43,7 @@
 - [ ] Validar autenticação e sincronização com uma conta real do Telegram (requer abrir o Mini App no Telegram)
 - [x] Remover o card de perfil (retrato + placa de nome) da Home
 - [x] Fazer o círculo da Invocação girar de forma visível
+- [x] Home vertical no estilo da referência
+- [x] Sistema elemental (6 elementos, +25%/-20%, botão ELEMENTAL ADVANTAGE no lugar das bolinhas da batalha, detalhes do herói, ADVANTAGE/RESIST na batalha)
+- [x] Batalha: cantos com emblemas elementais dourados (ícones de elemento) e velocidade com raio, como image-70/71/72
+- [x] Home vertical 100% igual à referência image-73 (arte IA)

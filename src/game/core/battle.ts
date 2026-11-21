@@ -1,8 +1,9 @@
+import { elementMultiplier, toElement } from "./elements";
 import type { HeroDef } from "@/game/heroes/types";
 import { skillMult, ultMult } from "./progression";
 
 export interface Unit { uid: string; side: "ally" | "enemy"; hero: HeroDef; hp: number; maxHp: number; atk: number; def: number; spd: number; slot: number }
-export interface BattleEvent { attacker: string; target: string; damage: number; kind: "attack" | "skill" | "ultimate"; targetHp: number; attack: number; defense: number; multiplier: number }
+export interface BattleEvent { attacker: string; target: string; damage: number; kind: "attack" | "skill" | "ultimate"; targetHp: number; attack: number; defense: number; multiplier: number; element?: "advantage" | "resist" | undefined }
 export interface BattleResult { units: Unit[]; events: BattleEvent[]; win: boolean }
 export interface BattleSummary { allyDamage: number; enemyDamage: number; heroes: { id: string; name: string; portrait: string; damage: number; attack: number; defense: number }[] }
 
@@ -52,9 +53,10 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
       const sl = u.hero.skillLevels ?? { skill: 1, ultimate: 1 };
       const mult = kind === "ultimate" ? ultMult(sl.ultimate) : kind === "skill" ? skillMult(sl.skill) : 1;
       const variance = 0.9 + rand() * 0.2;
-      const damage = Math.min(t.hp, calculateDamage(u, t, mult, variance));
+      const el = elementMultiplier(toElement(u.hero.element), toElement(t.hero.element));
+      const damage = Math.min(t.hp, calculateDamage(u, t, mult * el.mult, variance));
       t.hp = Math.max(0, t.hp - damage);
-      events.push({ attacker: u.uid, target: t.uid, damage, kind, targetHp: t.hp, attack: u.atk, defense: t.def, multiplier: mult });
+      events.push({ attacker: u.uid, target: t.uid, damage, kind, targetHp: t.hp, attack: u.atk, defense: t.def, multiplier: mult, element: el.tag });
     }
   }
   const win = alive("enemy").length === 0 && alive("ally").length > 0;
