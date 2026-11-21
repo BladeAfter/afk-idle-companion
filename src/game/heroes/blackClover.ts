@@ -46,8 +46,9 @@ const RARITY_OF: Record<string, Rarity> = {
   magna: "r", luck: "r", henry: "r", vanessa: "n", gauche: "n",
 };
 
-export const BLACK_CLOVER_HEROES: HeroDef[] = raw.map(([id, name, element, cls, sk, ult], i) => {
+export const BLACK_CLOVER_HEROES: HeroDef[] = raw.map(([id, name, element, cls, sk, ult], i): HeroDef => {
   const [hp, atk, def, spd] = BASE[cls];
+  const summonAsset = summonArt(id);
   const v = 1 + ((i * 7) % 11) / 100;
   return {
     id: `bc-${id}`, universe: "black-clover", name, rarity: RARITY_OF[id] ?? "n", element, class: cls, stars: currentStars(RARITY[RARITY_OF[id] ?? "n"].stars), level: 1,
@@ -60,7 +61,7 @@ export const BLACK_CLOVER_HEROES: HeroDef[] = raw.map(([id, name, element, cls, 
     portraitAsset: card(id),
     showcaseAsset: showcase(id),
     battleAsset: battle(id),
-    ...(summonArt(id) ? { summonAsset: summonArt(id) } : {}),
+    ...(summonAsset ? { summonAsset } : {}),
     animationConfig: { states: { idle: null, attack: null, skill: null, ultimate: null, hit: null, victory: null, defeat: null } },
   };
 });
