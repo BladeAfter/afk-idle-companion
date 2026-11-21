@@ -1,4 +1,5 @@
 import type { HeroClass, HeroDef, Rarity } from "./types";
+import { RARITY, currentStars } from "@/game/core/rarity";
 
 // Clean derivatives have no baked-in rarity; card.webp originals remain untouched.
 const cards = import.meta.glob("@/assets/heroes/black-clover/*/portrait.webp", { eager: true, import: "default" }) as Record<string, string>;
@@ -47,7 +48,7 @@ export const BLACK_CLOVER_HEROES: HeroDef[] = raw.map(([id, name, element, cls, 
   const [hp, atk, def, spd] = BASE[cls];
   const v = 1 + ((i * 7) % 11) / 100;
   return {
-    id: `bc-${id}`, universe: "black-clover", name, rarity: RARITY_OF[id] ?? "n", element, class: cls, stars: 5, level: 1,
+    id: `bc-${id}`, universe: "black-clover", name, rarity: RARITY_OF[id] ?? "n", element, class: cls, stars: currentStars(RARITY[RARITY_OF[id] ?? "n"].stars), level: 1,
     maxHp: Math.round(hp * v), attack: Math.round(atk * v), defense: Math.round(def * v), speed: Math.round(spd * v),
     skills: [
       { name: "Basic Attack", kind: "basic", description: `A quick ${element.toLowerCase()} strike.` },

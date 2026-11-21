@@ -3,12 +3,13 @@ import { render, screen } from "@testing-library/react";
 import { HeroCard } from "./HeroCard";
 import { ALL_HEROES } from "@/game/heroes";
 
-describe("hero rarity emblem", () => {
-  it("renders only LR on Yuno and uses the clean portrait derivative", () => {
+describe("hero rarity frame and evolution stars", () => {
+  it("keeps Yuno LR on the frame without an overlapping emblem and uses the clean portrait", () => {
     const yuno = ALL_HEROES.find((hero) => hero.id === "bc-yuno")!;
     render(<HeroCard hero={yuno} />);
-    expect(screen.getAllByTestId("rarity-badge")).toHaveLength(1);
-    expect(screen.getByTestId("rarity-badge")).toHaveTextContent("LR");
+    expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Yuno,/ })).toHaveAttribute("data-rarity", "lr");
+    expect(screen.getByLabelText("5 estrelas de evolução")).toHaveTextContent("★★★★★");
     expect(screen.getByRole("img", { name: "Yuno" })).toHaveAttribute("src", expect.stringContaining("portrait.webp"));
   });
 
@@ -18,14 +19,16 @@ describe("hero rarity emblem", () => {
     expect(screen.getByRole("button", { name: /^Yuno,/ })).toHaveAttribute("aria-label", expect.stringContaining("nível 1"));
   });
 
-  it("renders only SSR on Noelle and only UR on Yami", () => {
+  it("keeps SSR on Noelle and UR on Yami while their evolution stars stay independent", () => {
     const noelle = ALL_HEROES.find((hero) => hero.id === "bc-noelle")!;
     const yami = ALL_HEROES.find((hero) => hero.id === "bc-yami")!;
     const { rerender } = render(<HeroCard hero={noelle} />);
-    expect(screen.getAllByTestId("rarity-badge")).toHaveLength(1);
-    expect(screen.getByTestId("rarity-badge")).toHaveTextContent("SSR");
+    expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Noelle/ })).toHaveAttribute("data-rarity", "ssr");
+    expect(screen.getByLabelText("4 estrelas de evolução")).toHaveTextContent("★★★★");
     rerender(<HeroCard hero={yami} />);
-    expect(screen.getAllByTestId("rarity-badge")).toHaveLength(1);
-    expect(screen.getByTestId("rarity-badge")).toHaveTextContent("UR");
+    expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Yami/ })).toHaveAttribute("data-rarity", "ur");
+    expect(screen.getByLabelText("5 estrelas de evolução")).toHaveTextContent("★★★★★");
   });
 });

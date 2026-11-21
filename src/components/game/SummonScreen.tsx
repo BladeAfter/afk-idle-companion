@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { actions, useGame } from "@/game/core/store";
 import { SUMMON_COST } from "@/game/core/economy";
+import { currentStars } from "@/game/core/rarity";
 import { compact } from "@/lib/format";
-import type { HeroDef } from "@/game/heroes";
+import { ALL_HEROES, type HeroDef } from "@/game/heroes";
+import ringOuter from "@/assets/landscape/summon-ring-outer.png.asset.json";
+import ringInner from "@/assets/landscape/summon-ring-inner.png.asset.json";
 import { HeroCard } from "./HeroCard";
 import { LandscapeStage } from "./LandscapeStage";
 
@@ -17,12 +20,21 @@ const TYPES: { id: SummonType; name: string; note: string; top: string }[] = [
 
 export function SummonScreen() {
   const g = useGame();
+  const featured = ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0];
   const [activeType, setActiveType] = useState<SummonType>("heroic");
   const [results, setResults] = useState<HeroDef[] | null>(null);
   const [message, setMessage] = useState("");
   const [skip, setSkip] = useState(false);
+  const [casting, setCasting] = useState(false);
+  const timer = useRef<number | null>(null);
+  const pending = useRef<HeroDef[] | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
 
   const perform = (count: 1 | 10 | 100) => {
+    if (casting) return;
     if (activeType !== "heroic") {
       setMessage("Este círculo ainda está selado. Use a Invocação Heroica.");
       return;
@@ -42,7 +54,18 @@ export function SummonScreen() {
       return;
     }
     setMessage("");
-    setResults(heroes);
+    if (skip) {
+      setResults(heroes);
+      return;
+    }
+    pending.current = heroes;
+    setCasting(true);
+    timer.current = window.setTimeout(() => {
+      setResults(heroes);
+      pending.current = null;
+      setCasting(false);
+      timer.current = null;
+    }, 1400);
   };
 
   const selectType = (type: SummonType) => {
@@ -50,8 +73,24 @@ export function SummonScreen() {
     setMessage(type === "heroic" ? "" : "Este círculo será liberado em uma próxima atualização.");
   };
 
+  const toggleSkip = () => {
+    const next = !skip;
+    setSkip(next);
+    if (next && pending.current) {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+      setResults(pending.current);
+      pending.current = null;
+      setCasting(false);
+      timer.current = null;
+    }
+  };
+
   return (
     <LandscapeStage scene="summon" resources={false} label="Círculo de Convocação">
+      <div className={`summon-reference-circle ${casting ? "is-casting" : ""}`} aria-hidden>
+        <img src={ringOuter.url} alt="" className="summon-reference-ring-outer" />
+        <img src={ringInner.url} alt="" className="summon-reference-ring-inner" />
+      </div>
       <Link to="/" aria-label="Voltar ao reino" className="reference-hotspot left-[4.3%] top-[0.8%] h-[10%] w-[6%]" />
       <div className="summon-reference-diamonds" aria-label={`${g.diamonds} diamantes`}>{compact(g.diamonds)}</div>
       <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
@@ -74,29 +113,39 @@ export function SummonScreen() {
         </button>
       ))}
 
-      <button type="button" onClick={() => setSkip((value) => !value)} aria-pressed={skip} className="summon-reference-skip">
-        Pular animação: {skip ? "sim" : "não"}
+      <button type="button" onClick={toggleSkip} aria-pressed={skip} className="summon-reference-skip">
+        <span aria-hidden>{skip ? "✓" : ""}</span><strong>Pular cena</strong>
       </button>
 
-      <button type="button" onClick={() => perform(1)} className="summon-reference-action left-[36.8%]">
+      {featured && <Link to="/heroes" aria-label={`Herói em destaque: ${featured.name}`} className="summon-reference-feature">
+        <span className="summon-reference-feature-up">UP</span>
+        <span className="summon-reference-feature-plus" aria-hidden>+</span>
+        <img src={featured.portraitAsset} alt={featured.name} />
+        <span className="summon-reference-feature-stars" aria-label={`${currentStars(featured.stars, g.ascend?.[featured.id] ?? 0)} estrelas de evolução`}>{"★".repeat(currentStars(featured.stars, g.ascend?.[featured.id] ?? 0))}</span>
+        <strong>{g.stats.summons % 500}/500</strong>
+      </Link>}
+
+      <button type="button" disabled={casting} onClick={() => perform(1)} className="summon-reference-action left-[36.8%]">
         <strong>Invocar</strong><span>{compact(SUMMON_COST)} diamantes</span>
       </button>
-      <button type="button" onClick={() => perform(10)} className="summon-reference-action left-[55%]">
+      <button type="button" disabled={casting} onClick={() => perform(10)} className="summon-reference-action left-[55%]">
         <strong>Invocar 10</strong><span>{compact(SUMMON_COST * 10)} diamantes</span>
       </button>
-      <button type="button" onClick={() => perform(100)} className="summon-reference-action left-[73.4%]">
+      <button type="button" disabled={casting} onClick={() => perform(100)} className="summon-reference-action left-[73.4%]">
         <strong>Invocar 100</strong><span>{compact(SUMMON_COST * 100)} diamantes</span>
       </button>
 
       {message && <p role="status" className="summon-reference-message">{message}</p>}
 
       {results && (
-        <div className={`summon-reference-results ${skip ? "is-skipped" : ""}`} role="dialog" aria-label="Resultado da invocação">
+        <div className={`summon-reference-results ${results.length === 1 ? "is-single" : ""} ${skip ? "is-skipped" : ""}`} role="dialog" aria-label="Resultado da invocação">
           <button type="button" onClick={() => setResults(null)} className="summon-reference-back">Voltar</button>
           {results.length === 1 && results[0] ? (
             <div className="summon-reference-single">
-              <img src={results[0].portraitAsset} alt={results[0].name} />
-              <span className="sr-only">{results[0].name} · Nível 1 · +10 fragmentos</span>
+              <p className="summon-reference-single-name">{results[0].name}</p>
+              <p className="summon-reference-single-stars" aria-label={`${currentStars(results[0].stars, g.ascend?.[results[0].id] ?? 0)} estrelas de evolução`}>{"★".repeat(currentStars(results[0].stars, g.ascend?.[results[0].id] ?? 0))}</p>
+              <img src={results[0].battleAsset ?? results[0].showcaseAsset ?? results[0].portraitAsset} alt={results[0].name} />
+              <span className="sr-only">Nível 1 · +10 fragmentos</span>
             </div>
           ) : (
             <div className="summon-reference-grid">

@@ -1,14 +1,16 @@
 import { power, type HeroDef } from "@/game/heroes";
 import { scaledHero, useGame } from "@/game/core/store";
-import { RARITY, currentRarity } from "@/game/core/rarity";
+import { RARITY, currentRarity, currentStars } from "@/game/core/rarity";
 import { compact } from "@/lib/format";
-import { RarityBadge, rarityVars } from "./RarityBadge";
+import { rarityVars } from "./RarityBadge";
+import { fxColor } from "./battle/arenaLayout";
 
 export function HeroCard({ hero: base, onClick, dim, selected }: { hero: HeroDef; onClick?: () => void; dim?: boolean; selected?: boolean }) {
   const g = useGame();
   const hero = scaledHero(base, g.heroLevels[base.id] ?? 1);
   const rarity = currentRarity(base.rarity, g.ascend?.[base.id] ?? 0);
   const cfg = RARITY[rarity];
+  const stars = currentStars(base.stars, g.ascend?.[base.id] ?? 0);
   return (
     <button
       onClick={onClick}
@@ -20,9 +22,9 @@ export function HeroCard({ hero: base, onClick, dim, selected }: { hero: HeroDef
       <span className="relative block h-full w-full overflow-hidden rounded-[9%] bg-panel [container-type:inline-size]">
         {hero.portraitAsset ? <img src={hero.portraitAsset} alt={hero.name} loading="lazy" className="h-full w-full object-contain" /> : <span role="img" aria-label={`${hero.name}: arte pendente`} className="grid h-full place-items-center p-2 text-center font-display text-[10px] text-ink-dim">Arte pendente</span>}
         {cfg.sheen && <span aria-hidden className="animate-rarity-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-gold-soft/40 to-transparent" />}
-        <RarityBadge rarity={rarity} className="absolute left-0 top-0" />
+        <span className="hero-element-badge absolute left-[3%] top-[3%]" style={{ background: fxColor(hero.element) }} aria-label={`Elemento ${hero.element}`}>{hero.element.charAt(0)}</span>
         <span className="reference-level absolute right-[3%] top-[3%] rounded-full px-[4%] font-ui text-[7cqw] font-black leading-[1.5] text-ink">{hero.level}</span>
-        <span className="absolute inset-x-0 bottom-[2%] text-center font-ui text-[7cqw] leading-none tracking-[-0.12em] text-gold-soft text-shadow-game">{"★".repeat(cfg.stars)}</span>
+        <span className="absolute inset-x-0 bottom-[2%] text-center font-ui text-[7cqw] leading-none tracking-[-0.12em] text-gold-soft text-shadow-game" aria-label={`${stars} estrelas de evolução`}>{"★".repeat(stars)}</span>
       </span>
     </button>
   );

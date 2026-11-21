@@ -13,20 +13,17 @@ import { Modal } from "./Modal";
 import { MissionsPanel } from "./MissionsPanel";
 import { GuildWarPanel } from "./GuildWarPanel";
 import { LandscapeStage } from "./LandscapeStage";
+import { GameArt, type GameArtName } from "./GameArt";
 
-const NODES: [number, number][] = [[9, 32], [23, 24], [38, 32], [52, 24], [61, 39], [57, 60], [43, 68], [29, 60], [17, 70], [7, 60]];
+const NODE_X = [26.6, 35.9, 45.3, 54.8, 64.2, 73.7];
 type StageState = "done" | "cur" | "lock";
 
-function StageNode({ s, state, selected, onSelect, x, y }: { s: number; state: StageState; selected: boolean; onSelect: () => void; x: number; y: number }) {
-  return (
-    <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`campaign-reference-node ${selected ? "is-selected" : ""} ${state === "lock" ? "is-locked" : ""}`} style={{ left: `${x}%`, top: `${y}%` }}>
-      {stageLabel(s)}
-    </button>
-  );
+function StageNode({ s, state, selected, onSelect, x }: { s: number; state: StageState; selected: boolean; onSelect: () => void; x: number }) {
+  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`campaign-reference-node ${selected ? "is-selected" : ""} ${state === "lock" ? "is-locked" : ""}`} style={{ left: `${x}%` }}><span>{stageLabel(s)}</span>{state === "lock" && <GameArt name="lock" />}</button>;
 }
 
-function Reward({ label, value }: { label: string; value: string }) {
-  return <span className="campaign-reference-reward"><small>{label}</small><strong>{value}</strong></span>;
+function Reward({ art, value, label }: { art: GameArtName; value: string; label: string }) {
+  return <span className="campaign-reference-reward" aria-label={`${value} ${label}`}><GameArt name={art} /><strong>{value}</strong></span>;
 }
 
 export function CampaignScreen() {
@@ -39,6 +36,7 @@ export function CampaignScreen() {
   const [guildWar, setGuildWar] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [sel, setSel] = useState(g.stage);
+  const [stagePage, setStagePage] = useState((g.stage - 1) % STAGES_PER_CHAPTER >= 6 ? 1 : 0);
   const [collecting, setCollecting] = useState(false);
   const [advisor, setAdvisor] = useState(false);
   const [now, setNow] = useState(0);
@@ -48,7 +46,10 @@ export function CampaignScreen() {
     const t = setInterval(update, 1000);
     return () => clearInterval(t);
   }, []);
-  useEffect(() => { setSel(g.stage); }, [g.stage]);
+  useEffect(() => {
+    setSel(g.stage);
+    setStagePage((g.stage - 1) % STAGES_PER_CHAPTER >= 6 ? 1 : 0);
+  }, [g.stage]);
 
   const chapter = Math.floor((g.stage - 1) / STAGES_PER_CHAPTER);
   const enemies = enemyTeam(sel);
@@ -59,7 +60,12 @@ export function CampaignScreen() {
   const rate = idleRatePerMin(g.stage);
   const fill = now === 0 ? 0 : Math.min(1, Math.max(0, now - getGame().idleSince) / IDLE_CAP_MS);
   const isCur = sel === g.stage;
+  const visibleStages = Array.from({ length: 6 }, (_, i) => chapter * STAGES_PER_CHAPTER + stagePage * 6 + i + 1).filter((s) => s <= (chapter + 1) * STAGES_PER_CHAPTER);
 
+  const selectStage = (s: number, state: StageState) => {
+    setSel(s);
+    window.__lovableEvents?.track?.("project.campaign_stage_selected", { stage: s, state });
+  };
   const fight = () => {
     if (!isCur) { setSel(g.stage); return; }
     if (!actions.spendEnergy(STAGE_ENERGY_COST)) { setMsg("Energia insuficiente"); return; }
@@ -70,61 +76,45 @@ export function CampaignScreen() {
   };
   const collect = () => {
     const l = actions.claimIdle(); setCollecting(true);
-    window.__lovableEvents?.track?.("project.afk_rewards_claimed", { gold: l.gold, exp: l.exp, diamonds: l.diamonds }); setMsg(`+${compact(l.gold)} ouro · +${compact(l.exp)} EXP`);
+    window.__lovableEvents?.track?.("project.afk_rewards_claimed", { gold: l.gold, exp: l.exp, diamonds: l.diamonds });
+    setMsg(`+${compact(l.gold)} ouro · +${compact(l.exp)} EXP`);
     setTimeout(() => setCollecting(false), 600);
   };
   const challengeGuild = (guild: GuildOpponent) => {
     setGuildWar(false); setResult(null); setBattleGuild(guild.id);
     setBattle({ allies: battleTeam(), enemies: enemyTeam(guild.seed), enemyScale: guild.enemyScale, seed: guild.seed + g.guild.wins + g.guild.losses, title: `Guilda · ${guild.name}` });
   };
-  const pts = NODES.map(([x, y]) => `${x},${y}`).join(" ");
 
   return (
     <LandscapeStage scene="campaign" resources={false} label={`Campanha · Reino ${chapter + 1}`}>
       <Link to="/" aria-label="Voltar para Home" className="reference-hotspot campaign-reference-back" />
       <span className="campaign-reference-resource is-gold">{compact(g.gold)}</span>
       <span className="campaign-reference-resource is-diamond">{compact(g.diamonds)}</span>
-      <span className="campaign-reference-round-value is-energy" aria-label={`Energia ${g.energy}`}>{g.energy}</span>
-      <span className="campaign-reference-round-value is-stage">{stageLabel(sel)}</span>
+      <button onClick={() => setGuildWar(true)} aria-label="Guerra de guildas" className="reference-hotspot campaign-reference-top is-guild" />
+      <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="reference-hotspot campaign-reference-top is-advisor" />
 
-      <div className="campaign-reference-map">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden><polyline points={pts} fill="none" stroke="var(--gold-soft)" strokeOpacity="0.75" strokeWidth="2" strokeDasharray="3 2" vectorEffect="non-scaling-stroke" /></svg>
-        {NODES.map(([x, y], i) => {
-          const s = chapter * STAGES_PER_CHAPTER + i + 1;
-          const state: StageState = s < g.stage ? "done" : s === g.stage ? "cur" : "lock";
-          return <StageNode key={s} s={s} state={state} selected={s === sel} onSelect={() => { setSel(s); window.__lovableEvents?.track?.("project.campaign_stage_selected", { stage: s, state }); }} x={x} y={y} />;
-        })}
-      </div>
+      <div className="campaign-reference-title"><span>Floresta Sara</span><small>Fase {stageLabel(sel)}</small></div>
+      <div className="campaign-reference-rewards"><Reward art="gold" value={compact(rew.gold)} label="ouro" /><Reward art="diamond" value={String(rew.diamonds)} label="diamantes" /><Reward art="exp" value={compact(rew.exp)} label="EXP" /></div>
+      <button onClick={collect} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>Obter</button>
 
       <section key={sel} className="campaign-reference-details animate-fade-in">
-        <h1>Fase {stageLabel(sel)}</h1>
-        <div className="campaign-reference-powers">
-          <span>Seu poder<strong>{now === 0 ? "—" : compact(myPower)}</strong></span>
-          <b>VS</b>
-          <span>Poder inimigo<strong className={enemyPower > myPower ? "text-alert" : ""}>{compact(enemyPower)}</strong></span>
-        </div>
-        <p>Inimigos</p>
-        <div className="campaign-reference-enemies">{enemies.map((h) => <img key={h.id} src={h.portraitAsset} alt={h.name} />)}</div>
-        <p>Recompensas</p>
-        <div className="campaign-reference-rewards"><Reward label="Ouro" value={compact(rew.gold)} /><Reward label="Diamantes" value={String(rew.diamonds)} /><Reward label="EXP" value={compact(rew.exp)} /></div>
+        <div className="campaign-reference-powers"><span>Seu poder <strong>{now === 0 ? "—" : compact(myPower)}</strong></span><b>VS</b><span>Poder inimigo <strong className={enemyPower > myPower ? "text-alert" : ""}>{compact(enemyPower)}</strong></span></div>
+        <div className="campaign-reference-enemies">{enemies.map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} style={{ left: `${i * 16}%`, zIndex: i + 1 }} />)}</div>
       </section>
+      <button onClick={fight} className="reference-hotspot campaign-reference-accelerate" aria-label="Acelerar batalha"><span>Acelerar</span></button>
 
-      <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-formation">Formação</Link>
-      <Link to="/heroes" className="integrated-art-button campaign-reference-main-action is-heroes">Heróis</Link>
-      <button onClick={fight} className="integrated-art-button campaign-reference-main-action is-battle">{isCur ? `Batalha · ${STAGE_ENERGY_COST}` : sel < g.stage ? "Ir para atual" : "Bloqueada"}</button>
-      <button onClick={collect} className={`integrated-art-button campaign-reference-main-action is-afk ${collecting ? "is-collecting" : ""}`} title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}>
-        <span>Obter AFK</span><small>+{compact(idle.gold)}</small><i><b style={{ width: `${fill * 100}%` }} /></i>
-      </button>
-      <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="integrated-art-button campaign-reference-main-action is-advisor">IA</button>
+      <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards">Prêmio da<br />Fase</button>
+      <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes">Herói</Link>
+      <button onClick={fight} className="integrated-art-button campaign-reference-main-action is-battle">{isCur ? "Batalha" : sel < g.stage ? "Passado" : "Bloqueada"}</button>
+      <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map">Mapa</button>
+      <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}>Ganhos<small>+{compact(idle.gold)}</small><i><b style={{ width: `${fill * 100}%` }} /></i></button>
       {msg && <p className="campaign-reference-message">{msg}</p>}
 
-      <nav className="campaign-reference-nav" aria-label="Navegação da Campanha">
-        <Link to="/" className="integrated-art-button is-home">Home</Link>
-        <Link to="/heroes" className="integrated-art-button is-heroes">Heróis</Link>
-        <Link to="/campaign" aria-current="page" className="integrated-art-button is-campaign">Campanha</Link>
-        <Link to="/formation" className="integrated-art-button is-formation">Formação</Link>
-        <button onClick={() => setMissions(true)} className="integrated-art-button is-missions">Missões</button>
-        <button onClick={() => setGuildWar(true)} className="integrated-art-button is-guilds">Guildas</button>
+      <nav className="campaign-reference-nav" aria-label="Fases da Campanha">
+        {visibleStages.map((s, i) => {
+          const state: StageState = s < g.stage ? "done" : s === g.stage ? "cur" : "lock";
+          return <StageNode key={s} s={s} state={state} selected={s === sel} onSelect={() => selectStage(s, state)} x={NODE_X[i] ?? 26.6} />;
+        })}
       </nav>
 
       {advisor && <AdvisorPanel stage={sel} onClose={() => setAdvisor(false)} onApply={(f) => { saveFormation(f); force((x) => x + 1); setMsg("Formação recomendada aplicada"); }} />}

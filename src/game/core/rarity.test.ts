@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALL_HEROES } from "@/game/heroes";
-import { RARITIES, RARITY, ascendCost, currentRarity } from "./rarity";
+import { RARITIES, RARITY, ascendCost, currentRarity, currentStars } from "./rarity";
 
 describe("gacha rarities", () => {
   it("uses exactly the six ordered tiers N, R, SR, SSR, UR and LR", () => {
@@ -27,5 +27,13 @@ describe("gacha rarities", () => {
   it("uses all six base rarities and reserves initial LR for Asta, Yuno and Julius", () => {
     expect(new Set(ALL_HEROES.map((h) => h.rarity))).toEqual(new Set(RARITIES));
     expect(ALL_HEROES.filter((h) => h.rarity === "lr").map((h) => h.id)).toEqual(["bc-asta", "bc-yuno", "bc-julius"]);
+  });
+
+  it("keeps evolution stars separate from rarity and caps them at five", () => {
+    expect(currentStars(1, 0)).toBe(1);
+    expect(currentStars(1, 2)).toBe(3);
+    expect(currentStars(4, 20)).toBe(5);
+    expect(ALL_HEROES.every((h) => h.stars >= 1 && h.stars <= 5)).toBe(true);
+    expect(ALL_HEROES.filter((h) => h.rarity === "lr").every((h) => h.stars === 5)).toBe(true);
   });
 });

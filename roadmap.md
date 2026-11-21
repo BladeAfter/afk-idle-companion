@@ -25,3 +25,11 @@
 - [x] Remover os ícones soltos e revisar Home e Invocação com botões ilustrados fiéis às referências
 - [x] Integrar as artes e remover ícones soltos na Campanha, Formação e Batalha
 - [x] Ajustar a área de batalha da Campanha conforme a referência mais recente
+- [x] Fazer o círculo da Invocação girar como na referência
+- [x] Recolocar o card ilustrado de pular cena na Invocação
+- [x] Mostrar o herói da invocação única sobre o altar, sem moldura de carta
+- [x] Refazer os detalhes do herói e os slots de equipamento conforme as novas referências
+- [x] Remover o card branco indicado na captura mais recente
+- [x] Refazer a Campanha com IA conforme as duas referências mais recentes
+- [x] Corrigir as diferenças da Invocação mostradas nas capturas mais recentes
+- [x] Ajustar o sistema de heróis e estrelas conforme as novas referências
