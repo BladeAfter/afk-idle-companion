@@ -24,6 +24,8 @@ export interface HeroDef {
   speed: number;
   skills: Skill[];
   portraitAsset: string;
+  /** Premium framed illustration used only on the hero details screen. */
+  showcaseAsset?: string;
   /** Transparent battle sprite; null until a cut-out asset exists. */
   battleAsset: string | null;
   animationConfig: AnimationConfig;

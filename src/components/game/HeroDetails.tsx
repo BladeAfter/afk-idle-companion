@@ -7,6 +7,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { RARITY, ascendCost, currentRarity } from "@/game/core/rarity";
 import { RarityBadge, rarityVars } from "./RarityBadge";
 import { GameArt, type GameArtName } from "./GameArt";
+import forest from "@/assets/landscape/forest.webp.asset.json";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
@@ -20,44 +21,59 @@ export function HeroDetails({ hero: base, onClose }: { hero: HeroDef; onClose: (
   const rarity = currentRarity(base.rarity, g.ascend?.[base.id] ?? 0);
   const aCost = ascendCost(rarity);
   const shards = g.shards[base.id] ?? 0;
-  const act = (b: string) => {
-    if (b === "Upgrade") setNote(actions.upgrade(hero.id) ? `Nível ${hero.level + 1}!` : "Ouro insuficiente");
-    else if (b === "Formation") navigate({ to: "/formation" });
-    else setTab((t) => (t === b ? "info" : (b as "Equipment" | "Skills")));
-  };
   const stats = [["HP", hero.maxHp], ["ATK", hero.attack], ["DEF", hero.defense], ["SPD", hero.speed]] as const;
+  const tabTitle = tab === "info" ? "Informação" : tab === "Equipment" ? "Equipamento" : "Habilidades";
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-panel-strong/80 p-3 sm:items-center" onClick={onClose}>
-      <div style={rarityVars(rarity)} className={`rarity-frame ${RARITY[rarity].animation} animate-fade-up max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl`} onClick={(e) => e.stopPropagation()}>
-        <div className="relative">
-          <div className="relative aspect-[10/7] overflow-hidden bg-panel [container-type:inline-size]">
-            {hero.portraitAsset ? <img src={hero.portraitAsset} alt={hero.name} className="h-full w-full object-contain" /> : <span role="img" aria-label={`${hero.name}: arte pendente`} className="grid h-full place-items-center font-display text-sm text-ink-dim">Arte pendente</span>}
-            <RarityBadge rarity={rarity} className="absolute left-0 top-0" />
-          </div>
-          <button onClick={onClose} aria-label="Close" className="game-frame absolute right-2 top-2 z-30 rounded-full px-2.5 py-1 font-display text-[10px] font-bold text-gold-soft">Fechar</button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-panel-strong/90 font-ui" onClick={onClose}>
+      <div className="reference-stage" onClick={(e) => e.stopPropagation()}>
+        <img src={forest.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <button onClick={onClose} aria-label="Fechar detalhes" className="reference-circle-button absolute left-[2%] top-[3%] z-40 grid h-[4.5cqw] w-[4.5cqw] place-items-center text-[3cqw] font-black">‹</button>
+        <div className="absolute left-[7%] top-[4%] z-20 w-[38%] text-center text-ink text-shadow-game">
+          <h2 className="truncate font-display text-[2.2cqw] font-black">{hero.name}</h2>
+          <p className="font-ui text-[1.35cqw] font-black tracking-[0.2em] text-gold-soft">{"★".repeat(RARITY[rarity].stars)}</p>
         </div>
-        <div className="space-y-3 p-4">
-          <div className="flex items-baseline justify-between"><h2 className="text-gold-gradient font-display text-xl font-bold">{hero.name}</h2><span className="font-display text-sm font-bold text-gold">Lv.{hero.level}</span></div>
-          <p className="text-xs text-ink-dim">{hero.element} · {hero.class} · <span style={{ color: RARITY[rarity].color }}>{RARITY[rarity].stars} estrelas</span> · Power {power(hero).toLocaleString()}</p>
-          <div className="flex items-center gap-2 rounded-lg bg-panel px-3 py-2 text-xs">
-            <span className="flex-1">Raridade base <b>{RARITY[base.rarity].pt}</b> → atual <b style={{ color: RARITY[rarity].color }}>{RARITY[rarity].pt}</b><br /><span className="text-[10px] text-ink-dim">Fragmentos: {shards}{aCost !== null ? ` / ${aCost}` : ""} (via Summon)</span></span>
-            <button disabled={aCost === null || shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? "Raridade evoluída!" : "Fragmentos insuficientes")} className="bg-gold-gradient rounded-lg px-2 py-1 font-display text-[10px] font-bold text-panel-strong disabled:opacity-40">{aCost === null ? "MAX" : "Evoluir"}</button>
+        <div style={rarityVars(rarity)} className="absolute bottom-[10%] left-[5%] top-[15%] w-[43%] [container-type:inline-size]">
+          <img src={base.showcaseAsset || hero.portraitAsset} alt={hero.name} className="h-full w-full object-contain drop-shadow-2xl" />
+          <RarityBadge rarity={rarity} className="absolute left-[3%] top-[3%]" />
+        </div>
+        <div className="absolute bottom-[3%] left-[8%] flex w-[37%] items-center justify-between font-ui text-[1.2cqw] font-black text-ink text-shadow-game">
+          <span>{hero.element} · {hero.class}</span><span>Poder {power(hero).toLocaleString()}</span>
+        </div>
+
+        <section className="reference-panel absolute bottom-[5%] right-[7%] top-[7%] flex w-[41%] flex-col p-[1.4%] text-wood-dark">
+          <h3 className="shrink-0 text-center font-display text-[1.7cqw] font-black">{tabTitle}</h3>
+          <div className="reference-panel-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
+            <div className="mb-[3%] flex items-center justify-between font-ui text-[1.2cqw] font-black text-parchment">
+              <span>Lv. {hero.level}</span><span>{RARITY[rarity].label} · {shards}{aCost !== null ? `/${aCost}` : ""} fragmentos</span>
+            </div>
+            {tab === "info" && <>
+              <div className="grid grid-cols-2 gap-[2%]">{stats.map(([k, v]) => <div key={k} className="reference-stat"><span>{k}</span><b>{v.toLocaleString()}</b></div>)}</div>
+              <button onClick={() => setNote(actions.upgrade(hero.id) ? `Nível ${hero.level + 1}!` : "Ouro insuficiente")} className="reference-button-green mt-[3%] flex w-full items-center justify-center gap-[1cqw] rounded-[0.7cqw] py-[2%] font-display text-[1.25cqw] font-black">
+                Evoluir · <GameArt name="gold" className="h-[1.8cqw] w-[1.8cqw]" />{cost.toLocaleString()}
+              </button>
+              <button disabled={aCost === null || shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? "Raridade evoluída!" : "Fragmentos insuficientes")} className="reference-button mt-[2%] w-full rounded-[0.7cqw] py-[1.5%] font-display text-[1.05cqw] font-black disabled:opacity-40">{aCost === null ? "Raridade máxima" : `Evoluir raridade · ${aCost} fragmentos`}</button>
+              <div className="mt-[3%] space-y-[1.5%]">{hero.skills.map((s) => <div key={s.name} className="rounded-[0.6cqw] bg-wood-dark/35 px-[3%] py-[2%] text-parchment"><p className="font-display text-[1.05cqw] font-bold">{s.name}</p><p className="font-ui text-[0.9cqw] text-parchment/75">{s.description}</p></div>)}</div>
+            </>}
+            {tab === "Equipment" && <div className="grid grid-cols-2 gap-[3%]">{EQUIP_SLOTS.map((sl) => { const lv = (g.equip[base.id] ?? emptyEquip())[sl.id]; const c = equipCost(lv); return (
+              <div key={sl.id} className="rounded-[0.8cqw] bg-wood-dark/35 p-[5%] text-center text-parchment">
+                <GameArt name={EQUIP_ART[sl.id] ?? "weapon"} className="mx-auto h-[4cqw] w-[4cqw]" />
+                <p className="font-display text-[1cqw] font-bold">{sl.name} +{lv}</p><p className="text-[0.85cqw] text-parchment/70">{sl.stat}</p>
+                <button disabled={lv >= MAX_EQUIP_LEVEL} onClick={() => setNote(actions.upgradeEquip(base.id, sl.id) ? `${sl.name} +${lv + 1}!` : "Ouro insuficiente")} className="reference-button mt-[4%] w-full rounded-[0.5cqw] py-[3%] text-[0.9cqw] font-black disabled:opacity-40">{lv >= MAX_EQUIP_LEVEL ? "MAX" : `${c.toLocaleString()} ouro`}</button>
+              </div>); })}</div>}
+            {tab === "Skills" && <div className="space-y-[3%]">
+              <p className="text-[1cqw] text-parchment/80">Hero EXP disponível: {Math.floor(g.exp).toLocaleString()}</p>
+              {(["skill", "ultimate"] as const).map((k) => { const lv = (g.skills[base.id] ?? baseSkills())[k]; const sk = hero.skills.find((x) => x.kind === k)!; const c = skillCost(lv); const m = k === "skill" ? skillMult(lv) : ultMult(lv); return (
+                <div key={k} className="rounded-[0.8cqw] bg-wood-dark/35 p-[4%] text-parchment"><p className="font-display text-[1.1cqw] font-bold">{sk.name} · Lv.{lv}</p><p className="text-[0.9cqw]">Dano x{m.toFixed(1)}</p><button disabled={lv >= MAX_SKILL_LEVEL} onClick={() => setNote(actions.upgradeSkill(base.id, k) ? `${sk.name} Lv.${lv + 1}!` : "EXP insuficiente")} className="reference-button mt-[3%] w-full rounded-[0.5cqw] py-[2%] text-[0.95cqw] font-black disabled:opacity-40">{lv >= MAX_SKILL_LEVEL ? "MAX" : `Melhorar · ${c.toLocaleString()} EXP`}</button></div>); })}
+            </div>}
+            {note && <p className="mt-[3%] text-center text-[1cqw] font-bold text-gold-soft">{note}</p>}
           </div>
-          <div className="grid grid-cols-4 gap-2">{stats.map(([k, v]) => <div key={k} className="rounded-lg bg-panel p-2 text-center"><div className="text-[10px] text-ink-dim">{k}</div><div className="font-bold text-gold-soft">{v.toLocaleString()}</div></div>)}</div>
-          {tab === "Equipment" && <div className="space-y-1.5">{EQUIP_SLOTS.map((sl) => { const lv = (g.equip[base.id] ?? emptyEquip())[sl.id]; const c = equipCost(lv); return (
-            <div key={sl.id} className="flex items-center gap-2 rounded-lg bg-panel px-3 py-2">
-              <GameArt name={EQUIP_ART[sl.id] ?? "weapon"} className="h-11 w-11" />
-              <div className="flex-1"><div className="text-sm font-bold">{sl.name} <span className="text-gold-soft">+{lv}</span></div><div className="text-[10px] text-ink-dim">{sl.stat}</div></div>
-              <button disabled={lv >= MAX_EQUIP_LEVEL} onClick={() => setNote(actions.upgradeEquip(base.id, sl.id) ? `${sl.name} +${lv + 1}!` : "Ouro insuficiente")} className="bg-gold-gradient flex items-center gap-1 rounded-lg px-2 py-1 font-display text-[10px] font-bold text-panel-strong disabled:opacity-40">{lv >= MAX_EQUIP_LEVEL ? "MAX" : <><GameArt name="gold" className="h-5 w-5" />{c.toLocaleString()}</>}</button>
-            </div>); })}</div>}
-          {tab === "Skills" && <div className="space-y-1.5">
-            <p className="text-[10px] text-ink-dim">Usa Hero EXP: {Math.floor(g.exp).toLocaleString()} (ganho na campanha e no AFK)</p>
-            {(["skill", "ultimate"] as const).map((k) => { const lv = (g.skills[base.id] ?? baseSkills())[k]; const sk = hero.skills.find((x) => x.kind === k)!; const c = skillCost(lv); const m = k === "skill" ? skillMult(lv) : ultMult(lv); return (
-              <div key={k} className="flex items-center gap-2 rounded-lg bg-panel px-3 py-2"><div className="flex-1"><div className="text-sm font-bold">{sk.name} <span className="text-gold-soft">Lv.{lv}</span></div><div className="text-[10px] text-ink-dim">Dano x{m.toFixed(1)}</div></div><button disabled={lv >= MAX_SKILL_LEVEL} onClick={() => setNote(actions.upgradeSkill(base.id, k) ? `${sk.name} Lv.${lv + 1}!` : "EXP insuficiente")} className="bg-gold-gradient flex items-center gap-1 rounded-lg px-2 py-1 font-display text-[10px] font-bold text-panel-strong disabled:opacity-40">{lv >= MAX_SKILL_LEVEL ? "MAX" : <><GameArt name="exp" className="h-5 w-5" />{c.toLocaleString()}</>}</button></div>); })}
-          </div>}
-          {tab === "info" && <div className="space-y-1.5">{hero.skills.map((s) => <div key={s.name} className="rounded-lg bg-panel px-3 py-2"><div className="text-sm font-bold text-ink">{s.name} <span className="text-[10px] uppercase text-arcane">{s.kind}</span></div><div className="text-xs text-ink-dim">{s.description}</div></div>)}</div>}
-          <div className="grid grid-cols-4 gap-2">{["Upgrade", "Equipment", "Skills", "Formation"].map((b) => <button key={b} onClick={() => act(b)} className="bg-gold-gradient rounded-lg py-2 font-display text-[10px] font-bold uppercase text-panel-strong active:scale-95">{b === "Upgrade" ? `Up · ${cost.toLocaleString()}` : b}</button>)}</div>
-          {note && <p className="text-center text-xs text-ink-dim">{note} · Ouro: {Math.floor(g.gold).toLocaleString()}</p>}
+        </section>
+        <div className="absolute right-[1%] top-[16%] flex w-[5%] flex-col gap-[1cqw]">
+          <button onClick={() => setTab("info")} className={`reference-side-tab ${tab === "info" ? "is-active" : ""}`} aria-label="Informações"><GameArt name="heroes" className="h-[3cqw] w-[3cqw]" /></button>
+          <button onClick={() => setTab("Equipment")} className={`reference-side-tab ${tab === "Equipment" ? "is-active" : ""}`} aria-label="Equipamentos"><GameArt name="armor" className="h-[3cqw] w-[3cqw]" /></button>
+          <button onClick={() => setTab("Skills")} className={`reference-side-tab ${tab === "Skills" ? "is-active" : ""}`} aria-label="Habilidades"><GameArt name="oracle" className="h-[3cqw] w-[3cqw]" /></button>
+          <button onClick={() => navigate({ to: "/formation" })} className="reference-side-tab" aria-label="Formação"><GameArt name="formation" className="h-[3cqw] w-[3cqw]" /></button>
         </div>
       </div>
     </div>

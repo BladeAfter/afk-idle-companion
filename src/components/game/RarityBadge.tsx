@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
 import type { Rarity } from "@/game/heroes";
 import { RARITY } from "@/game/core/rarity";
+import crest from "@/assets/ui/rarity-crest.webp";
 
 export const rarityVars = (r: Rarity) => ({ "--r": RARITY[r].color, "--r2": RARITY[r].accent }) as CSSProperties;
 
-/** The only rarity emblem rendered over a hero portrait. */
+/** One painted crest with one live rarity label; portraits never supply a second badge. */
 export function RarityBadge({ rarity, className = "" }: { rarity: Rarity; className?: string }) {
   return (
     <span
@@ -12,9 +13,10 @@ export function RarityBadge({ rarity, className = "" }: { rarity: Rarity; classN
       data-rarity={rarity}
       aria-label={`Raridade ${RARITY[rarity].label}`}
       style={rarityVars(rarity)}
-      className={`rarity-badge pointer-events-none z-20 flex aspect-[1.05/1] w-[20cqw] items-center justify-center text-center font-display text-[5cqw] font-black leading-none tracking-wide text-[var(--r2)] drop-shadow-lg ${className}`}
+      className={`pointer-events-none z-20 flex aspect-[1.35/1] w-[28cqw] items-center justify-center text-center ${className}`}
     >
-      <span className="-translate-y-[0.2cqw]">{RARITY[rarity].label}</span>
+      <img src={crest} alt="" aria-hidden className="absolute inset-0 h-full w-full object-contain drop-shadow-lg" />
+      <span className="relative -translate-y-[0.25cqw] font-display text-[6.5cqw] font-black leading-none text-gold-soft text-shadow-game">{RARITY[rarity].label}</span>
     </span>
   );
 }

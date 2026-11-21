@@ -11,7 +11,7 @@ export function BattleUnit({ hero, side, x, y, anim, hpPct, moving }: {
   const cls = anim === "death" ? "unit-dead" : anim === "hit" ? "unit-hit" : anim === "victory" ? "unit-win" : anim === "attack" || anim === "skill" ? "unit-cast" : "unit-idle";
   return (
     <div className="pointer-events-none absolute" data-anim-state={anim}
-      style={{ left: `${x}%`, top: `${y}%`, width: `${17 * s}%`, transform: "translate(-50%, -100%)", zIndex: Math.round(y * 10),
+      style={{ left: `${x}%`, top: `${y}%`, width: `${10.5 * s}%`, transform: "translate(-50%, -100%)", zIndex: Math.round(y * 10),
         transition: moving ? "left 260ms cubic-bezier(.3,.7,.4,1), top 260ms cubic-bezier(.3,.7,.4,1)" : "left 300ms ease-in-out, top 300ms ease-in-out" }}>
       {anim !== "death" && (
         <div className="absolute -top-[6%] left-1/2 h-[3.2%] min-h-[4px] w-[62%] -translate-x-1/2 overflow-hidden rounded-full bg-panel-strong/90 ring-1 ring-panel-strong">

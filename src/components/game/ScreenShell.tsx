@@ -1,19 +1,13 @@
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import scene from "@/assets/home-scene.webp";
+import { LandscapeStage } from "./LandscapeStage";
 
 export function ScreenShell({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-panel-strong font-ui text-ink">
-      <img src={scene} alt="" aria-hidden className="fixed inset-0 h-full w-full scale-110 object-cover opacity-40 blur-md" />
-      <div className="relative mx-auto flex min-h-[100dvh] max-w-3xl flex-col">
-        <header className="game-frame sticky top-0 z-20 flex items-center gap-3 px-3 py-2 pt-safe">
-          <Link to="/" className="game-frame rounded-full px-3 py-1 font-display text-xs font-bold text-gold-soft">Home</Link>
-          <h1 className="text-gold-gradient flex-1 font-display text-lg font-bold uppercase tracking-widest">{title}</h1>
-          {right}
-        </header>
-        <div className="flex-1 p-3">{children}</div>
+    <LandscapeStage scene="forest" title={title} back>
+      <div className="absolute right-[2%] top-[11%] z-30">{right}</div>
+      <div className="reference-panel absolute bottom-[4%] left-[8%] right-[8%] top-[13%] overflow-y-auto p-[1.5%] text-wood-dark">
+        {children}
       </div>
-    </div>
+    </LandscapeStage>
   );
 }

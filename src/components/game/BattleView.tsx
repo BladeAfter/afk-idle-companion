@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, summarizeBattle, unitPower, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
-import arena from "@/assets/battle/arena.webp";
+import arena from "@/assets/landscape/battle.webp.asset.json";
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
 import { GameArt } from "./GameArt";
@@ -124,10 +124,10 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
-      <img src={arena} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-      <main className="relative h-full max-h-[100dvh] overflow-hidden [container-type:inline-size]" style={{ aspectRatio: "1199 / 1312", maxWidth: "100vw" }}>
+      <img src={arena.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+      <main className="reference-stage">
         {/* Arena */}
-        <img src={arena} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={arena.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="pointer-events-none absolute inset-0">
           {Array.from({ length: 14 }, (_, i) => (
             <span key={i} className="absolute h-1 w-1 rounded-full bg-gold-soft/80 blur-[1px]"
@@ -154,65 +154,44 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
         ))}
         {dmg.map((d) => (
           <span key={d.id} className="pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game"
-            style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "6cqw" : "4.4cqw", color: d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>
+            style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "3.4cqw" : "2.5cqw", color: d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>
             -{fmt(d.value)}
-            <small className="block whitespace-nowrap text-center font-ui text-[1.8cqw] font-black not-italic text-ink">{d.detail}</small>
+            <small className="block whitespace-nowrap text-center font-ui text-[0.85cqw] font-black not-italic text-ink">{d.detail}</small>
           </span>
         ))}
         {flash && <div key={flash.id} className="pointer-events-none absolute inset-0 z-[1900]" style={{ background: `radial-gradient(circle at 50% 55%, ${flash.color}, transparent 70%)`, animation: "ult-flash 700ms ease-out forwards" }} />}
         {banner && (
           <div key={banner.id} className="pointer-events-none absolute left-1/2 top-[40%] z-[2200] whitespace-nowrap font-display font-black uppercase text-gold-gradient text-shadow-game"
-            style={{ fontSize: "8cqw", animation: "banner-in 1.2s ease-out forwards", filter: banner.color ? `drop-shadow(0 0 12px ${banner.color})` : undefined }}>
+            style={{ fontSize: "5cqw", animation: "banner-in 1.2s ease-out forwards", filter: banner.color ? `drop-shadow(0 0 12px ${banner.color})` : undefined }}>
             {banner.text}
           </div>
         )}
 
-        {/* Top HUD */}
-        <div className="absolute inset-x-0 top-0 z-[2300] flex items-start justify-between gap-1 p-[2cqw]" style={{ fontSize: "3.2cqw" }}>
-          <span className="game-frame rounded-full px-[3cqw] py-[1cqw] font-display font-bold text-ink">{setup.title}</span>
-          <div className="flex flex-col items-center gap-[1cqw]">
-            <div className="flex items-center gap-[1.5cqw] rounded-full bg-panel-strong/80 px-[3cqw] py-[0.8cqw] font-ui font-black tabular-nums ring-1 ring-gold-deep">
-              <span className="flex items-center gap-[1cqw] text-gold-soft"><GameArt name="swords" className="h-[5cqw] w-[5cqw]" />{fmt(pAlly)}</span>
-              <span className="text-gold-gradient font-display">VS</span>
-              <span className="flex items-center gap-[1cqw] text-gold-soft">{fmt(pEnemy)}<GameArt name="swords" className="h-[5cqw] w-[5cqw]" /></span>
-            </div>
-            <span className="rounded-full bg-panel-strong/80 px-[2.5cqw] py-[0.4cqw] font-ui font-black tabular-nums text-ink ring-1 ring-gold-deep">{String(Math.floor(clock / 60)).padStart(2, "0")}:{String(clock % 60).padStart(2, "0")}</span>
-            <span className="rounded-full bg-panel-strong/80 px-[2.5cqw] py-[0.4cqw] font-ui text-[2.2cqw] font-black tabular-nums text-gold-soft ring-1 ring-gold-deep">Dano real · {fmt(liveDamage)}</span>
+        {/* Compact horizontal HUD */}
+        <div className="absolute inset-x-0 top-0 z-[2300] flex items-start justify-between p-[1.4cqw]">
+          <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Pausar"} className="reference-circle-button grid h-[3.8cqw] w-[3.8cqw] place-items-center font-display text-[1.2cqw] font-black">{paused ? "▶" : "Ⅱ"}</button>
+          <div className="flex flex-col items-center text-ink text-shadow-game">
+            <span className="font-display text-[1.5cqw] font-black uppercase">{setup.title}</span>
+            <span className="font-ui text-[1cqw] font-black">Rodada {Math.min(result.events.length, Math.max(1, idx + 1))}</span>
+            <span className="reference-resource mt-[0.3cqw] rounded-full px-[1cqw] py-[0.2cqw] font-ui text-[0.8cqw] font-black tabular-nums">{String(Math.floor(clock / 60)).padStart(2, "0")}:{String(clock % 60).padStart(2, "0")} · Dano {fmt(liveDamage)}</span>
           </div>
-          <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Pausar"} className="game-frame rounded-xl px-[2.5cqw] py-[1cqw] font-display text-[2.6cqw] font-bold text-gold-soft">{paused ? "Seguir" : "Pausa"}</button>
+          <div className="flex gap-[0.4cqw]">{[1, 2].map((s) => <button key={s} onClick={() => setSpeed(s)} className={`reference-circle-button grid h-[3.8cqw] w-[3.8cqw] place-items-center font-ui text-[1.1cqw] font-black ${speed === s ? "glow-gold" : "opacity-70"}`}>x{s}</button>)}</div>
+        </div>
+        <div className="absolute left-[2%] top-[12%] z-[2300] flex items-center gap-[0.5cqw] rounded-full bg-wood-dark/75 px-[0.8cqw] py-[0.3cqw] font-ui text-[0.8cqw] font-black text-gold-soft ring-1 ring-gold-deep"><GameArt name="swords" className="h-[1.6cqw] w-[1.6cqw]" />{fmt(pAlly)} <span>VS</span> {fmt(pEnemy)}</div>
+
+        {/* Reference-style corner controls; health stays above each unit. */}
+        <div className="absolute inset-x-0 bottom-[2%] z-[2300] flex items-end justify-between px-[2%]">
+          <button onClick={() => setAuto((v) => !v)} className={`reference-circle-button grid h-[4.2cqw] w-[4.2cqw] place-items-center font-display text-[0.85cqw] font-black ${auto ? "glow-gold" : "opacity-60"}`}>AUTO</button>
+          <div className="flex gap-[0.35cqw]">{allies.map((u) => { const h = hp.get(u.uid) ?? 0; const en = energy[u.uid] ?? 0; return <div key={u.uid} className={`relative h-[3.1cqw] w-[3.1cqw] overflow-hidden rounded-full border-2 ${en >= 3 ? "border-gold-soft glow-gold" : "border-gold-deep"} ${h <= 0 ? "opacity-35 grayscale" : ""}`}><img src={u.hero.portraitAsset} alt={u.hero.name} className="h-full w-full object-cover" /><span className="absolute inset-x-0 bottom-0 h-[0.35cqw] bg-wood-dark"><span className="block h-full bg-energy" style={{ width: `${(en / 3) * 100}%` }} /></span></div>; })}</div>
+          <button onClick={skip} disabled={ended !== null} className="reference-circle-button grid h-[4.2cqw] w-[4.2cqw] place-items-center font-display text-[0.85cqw] font-black disabled:opacity-40">Pular</button>
         </div>
 
-        {/* Bottom HUD */}
-        <div className="absolute inset-x-0 bottom-0 z-[2300] bg-gradient-to-t from-panel-strong/90 to-transparent px-[2cqw] pb-[2cqw] pt-[6cqw]">
-          <div className="mx-auto flex max-w-[86%] justify-center gap-[1.5cqw]">
-            {allies.map((u) => {
-              const h = hp.get(u.uid) ?? 0; const dead = h <= 0; const en = energy[u.uid] ?? 0; const ready = en >= 3;
-              return (
-                <div key={u.uid} className={`flex-1 ${dead ? "opacity-40 grayscale" : ""}`}>
-                  <div className={`overflow-hidden rounded-md ring-2 ${ready ? "ring-gold glow-gold" : "ring-gold-deep"}`}>
-                    <img src={u.hero.portraitAsset} alt={u.hero.name} className="aspect-[6/5] w-full object-cover" />
-                  </div>
-                  <div className="mt-[0.6cqw] h-[1.1cqw] overflow-hidden rounded-full bg-panel-strong"><div className="h-full transition-[width] duration-300" style={{ width: `${(h / u.maxHp) * 100}%`, background: "var(--hp-ally)" }} /></div>
-                  <div className="mt-[0.4cqw] h-[0.8cqw] overflow-hidden rounded-full bg-panel-strong"><div className="h-full bg-energy transition-[width] duration-300" style={{ width: `${(en / 3) * 100}%` }} /></div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-[2cqw] flex items-center gap-[2cqw] font-display font-bold" style={{ fontSize: "3.4cqw" }}>
-            <button onClick={() => setAuto((v) => !v)} className={`rounded-full px-[3.5cqw] py-[1cqw] ring-2 ${auto ? "ring-gold text-gold-soft glow-gold" : "ring-gold-deep text-ink-dim"} bg-panel-strong/80`}>AUTO</button>
-            {[1, 2].map((s) => (
-              <button key={s} onClick={() => setSpeed(s)} className={`rounded-full px-[3cqw] py-[1cqw] ring-2 ${speed === s ? "ring-gold text-gold-soft glow-gold" : "ring-gold-deep text-ink-dim"} bg-panel-strong/80`}>x{s}</button>
-            ))}
-            <button onClick={skip} disabled={ended !== null} className="ml-auto rounded-full bg-panel-strong/80 px-[3cqw] py-[1cqw] text-ink-dim ring-2 ring-gold-deep">Pular</button>
-          </div>
-        </div>
-
-        {paused && ended === null && <div className="absolute inset-0 z-[2250] flex items-center justify-center bg-panel-strong/50 font-display text-[8cqw] font-black text-gold-gradient">PAUSA</div>}
+        {paused && ended === null && <div className="absolute inset-0 z-[2250] flex items-center justify-center bg-panel-strong/50 font-display text-[5cqw] font-black text-gold-gradient">PAUSA</div>}
         {ended !== null && (
           <div className="animate-fade-up absolute inset-x-[8%] top-[34%] z-[2400] rounded-2xl border border-gold bg-panel-strong/90 p-[3cqw] text-center shadow-2xl">
-            <p className="font-display font-black text-gold-soft text-shadow-game" style={{ fontSize: "10cqw" }}>{ended ? "VITÓRIA" : "DERROTA"}</p>
-            <p className="mt-[1cqw] font-ui text-[3cqw] font-bold text-ink">Dano da equipe · <span className="text-gold-soft">{fmt(summary.allyDamage)}</span></p>
-            <p className="font-ui text-[2.4cqw] text-ink-dim">Maior dano: {summary.heroes[0]?.name ?? "—"} · {fmt(summary.heroes[0]?.damage ?? 0)}</p>
+            <p className="font-display font-black text-gold-soft text-shadow-game" style={{ fontSize: "6cqw" }}>{ended ? "VITÓRIA" : "DERROTA"}</p>
+            <p className="mt-[1cqw] font-ui text-[1.5cqw] font-bold text-ink">Dano da equipe · <span className="text-gold-soft">{fmt(summary.allyDamage)}</span></p>
+            <p className="font-ui text-[1.1cqw] text-ink-dim">Maior dano: {summary.heroes[0]?.name ?? "—"} · {fmt(summary.heroes[0]?.damage ?? 0)}</p>
           </div>
         )}
       </main>

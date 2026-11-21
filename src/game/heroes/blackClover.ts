@@ -3,8 +3,10 @@ import type { HeroClass, HeroDef, Rarity } from "./types";
 // Clean derivatives have no baked-in rarity; card.webp originals remain untouched.
 const cards = import.meta.glob("@/assets/heroes/black-clover/*/portrait.webp", { eager: true, import: "default" }) as Record<string, string>;
 const battles = import.meta.glob("@/assets/heroes/black-clover/*/battle.webp", { eager: true, import: "default" }) as Record<string, string>;
+const showcases = import.meta.glob("@/assets/heroes/black-clover/*/showcase.webp", { eager: true, import: "default" }) as Record<string, string>;
 const battle = (id: string) => Object.entries(battles).find(([k]) => k.includes(`/${id}/`))?.[1] ?? null;
 const card = (id: string) => Object.entries(cards).find(([k]) => k.includes(`/${id}/`))?.[1] ?? "";
+const showcase = (id: string) => Object.entries(showcases).find(([k]) => k.includes(`/${id}/`))?.[1] ?? "";
 
 const BASE: Record<HeroClass, [number, number, number, number]> = {
   Warrior: [9800, 820, 520, 108], Mage: [7600, 960, 380, 112], Support: [8200, 640, 460, 118],
@@ -53,6 +55,7 @@ export const BLACK_CLOVER_HEROES: HeroDef[] = raw.map(([id, name, element, cls, 
       { name: ult, kind: "ultimate", description: `Signature ultimate of ${name}.` },
     ],
     portraitAsset: card(id),
+    showcaseAsset: showcase(id),
     battleAsset: battle(id),
     animationConfig: { states: { idle: null, attack: null, skill: null, ultimate: null, hit: null, victory: null, defeat: null } },
   };

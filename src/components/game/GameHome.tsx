@@ -1,28 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import scene from "@/assets/home-scene.webp";
-import ui from "@/assets/home-ui.webp";
 import { AmbientEffects } from "./AmbientEffects";
-import { HOTSPOTS, STAGE_H, STAGE_W } from "./homeLayout";
 import { HomePanel } from "./HomePanels";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { Modal } from "./Modal";
 import { actions, teamPower, useGame } from "@/game/core/store";
+import { LandscapeStage } from "./LandscapeStage";
+import { GameArt, type GameArtName } from "./GameArt";
 
-const pct = (v: number, t: number) => `${(v / t) * 100}%`;
-/** Compact premium numbers: 12.58M, 356K. */
-const fmt = (n: number) => { n = Math.floor(n); if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B"; if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M"; if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K"; return n.toLocaleString("en-US"); };
 const ROUTES: Record<string, "/heroes" | "/campaign" | "/progress"> = { "nav-heroes": "/heroes", campaign: "/campaign", "nav-battle": "/campaign", profile: "/progress" };
-
-/** Live number boxes that cover the baked-in numbers (source px). */
-function LiveBox({ x, y, w, h, children, size = 2.0 }: { x: number; y: number; w: number; h: number; children: React.ReactNode; size?: number }) {
-  return (
-    <div className="pointer-events-none absolute flex items-center justify-center rounded-md font-ui text-shadow-game font-black tracking-wide tabular-nums text-ink"
-      style={{ left: pct(x, STAGE_W), top: pct(y, STAGE_H), width: pct(w, STAGE_W), height: pct(h, STAGE_H), fontSize: `${size}cqw` }}>
-      {children}
-    </div>
-  );
-}
 
 export function GameHome() {
   const navigate = useNavigate();
@@ -30,48 +16,67 @@ export function GameHome() {
   const [panel, setPanel] = useState<string | null>(null);
   const [battle, setBattle] = useState<null | { setup: BattleSetup; onResult: (w: boolean) => void }>(null);
   const [result, setResult] = useState<boolean | null>(null);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); actions.tick(); const t = setInterval(actions.tick, 5000); return () => clearInterval(t); }, []);
-
-  // Single source of truth for the bottom-menu highlight: exactly one tab glows.
   const [activeTab, setActiveTab] = useState("nav-home");
+  useEffect(() => { actions.tick(); const t = setInterval(actions.tick, 5000); return () => clearInterval(t); }, []);
+
   const open = (id: string) => {
     if (id.startsWith("nav-")) setActiveTab(id);
     if (id === "nav-home") { setPanel(null); return; }
-    const r = ROUTES[id];
-    if (r) navigate({ to: r }); else setPanel(id);
+    const route = ROUTES[id];
+    if (route) navigate({ to: route }); else setPanel(id);
   };
 
   return (
-    <div className="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-panel-strong">
-      <img src={scene} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl" />
-      <main className="relative max-h-full max-w-full overflow-hidden shadow-[0_0_40px_oklch(0_0_0/0.6)] [container-type:inline-size]"
-        style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, width: `min(100vw, calc(100dvh * ${STAGE_W / STAGE_H}))` }}>
-        <img src={scene} alt="" width={STAGE_W} height={STAGE_H} className="absolute inset-0 h-full w-full" />
-        <AmbientEffects />
-        <img src={ui} alt="" width={STAGE_W} height={STAGE_H} className="pointer-events-none absolute inset-0 h-full w-full" />
-        {mounted && (<>
-          <LiveBox x={486} y={20} w={110} h={38}>{fmt(g.gold)}</LiveBox>
-          <LiveBox x={706} y={20} w={110} h={38}>{fmt(g.diamonds)}</LiveBox>
-          <LiveBox x={926} y={20} w={110} h={38}>{g.energy}/240</LiveBox>
-          <LiveBox x={136} y={14} w={140} h={42} size={2.6}><span className="truncate font-ui normal-case tracking-wide text-gold-soft">{g.playerName}</span></LiveBox>
-          <LiveBox x={136} y={50} w={96} h={44} size={3.3}><span className="font-display font-black text-ink">Lv.{g.playerLevel}</span></LiveBox>
-          <LiveBox x={350} y={16} w={30} h={38} size={3.1}><span className="font-display font-black text-gold-soft">{g.vip}</span></LiveBox>
-          <LiveBox x={180} y={100} w={160} h={38} size={2.7}><span className="text-gold-soft">{fmt(teamPower())}</span></LiveBox>
-        </>)}
-        {HOTSPOTS.filter((h) => h.id === activeTab).map((h) => (
-          <div key={`glow-${h.id}`} aria-hidden className={`nav-active-glow pointer-events-none absolute ${h.id === "nav-battle" ? "rounded-full" : "rounded-2xl"}`}
-            style={{ left: pct(h.x, STAGE_W), top: pct(h.y, STAGE_H), width: pct(h.w, STAGE_W), height: pct(h.h, STAGE_H) }} />
-        ))}
-        {HOTSPOTS.map((h) => (
-          <button key={h.id} aria-label={h.label} aria-current={h.id === activeTab ? "page" : undefined} onClick={() => open(h.id)}
-            className="absolute rounded-2xl transition-all duration-150 active:scale-95 active:bg-gold-soft/20"
-            style={{ left: pct(h.x, STAGE_W), top: pct(h.y, STAGE_H), width: pct(h.w, STAGE_W), height: pct(h.h, STAGE_H) }} />
-        ))}
-      </main>
+    <LandscapeStage scene="map" resources>
+      <AmbientEffects />
+      <button onClick={() => open("profile")} className="reference-profile absolute left-[1.5%] top-[2%] z-40 flex h-[9%] w-[23%] items-center gap-[0.8cqw] rounded-full px-[1cqw] text-left">
+        <GameArt name="heroes" className="h-[4cqw] w-[4cqw]" />
+        <span className="min-w-0 flex-1"><b className="block truncate font-display text-[1.25cqw] text-gold-soft">{g.playerName}</b><span className="block font-ui text-[0.9cqw] font-bold">Lv.{g.playerLevel} · VIP {g.vip} · {teamPower().toLocaleString()}</span></span>
+      </button>
+
+      <div className="absolute left-[1.5%] top-[19%] z-30 flex flex-col gap-[1.1cqw]">
+        <HomeAction id="events" art="chest" label="Eventos" open={open} />
+        <HomeAction id="daily" art="diamond" label="Diário" open={open} />
+        <HomeAction id="quests" art="exp" label="Missões" open={open} />
+      </div>
+      <div className="absolute right-[1.5%] top-[19%] z-30 flex flex-col gap-[1.1cqw]">
+        <HomeAction id="mail" art="amulet" label="Correio" open={open} />
+        <HomeAction id="friends" art="heroes" label="Amigos" open={open} />
+        <HomeAction id="ranking" art="swords" label="Ranking" open={open} />
+      </div>
+
+      <Location id="arena" label="Arena" art="swords" x={17} y={28} open={open} />
+      <Location id="tower" label="Torre" art="armor" x={81} y={27} open={open} />
+      <Location id="heroes" label="Heróis" art="heroes" x={17} y={61} open={open} />
+      <Location id="campaign" label="Campanha" art="campaign" x={50} y={54} open={open} large />
+      <Location id="summon" label="Invocar" art="oracle" x={83} y={61} open={open} />
+      <Location id="guild" label="Guilda" art="formation" x={50} y={24} open={open} />
+
+      <nav aria-label="Menu principal" className="reference-dock absolute bottom-[2%] left-[15%] z-30 flex h-[14%] w-[70%] items-center justify-around rounded-[3cqw] px-[2%]">
+        <DockButton id="nav-home" art="home" label="Home" active={activeTab === "nav-home"} open={open} />
+        <DockButton id="nav-heroes" art="heroes" label="Heróis" active={activeTab === "nav-heroes"} open={open} />
+        <DockButton id="nav-bag" art="chest" label="Bolsa" active={activeTab === "nav-bag"} open={open} />
+        <DockButton id="nav-battle" art="swords" label="Batalha" active={activeTab === "nav-battle"} open={open} main />
+        <DockButton id="nav-summon" art="oracle" label="Invocar" active={activeTab === "nav-summon"} open={open} />
+        <DockButton id="nav-guild" art="formation" label="Guilda" active={activeTab === "nav-guild"} open={open} />
+        <DockButton id="nav-market" art="gold" label="Mercado" active={activeTab === "nav-market"} open={open} />
+      </nav>
+
       {panel && <HomePanel id={panel} onClose={() => { setPanel(null); setActiveTab("nav-home"); }} startBattle={(setup, onResult) => { setPanel(null); setBattle({ setup, onResult }); }} />}
       {battle && <BattleView setup={battle.setup} onEnd={(w) => { battle.onResult(w); setBattle(null); setResult(w); }} />}
       {result !== null && <Modal title={result ? "Vitória!" : "Derrota"} onClose={() => setResult(null)}><p className="text-sm text-ink-dim">{result ? "Recompensas adicionadas." : "Fortaleça seu time e tente de novo."}</p></Modal>}
-    </div>
+    </LandscapeStage>
   );
+}
+
+function HomeAction({ id, art, label, open }: { id: string; art: GameArtName; label: string; open: (id: string) => void }) {
+  return <button onClick={() => open(id)} className="reference-menu-button flex w-[6cqw] flex-col items-center font-display text-[0.85cqw] font-black"><GameArt name={art} className="h-[3.4cqw] w-[3.4cqw]" />{label}</button>;
+}
+
+function Location({ id, label, art, x, y, open, large = false }: { id: string; label: string; art: GameArtName; x: number; y: number; open: (id: string) => void; large?: boolean }) {
+  return <button onClick={() => open(id === "heroes" ? "nav-heroes" : id)} className={`reference-location absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center font-display font-black ${large ? "text-[1.7cqw]" : "text-[1.15cqw]"}`} style={{ left: `${x}%`, top: `${y}%` }}><GameArt name={art} className={large ? "h-[6cqw] w-[6cqw]" : "h-[4cqw] w-[4cqw]"} /><span className="reference-location-label rounded-full px-[1cqw] py-[0.2cqw]">{label}</span></button>;
+}
+
+function DockButton({ id, art, label, active, open, main = false }: { id: string; art: GameArtName; label: string; active: boolean; open: (id: string) => void; main?: boolean }) {
+  return <button onClick={() => open(id)} aria-current={active ? "page" : undefined} className={`reference-dock-button relative flex h-full flex-1 flex-col items-center justify-center font-display text-[0.8cqw] font-black ${active ? "is-active" : ""} ${main ? "-translate-y-[22%]" : ""}`}><GameArt name={art} className={main ? "h-[5.5cqw] w-[5.5cqw]" : "h-[3.5cqw] w-[3.5cqw]"} /><span>{label}</span></button>;
 }

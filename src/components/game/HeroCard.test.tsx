@@ -12,6 +12,12 @@ describe("hero rarity emblem", () => {
     expect(screen.getByRole("img", { name: "Yuno" })).toHaveAttribute("src", expect.stringContaining("portrait.webp"));
   });
 
+  it("keeps every compact card at level 1 on a new account", () => {
+    const yuno = ALL_HEROES.find((hero) => hero.id === "bc-yuno")!;
+    render(<HeroCard hero={yuno} />);
+    expect(screen.getByRole("button", { name: /^Yuno,/ })).toHaveAttribute("aria-label", expect.stringContaining("nível 1"));
+  });
+
   it("renders only SSR on Noelle and only UR on Yami", () => {
     const noelle = ALL_HEROES.find((hero) => hero.id === "bc-noelle")!;
     const yami = ALL_HEROES.find((hero) => hero.id === "bc-yami")!;

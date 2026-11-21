@@ -1,0 +1,53 @@
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import forest from "@/assets/landscape/forest.webp.asset.json";
+import map from "@/assets/landscape/map.webp.asset.json";
+import battle from "@/assets/landscape/battle.webp.asset.json";
+import { useGame } from "@/game/core/store";
+import { compact } from "@/lib/format";
+import { GameArt } from "./GameArt";
+
+const SCENES = { forest: forest.url, map: map.url, battle: battle.url } as const;
+
+/** Fixed 20:9 game stage used by the reference-style screens. */
+export function LandscapeStage({ scene, title, back = false, resources = true, children }: {
+  scene: keyof typeof SCENES;
+  title?: string;
+  back?: boolean;
+  resources?: boolean;
+  children: ReactNode;
+}) {
+  const g = useGame();
+  return (
+    <div className="reference-viewport">
+      <img src={SCENES[scene]} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
+      <main className="reference-stage" aria-label={title ?? "Aetherfall"}>
+        <img src={SCENES[scene]} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        {(title || resources) && (
+          <header className="pointer-events-none absolute inset-x-[1.5%] top-[2%] z-40 flex h-[8%] items-center justify-between">
+            <div className="pointer-events-auto flex min-w-0 items-center gap-[1cqw]">
+              {back && <Link to="/" aria-label="Voltar para Home" className="reference-circle-button grid h-[4.5cqw] w-[4.5cqw] place-items-center font-ui text-[3cqw] font-black leading-none">‹</Link>}
+              {title && <h1 className="reference-title truncate font-display text-[1.8cqw] font-black">{title}</h1>}
+            </div>
+            {resources && (
+              <div className="pointer-events-auto absolute left-1/2 flex h-full -translate-x-1/2 items-center gap-[1cqw]">
+                <Resource art="gold" value={compact(g.gold)} />
+                <Resource art="diamond" value={compact(g.diamonds)} />
+                <Resource art="energy" value={String(g.energy)} />
+              </div>
+            )}
+          </header>
+        )}
+        {children}
+      </main>
+    </div>
+  );
+}
+
+function Resource({ art, value }: { art: "gold" | "diamond" | "energy"; value: string }) {
+  return (
+    <span className="reference-resource flex h-full min-w-[10cqw] items-center gap-[0.5cqw] rounded-full px-[1.2cqw] font-ui text-[1.25cqw] font-black tabular-nums">
+      <GameArt name={art} className="h-[2.4cqw] w-[2.4cqw]" />{value}
+    </span>
+  );
+}

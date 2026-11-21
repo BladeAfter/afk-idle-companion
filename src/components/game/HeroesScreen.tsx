@@ -5,11 +5,11 @@ import { scaledHero, useGame } from "@/game/core/store";
 import { RARITIES, RARITY, currentRarity, rarityRank } from "@/game/core/rarity";
 import { HeroCard } from "./HeroCard";
 import { HeroDetails } from "./HeroDetails";
-import { ScreenShell } from "./ScreenShell";
+import { LandscapeStage } from "./LandscapeStage";
 import { rarityVars } from "./RarityBadge";
+import { GameArt } from "./GameArt";
 
 type Sort = "power" | "level" | "rarity" | "element";
-const SORTS: [Sort, string][] = [["power", "Poder"], ["level", "Nível"], ["rarity", "Raridade"], ["element", "Elemento"]];
 
 export function HeroesScreen() {
   const g = useGame();
@@ -21,24 +21,38 @@ export function HeroesScreen() {
     return rows.filter((x) => filter === "all" || x.r === filter).sort((a, b) =>
       sort === "power" ? b.p - a.p : sort === "level" ? b.lv - a.lv || b.p - a.p : sort === "element" ? a.h.element.localeCompare(b.h.element) : rarityRank(b.r) - rarityRank(a.r) || b.p - a.p);
   }, [g, filter, sort]);
-  const chip = "shrink-0 rounded-full border px-2.5 py-0.5 font-display text-[11px] font-bold transition";
+
   return (
-    <ScreenShell title={`Heroes ${list.length}`} right={<Link to="/formation" className="bg-gold-gradient rounded-full px-3 py-1 font-display text-xs font-bold text-panel-strong">Formation</Link>}>
-      <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
-        <button onClick={() => setFilter("all")} className={`${chip} ${filter === "all" ? "border-gold bg-gold-gradient text-panel-strong" : "border-gold-deep/50 text-ink-dim"}`}>Todos</button>
-        {RARITIES.map((r) => (
-          <button key={r} onClick={() => setFilter(r)} style={rarityVars(r)} className={`${chip} border-[var(--r)] ${filter === r ? "rarity-badge text-panel-strong" : "text-[var(--r)]"}`}>{RARITY[r].label}</button>
-        ))}
+    <LandscapeStage scene="forest" title="Lista Herói" back resources={false}>
+      <Link to="/formation" className="reference-location absolute right-[3%] top-[3%] z-30 flex w-[12%] flex-col items-center font-display text-[1.25cqw] font-black">
+        <GameArt name="formation" className="h-[5cqw] w-[5cqw]" />Formação
+      </Link>
+      <section className="reference-panel absolute bottom-[5%] left-[13%] top-[10%] flex w-[70%] flex-col p-[1.4%]">
+        <div className="mb-[1.2%] flex shrink-0 items-center gap-[0.7%] px-[2%] text-wood-dark">
+          <strong className="font-ui text-[1.35cqw]">{list.length}/100</strong>
+          <button onClick={() => setFilter("all")} className={`reference-filter ${filter === "all" ? "is-active" : ""}`}>Todos</button>
+          {RARITIES.map((r) => (
+            <button key={r} onClick={() => setFilter(r)} style={rarityVars(r)} className={`reference-filter border-[var(--r)] text-[var(--r)] ${filter === r ? "is-active" : ""}`}>{RARITY[r].label}</button>
+          ))}
+          <label className="ml-auto flex items-center gap-[0.5cqw] font-ui text-[1.1cqw] font-black">
+            Layout
+            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="reference-select rounded-full px-[0.8cqw] py-[0.25cqw] font-ui text-[1.05cqw] font-bold">
+              <option value="rarity">Raridade</option><option value="power">Poder</option><option value="level">Nível</option><option value="element">Elemento</option>
+            </select>
+          </label>
+        </div>
+        <div className="reference-panel-inner min-h-0 flex-1 overflow-y-auto rounded-[2cqw] p-[2%]">
+          <div className="grid grid-cols-8 gap-[1.4%]">
+            {list.map(({ h }) => <HeroCard key={h.id} hero={h} selected={sel?.id === h.id} onClick={() => setSel(h)} />)}
+          </div>
+          {list.length === 0 && <p className="mt-6 text-center font-ui text-[1.2cqw] text-parchment">Nenhum herói dessa raridade ainda.</p>}
+        </div>
+      </section>
+      <div className="absolute bottom-[7%] right-[3%] flex w-[8%] flex-col gap-[1cqw]">
+        <span className="reference-side-tab"><GameArt name="heroes" className="h-[3.5cqw] w-[3.5cqw]" /></span>
+        <span className="reference-side-tab is-secondary"><GameArt name="chest" className="h-[3.5cqw] w-[3.5cqw]" /></span>
       </div>
-      <div className="mb-3 flex items-center gap-1.5 text-[11px] text-ink-dim">
-        Ordenar:
-        {SORTS.map(([k, l]) => <button key={k} onClick={() => setSort(k)} className={`rounded-md px-2 py-0.5 font-bold ${sort === k ? "bg-panel text-gold-soft ring-1 ring-gold/60" : ""}`}>{l}</button>)}
-      </div>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
-        {list.map(({ h }) => <HeroCard key={h.id} hero={h} selected={sel?.id === h.id} onClick={() => setSel(h)} />)}
-      </div>
-      {list.length === 0 && <p className="mt-6 text-center text-sm text-ink-dim">Nenhum herói dessa raridade ainda.</p>}
       {sel && <HeroDetails hero={sel} onClose={() => setSel(null)} />}
-    </ScreenShell>
+    </LandscapeStage>
   );
 }

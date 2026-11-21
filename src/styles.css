@@ -169,6 +169,13 @@
   --ink-dim: oklch(0.82 0.03 280);
   --alert: oklch(0.63 0.23 25);
   --energy: oklch(0.8 0.17 150);
+  --parchment: oklch(0.9 0.075 82);
+  --parchment-light: oklch(0.96 0.045 88);
+  --wood: oklch(0.48 0.09 48);
+  --wood-dark: oklch(0.29 0.065 38);
+  --leaf: oklch(0.72 0.21 128);
+  --leaf-dark: oklch(0.43 0.15 135);
+  --orange: oklch(0.75 0.18 55);
   --gradient-gold: linear-gradient(180deg, var(--gold-soft), var(--gold) 45%, var(--gold-deep));
   --gradient-panel: linear-gradient(180deg, oklch(0.24 0.06 285 / 0.85), oklch(0.12 0.04 280 / 0.92));
   --gradient-xp: linear-gradient(90deg, var(--azure), var(--arcane));
@@ -190,6 +197,13 @@
   --color-ink-dim: var(--ink-dim);
   --color-alert: var(--alert);
   --color-energy: var(--energy);
+  --color-parchment: var(--parchment);
+  --color-parchment-light: var(--parchment-light);
+  --color-wood: var(--wood);
+  --color-wood-dark: var(--wood-dark);
+  --color-leaf: var(--leaf);
+  --color-leaf-dark: var(--leaf-dark);
+  --color-orange: var(--orange);
 }
 
 @utility game-frame {
@@ -326,4 +340,126 @@
 @utility animate-rarity-sheen { animation: rarity-sheen 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .animate-rarity-pulse, .animate-rarity-aura, .animate-rarity-sheen { animation: none; }
+}
+
+/* ===== Horizontal illustrated interface, composed like the supplied references ===== */
+.reference-viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--panel-strong);
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+.reference-stage {
+  position: relative;
+  width: min(100vw, calc(100dvh * 20 / 9));
+  max-width: 100vw;
+  max-height: 100dvh;
+  aspect-ratio: 20 / 9;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--wood-dark);
+  box-shadow: 0 0 3cqw oklch(0 0 0 / 0.6);
+  isolation: isolate;
+}
+.reference-title { color: var(--gold-soft); text-shadow: 0 0.2cqw 0 var(--wood-dark), 0 0 0.8cqw var(--wood-dark); }
+.reference-resource, .reference-profile {
+  color: var(--ink);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--wood) 88%, var(--wood-dark)), var(--wood-dark));
+  border: 0.2cqw solid var(--gold-soft);
+  box-shadow: inset 0 0 0 0.15cqw var(--gold-deep), 0 0.3cqw 0.7cqw oklch(0 0 0 / 0.35);
+  text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark);
+}
+.reference-circle-button {
+  color: var(--wood-dark);
+  background: var(--gradient-gold);
+  border: 0.25cqw solid var(--parchment-light);
+  border-radius: 999px;
+  box-shadow: 0 0 0 0.2cqw var(--gold-deep), 0 0.4cqw 0.8cqw oklch(0 0 0 / 0.35);
+}
+.reference-panel {
+  color: var(--wood-dark);
+  background: linear-gradient(135deg, var(--parchment-light), var(--parchment) 55%, color-mix(in oklab, var(--parchment) 84%, var(--gold-deep)));
+  border: 0.42cqw solid var(--gold-soft);
+  border-radius: 3cqw;
+  box-shadow: inset 0 0 0 0.22cqw var(--gold-deep), inset 0 0 2cqw color-mix(in oklab, var(--gold-deep) 30%, transparent), 0 0.6cqw 1.4cqw oklch(0 0 0 / 0.38);
+}
+.reference-panel-inner {
+  background: color-mix(in oklab, var(--wood) 84%, var(--wood-dark));
+  border: 0.22cqw solid var(--gold-deep);
+  box-shadow: inset 0 0.3cqw 0.8cqw color-mix(in oklab, var(--wood-dark) 65%, transparent);
+  scrollbar-color: var(--gold) var(--wood-dark);
+}
+.reference-filter {
+  display: grid;
+  place-items: center;
+  min-width: 3.4cqw;
+  height: 2.5cqw;
+  padding: 0 0.65cqw;
+  border: 0.16cqw solid var(--gold-deep);
+  border-radius: 999px;
+  background: var(--parchment-light);
+  font-family: var(--font-display);
+  font-size: 0.9cqw;
+  font-weight: 900;
+}
+.reference-filter.is-active { background: var(--gradient-gold); color: var(--wood-dark); box-shadow: 0 0 0 0.16cqw var(--parchment-light); }
+.reference-select { color: var(--wood-dark); background: var(--gold-soft); border: 0.15cqw solid var(--gold-deep); }
+.reference-hero-card {
+  padding: 2.5%;
+  border: 0.22cqw solid var(--r2);
+  border-radius: 10%;
+  background: var(--gradient-gold);
+  box-shadow: 0 0 0 0.12cqw var(--wood-dark), 0 0.3cqw 0.55cqw oklch(0 0 0 / 0.45), inset 0 0 0 0.12cqw var(--parchment-light);
+}
+.reference-level { background: color-mix(in oklab, var(--wood-dark) 88%, transparent); border: 0.1cqw solid var(--gold-soft); text-shadow: 0 1px 2px var(--wood-dark); }
+.reference-side-tab {
+  display: grid;
+  place-items: center;
+  width: 5cqw;
+  aspect-ratio: 1;
+  border: 0.25cqw solid var(--parchment-light);
+  border-radius: 1.1cqw;
+  color: var(--wood-dark);
+  background: linear-gradient(180deg, var(--gold-soft), var(--orange));
+  box-shadow: 0 0 0 0.18cqw var(--gold-deep), 0 0.35cqw 0.6cqw oklch(0 0 0 / 0.35);
+}
+.reference-side-tab.is-secondary { background: linear-gradient(180deg, var(--parchment), var(--wood)); }
+.reference-side-tab.is-active { background: var(--gradient-gold); filter: drop-shadow(0 0 0.6cqw var(--gold)); }
+.reference-location { color: var(--gold-soft); text-shadow: 0 0.18cqw 0.25cqw var(--wood-dark), 0 0 0.7cqw var(--wood-dark); }
+.reference-location-label { background: color-mix(in oklab, var(--wood-dark) 82%, transparent); border: 0.12cqw solid var(--gold-soft); white-space: nowrap; }
+.reference-menu-button { color: var(--gold-soft); text-shadow: 0 0.15cqw 0.25cqw var(--wood-dark); }
+.reference-menu-button img { border-radius: 999px; background: color-mix(in oklab, var(--wood-dark) 72%, transparent); box-shadow: 0 0 0 0.18cqw var(--gold-soft), 0 0 0 0.32cqw var(--gold-deep); }
+.reference-dock {
+  background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+  border: 0.35cqw solid var(--gold-soft);
+  box-shadow: inset 0 0 0 0.22cqw var(--gold-deep), 0 0.4cqw 1.2cqw oklch(0 0 0 / 0.45);
+}
+.reference-dock-button { color: var(--parchment); text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); }
+.reference-dock-button.is-active { color: var(--gold-soft); filter: drop-shadow(0 0 0.7cqw var(--gold)); }
+.reference-dock-button:not(.is-active) img { opacity: 0.72; filter: saturate(0.7); }
+.reference-button, .reference-button-green {
+  color: var(--wood-dark);
+  background: var(--gradient-gold);
+  border: 0.15cqw solid var(--parchment-light);
+  box-shadow: 0 0 0 0.12cqw var(--gold-deep), inset 0 0.15cqw 0.2cqw var(--parchment-light);
+}
+.reference-button-green { background: linear-gradient(180deg, var(--leaf), var(--leaf-dark)); color: var(--parchment-light); border-color: var(--leaf); }
+.reference-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  padding: 3% 4%;
+  border-radius: 0.55cqw;
+  background: var(--parchment-light);
+  color: var(--wood-dark);
+  font-size: 1.05cqw;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reference-dock-button, .reference-hero-card { transition: none; }
 }
