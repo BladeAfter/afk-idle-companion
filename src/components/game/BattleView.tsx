@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type HeroDef } from "@/game/heroes";
-import { makeUnit, simulate, summarizeBattle, unitPower, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
-import arena from "@/assets/landscape/battle-reference.webp.asset.json";
+import { makeUnit, simulate, summarizeBattle, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
+import arena from "@/assets/landscape/battle-forest.webp.asset.json";
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
 
@@ -22,7 +22,6 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
   const [idx, setIdx] = useState(-1); // -1 = intro
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
-  const [auto, setAuto] = useState(true);
   const [hp, setHp] = useState(() => new Map(result.units.map((u) => [u.uid, u.hp])));
   const [anim, setAnim] = useState<Record<string, UnitAnim>>({});
   const [pos, setPos] = useState<Record<string, { x: number; y: number }>>({});
@@ -116,10 +115,6 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
     setTimeout(finish, 50);
   };
 
-  const allies = result.units.filter((u) => u.side === "ally");
-  const pAlly = allies.reduce((s, u) => s + unitPower(u), 0);
-  const pEnemy = result.units.filter((u) => u.side === "enemy").reduce((s, u) => s + unitPower(u), 0);
-  const liveDamage = result.units.filter((u) => u.side === "enemy").reduce((total, u) => total + u.maxHp - (hp.get(u.uid) ?? u.maxHp), 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
@@ -155,7 +150,6 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
           <span key={d.id} className="pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game"
             style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "3.4cqw" : "2.5cqw", color: d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>
             -{fmt(d.value)}
-            <small className="block whitespace-nowrap text-center font-ui text-[0.85cqw] font-black not-italic text-ink">{d.detail}</small>
           </span>
         ))}
         {flash && <div key={flash.id} className="pointer-events-none absolute inset-0 z-[1900]" style={{ background: `radial-gradient(circle at 50% 55%, ${flash.color}, transparent 70%)`, animation: "ult-flash 700ms ease-out forwards" }} />}
@@ -166,31 +160,21 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
           </div>
         )}
 
-        {/* Controls sit directly on the painted frames in the arena artwork. */}
-        <div className="absolute inset-x-0 top-0 z-[2300] flex items-start justify-between p-[0.8cqw]">
-          <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Pausar"} className="integrated-art-button battle-integrated-control is-pause">{paused ? "Seguir" : "Pausa"}</button>
-          <div className="flex flex-col items-center text-ink text-shadow-game">
-            <span className="font-display text-[1.5cqw] font-black uppercase">{setup.title}</span>
-            <span className="font-ui text-[1cqw] font-black">Rodada {Math.min(result.events.length, Math.max(1, idx + 1))}</span>
-            <span className="reference-resource mt-[0.3cqw] rounded-full px-[1cqw] py-[0.2cqw] font-ui text-[0.8cqw] font-black tabular-nums">{String(Math.floor(clock / 60)).padStart(2, "0")}:{String(clock % 60).padStart(2, "0")} · Dano {fmt(liveDamage)}</span>
+        {/* Reference HUD: menu, stage + round, speed, team element emblems. */}
+        <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Menu"} className="battle-hud-menu"><span /><span /><span /></button>
+        <div className="battle-hud-title">
+          <strong>{setup.title.toUpperCase()}</strong>
+          <small>Rodada</small>
+          <b>{Math.min(result.events.length, Math.max(1, idx + 1))}</b>
+        </div>
+        <button onClick={() => setSpeed((v) => (v === 1 ? 2 : 1))} className="battle-hud-speed" aria-label={`Velocidade x${speed}`}><i aria-hidden />x{speed}</button>
+        {(["ally", "enemy"] as const).map((side) => (
+          <div key={side} className={`battle-hud-emblem is-${side}`} aria-hidden>
+            {Array.from({ length: 6 }, (_, i) => { const u = result.units.filter((x) => x.side === side)[i]; return <span key={i} style={u ? { background: `radial-gradient(circle at 35% 30%, var(--parchment-light), ${fxColor(u.hero.element)} 55%)` } : undefined} />; })}
           </div>
-          <div className="flex gap-[0.45cqw]">{[1, 2].map((s) => <button key={s} onClick={() => setSpeed(s)} className={`integrated-art-button battle-integrated-control is-speed ${speed === s ? "is-active" : ""}`}>x{s}</button>)}</div>
-        </div>
-        <div className="absolute left-[2%] top-[14%] z-[2300] rounded-full bg-wood-dark/75 px-[0.8cqw] py-[0.3cqw] font-ui text-[0.8cqw] font-black text-gold-soft ring-1 ring-gold-deep">Poder {fmt(pAlly)} <span>VS</span> {fmt(pEnemy)}</div>
+        ))}
 
-        <div className="absolute inset-x-0 bottom-[3%] z-[2300] flex items-end justify-between px-[2.5%]">
-          <button onClick={() => setAuto((v) => !v)} className={`integrated-art-button battle-integrated-control is-auto ${auto ? "is-active" : ""}`}>Auto</button>
-          <div className="flex gap-[2.4cqw]">{Array.from({ length: 5 }, (_, slot) => {
-            const u = allies.find((unit) => unit.slot === slot);
-            if (!u) return <span key={slot} aria-hidden className="battle-reference-portrait" />;
-            const h = hp.get(u.uid) ?? 0;
-            const en = energy[u.uid] ?? 0;
-            return <div key={u.uid} className={`battle-reference-portrait ${en >= 3 ? "is-ready" : ""} ${h <= 0 ? "opacity-35 grayscale" : ""}`}><img src={u.hero.portraitAsset} alt={u.hero.name} className="h-full w-full rounded-full object-cover" /><span className="absolute inset-x-[8%] bottom-0 h-[0.35cqw] overflow-hidden rounded-full bg-wood-dark"><span className="block h-full bg-energy" style={{ width: `${(en / 3) * 100}%` }} /></span></div>;
-          })}</div>
-          <button onClick={skip} disabled={ended !== null} className="integrated-art-button battle-integrated-control is-skip">Pular</button>
-        </div>
-
-        {paused && ended === null && <div className="absolute inset-0 z-[2250] flex items-center justify-center bg-panel-strong/50 font-display text-[5cqw] font-black text-gold-gradient">PAUSA</div>}
+        {paused && ended === null && <div className="battle-pause-menu"><p>Pausa</p><button onClick={() => setPaused(false)}>Continuar</button><button onClick={() => { setPaused(false); skip(); }}>Pular batalha</button></div>}
         {ended !== null && (
           <div className="animate-fade-up absolute inset-x-[8%] top-[34%] z-[2400] rounded-2xl border border-gold bg-panel-strong/90 p-[3cqw] text-center shadow-2xl">
             <p className="font-display font-black text-gold-soft text-shadow-game" style={{ fontSize: "6cqw" }}>{ended ? "VITÓRIA" : "DERROTA"}</p>

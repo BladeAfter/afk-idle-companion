@@ -1,7 +1,7 @@
 import type { HeroDef } from "@/game/heroes";
 
 /** Slot positions in % of the arena (feet point). Slots 0-1 front line, 2-4 back line. Enemies mirror on X. */
-const ALLY_SLOTS: [number, number][] = [[32, 44], [32, 66], [14, 32], [14, 52], [14, 72]];
+const ALLY_SLOTS: [number, number][] = [[40, 52], [38, 80], [23, 40], [21, 62], [24, 86]];
 export function slotPos(side: "ally" | "enemy", slot: number) {
   const [x, y] = ALLY_SLOTS[slot] ?? [20, 70];
   return { x: side === "ally" ? x : 100 - x, y };
