@@ -12,7 +12,7 @@ import { actions, teamPower, useGame } from "@/game/core/store";
 const pct = (v: number, t: number) => `${(v / t) * 100}%`;
 /** Compact premium numbers: 12.58M, 356K. */
 const fmt = (n: number) => { n = Math.floor(n); if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B"; if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M"; if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K"; return n.toLocaleString("en-US"); };
-const ROUTES: Record<string, "/heroes" | "/campaign"> = { "nav-heroes": "/heroes", campaign: "/campaign", "nav-battle": "/campaign" };
+const ROUTES: Record<string, "/heroes" | "/campaign" | "/progress"> = { "nav-heroes": "/heroes", campaign: "/campaign", "nav-battle": "/campaign", profile: "/progress" };
 
 /** Live number boxes that cover the baked-in numbers (source px). */
 function LiveBox({ x, y, w, h, children, size = 2.0 }: { x: number; y: number; w: number; h: number; children: React.ReactNode; size?: number }) {

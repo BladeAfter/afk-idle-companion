@@ -6,6 +6,7 @@ import { enemyTeam } from "@/game/core/enemies";
 import type { BattleSetup } from "./BattleView";
 import { GoldBtn, Modal, Row } from "./Modal";
 import { GameArt, type GameArtName } from "./GameArt";
+import { MissionsPanel } from "./MissionsPanel";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString("en-US");
 const Res = ({ name }: { name: GameArtName }) => <GameArt name={name} className="inline-block h-5 w-5 align-[-5px]" />;
@@ -18,6 +19,7 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
   const flash = (m: string) => setMsg(m);
   const Note = () => (msg ? <p className="mt-2 text-center text-xs text-gold-soft">{msg}</p> : null);
 
+  if (id === "quests") return <MissionsPanel onClose={onClose} />;
   switch (id) {
     case "profile": return (
       <Modal title="Profile" onClose={onClose}>

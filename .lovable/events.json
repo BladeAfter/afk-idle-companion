@@ -53,6 +53,86 @@
         }
       }
     },
+    "project.campaign_guild_battle": {
+      "event_schema_version": 1,
+      "description": "A Campaign guild battle ended with a victory or defeat and updated ranking points.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "guild_id",
+          "result",
+          "stage",
+          "points"
+        ],
+        "properties": {
+          "guild_id": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "win",
+              "loss"
+            ]
+          },
+          "stage": {
+            "type": "number"
+          },
+          "points": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "project.campaign_mission_completed": {
+      "event_schema_version": 1,
+      "description": "Player claimed a completed daily or weekly Campaign mission reward.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mission_id",
+          "period",
+          "stage",
+          "reward_gold",
+          "reward_diamonds",
+          "reward_exp"
+        ],
+        "properties": {
+          "mission_id": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly"
+            ]
+          },
+          "stage": {
+            "type": "number"
+          },
+          "reward_gold": {
+            "type": "number"
+          },
+          "reward_diamonds": {
+            "type": "number"
+          },
+          "reward_exp": {
+            "type": "number"
+          }
+        }
+      }
+    },
     "project.campaign_stage_selected": {
       "event_schema_version": 1,
       "description": "Player tapped a stage marker on the Campaign map.",

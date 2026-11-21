@@ -2,8 +2,22 @@ import type { HeroDef } from "@/game/heroes/types";
 import { skillMult, ultMult } from "./progression";
 
 export interface Unit { uid: string; side: "ally" | "enemy"; hero: HeroDef; hp: number; maxHp: number; atk: number; def: number; spd: number; slot: number }
-export interface BattleEvent { attacker: string; target: string; damage: number; kind: "attack" | "skill" | "ultimate"; targetHp: number }
+export interface BattleEvent { attacker: string; target: string; damage: number; kind: "attack" | "skill" | "ultimate"; targetHp: number; attack: number; defense: number; multiplier: number }
 export interface BattleResult { units: Unit[]; events: BattleEvent[]; win: boolean }
+export interface BattleSummary { allyDamage: number; enemyDamage: number; heroes: { id: string; name: string; portrait: string; damage: number; attack: number; defense: number }[] }
+
+/** Attribute-based damage: skill multiplier and variance raise ATK, then the target's DEF mitigates it. */
+export function calculateDamage(attacker: Pick<Unit, "atk">, target: Pick<Unit, "def">, multiplier: number, variance: number): number {
+  const raw = attacker.atk * multiplier * variance - target.def * 0.5;
+  return Math.max(Math.round(raw), Math.round(attacker.atk * 0.15));
+}
+
+export function summarizeBattle(result: BattleResult): BattleSummary {
+  const damage = new Map<string, number>();
+  for (const event of result.events) damage.set(event.attacker, (damage.get(event.attacker) ?? 0) + event.damage);
+  const heroes = result.units.filter((unit) => unit.side === "ally").map((unit) => ({ id: unit.hero.id, name: unit.hero.name, portrait: unit.hero.portraitAsset, damage: damage.get(unit.uid) ?? 0, attack: unit.atk, defense: unit.def })).sort((a, b) => b.damage - a.damage);
+  return { allyDamage: result.units.filter((unit) => unit.side === "ally").reduce((sum, unit) => sum + (damage.get(unit.uid) ?? 0), 0), enemyDamage: result.units.filter((unit) => unit.side === "enemy").reduce((sum, unit) => sum + (damage.get(unit.uid) ?? 0), 0), heroes };
+}
 
 export function makeUnit(hero: HeroDef, side: Unit["side"], slot: number, scale: number): Unit {
   const hp = Math.round(hero.maxHp * scale);
@@ -37,10 +51,10 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
       const kind: BattleEvent["kind"] = n % 4 === 0 ? "ultimate" : n % 2 === 0 ? "skill" : "attack";
       const sl = u.hero.skillLevels ?? { skill: 1, ultimate: 1 };
       const mult = kind === "ultimate" ? ultMult(sl.ultimate) : kind === "skill" ? skillMult(sl.skill) : 1;
-      const raw = u.atk * mult * (0.9 + rand() * 0.2) - t.def * 0.5;
-      const damage = Math.max(Math.round(raw), Math.round(u.atk * 0.15));
+      const variance = 0.9 + rand() * 0.2;
+      const damage = Math.min(t.hp, calculateDamage(u, t, mult, variance));
       t.hp = Math.max(0, t.hp - damage);
-      events.push({ attacker: u.uid, target: t.uid, damage, kind, targetHp: t.hp });
+      events.push({ attacker: u.uid, target: t.uid, damage, kind, targetHp: t.hp, attack: u.atk, defense: t.def, multiplier: mult });
     }
   }
   const win = alive("enemy").length === 0 && alive("ally").length > 0;

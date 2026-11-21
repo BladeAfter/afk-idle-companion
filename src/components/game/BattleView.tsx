@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { power, type HeroDef } from "@/game/heroes";
-import { makeUnit, simulate, unitPower, type BattleEvent, type Unit } from "@/game/core/battle";
+import { type HeroDef } from "@/game/heroes";
+import { makeUnit, simulate, summarizeBattle, unitPower, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
 import arena from "@/assets/battle/arena.webp";
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
@@ -9,15 +9,16 @@ import { GameArt } from "./GameArt";
 export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string }
 
 type Fx = { id: number; kind: "burst" | "slash" | "bolt"; x: number; y: number; color: string; big?: boolean; img?: string; tx?: number; ty?: number };
-type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"] };
+type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"]; detail: string };
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** Real-time 5v5 arena: replays the deterministic simulation as a visible, animated fight. */
-export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: boolean) => void }) {
+export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: boolean, summary: BattleSummary) => void }) {
   const result = useMemo(() => simulate(
     setup.allies.map((h, i) => makeUnit(h, "ally", i, 1)),
     setup.enemies.map((h, i) => makeUnit(h, "enemy", i, setup.enemyScale)), setup.seed), [setup]);
   const byId = useMemo(() => new Map(result.units.map((u) => [u.uid, u])), [result]);
+  const summary = useMemo(() => summarizeBattle(result), [result]);
 
   const [idx, setIdx] = useState(-1); // -1 = intro
   const [speed, setSpeed] = useState(1);
@@ -55,8 +56,8 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
     const win = result.win;
     setEnded(win);
     setAnim((a) => { const n = { ...a }; for (const u of result.units) if (u.side === (win ? "ally" : "enemy") && n[u.uid] !== "death") n[u.uid] = "victory"; return n; });
-    later(2200, () => onEnd(win));
-  }, [result, later, onEnd]);
+    later(2600, () => onEnd(win, summary));
+  }, [result, summary, later, onEnd]);
 
   // play one event at a time
   useEffect(() => {
@@ -92,7 +93,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
       const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate", img: elementFx(a.hero.element) }] : [];
       setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate", img: melee ? slashFx(a.hero.element) : elementFx(a.hero.element) }, ...extra]);
       later(650, () => setFx((f) => f.filter((x) => !extra.some((y) => y.id === x.id))));
-      setDmg((d) => [...d, { id: did, x: tp.x + (Math.random() * 6 - 3), y: tp.y - 22, value: e.damage, crit: e.kind !== "attack", side: t.side }]);
+      setDmg((d) => [...d, { id: did, x: tp.x + (Math.random() * 6 - 3), y: tp.y - 22, value: e.damage, crit: e.kind !== "attack", side: t.side, detail: `ATK ${fmt(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${fmt(e.defense)}` }]);
       setEnergy((en) => ({ ...en, [a.uid]: e.kind === "ultimate" ? 0 : Math.min(3, (en[a.uid] ?? 0) + 1) }));
       later(600, () => setFx((f) => f.filter((x) => x.id !== fid)));
       later(1100, () => setDmg((d) => d.filter((x) => x.id !== did)));
@@ -119,6 +120,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
   const allies = result.units.filter((u) => u.side === "ally");
   const pAlly = allies.reduce((s, u) => s + unitPower(u), 0);
   const pEnemy = result.units.filter((u) => u.side === "enemy").reduce((s, u) => s + unitPower(u), 0);
+  const liveDamage = result.units.filter((u) => u.side === "enemy").reduce((total, u) => total + u.maxHp - (hp.get(u.uid) ?? u.maxHp), 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
@@ -154,6 +156,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
           <span key={d.id} className="pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game"
             style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "6cqw" : "4.4cqw", color: d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>
             -{fmt(d.value)}
+            <small className="block whitespace-nowrap text-center font-ui text-[1.8cqw] font-black not-italic text-ink">{d.detail}</small>
           </span>
         ))}
         {flash && <div key={flash.id} className="pointer-events-none absolute inset-0 z-[1900]" style={{ background: `radial-gradient(circle at 50% 55%, ${flash.color}, transparent 70%)`, animation: "ult-flash 700ms ease-out forwards" }} />}
@@ -174,6 +177,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
               <span className="flex items-center gap-[1cqw] text-gold-soft">{fmt(pEnemy)}<GameArt name="swords" className="h-[5cqw] w-[5cqw]" /></span>
             </div>
             <span className="rounded-full bg-panel-strong/80 px-[2.5cqw] py-[0.4cqw] font-ui font-black tabular-nums text-ink ring-1 ring-gold-deep">{String(Math.floor(clock / 60)).padStart(2, "0")}:{String(clock % 60).padStart(2, "0")}</span>
+            <span className="rounded-full bg-panel-strong/80 px-[2.5cqw] py-[0.4cqw] font-ui text-[2.2cqw] font-black tabular-nums text-gold-soft ring-1 ring-gold-deep">Dano real · {fmt(liveDamage)}</span>
           </div>
           <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Pausar"} className="game-frame rounded-xl px-[2.5cqw] py-[1cqw] font-display text-[2.6cqw] font-bold text-gold-soft">{paused ? "Seguir" : "Pausa"}</button>
         </div>
@@ -205,8 +209,10 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
 
         {paused && ended === null && <div className="absolute inset-0 z-[2250] flex items-center justify-center bg-panel-strong/50 font-display text-[8cqw] font-black text-gold-gradient">PAUSA</div>}
         {ended !== null && (
-          <div className="animate-fade-up absolute inset-x-0 top-[38%] z-[2400] text-center font-display font-black text-gold-soft text-shadow-game" style={{ fontSize: "12cqw" }}>
-            {ended ? "VITÓRIA" : "DERROTA"}
+          <div className="animate-fade-up absolute inset-x-[8%] top-[34%] z-[2400] rounded-2xl border border-gold bg-panel-strong/90 p-[3cqw] text-center shadow-2xl">
+            <p className="font-display font-black text-gold-soft text-shadow-game" style={{ fontSize: "10cqw" }}>{ended ? "VITÓRIA" : "DERROTA"}</p>
+            <p className="mt-[1cqw] font-ui text-[3cqw] font-bold text-ink">Dano da equipe · <span className="text-gold-soft">{fmt(summary.allyDamage)}</span></p>
+            <p className="font-ui text-[2.4cqw] text-ink-dim">Maior dano: {summary.heroes[0]?.name ?? "—"} · {fmt(summary.heroes[0]?.damage ?? 0)}</p>
           </div>
         )}
       </main>

@@ -22,6 +22,9 @@ export const baseSkills = (): SkillLv => ({ skill: 1, ultimate: 1 });
 export const skillMult = (lvl: number) => 1.5 + 0.1 * (lvl - 1);
 export const ultMult = (lvl: number) => 2.4 + 0.2 * (lvl - 1);
 
+/** A hero counts as evolved after gaining a level or ascending in rarity. */
+export const isHeroEvolved = (level: number, ascensions: number) => level > 1 || ascensions > 0;
+
 export function applyProgress(h: HeroDef, level: number, equip: Equip = emptyEquip(), skills: SkillLv = baseSkills()): HeroDef {
   const s = levelScale(level);
   return {

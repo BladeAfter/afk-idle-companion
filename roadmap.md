@@ -15,3 +15,7 @@
 - [x] Substituir emojis e ícones vetoriais do jogo por ilustrações premium padronizadas
 - [x] Validar Campanha, cards, equipamentos e navegação no celular
 - [x] Eliminar erros de hidratação da Campanha e do script do Telegram
+- [x] Criar tela premium de progresso com nível, VIP e total de heróis evoluídos
+- [x] Adicionar missões diárias e semanais com recompensas e analytics de conclusão
+- [x] Calcular dano real com atributos dos heróis e mostrar o resultado na batalha
+- [x] Adicionar batalha de guilda com ranking e analytics de vitórias/derrotas na Campanha
