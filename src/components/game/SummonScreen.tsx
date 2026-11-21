@@ -14,9 +14,9 @@ import { LandscapeStage } from "./LandscapeStage";
 type SummonType = "basic" | "heroic" | "friendship";
 
 const TYPES: { id: SummonType; name: string; note: string; top: string }[] = [
-  { id: "basic", name: "Invocação Básica", note: "Em breve", top: "12.5%" },
-  { id: "heroic", name: "Invocação Heroica", note: `${SUMMON_COST} diamantes por herói`, top: "35%" },
-  { id: "friendship", name: "Invocação de Amizade", note: "Em breve", top: "57%" },
+  { id: "basic", name: "Convocação básica", note: "", top: "17.5%" },
+  { id: "heroic", name: "Convocação heroica", note: `${SUMMON_COST} diamantes por herói`, top: "38%" },
+  { id: "friendship", name: "Convocação Amiga", note: "", top: "60%" },
 ];
 
 export function SummonScreen() {
@@ -94,6 +94,7 @@ export function SummonScreen() {
       </div>
       <Link to="/" aria-label="Voltar ao reino" className="reference-hotspot left-[4.3%] top-[0.8%] h-[10%] w-[6%]" />
       <div className="summon-reference-diamonds" aria-label={`${g.diamonds} diamantes`}>{compact(g.diamonds)}</div>
+      <div className="summon-reference-progress-fill" style={{ width: `${((g.stats.summons % 1000) / 1000) * 21.6}%` }} aria-hidden />
       <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
 
       <Link to="/heroes" aria-label="Ver coleção de heróis" className="reference-hotspot left-[81.8%] top-[0.8%] h-[10%] w-[5%]" />
@@ -110,7 +111,8 @@ export function SummonScreen() {
           style={{ top: type.top }}
         >
           <strong>{type.name}</strong>
-          <span>{type.note}</span>
+          <span className="summon-reference-counter">0</span>
+          {type.note && <small>{type.note}</small>}
         </button>
       ))}
 
@@ -127,13 +129,13 @@ export function SummonScreen() {
       </Link>}
 
       <button type="button" disabled={casting} onClick={() => perform(1)} className="summon-reference-action left-[36.8%]">
-        <strong>Invocar</strong><span>{compact(SUMMON_COST)} diamantes</span>
+        <strong>Convocar</strong><span>{compact(SUMMON_COST)} diamantes</span>
       </button>
       <button type="button" disabled={casting} onClick={() => perform(10)} className="summon-reference-action left-[55%]">
-        <strong>Invocar 10</strong><span>{compact(SUMMON_COST * 10)} diamantes</span>
+        <strong>Convocar 10</strong><span>{compact(SUMMON_COST * 10)} diamantes</span>
       </button>
       <button type="button" disabled={casting} onClick={() => perform(100)} className="summon-reference-action left-[73.4%]">
-        <strong>Invocar 100</strong><span>{compact(SUMMON_COST * 100)} diamantes</span>
+        <strong>Convocar 100</strong><span>{compact(SUMMON_COST * 100)} diamantes</span>
       </button>
 
       {message && <p role="status" className="summon-reference-message">{message}</p>}

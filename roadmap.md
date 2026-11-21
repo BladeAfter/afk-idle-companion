@@ -33,5 +33,5 @@
 - [x] Refazer a Campanha com IA conforme as duas referências mais recentes
 - [x] Corrigir as diferenças da Invocação mostradas nas capturas mais recentes
 - [x] Ajustar o sistema de heróis e estrelas conforme as novas referências
-- [ ] Invocação: textos, contadores, Pular Cena e botões iguais à referência (image-53)
+- [x] Invocação: textos, contadores, Pular Cena e botões iguais à referência (image-53), mantendo os custos reais visíveis
 - [x] Invocação única: herói centralizado no altar, sem recorte no cabelo, nome/estrelas e botões Ok/Convocar/10/100 como a referência (image-56)
