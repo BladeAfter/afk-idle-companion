@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { actions, teamPower, useGame } from "@/game/core/store";
+import { actions, useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { HomePanel } from "./HomePanels";
 import { BattleView, type BattleSetup } from "./BattleView";
@@ -52,10 +52,6 @@ export function GameHome() {
       <div className="home-reference-resource left-[38.2%]" aria-label={`${g.gold} ouro`}>{compact(g.gold)}</div>
       <div className="home-reference-resource left-[53.4%]" aria-label={`${g.diamonds} diamantes`}>{compact(g.diamonds)}</div>
       <div className="home-reference-level">Lv.{g.playerLevel}</div>
-      <div className="home-reference-profile" aria-label={`${g.playerName}, nível ${g.playerLevel}, VIP ${g.vip}`}>
-        <strong>{g.playerName}</strong>
-        <span>Lv.{g.playerLevel} · VIP {g.vip} · {compact(teamPower())} de poder</span>
-      </div>
 
       {panel && <HomePanel id={panel} onClose={() => setPanel(null)} startBattle={(setup, onResult) => { setBattle(setup); setOnBattleResult(() => onResult); setPanel(null); }} />}
       {battle && (

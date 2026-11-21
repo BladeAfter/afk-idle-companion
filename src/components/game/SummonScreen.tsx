@@ -89,6 +89,7 @@ export function SummonScreen() {
   return (
     <LandscapeStage scene="summon" resources={false} label="Círculo de Convocação">
       <div className={`summon-reference-circle ${casting ? "is-casting" : ""}`} aria-hidden>
+        <div className="summon-reference-core" />
         <img src={ringOuter.url} alt="" className="summon-reference-ring-outer" />
         <img src={ringInner.url} alt="" className="summon-reference-ring-inner" />
       </div>

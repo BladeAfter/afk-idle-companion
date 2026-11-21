@@ -41,3 +41,5 @@
 - [x] Criar tela premium de ascensão e integrar estrelas/atributos a cards, formação, batalhas, invocação e ranking
 - [x] Testar custos, multiplicadores, persistência local, concorrência no banco e o fluxo visual de ascensão
 - [ ] Validar autenticação e sincronização com uma conta real do Telegram (requer abrir o Mini App no Telegram)
+- [x] Remover o card de perfil (retrato + placa de nome) da Home
+- [x] Fazer o círculo da Invocação girar de forma visível

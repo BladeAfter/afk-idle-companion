@@ -519,9 +519,6 @@
 .reference-hotspot.is-active { filter: drop-shadow(0 0 0.65cqw color-mix(in oklab, var(--fx-water) 75%, transparent)); }
 .home-reference-resource { position: absolute; z-index: 14; top: 3.5%; width: 8.7%; color: var(--parchment); font: 800 1.05cqw var(--font-display); text-align: center; text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); pointer-events: none; }
 .home-reference-level { position: absolute; z-index: 14; left: 5.5%; top: 10.8%; width: 4.2%; color: var(--parchment); font: 800 0.78cqw var(--font-display); text-align: center; text-shadow: 0 0.1cqw 0.15cqw var(--wood-dark); pointer-events: none; }
-.home-reference-profile { position: absolute; z-index: 14; left: 11.7%; top: 87%; width: 12.6%; color: var(--parchment); font-family: var(--font-display); text-align: center; text-shadow: 0 0.12cqw 0.18cqw var(--wood-dark); pointer-events: none; }
-.home-reference-profile strong { display: block; overflow: hidden; font-size: 0.95cqw; text-overflow: ellipsis; white-space: nowrap; }
-.home-reference-profile span { display: block; margin-top: 1.2cqw; color: var(--gold-soft); font-size: 0.62cqw; white-space: nowrap; }
 .summon-reference-diamonds { position: absolute; z-index: 14; left: 35.3%; top: 3.2%; width: 7%; color: var(--parchment); font: 900 0.95cqw var(--font-ui); text-align: center; text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); pointer-events: none; }
 .summon-reference-progress { position: absolute; z-index: 14; left: 46.2%; top: 3.2%; width: 20%; color: var(--parchment); font: 900 0.9cqw var(--font-ui); text-align: center; text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); pointer-events: none; }
 .summon-reference-progress-fill { position: absolute; z-index: 13; left: 44.2%; top: 4.4%; height: 2.6%; border-radius: 1cqw; background: linear-gradient(90deg, var(--rarity-ur, var(--gold)), var(--gold-soft)); opacity: 0.85; pointer-events: none; }
@@ -531,9 +528,10 @@
 .summon-reference-type small { position: absolute; left: -1%; top: calc(100% + 0.15cqw); width: 110%; color: var(--parchment-light); font-size: 0.7cqw; font-weight: 900; white-space: nowrap; }
 .summon-reference-type[aria-pressed="true"] { filter: drop-shadow(0 0 0.55cqw color-mix(in oklab, var(--gold-soft) 45%, transparent)); }
 .summon-reference-circle { position: absolute; z-index: 11; left: 50.3125%; top: 15.2778%; width: 23.75%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 0 0.8cqw color-mix(in oklab, var(--fx-water) 70%, transparent)); }
+.summon-reference-core { position: absolute; z-index: 1; left: 26%; top: 26%; width: 48%; height: 48%; border-radius: 50%; background: radial-gradient(circle at 50% 45%, rgba(225, 248, 255, 0.95) 0 16%, rgba(95, 195, 255, 0.8) 36%, rgba(45, 125, 225, 0.4) 60%, rgba(20, 70, 160, 0) 78%); pointer-events: none; }
 .summon-reference-ring-outer, .summon-reference-ring-inner { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 50%; will-change: transform; }
-.summon-reference-ring-outer { animation: summon-reference-spin 18s linear infinite; }
-.summon-reference-ring-inner { animation: summon-reference-spin 11s linear infinite reverse; }
+.summon-reference-ring-outer { animation: summon-reference-spin 12s linear infinite; }
+.summon-reference-ring-inner { animation: summon-reference-spin 8s linear infinite reverse; }
 .summon-reference-circle.is-casting .summon-reference-ring-outer { animation-duration: 1.2s; }
 .summon-reference-circle.is-casting .summon-reference-ring-inner { animation-duration: 0.8s; }
 .summon-reference-circle.is-casting { animation: summon-reference-glow 0.7s ease-in-out infinite alternate; }
