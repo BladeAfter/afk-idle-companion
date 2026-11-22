@@ -2,6 +2,12 @@ import { VictoryScreen } from "./VictoryScreen";
 import searchArt from "@/assets/ui/campaign-search.webp.asset.json";
 import padlockArt from "@/assets/ui/campaign-padlock.webp.asset.json";
 import compassArt from "@/assets/ui/campaign-compass.webp.asset.json";
+import giftArt from "@/assets/ui/campaign-gift.webp.asset.json";
+import shieldArt from "@/assets/ui/campaign-shield.webp.asset.json";
+import pinArt from "@/assets/ui/campaign-pin.webp.asset.json";
+import coinArt from "@/assets/ui/campaign-coin.webp.asset.json";
+import gemArt from "@/assets/ui/campaign-gem.webp.asset.json";
+import expArt from "@/assets/ui/campaign-exp.webp.asset.json";
 import portraitArena from "@/assets/landscape/forest.webp.asset.json";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { useEffect, useState } from "react";
@@ -33,8 +39,9 @@ function StageNode({ s, state, selected, next, onSelect, x }: { s: number; state
   </button>;
 }
 
+const REWARD_ART = { gold: coinArt.url, diamond: gemArt.url, exp: expArt.url } as Record<string, string>;
 function Reward({ art, value, label }: { art: GameArtName; value: string; label: string }) {
-  return <span className="campaign-reference-reward" aria-label={`${value} ${label}`}><GameArt name={art} />{label === "EXP" && <small>EXP</small>}<strong>{value}</strong></span>;
+  return <span className="campaign-reference-reward" aria-label={`${value} ${label}`}><img src={REWARD_ART[art]} alt="" /><strong>{value}</strong></span>;
 }
 
 export function CampaignScreen() {
@@ -128,10 +135,10 @@ export function CampaignScreen() {
       <button onClick={fight} className="reference-hotspot campaign-reference-accelerate" aria-label="Acelerar batalha"><span>Acelerar</span></button>
 
       <div className="campaign-action-bar">
-        <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards"><GameArt name="chest" className="campaign-bar-art" /><span>Prêmio da<br />Fase</span></button>
-        <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes"><GameArt name="heroes" className="campaign-bar-art" /><span>Herói</span></Link>
+        <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards"><img src={giftArt.url} alt="" className="campaign-bar-art" /><span>Prêmio da<br />Fase</span></button>
+        <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes"><img src={shieldArt.url} alt="" className="campaign-bar-art" /><span>Herói</span></Link>
         <button onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle"><span>{isCur ? "Batalha" : sel < g.stage ? "Passado" : "Bloqueada"}</span></button>
-        <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><GameArt name="campaign" className="campaign-bar-art" /><span>Mapa</span></button>
+        <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><img src={pinArt.url} alt="" className="campaign-bar-art" /><span>Mapa</span></button>
         <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}><GameArt name="gold" className="campaign-bar-art" /><span>Ganhos</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label="Ganhos disponíveis" />}</button>
       </div>
       {picking && <BattleFormationModal onClose={() => setPicking(false)} onFight={fight} />}
