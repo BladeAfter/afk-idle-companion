@@ -70,3 +70,5 @@
 - [x] Campanha: remover placas desenhadas na arte por baixo da barra inferior e alinhar os cinco botões
 - [x] Detalhes do herói: remover a plataforma genérica e dar a cada herói um cenário completo com chão próprio (config por herói)
 - [x] Detalhes do herói: refazer painel Informação/Elevar premium com prévia real de atributos, custo e botão ELEVAR
+- [x] Ascensão: remover sobreposições
+- [ ] Tela de heróis/informações premium (nova referência)

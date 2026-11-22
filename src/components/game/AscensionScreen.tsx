@@ -8,6 +8,8 @@ import { MAX_HERO_STARS, currentStars, starAscensionCost, starMultiplier, starTi
 import { compact } from "@/lib/format";
 import { LandscapeStage } from "./LandscapeStage";
 import { HeroStars } from "./HeroStars";
+import { GameArt } from "./GameArt";
+import { heroScene } from "@/game/heroes/heroScenes";
 import ringOuter from "@/assets/landscape/summon-ring-outer.png.asset.json";
 import ringInner from "@/assets/landscape/summon-ring-inner.png.asset.json";
 
@@ -50,35 +52,45 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
     } finally { setPending(false); }
   };
 
+  const scene = heroScene(base.id, base.element);
   return (
-    <LandscapeStage scene="summon" title="Ascensão de Estrelas" back>
-      <div className={`ascension-hero-stage tier-${stars}`} style={{ "--star-color": tier.color } as CSSProperties}>
-        <div className="ascension-ring" aria-hidden><img src={ringOuter.url} alt="" /><img src={ringInner.url} alt="" /></div>
-        <div className="ascension-particles" aria-hidden>{Array.from({ length: stars >= 4 ? 16 : 7 }, (_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div>
-        {stars === 10 && <div className="ascension-energy-wings" aria-hidden />}
-        <div className="ascension-identity"><h1>{base.name}</h1><HeroStars baseStars={base.stars} ascension={g.starAscend[base.id] ?? 0} /></div>
-        <img src={base.summonAsset ?? base.battleAsset ?? base.showcaseAsset ?? base.portraitAsset} alt={base.name} className="ascension-hero-art" />
-        <span className="ascension-classification">{tier.name} · {Math.round(starMultiplier(stars) * 100)}% dos atributos base</span>
-      </div>
-
-      <section className="ascension-stat-panel" aria-label="Prévia dos atributos">
-        <div className="ascension-panel-heading"><span>Atributos</span><strong>{stars}★ → {stars >= MAX_HERO_STARS ? "MAX" : `${next}★`}</strong></div>
-        <StatRow label="Poder" current={power(hero)} next={stars >= MAX_HERO_STARS ? null : power(nextHero)} />
-        <StatRow label="Vida" current={hero.maxHp} next={stars >= MAX_HERO_STARS ? null : nextHero.maxHp} />
-        <StatRow label="Ataque" current={hero.attack} next={stars >= MAX_HERO_STARS ? null : nextHero.attack} />
-        <StatRow label="Defesa" current={hero.defense} next={stars >= MAX_HERO_STARS ? null : nextHero.defense} />
-        <StatRow label="Velocidade" current={hero.speed} next={stars >= MAX_HERO_STARS ? null : nextHero.speed} />
-        <div className="ascension-fragment-line"><span>Fragmentos</span><strong>{compact(fragments)} / {cost ? compact(cost.fragments) : "MAX"}</strong></div>
-        <div className="ascension-fragment-track"><span style={{ width: `${progress}%` }} /></div>
-        {cost && <p className="ascension-cost">Custo: {cost.fragments} fragmentos + {compact(cost.gold)} ouro</p>}
-        <button type="button" className="ascension-main-button" disabled={!enough || pending} onClick={ascend}>{pending ? "ASCENDENDO..." : stars >= MAX_HERO_STARS ? "SUPREMO" : "ASCENDER"}</button>
-        <p className="ascension-message" role="status">{message || (enough ? `Próximo estágio: ${starTier(next).name}` : "Obtenha fragmentos em invocações, missões e eventos.")}</p>
-      </section>
-      {burst > 0 && <div key={burst} className="ascension-success" aria-hidden><span>{stars}★</span><strong>ASCENSÃO</strong></div>}
-    </LandscapeStage>
+    <div className="reference-viewport">
+      <main className="reference-stage tw asc" aria-label="Ascensão de Estrelas">
+        <img src={scene.image} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <div className="asc-shade" aria-hidden />
+        <header className="tw-top">
+          <Link to="/heroes" className="tw-round" aria-label="Voltar"><span className="tw-arrow" aria-hidden /></Link>
+          <h1>Ascensão de Estrelas</h1>
+        </header>
+        <div className="tw-res">
+          <span><GameArt name="gold" />{compact(g.gold)}<b>+</b></span>
+          <span><GameArt name="diamond" />{compact(g.diamonds)}<b>+</b></span>
+        </div>
+        <div className={`asc-stage tier-${stars}`} style={{ "--star-color": tier.color } as CSSProperties}>
+          <div className="asc-ring" aria-hidden><img src={ringOuter.url} alt="" /><img src={ringInner.url} alt="" /></div>
+          <div className="asc-identity"><h2>{base.name}</h2><HeroStars baseStars={base.stars} ascension={g.starAscend[base.id] ?? 0} /></div>
+          <img src={base.battleAsset ?? base.showcaseAsset ?? base.portraitAsset} alt={base.name} className="asc-hero" />
+          <span className="asc-tier">{tier.name} · {Math.round(starMultiplier(stars) * 100)}% dos atributos base</span>
+        </div>
+        <section className="tw-panel asc-panel" aria-label="Prévia dos atributos">
+          <div className="asc-head"><span>Atributos</span><strong>{stars}★ → {stars >= MAX_HERO_STARS ? "MAX" : `${next}★`}</strong></div>
+          <StatRow label="Poder" current={power(hero)} next={stars >= MAX_HERO_STARS ? null : power(nextHero)} />
+          <StatRow label="Vida" current={hero.maxHp} next={stars >= MAX_HERO_STARS ? null : nextHero.maxHp} />
+          <StatRow label="Ataque" current={hero.attack} next={stars >= MAX_HERO_STARS ? null : nextHero.attack} />
+          <StatRow label="Defesa" current={hero.defense} next={stars >= MAX_HERO_STARS ? null : nextHero.defense} />
+          <StatRow label="Velocidade" current={hero.speed} next={stars >= MAX_HERO_STARS ? null : nextHero.speed} />
+          <div className="asc-frag"><span>Fragmentos</span><strong>{compact(fragments)} / {cost ? compact(cost.fragments) : "MAX"}</strong></div>
+          <div className="asc-track"><span style={{ width: `${progress}%` }} /></div>
+          {cost && <p className="asc-cost">Custo: {cost.fragments} fragmentos + {compact(cost.gold)} ouro</p>}
+          <button type="button" className="tw-go asc-go" disabled={!enough || pending} onClick={ascend}>{pending ? "ASCENDENDO..." : stars >= MAX_HERO_STARS ? "SUPREMO" : "ASCENDER"}</button>
+          <p className="asc-msg" role="status">{message || (enough ? `Próximo estágio: ${starTier(next).name}` : "Obtenha fragmentos em invocações, missões e eventos.")}</p>
+        </section>
+        {burst > 0 && <div key={burst} className="ascension-success" aria-hidden><span>{stars}★</span><strong>ASCENSÃO</strong></div>}
+      </main>
+    </div>
   );
 }
 
 function StatRow({ label, current, next }: { label: string; current: number; next: number | null }) {
-  return <div className="ascension-stat-row"><span>{label}</span><strong>{compact(current)}</strong>{next !== null && <b>→ {compact(next)} <small>+{compact(next - current)}</small></b>}</div>;
+  return <div className="asc-row"><span>{label}</span><strong>{compact(current)}</strong>{next !== null && <b>→ {compact(next)} <small>+{compact(next - current)}</small></b>}</div>;
 }
