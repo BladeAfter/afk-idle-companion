@@ -11,7 +11,14 @@ import { HeroStars } from "./HeroStars";
 import { fxColor } from "./battle/arenaLayout";
 import { GameArt, type GameArtName } from "./GameArt";
 import stump from "@/assets/ui/stump-pedestal.webp";
-import forest from "@/assets/landscape/forest.webp.asset.json";
+import fireBg from "@/assets/landscape/elements/fire.webp.asset.json";
+import iceBg from "@/assets/landscape/elements/ice.webp.asset.json";
+import natureBg from "@/assets/landscape/elements/nature.webp.asset.json";
+import lightningBg from "@/assets/landscape/elements/lightning.webp.asset.json";
+import lightBg from "@/assets/landscape/elements/light.webp.asset.json";
+import darkBg from "@/assets/landscape/elements/dark.webp.asset.json";
+
+const ELEMENT_SCENE = { fire: fireBg.url, ice: iceBg.url, nature: natureBg.url, lightning: lightningBg.url, light: lightBg.url, dark: darkBg.url } as const;
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
@@ -40,7 +47,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-panel-strong/90 font-ui" onClick={onClose}>
       <div className="reference-stage hero-details-stage" onClick={(e) => e.stopPropagation()}>
-        <img src={forest.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <img src={ELEMENT_SCENE[toElement(hero.element)]} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         <button onClick={onClose} aria-label="Fechar detalhes" className="reference-circle-button absolute left-[2%] top-[3%] z-40 grid h-[4.5cqw] w-[4.5cqw] place-items-center text-[3cqw] font-black">‹</button>
         <div className="hero-details-resources">
           <span className="reference-resource"><GameArt name="gold" />{g.gold.toLocaleString("pt-BR")}</span>
