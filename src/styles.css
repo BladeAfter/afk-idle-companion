@@ -2309,3 +2309,6 @@
 .ars-panel { gap:.35cqw; padding:1.2cqw; justify-content:center; }
 .ars-panel h2 { font-size:1.4cqw; }
 .ars-grid { top:14.5cqw; }
+.eqv-gear { width:80%; height:80%; object-fit:contain; filter:drop-shadow(0 .15cqw .3cqw #000a); }
+.eqv-empty { font-size:1cqw; opacity:.75; align-self:center; }
+.eqv-worn { font-size:1cqw; font-weight:700; margin:.2cqw 0; }

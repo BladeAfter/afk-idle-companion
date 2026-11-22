@@ -4,6 +4,8 @@ import type { HeroDef } from "@/game/heroes";
 import { actions, useGame } from "@/game/core/store";
 import { EQUIP_SLOTS, MAX_EQUIP_LEVEL, emptyEquip, equipCost, type EquipSlot } from "@/game/core/progression";
 import { GameArt, type GameArtName } from "./GameArt";
+import { GEAR, SLOT_OF, canEquip, gearArt, gearById } from "@/game/equipment/catalog";
+import { RARITY } from "@/game/core/rarity";
 
 const ART: Record<EquipSlot, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 const FULL: Record<EquipSlot, string> = { weapon: "Lâmina do Conquistador", armor: "Couraça do Conquistador", accessory: "Colar do Conquistador", boots: "Botas do Conquistador" };
@@ -34,6 +36,11 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
   const b = bonus(hero, base, sel, lv);
   const total = Object.values(eq).filter((v) => v > 0).length;
   const stars = Math.min(5, 1 + Math.floor(lv / 6));
+  const on = g.gearOn[base.id] ?? {};
+  const worn = on[sel] ? gearById(on[sel]!) : undefined;
+  const usedElsewhere = (id: string) => Object.entries(g.gearOn).filter(([hid, o]) => hid !== base.id && Object.values(o).includes(id)).length;
+  const owned = GEAR.filter((x) => SLOT_OF[x.type] === sel && canEquip(x, base) && (g.gearInv[x.id] ?? 0) - usedElsewhere(x.id) > 0);
+  const STATPT = { attack: "ATQ", defense: "DEF", speed: "VEL", maxHp: "HP" } as const;
   const strengthen = () => setNote(actions.upgradeEquip(base.id, sel) ? `${info.name} +${lv + 1}!` : maxed ? "Nível máximo" : "Ouro insuficiente");
 
   return (
@@ -53,12 +60,12 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
         {ORBIT.map((id, i) => {
           const pos = `is-p${i}`;
           if (id === "helmet" || id === "gloves") return <div key={id} className={`eqv-slot is-locked ${pos}`} aria-label={`${LOCKED[id]} bloqueado`}><GameArt name="lock" /><small>{LOCKED[id]}</small></div>;
-          return <button key={id} onClick={() => { setSel(id); setNote(null); }} className={`eqv-slot ${pos} ${sel === id ? "is-sel" : ""}`} aria-label={`${FULL[id]} +${eq[id]}`}><GameArt name={ART[id]} /><small>+{eq[id]}</small></button>;
+          return <button key={id} onClick={() => { setSel(id); setNote(null); }} className={`eqv-slot ${pos} ${sel === id ? "is-sel" : ""}`} aria-label={`${FULL[id]} +${eq[id]}`}>{on[id] ? <img src={gearArt(gearById(on[id]!)!)} alt="" className="eqv-gear" /> : <GameArt name={ART[id]} />}<small>+{eq[id]}</small></button>;
         })}
       </div>
 
       <div className="eqv-carousel">
-        {EQUIP_SLOTS.map((s) => <button key={s.id} onClick={() => { setSel(s.id); setNote(null); }} className={sel === s.id ? "is-sel" : ""} aria-label={s.name}><GameArt name={ART[s.id]} /></button>)}
+        {owned.length === 0 && <p className="eqv-empty">Nenhum item do Arsenal para este espaço</p>}{owned.map((x) => <button key={x.id} style={{ borderColor: RARITY[x.rarity].color }} onClick={() => setNote(actions.equipGear(base.id, x.id) ?? `${x.name} equipado!`)} className={on[sel] === x.id ? "is-sel" : ""} aria-label={`Equipar ${x.name}`} title={x.name}><img src={gearArt(x)} alt="" className="eqv-gear" /></button>)}
       </div>
 
       <section className="eqv-panel" aria-label="Detalhes do equipamento">
@@ -67,6 +74,7 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
           <div className="eqv-icon"><GameArt name={ART[sel]} /></div>
           <div><h3>{FULL[sel]}</h3><span className="eqv-rar">Épico</span><div className="eqv-stars">{"★".repeat(stars)}<span>{"★".repeat(5 - stars)}</span></div><p>Nv. {lv}/{MAX_EQUIP_LEVEL}</p></div>
         </div>
+        {worn && <p className="eqv-worn" style={{ color: RARITY[worn.rarity].color }}>{RARITY[worn.rarity].label} · {worn.name} · {STATPT[worn.stat]} +{worn.value.toLocaleString("pt-BR")}</p>}
         <h4>Atributos Básicos</h4>
         <div className="eqv-rows"><div><span>{b.main[0]}</span><b>{b.main[1]}</b></div>{b.pct && <div><span>Bônus</span><b>{b.pct}</b></div>}</div>
         <h4>Próximo nível</h4>
@@ -74,9 +82,9 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
         <div className="eqv-set"><strong>Conjunto do Conquistador ({total}/4)</strong><p className={total >= 2 ? "on" : ""}>2 Peças: em breve</p><p className={total >= 4 ? "on" : ""}>4 Peças: em breve</p></div>
         {note && <p className="eqv-note">{note}</p>}
         <div className="eqv-actions">
-          <button disabled>Substituir</button>
+          <button disabled={!owned.length} onClick={() => { const nx = owned.find((x) => x.id !== on[sel]); if (nx) setNote(actions.equipGear(base.id, nx.id) ?? `${nx.name} equipado!`); }}>Substituir</button>
           <button className="is-gold" disabled={maxed || g.gold < cost} onClick={strengthen}>Fortalecer</button>
-          <button disabled>Remover</button>
+          <button disabled={!worn} onClick={() => { actions.unequipGear(base.id, sel); setNote("Item removido"); }}>Remover</button>
         </div>
       </section>
     </div>

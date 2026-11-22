@@ -10,7 +10,7 @@ describe("hero rarity frame and evolution stars", () => {
     expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Yuno,/ })).toHaveAttribute("data-rarity", "lr");
     expect(screen.getByLabelText("6 estrelas · Mítico")).toHaveTextContent("★★★★★★");
-    expect(screen.getByRole("img", { name: "Yuno" })).toHaveAttribute("src", expect.stringContaining("portrait.webp"));
+    expect(screen.getByRole("img", { name: "Yuno" })).toHaveAttribute("src", expect.stringContaining("battle.webp"));
   });
 
   it("keeps every compact card at level 1 on a new account", () => {

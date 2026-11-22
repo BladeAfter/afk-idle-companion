@@ -73,3 +73,7 @@
 - [x] Ascensão: remover sobreposições
 - [ ] Tela de heróis/informações premium (nova referência)
 - [x] 200 equipamentos premium (catálogo + Arsenal)
+- [x] Itens do Arsenal equipáveis e afetando batalha
+- [ ] Missões da Guilda com desafios (diamantes, ouro, itens do Arsenal)
+- [ ] Guildas reais (membros, ranking, vitórias) para Chefe e Guerra de Guildas
+- [ ] Painéis completos de Despertar e Ascensão (enfeites, ícones de atributos, materiais reais)

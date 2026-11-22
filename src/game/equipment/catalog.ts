@@ -40,3 +40,18 @@ export const GEAR: Gear[] = GEAR_TYPES.flatMap((t) => {
 
 const art = import.meta.glob("/src/assets/equipment/*.webp", { eager: true, import: "default" }) as Record<string, string>;
 export const gearArt = (g: Pick<Gear, "type" | "element">) => art[`/src/assets/equipment/${g.type}-${g.element}.webp`]!;
+
+import type { EquipSlot } from "@/game/core/progression";
+import type { HeroDef } from "@/game/heroes/types";
+export const SLOT_OF: Record<GearType, EquipSlot> = { sword: "weapon", staff: "weapon", armor: "armor", boots: "boots", amulet: "accessory" };
+export const gearById = (id: string) => GEAR.find((g) => g.id === id);
+export type GearOn = Partial<Record<EquipSlot, string>>;
+export const canEquip = (g: Gear, h: Pick<HeroDef, "class">) => g.classes.includes(h.class);
+/** Flat stat bonus from equipped Arsenal items, applied after level/star/upgrade scaling. */
+export function applyGear<T extends HeroDef>(h: T, on: GearOn = {}): T {
+  const out = { ...h };
+  for (const id of Object.values(on)) { const g = id && gearById(id); if (g) out[g.stat] = (out[g.stat] as number) + g.value; }
+  return out;
+}
+/** Starter kit: the first N item of each type. */
+export const STARTER_GEAR = GEAR_TYPES.map((t) => `${t.id}-n-1`);

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
+import { applyGear, canEquip, gearById, SLOT_OF, STARTER_GEAR, type GearOn } from "@/game/equipment/catalog";
 import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, type Equip, type EquipSlot, type SkillLv } from "./progression";
 import { ENERGY_MAX, SUMMON_COST, UPGRADE_COST, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
 
@@ -21,6 +22,7 @@ export interface GameState {
   vip: number;
   missionStats: MissionStats;
   guild: { wins: number; losses: number; points: number };
+  gearInv: Record<string, number>; gearOn: Record<string, GearOn>;
 }
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -30,6 +32,7 @@ export const freshGame = (): GameState => ({
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 },
+  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {},
 });
 
 let state: GameState = freshGame();
@@ -62,11 +65,12 @@ export function scaledHero(h: HeroDef, lvl = heroLevel(h.id)): HeroDef {
   const stars = currentStars(h.stars, g.starAscend[h.id]);
   const local = applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills(), stars);
   const authoritative = g.calculatedStats[h.id];
-  return authoritative?.stars === stars && authoritative.level === lvl ? { ...local, maxHp: authoritative.maxHp, attack: authoritative.attack, defense: authoritative.defense, speed: authoritative.speed } : local;
+  const base = authoritative?.stars === stars && authoritative.level === lvl ? { ...local, maxHp: authoritative.maxHp, attack: authoritative.attack, defense: authoritative.defense, speed: authoritative.speed } : local;
+  return applyGear(base, g.gearOn[h.id]);
 }
 export function previewHeroStars(h: HeroDef, stars: number, lvl = heroLevel(h.id)): HeroDef {
   const g = getGame();
-  return applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills(), stars);
+  return applyGear(applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills(), stars), g.gearOn[h.id]);
 }
 export function battleTeam(): HeroDef[] {
   const f = loadFormation();
@@ -77,6 +81,21 @@ export function battleTeam(): HeroDef[] {
 export const teamPower = () => battleTeam().reduce((s, h) => s + power(h), 0);
 
 export const actions = {
+  /** Equip an owned Arsenal item; returns an error message or null. Swaps out whatever was in that slot. */
+  equipGear(heroId: string, gearId: string): string | null {
+    const g = gearById(gearId); const h = heroById(heroId); const st = getGame();
+    if (!g || !h) return "Item inválido";
+    if (!canEquip(g, h)) return "Classe incompatível";
+    const used = Object.values(st.gearOn).filter((on) => Object.values(on).includes(gearId)).length;
+    const mine = st.gearOn[heroId]?.[SLOT_OF[g.type]] === gearId;
+    if (!mine && used >= (st.gearInv[gearId] ?? 0)) return "Você não tem este item livre";
+    set((s) => ({ gearOn: { ...s.gearOn, [heroId]: { ...s.gearOn[heroId], [SLOT_OF[g.type]]: gearId } } }));
+    return null;
+  },
+  unequipGear(heroId: string, slot: EquipSlot) {
+    set((s) => { const on = { ...s.gearOn[heroId] }; delete on[slot]; return { gearOn: { ...s.gearOn, [heroId]: on } }; });
+  },
+  grantGear(gearId: string, n = 1) { set((s) => ({ gearInv: { ...s.gearInv, [gearId]: (s.gearInv[gearId] ?? 0) + n } })); },
   tick() { const s = getGame(); const r = regenEnergy(s.energy, s.energyAt, Date.now()); if (r.energy !== s.energy || r.last !== s.energyAt) set({ energy: r.energy, energyAt: r.last }); },
   pendingIdle() { const s = getGame(); return idleLoot(s.stage, Date.now() - s.idleSince); },
   claimIdle() {
