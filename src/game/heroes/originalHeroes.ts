@@ -1,6 +1,8 @@
 import type { HeroClass, HeroDef, Rarity, Skill } from "./types";
 
 const art = import.meta.glob("@/assets/heroes/originals/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+const battleArt = import.meta.glob("@/assets/heroes/originals/battle/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+const battleImage = (id: string) => Object.entries(battleArt).find(([path]) => path.endsWith(`/${id}.webp`))?.[1] ?? image(id);
 const image = (id: string) => Object.entries(art).find(([path]) => path.endsWith(`/${id}.webp`))?.[1] ?? "";
 
 type RawHero = [id: string, name: string, element: string, role: HeroClass, rarity: Rarity, stars: number];
@@ -92,7 +94,7 @@ export const ORIGINAL_HEROES: HeroDef[] = FACTIONS.flatMap(([, heroes], factionI
       attack: Math.round((700 + (seed % 10) * 16) * mods[1]),
       defense: Math.round((420 + (seed % 8) * 18) * mods[2]),
       speed: Math.round((100 + (seed % 7) * 3) * mods[3]),
-      portraitAsset: image(id), battleAsset: image(id), showcaseAsset: image(id), summonAsset: image(id),
+      portraitAsset: image(id), battleAsset: battleImage(id), showcaseAsset: image(id), summonAsset: image(id),
       skills: skills(raw),
       animationConfig: { states: { idle: null, attack: null, skill: null, ultimate: null, hit: null, victory: null, defeat: null } },
     };
