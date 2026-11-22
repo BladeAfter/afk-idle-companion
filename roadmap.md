@@ -48,3 +48,4 @@
 - [x] Batalha: cantos com emblemas elementais dourados (ícones de elemento) e velocidade com raio, como image-70/71/72
 - [x] Home vertical 100% igual à referência image-73 (arte IA)
 - [x] Campanha: botão Batalha abre seleção de heróis (referência)
+- [x] Refazer a janela de seleção de heróis com moldura IA, resumo da equipe e faixa inferior fiéis à referência
