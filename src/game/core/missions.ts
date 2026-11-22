@@ -1,7 +1,7 @@
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 
 export type MissionPeriod = "daily" | "weekly";
-export type MissionMetric = "stagesWon" | "upgrades" | "summons" | "idleClaims";
+export type MissionMetric = "stagesWon" | "upgrades" | "summons" | "idleClaims" | "guildWarWins" | "guildWars" | "guildBossHits" | "guildBossDamage";
 export type MissionStats = Record<string, Partial<Record<MissionMetric, number>>>;
 
 export interface MissionDef {
@@ -10,7 +10,8 @@ export interface MissionDef {
   title: string;
   metric: MissionMetric;
   target: number;
-  rewards: { gold: number; diamonds: number; exp: number; fragments: number };
+  rewards: { gold: number; diamonds: number; exp: number; fragments: number; gear?: string };
+  guild?: boolean;
 }
 
 export const MISSIONS: MissionDef[] = [
@@ -20,6 +21,13 @@ export const MISSIONS: MissionDef[] = [
   { id: "weekly-stages", period: "weekly", title: "Vencer 15 fases da Campanha", metric: "stagesWon", target: 15, rewards: { gold: 150_000, diamonds: 300, exp: 1_500, fragments: 30 } },
   { id: "weekly-upgrades", period: "weekly", title: "Evoluir heróis 20 vezes", metric: "upgrades", target: 20, rewards: { gold: 120_000, diamonds: 220, exp: 1_200, fragments: 30 } },
   { id: "weekly-summons", period: "weekly", title: "Invocar heróis 5 vezes", metric: "summons", target: 5, rewards: { gold: 100_000, diamonds: 250, exp: 1_000, fragments: 30 } },
+  // Guild missions (shown only in the Guild screen)
+  { id: "guild-boss-hits", guild: true, period: "daily", title: "Atacar o Chefe da Guilda 3 vezes", metric: "guildBossHits", target: 3, rewards: { gold: 50_000, diamonds: 80, exp: 0, fragments: 0, gear: "boots-sr-1" } },
+  { id: "guild-wars", guild: true, period: "daily", title: "Lutar 3 Guerras de Guilda", metric: "guildWars", target: 3, rewards: { gold: 40_000, diamonds: 60, exp: 0, fragments: 0 } },
+  { id: "guild-war-wins", guild: true, period: "daily", title: "Vencer 2 Guerras de Guilda", metric: "guildWarWins", target: 2, rewards: { gold: 60_000, diamonds: 100, exp: 0, fragments: 0, gear: "armor-sr-1" } },
+  { id: "guild-boss-dmg", guild: true, period: "weekly", title: "Causar 5M de dano no Chefe", metric: "guildBossDamage", target: 5_000_000, rewards: { gold: 200_000, diamonds: 400, exp: 0, fragments: 0, gear: "sword-ssr-1" } },
+  { id: "guild-war-wins-w", guild: true, period: "weekly", title: "Vencer 10 Guerras de Guilda", metric: "guildWarWins", target: 10, rewards: { gold: 250_000, diamonds: 500, exp: 0, fragments: 0, gear: "staff-ur-1" } },
+  { id: "guild-boss-hits-w", guild: true, period: "weekly", title: "Atacar o Chefe 15 vezes", metric: "guildBossHits", target: 15, rewards: { gold: 150_000, diamonds: 300, exp: 0, fragments: 0, gear: "amulet-ssr-1" } },
 ];
 
 export function missionPeriodKey(period: MissionPeriod, date = new Date()): string {

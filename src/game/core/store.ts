@@ -188,7 +188,7 @@ export const actions = {
     const s = getGame(); const claimId = missionClaimId(mission);
     if (s.questsClaimed.includes(claimId) || missionProgress(mission, s.missionStats) < mission.target) return false;
     const fragmentHero = missionFragmentHero(mission);
-    set((current) => ({ gold: current.gold + mission.rewards.gold, diamonds: current.diamonds + mission.rewards.diamonds, exp: current.exp + mission.rewards.exp, shards: { ...current.shards, [fragmentHero.id]: (current.shards[fragmentHero.id] ?? 0) + mission.rewards.fragments }, questsClaimed: [...current.questsClaimed, claimId] }));
+    set((current) => ({ gold: current.gold + mission.rewards.gold, diamonds: current.diamonds + mission.rewards.diamonds, exp: current.exp + mission.rewards.exp, shards: { ...current.shards, [fragmentHero.id]: (current.shards[fragmentHero.id] ?? 0) + mission.rewards.fragments }, questsClaimed: [...current.questsClaimed, claimId], ...(mission.rewards.gear ? { gearInv: { ...current.gearInv, [mission.rewards.gear]: (current.gearInv[mission.rewards.gear] ?? 0) + 1 } } : {}) }));
     window.__lovableEvents?.track?.("project.campaign_mission_completed", { mission_id: mission.id, period: mission.period, stage: s.stage, reward_gold: mission.rewards.gold, reward_diamonds: mission.rewards.diamonds, reward_exp: mission.rewards.exp, reward_fragments: mission.rewards.fragments, hero_id: fragmentHero.id });
     return true;
   },
@@ -196,6 +196,15 @@ export const actions = {
     const s = getGame();
     set((current) => ({ guild: { wins: current.guild.wins + (win ? 1 : 0), losses: current.guild.losses + (win ? 0 : 1), points: guildScore(current.guild.points, win) } }));
     window.__lovableEvents?.track?.("project.campaign_guild_battle", { guild_id: guildId, result: win ? "win" : "loss", stage: s.stage, points: guildScore(s.guild.points, win) });
+  },
+  /** Records guild mission progress after a server-confirmed guild action. */
+  guildProgress(kind: "war" | "boss", win: boolean, damage = 0) {
+    set((s) => {
+      let m = s.missionStats;
+      if (kind === "war") { m = addMissionProgress(m, "guildWars"); if (win) m = addMissionProgress(m, "guildWarWins"); }
+      else { m = addMissionProgress(m, "guildBossHits"); m = addMissionProgress(m, "guildBossDamage", damage); }
+      return { missionStats: m };
+    });
   },
   winTower() { set((s) => ({ towerFloor: s.towerFloor + 1, diamonds: s.diamonds + 30, gold: s.gold + 10_000 * s.towerFloor })); },
   arena(win: boolean) { set((s) => ({ arenaPoints: Math.max(0, s.arenaPoints + (win ? 25 : -15)), gold: s.gold + (win ? 20_000 : 2_000) })); },

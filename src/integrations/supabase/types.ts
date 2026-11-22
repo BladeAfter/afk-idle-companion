@@ -35,6 +35,151 @@ export type Database = {
         }
         Relationships: []
       }
+      guild_boss_hits: {
+        Row: {
+          created_at: string
+          damage: number
+          day: string
+          guild_id: string
+          id: string
+          telegram_id: number
+        }
+        Insert: {
+          created_at?: string
+          damage: number
+          day?: string
+          guild_id: string
+          id?: string
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          damage?: number
+          day?: string
+          guild_id?: string
+          id?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_boss_hits_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_members: {
+        Row: {
+          contribution: number
+          guild_id: string
+          joined_at: string
+          player_name: string
+          role: string
+          telegram_id: number
+        }
+        Insert: {
+          contribution?: number
+          guild_id: string
+          joined_at?: string
+          player_name?: string
+          role?: string
+          telegram_id: number
+        }
+        Update: {
+          contribution?: number
+          guild_id?: string
+          joined_at?: string
+          player_name?: string
+          role?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_members_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_wars: {
+        Row: {
+          created_at: string
+          day: string
+          guild_id: string
+          id: string
+          opponent_id: string
+          telegram_id: number
+          win: boolean
+        }
+        Insert: {
+          created_at?: string
+          day?: string
+          guild_id: string
+          id?: string
+          opponent_id: string
+          telegram_id: number
+          win: boolean
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          guild_id?: string
+          id?: string
+          opponent_id?: string
+          telegram_id?: number
+          win?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_wars_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_wars_opponent_id_fkey"
+            columns: ["opponent_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guilds: {
+        Row: {
+          created_at: string
+          created_by: number
+          id: string
+          losses: number
+          name: string
+          points: number
+          wins: number
+        }
+        Insert: {
+          created_at?: string
+          created_by: number
+          id?: string
+          losses?: number
+          name: string
+          points?: number
+          wins?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: number
+          id?: string
+          losses?: number
+          name?: string
+          points?: number
+          wins?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -48,6 +193,14 @@ export type Database = {
           p_request_id: string
           p_telegram_id: number
         }
+        Returns: Json
+      }
+      record_guild_boss_hit: {
+        Args: { p_damage: number; p_telegram_id: number }
+        Returns: Json
+      }
+      record_guild_war: {
+        Args: { p_opponent: string; p_telegram_id: number; p_win: boolean }
         Returns: Json
       }
     }

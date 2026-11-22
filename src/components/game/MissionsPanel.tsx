@@ -9,7 +9,7 @@ export function MissionsPanel({ onClose, initialPeriod = "daily" }: { onClose: (
   const g = useGame();
   const [period, setPeriod] = useState<MissionPeriod>(initialPeriod);
   const [message, setMessage] = useState("");
-  const missions = MISSIONS.filter((mission) => mission.period === period);
+  const missions = MISSIONS.filter((mission) => mission.period === period && !mission.guild);
 
   return (
     <Modal title="Missões" onClose={onClose}>

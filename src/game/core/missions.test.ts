@@ -20,8 +20,8 @@ describe("daily and weekly missions", () => {
   });
 
   it("grants real hero fragments from every daily and weekly mission", () => {
-    expect(MISSIONS.filter((mission) => mission.period === "daily").every((mission) => mission.rewards.fragments === 10)).toBe(true);
-    expect(MISSIONS.filter((mission) => mission.period === "weekly").every((mission) => mission.rewards.fragments === 30)).toBe(true);
+    expect(MISSIONS.filter((mission) => mission.period === "daily" && !mission.guild).every((mission) => mission.rewards.fragments === 10)).toBe(true);
+    expect(MISSIONS.filter((mission) => mission.period === "weekly" && !mission.guild).every((mission) => mission.rewards.fragments === 30)).toBe(true);
     expect(MISSIONS.every((mission) => missionFragmentHero(mission).id.length > 0)).toBe(true);
   });
 
