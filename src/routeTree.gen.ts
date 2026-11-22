@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArsenalRouteImport } from './routes/arsenal'
 import { Route as CampaignRouteImport } from './routes/campaign'
 import { Route as FormationRouteImport } from './routes/formation'
 import { Route as GuildRouteImport } from './routes/guild'
@@ -22,6 +23,11 @@ import { Route as AscensionHeroIdRouteImport } from './routes/ascension.$heroId'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArsenalRoute = ArsenalRouteImport.update({
+  id: '/arsenal',
+  path: '/arsenal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CampaignRoute = CampaignRouteImport.update({
@@ -67,6 +73,7 @@ const AscensionHeroIdRoute = AscensionHeroIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
   '/guild': typeof GuildRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
   '/guild': typeof GuildRoute
@@ -90,6 +98,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
   '/guild': typeof GuildRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/arsenal'
     | '/campaign'
     | '/formation'
     | '/guild'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/arsenal'
     | '/campaign'
     | '/formation'
     | '/guild'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/arsenal'
     | '/campaign'
     | '/formation'
     | '/guild'
@@ -137,6 +149,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArsenalRoute: typeof ArsenalRoute
   CampaignRoute: typeof CampaignRoute
   FormationRoute: typeof FormationRoute
   GuildRoute: typeof GuildRoute
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arsenal': {
+      id: '/arsenal'
+      path: '/arsenal'
+      fullPath: '/arsenal'
+      preLoaderRoute: typeof ArsenalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/campaign': {
@@ -217,6 +237,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArsenalRoute: ArsenalRoute,
   CampaignRoute: CampaignRoute,
   FormationRoute: FormationRoute,
   GuildRoute: GuildRoute,

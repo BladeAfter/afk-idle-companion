@@ -44,7 +44,7 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
         <button className={menu === "up" ? "is-active" : ""} onClick={() => setMenu("up")}><GameArt name="weapon" />Fortalecer{!maxed && g.gold >= cost && <i className="eqv-dot" aria-hidden />}</button>
         <button disabled><GameArt name="oracle" />Refinar</button>
         <button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })}><GameArt name="exp" />Ascender</button>
-        <button disabled><GameArt name="chest" />Conjunto</button>
+        <button onClick={() => navigate({ to: "/arsenal" })}><GameArt name="chest" />Arsenal</button>
       </nav>
 
       <div className="eqv-orbit">
