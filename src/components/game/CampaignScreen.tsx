@@ -82,7 +82,7 @@ export function CampaignScreen() {
   const rate = idleRatePerMin(g.stage);
   const fill = now === 0 ? 0 : Math.min(1, Math.max(0, now - getGame().idleSince) / IDLE_CAP_MS);
   const isCur = sel === g.stage;
-  const visibleStages = Array.from({ length: 6 }, (_, i) => chapter * STAGES_PER_CHAPTER + stagePage * 6 + i + 1).filter((s) => s <= (chapter + 1) * STAGES_PER_CHAPTER);
+  const visibleStages = Array.from({ length: 6 }, (_, i) => chapter * STAGES_PER_CHAPTER + stagePage * 6 + i + 1);
 
   const selectStage = (s: number, state: StageState) => {
     setSel(s);
