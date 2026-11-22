@@ -68,5 +68,5 @@
 - [x] Fundo do herói conforme elemento (image-128)
 - [x] Telegram landscape: tela do jogo dentro das áreas seguras (Close/⋯ e câmera)
 - [x] Campanha: remover placas desenhadas na arte por baixo da barra inferior e alinhar os cinco botões
-- [ ] Detalhes do herói: remover a plataforma genérica e dar a cada herói um cenário completo com chão próprio (config por herói)
-- [ ] Detalhes do herói: refazer painel Informação/Elevar premium com prévia real de atributos, custo e botão ELEVAR
+- [x] Detalhes do herói: remover a plataforma genérica e dar a cada herói um cenário completo com chão próprio (config por herói)
+- [x] Detalhes do herói: refazer painel Informação/Elevar premium com prévia real de atributos, custo e botão ELEVAR

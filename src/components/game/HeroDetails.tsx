@@ -3,22 +3,14 @@ import { ELEMENTS, toElement, weakTo } from "@/game/core/elements";
 import { useState } from "react";
 import { ALL_HEROES, power, type HeroDef } from "@/game/heroes";
 import { actions, scaledHero, useGame } from "@/game/core/store";
-import { UPGRADE_COST } from "@/game/core/economy";
+import { MAX_HERO_LEVEL, UPGRADE_COST } from "@/game/core/economy";
 import { EQUIP_SLOTS, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost, skillMult, ultMult } from "@/game/core/progression";
 import { useNavigate } from "@tanstack/react-router";
 import { RARITY, ascendCost, currentRarity } from "@/game/core/rarity";
 import { HeroStars } from "./HeroStars";
 import { fxColor } from "./battle/arenaLayout";
 import { GameArt, type GameArtName } from "./GameArt";
-import stump from "@/assets/ui/stump-pedestal.webp";
-import fireBg from "@/assets/landscape/elements/fire.webp.asset.json";
-import iceBg from "@/assets/landscape/elements/ice.webp.asset.json";
-import natureBg from "@/assets/landscape/elements/nature.webp.asset.json";
-import lightningBg from "@/assets/landscape/elements/lightning.webp.asset.json";
-import lightBg from "@/assets/landscape/elements/light.webp.asset.json";
-import darkBg from "@/assets/landscape/elements/dark.webp.asset.json";
-
-const ELEMENT_SCENE = { fire: fireBg.url, ice: iceBg.url, nature: natureBg.url, lightning: lightningBg.url, light: lightBg.url, dark: darkBg.url } as const;
+import { heroScene } from "@/game/heroes/heroScenes";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
@@ -41,13 +33,26 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
   const starAscension = g.starAscend?.[base.id] ?? 0;
   const aCost = ascendCost(rarity);
   const shards = g.shards[base.id] ?? 0;
-  const stats = [["HP", hero.maxHp], ["ATK", hero.attack], ["DEF", hero.defense], ["SPD", hero.speed]] as const;
+  const maxed = hero.level >= MAX_HERO_LEVEL;
+  const next = scaledHero(base, Math.min(MAX_HERO_LEVEL, hero.level + 1));
+  const canUp = !maxed && g.gold >= cost;
+  const levelCap = Math.min(MAX_HERO_LEVEL, Math.max(30, Math.ceil(hero.level / 30) * 30));
+  const scene = heroScene(base.id, hero.element);
+  const [pulse, setPulse] = useState(0);
+  const elevate = () => {
+    if (!actions.upgrade(hero.id)) { setNote(maxed ? "Nível máximo" : "Ouro insuficiente"); return; }
+    setNote(`Nível ${hero.level + 1}! Poder ${power(next).toLocaleString("pt-BR")}`);
+    setPulse((n) => n + 1);
+  };
+  const stats = [["HP", "HP", hero.maxHp, next.maxHp], ["ATQ", "Ataque", hero.attack, next.attack], ["DEF", "Defesa", hero.defense, next.defense], ["SPD", "Velocidade", hero.speed, next.speed]] as const;
+  const SKILL_KIND = { basic: "Ataque", skill: "Habilidade", ultimate: "Suprema" } as const;
   const tabTitle = tab === "info" ? "Informação" : tab === "Equipment" ? "Equipamento" : "Habilidades";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-panel-strong/90 font-ui" onClick={onClose}>
       <div className="reference-stage hero-details-stage" onClick={(e) => e.stopPropagation()}>
-        <img src={ELEMENT_SCENE[toElement(hero.element)]} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <img src={scene.image} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" data-scene={scene.sceneId} />
+        <div className={`hd-ambient is-${scene.particles}`} style={{ ["--scene-light" as string]: scene.light }} aria-hidden>{Array.from({ length: 12 }).map((_, i) => <i key={i} style={{ left: `${4 + ((i * 37) % 44)}%`, animationDelay: `${(i * 0.7) % 5}s` }} />)}</div>
         <button onClick={onClose} aria-label="Fechar detalhes" className="reference-circle-button absolute left-[2%] top-[3%] z-40 grid h-[4.5cqw] w-[4.5cqw] place-items-center text-[3cqw] font-black">‹</button>
         <div className="hero-details-resources">
           <span className="reference-resource"><GameArt name="gold" />{g.gold.toLocaleString("pt-BR")}</span>
@@ -59,10 +64,9 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
             <div className="hero-details-titlebar"><ElementIcon element={hero.element} className="h-[2.6cqw] w-[2.6cqw]" /><h2>{hero.name}</h2></div>
             <HeroStars baseStars={base.stars} ascension={starAscension} />
           </div>
-          <div className="hero-details-hero">
-            <img src={stump} alt="" aria-hidden className="hero-details-stump" />
-            <img src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} />
-          </div>
+          <div className="hd-ground-glow" style={{ left: `${scene.footX}%`, top: `${scene.footY}%`, width: `${scene.shadow * 1.6}%`, ["--scene-light" as string]: scene.light }} aria-hidden />
+          <div className="hd-contact-shadow" style={{ left: `${scene.footX}%`, top: `${scene.footY}%`, width: `${scene.shadow}%` }} aria-hidden />
+          <img key={pulse} src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className={`hd-scene-hero ${pulse ? "is-elevated" : ""}`} style={{ left: `${scene.footX}%`, top: `${scene.footY}%`, height: `${scene.height}%`, ["--scene-light" as string]: scene.light }} />
           {onChange && heroes.length > 1 && <>
             <button onClick={() => cycleHero(-1)} className="hero-details-arrow is-previous" aria-label="Herói anterior"><span aria-hidden /></button>
             <button onClick={() => cycleHero(1)} className="hero-details-arrow is-next" aria-label="Próximo herói"><span aria-hidden /></button>
@@ -74,19 +78,21 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <h3 className="shrink-0 text-center font-display text-[1.7cqw] font-black">{tabTitle}</h3>
           <div className="reference-panel-inner hero-details-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
             {tab === "info" && <div className="hd-info">
-              <div className="hd-top"><span className="hd-power"><GameArt name="swords" />{power(hero).toLocaleString("pt-BR")}</span><span className="hd-lv">LV: <b>{hero.level}/{Math.max(30, Math.ceil(hero.level / 30) * 30)}</b></span></div>
-              <p className="hd-label">Camada</p>
-              <div className="hd-hexes">{[0, 1, 2, 3].map((i) => <span key={i} className={i < Math.min(4, starAscension) ? "is-on" : ""} />)}</div>
-              <p className="hd-label">Elevar</p>
+              <header className="hd-head">
+                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}>{RARITY[rarity].label}</span><span className="hd-class-chip">{hero.class}</span></div>
+                <div><span className="hd-lv">Nv. <b>{hero.level}</b>/{levelCap}</span><span className="hd-power"><GameArt name="swords" />{power(hero).toLocaleString("pt-BR")}</span></div>
+              </header>
+              <div className="hd-section-title"><span>Camada de evolução</span><button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })}>Ascender ›</button></div>
+              <div className="hd-runes">{[0, 1, 2, 3].map((i) => { const st = i < Math.min(4, starAscension) ? "done" : i === starAscension ? "ready" : "locked"; return <span key={i} className={`hd-rune is-${st}`} aria-label={`Camada ${i + 1}: ${st === "done" ? "concluída" : st === "ready" ? "disponível" : "bloqueada"}`}><i /></span>; })}<small>Fragmentos {shards}</small></div>
+              <div className="hd-section-title"><span>{maxed ? "Nível máximo" : `Próximo nível · Nv. ${hero.level + 1}`}</span></div>
+              <div className="hd-preview">
+                {stats.map(([k, label, now, nxt]) => <div key={k} className="hd-prow"><span><i className={`hd-ico is-${k}`} aria-hidden />{label}</span><b>{now.toLocaleString("pt-BR")}</b>{!maxed && <><em aria-hidden>→</em><b className={nxt > now ? "is-up" : ""}>{nxt.toLocaleString("pt-BR")}</b></>}</div>)}
+              </div>
               <div className="hd-elevate">
-                <div className="hd-cost"><span><GameArt name="exp" />{shards}</span><span><GameArt name="gold" />{cost.toLocaleString("pt-BR")}</span></div>
-                <button onClick={() => setNote(actions.upgrade(hero.id) ? `Nível ${hero.level + 1}!` : "Ouro insuficiente")} className="hd-up" aria-label={`Subir nível por ${cost} ouro`}><span aria-hidden /></button>
+                <span className={`hd-cost ${canUp || maxed ? "" : "is-short"}`}><GameArt name="gold" />{maxed ? "—" : cost.toLocaleString("pt-BR")}</span>
+                <button disabled={!canUp} onClick={elevate} className="hd-elevar" aria-label={maxed ? "Nível máximo" : `Elevar por ${cost.toLocaleString("pt-BR")} ouro`}><span aria-hidden className="hd-elevar-arrow" />{maxed ? "MÁX" : "ELEVAR"}</button>
               </div>
-              <div className="hd-stats">
-                <div className="hd-class"><span>{hero.class}</span><button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })} aria-label="Ascender estrelas">★</button></div>
-                {stats.map(([k, v], i) => <div key={k} className="hd-row"><span><i className={`hd-ico is-${i}`} aria-hidden />{["HP", "Ataque", "Armadura", "Velocidade"][i]}</span><b>{v.toLocaleString("pt-BR")}</b></div>)}
-              </div>
-              <div className="hd-skills">{hero.skills.slice(0, 3).map((sk, i) => <button key={sk.name} onClick={() => setTab("Skills")} className={`hd-skill ${i === 0 ? "is-on" : ""}`} style={{ ["--c" as string]: fxColor(hero.element) }} title={sk.name} aria-label={sk.name}><span>{sk.name.charAt(0)}</span></button>)}{Array.from({ length: Math.max(0, 3 - hero.skills.length) }).map((_, i) => <span key={i} className="hd-skill" aria-hidden><span>?</span></span>)}</div>
+              <div className="hd-skills">{hero.skills.slice(0, 3).map((sk) => <button key={sk.name} onClick={() => setTab("Skills")} className={`hd-skill-chip is-${sk.kind}`} style={{ ["--c" as string]: fxColor(hero.element) }} title={sk.description}><span>{sk.name.charAt(0)}</span><small>{SKILL_KIND[sk.kind]}</small><b>{sk.name}</b></button>)}</div>
               {aCost !== null && <button disabled={shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? "Raridade evoluída!" : "Fragmentos insuficientes")} className="hd-rarity">{RARITY[rarity].label} · evoluir raridade {shards}/{aCost}</button>}
             </div>}
             {tab === "Equipment" && <>
