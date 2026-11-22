@@ -22,7 +22,7 @@ export function BattleUnit({ hero, side, x, y, anim, hpPct, moving }: {
       )}
       {/* soft shadow under the feet */}
       <div className="absolute bottom-[-3%] left-1/2 h-[9%] w-[70%] -translate-x-1/2 rounded-[50%] bg-panel-strong/55 blur-[3px]" />
-      <div className={side === "enemy" ? "-scale-x-100" : ""}>
+      <div className={side === "enemy" && hero.universe !== "monsters" ? "-scale-x-100" : ""}>
         <div className={cls} style={anim === "idle" ? { animationDelay: `${(x * 37) % 1000}ms` } : undefined}>
           {hero.battleAsset
             ? <img src={hero.battleAsset} alt={hero.name} draggable={false} className="block w-full select-none" />

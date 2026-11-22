@@ -124,8 +124,8 @@ export function CampaignScreen() {
       <section className="campaign-reference-header" aria-label={`Recompensas da fase ${stageLabel(sel)}`}>
         <button type="button" onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="campaign-reference-search" aria-label="Ver outras fases"><img src={searchArt.url} alt="" /></button>
         <div className="campaign-reference-title"><span>Floresta Sara</span></div>
-        <div className="campaign-reference-rewards"><Reward art="gold" value={compact(rew.gold)} label="ouro" /><Reward art="diamond" value={String(rew.diamonds)} label="diamantes" /><Reward art="exp" value={compact(rew.exp)} label="EXP" /></div>
-        <button onClick={collect} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>Obter</button>
+        <div className="campaign-reference-rewards"><Reward art="gold" value={compact(idle.gold)} label="ouro acumulado" /><Reward art="diamond" value={String(idle.diamonds)} label="diamantes acumulados" /><Reward art="exp" value={compact(idle.exp)} label="EXP acumulada" /></div>
+        <button onClick={collect} disabled={idle.gold <= 0 && idle.exp <= 0} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>Obter</button>
       </section>
 
       <section key={sel} className="campaign-reference-details animate-fade-in">
@@ -133,7 +133,7 @@ export function CampaignScreen() {
         <div className="campaign-reference-powers campaign-portrait-only"><span>Seu poder <strong>{compact(myPower)}</strong></span><b>VS</b><span>Inimigo <strong>{compact(enemyPower)}</strong></span></div>
         <div className="campaign-idle-scene" aria-label={`Seu poder ${compact(myPower)} contra ${compact(enemyPower)}`}>
           {(now === 0 ? [] : battleTeam().slice(0, 2)).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className="is-ally" style={{ left: `${4 + i * 13}%`, animationDelay: `${i * 0.9}s` }} />)}
-          {enemies.slice(0, 3).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className="is-enemy" style={{ left: `${56 + i * 14}%`, animationDelay: `${0.45 + i * 0.6}s` }} />)}
+          {enemies.slice(0, 3).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className={h.universe === "monsters" ? "is-enemy is-monster" : "is-enemy"} style={{ left: `${56 + i * 14}%`, animationDelay: `${0.45 + i * 0.6}s` }} />)}
           <span className="campaign-idle-slash" />
         </div>
       </section>

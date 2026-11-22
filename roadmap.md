@@ -77,3 +77,4 @@
 - [x] Missões da Guilda com desafios (diamantes, ouro, itens do Arsenal)
 - [x] Guildas reais (membros, ranking, vitórias) para Chefe e Guerra de Guildas
 - [ ] Painéis completos de Despertar e Ascensão (enfeites, ícones de atributos, materiais reais)
+- [x] Botão Obter da Campanha coleta ganhos offline e zera
