@@ -1,4 +1,6 @@
 import { startViewportSync } from "@/lib/viewport";
+import { startOrientationSync } from "@/lib/orientation";
+import { RotateOverlay } from "@/components/game/RotateOverlay";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -143,13 +145,15 @@ function RootComponent() {
       }
     }, 150);
     const stopViewport = startViewportSync();
-    return () => { clearInterval(id); stopViewport(); };
+    const stopOrientation = startOrientationSync();
+    return () => { clearInterval(id); stopViewport(); stopOrientation(); };
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <RotateOverlay />
     </QueryClientProvider>
   );
 }

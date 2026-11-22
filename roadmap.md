@@ -63,3 +63,4 @@
 - [x] Adaptar viewport, áreas seguras e eventos do Telegram sem alterar economia, dados ou regras de combate; simulação Android validada
 - [x] Adaptar Lista de Heróis, Detalhes, Formação, Invocação e Batalha ao formato vertical, preservando artes, proporções e regras
 - [ ] Conferir Campanha dentro do Telegram real em celular — bloqueado: este ambiente não possui o aplicativo Telegram nem um aparelho físico; viewport e áreas seguras foram simulados no Chromium
+- [x] Jogo todo horizontal (Home incluída), aviso de girar o celular e tela cheia no Telegram

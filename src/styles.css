@@ -1912,3 +1912,20 @@
 }
 .portrait-stage .portrait-res:active,
 .portrait-stage .portrait-profile:active { filter: brightness(1.14); }
+
+/* ===== Horizontal-only game: stage fills the landscape viewport; upright phones get a rotate prompt ===== */
+.reference-stage { width: min(100vw, calc(var(--app-height, 100dvh) * 20 / 9)); max-height: var(--app-height, 100dvh); }
+.rotate-overlay { display: none; }
+@media (orientation: portrait) and (max-width: 1024px) {
+  .rotate-overlay {
+    position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vw;
+    background: radial-gradient(circle at 50% 40%, var(--wood), var(--wood-dark) 70%); color: var(--parchment); font-family: var(--font-display); text-align: center; padding: 8vw;
+  }
+  .rotate-phone { width: 22vw; height: 38vw; border: 1.6vw solid var(--gold); border-radius: 4vw; box-shadow: 0 0 6vw color-mix(in oklab, var(--gold-soft) 45%, transparent); position: relative; animation: rotate-phone 2.2s ease-in-out infinite; }
+  .rotate-phone span { position: absolute; left: 50%; bottom: 2vw; width: 5vw; height: 1.2vw; translate: -50% 0; border-radius: 1vw; background: var(--gold-soft); }
+  .rotate-title { margin-top: 6vw; font-size: 6.5vw; font-weight: 900; color: var(--gold-soft); text-shadow: 0 0.5vw 0 var(--wood-dark); }
+  .rotate-sub { font-size: 4vw; opacity: 0.85; }
+  .rotate-button { margin-top: 4vw; padding: 3vw 9vw; border-radius: 99vw; font: 900 4.4vw var(--font-display); color: var(--wood-dark); background: linear-gradient(var(--gold-soft), var(--gold)); box-shadow: 0 0 0 0.6vw var(--wood-dark), 0 0 0 1.2vw var(--gold-deep); }
+}
+@keyframes rotate-phone { 0%, 20% { transform: rotate(0); } 55%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .rotate-phone { animation: none; transform: rotate(-90deg); } }
