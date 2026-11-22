@@ -985,3 +985,58 @@
 .campaign-reference-main-action.is-afk { flex-direction: row; font-size: 1.15cqw; }
 .campaign-bar-dot { position: absolute; top: -0.6cqw; right: -0.6cqw; width: 1.2cqw; height: 1.2cqw; border-radius: 999px; border: 0.14cqw solid var(--parchment-light); background: var(--notify, oklch(0.6 0.22 25)); box-shadow: 0 0 0.4cqw var(--notify, oklch(0.6 0.22 25)); }
 .campaign-reference-accelerate > span { display: none; }
+
+/* ===== Campaign stage track + top resources (reference) ===== */
+.campaign-reference-resource { top: 6.2%; transform: translateY(-50%); width: 11.1%; color: var(--parchment-light); font: 900 1.25cqw/1 var(--font-ui); text-shadow: 0 0.1cqw 0.12cqw var(--wood-dark); }
+.campaign-reference-resource.is-gold { left: 38.1%; }
+.campaign-reference-resource.is-diamond { left: 52.8%; width: 11.3%; }
+.campaign-reference-node {
+  width: 6.9%; display: grid; place-items: center; opacity: 1;
+  border: 0.18cqw solid var(--wood-dark);
+  background: radial-gradient(circle, var(--parchment-light) 0 60%, var(--parchment) 68%, transparent 69%), radial-gradient(circle, var(--gold-soft) 0 74%, var(--gold-deep) 86%, var(--gold) 100%);
+  box-shadow: inset 0 0 0 0.1cqw var(--gold-soft), 0 0.2cqw 0.3cqw color-mix(in oklab, var(--wood-dark) 60%, transparent);
+  color: var(--wood-dark); font: 900 1.35cqw var(--font-ui); text-shadow: none; filter: none;
+}
+.campaign-reference-node.is-selected { filter: drop-shadow(0 0 0.6cqw var(--gold-soft)); background: radial-gradient(circle, var(--parchment-light) 0 60%, var(--parchment) 68%, transparent 69%), radial-gradient(circle, var(--gold-soft) 0 74%, var(--gold-deep) 86%, var(--gold) 100%); color: var(--wood-dark); }
+.campaign-reference-node.is-lock { cursor: default; opacity: 1; }
+.campaign-reference-node.is-cur { background: radial-gradient(circle, transparent 0 62%, transparent 63%), radial-gradient(circle, var(--gold-soft) 0 74%, var(--gold-deep) 86%, var(--gold) 100%); filter: drop-shadow(0 0 0.7cqw var(--leaf)); }
+.campaign-node-radar { position: absolute; inset: 13%; border-radius: 999px; overflow: hidden;
+  background: repeating-radial-gradient(circle, transparent 0 22%, color-mix(in oklab, var(--leaf-dark) 55%, transparent) 23% 25%), radial-gradient(circle, color-mix(in oklab, var(--leaf) 70%, var(--gold-soft)) 0, var(--leaf) 55%, var(--leaf-dark) 100%); }
+.campaign-node-radar::after { content: ""; position: absolute; inset: 0; background: conic-gradient(from 0deg, color-mix(in oklab, var(--gold-soft) 75%, transparent) 0 60deg, transparent 100deg); animation: campaign-radar 2.4s linear infinite; }
+@keyframes campaign-radar { to { transform: rotate(360deg); } }
+.campaign-node-lock { width: 52%; height: 60%; object-fit: contain; filter: drop-shadow(0 0.1cqw 0.1cqw color-mix(in oklab, var(--wood-dark) 60%, transparent)); }
+.campaign-node-compass { position: absolute; top: -22%; right: -16%; width: 52%; height: 52%; object-fit: contain; animation: campaign-compass 1.6s ease-in-out infinite; }
+@keyframes campaign-compass { 50% { transform: translateY(-10%); } }
+@media (prefers-reduced-motion: reduce) { .campaign-node-radar::after, .campaign-node-compass { animation: none; } }
+.battle-hud-emblem ~ div .victory-screen, .reference-stage .victory-screen { background: color-mix(in oklab, var(--wood-dark) 45%, transparent); }
+.reference-stage .victory-stage { display: none; }
+/* Battle aura wheel: AI-painted frame with the team's element orbs in its sockets */
+.battle-hud-emblem { display: block; width: 7.2cqw; aspect-ratio: 0.765; padding: 0; gap: 0; border-radius: 0; background: none; box-shadow: none; bottom: 0.5%; filter: drop-shadow(0 0.3cqw 0.4cqw color-mix(in oklab, var(--wood-dark) 70%, transparent)); }
+.battle-hud-emblem > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.battle-hud-emblem span { position: absolute; width: 21%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); background: none; box-shadow: none; border-radius: 999px; overflow: hidden; }
+.battle-hud-emblem span:nth-child(n) { transform: translate(-50%, -50%); }
+
+/* ===== Formation picker: clean parchment window like the reference ===== */
+.bf-panel { width: 66%; border-radius: 1.6cqw; background: var(--parchment-light); box-shadow: 0 0 0 0.35cqw color-mix(in oklab, var(--wood) 70%, var(--parchment)), 0 0 0 0.6cqw var(--wood-dark), 0 1cqw 1.6cqw color-mix(in oklab, var(--wood-dark) 60%, transparent); filter: none; }
+.bf-title { top: 0; left: 0; width: 100%; height: 4.4cqw; display: grid; place-items: center; border-radius: 1.6cqw 1.6cqw 0 0; background: linear-gradient(180deg, color-mix(in oklab, var(--wood) 85%, var(--parchment)), var(--wood)); color: var(--parchment-light); font: 900 1.75cqw var(--font-ui); text-shadow: 0 0.12cqw 0 var(--wood-dark); }
+.bf-close { right: -1.4cqw; top: -1.2cqw; width: 4.2cqw; height: 4.2cqw; }
+.bf-content { padding: 5.6cqw 2.2cqw 1.8cqw; }
+.bf-box { padding: 0; border-radius: 0.6cqw; overflow: hidden; background: color-mix(in oklab, var(--wood) 30%, var(--parchment)); box-shadow: none; }
+.bf-toolbar { padding: 0.6cqw 0.8cqw 0; gap: 1cqw; }
+.bf-power { flex: 1; width: auto; padding: 0; border-radius: 0.3cqw; background: linear-gradient(90deg, var(--wood-dark) 0 30%, color-mix(in oklab, var(--wood) 55%, var(--parchment)) 30.1%); height: 3cqw; padding-left: 0.8cqw; font: 900 1.45cqw var(--font-ui); }
+.bf-power img { width: 2.3cqw; height: 2.3cqw; }
+.bf-presets { padding: 0.45cqw 1.6cqw; border-radius: 0.25cqw; font-size: 1.05cqw; }
+.bf-row { align-items: center; justify-content: center; gap: 2.2cqw; margin: 0; padding: 0.7cqw 1.2cqw 1.2cqw; }
+.bf-line p { margin-bottom: 0.5cqw; color: var(--wood); font: 800 1.15cqw var(--font-ui); text-align: center; }
+.bf-line.is-back { margin-left: 0; }
+.bf-slot, .bf-card { width: 5.6cqw; border-radius: 0.55cqw; }
+.bf-slot { background: color-mix(in oklab, var(--wood) 80%, var(--wood-dark)); box-shadow: inset 0 0 0 0.2cqw var(--wood-dark); }
+.bf-fight { margin-left: 1cqw; width: 8cqw; height: 6cqw; border-radius: 0.3cqw; background: linear-gradient(180deg, var(--gold-soft), var(--gold) 60%, var(--gold-deep)); box-shadow: 0 0.35cqw 0 var(--gold-deep), inset 0 0 0 0.12cqw var(--gold-soft); }
+.bf-fight img { width: 4cqw; height: 4cqw; filter: brightness(0.35) sepia(1) saturate(3) hue-rotate(-20deg); }
+.bf-bonus { margin-top: 1cqw; min-height: 8cqw; border-radius: 0.5cqw; background: var(--parchment-light); box-shadow: inset 0 0 0 0.12cqw color-mix(in oklab, var(--wood) 30%, transparent); }
+.bf-aura { width: 6cqw; height: auto; aspect-ratio: 0.765; border-radius: 0; background: none; }
+.bf-aura > img { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; }
+.bf-aura > span { width: 21%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); background: none; box-shadow: none; overflow: hidden; }
+.bf-aura > span:nth-child(n) { right: auto; bottom: auto; }
+.bf-aura > span img { width: 100% !important; height: 100% !important; }
+.bf-roster { width: 76%; background: color-mix(in oklab, var(--wood-dark) 92%, transparent); box-shadow: 0 0 0 0.3cqw var(--gold), 0 0 0 0.45cqw var(--wood-dark); }

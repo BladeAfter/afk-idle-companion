@@ -1,5 +1,5 @@
 import { useState } from "react";
-import frame from "@/assets/ui/formation-frame.webp.asset.json";
+import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
 import { ALL_HEROES, heroById, power } from "@/game/heroes";
 import { loadFormation, saveFormation, placeHero, removeHero, type Formation } from "@/game/heroes/formation";
 import { scaledHero, useGame } from "@/game/core/store";
@@ -7,6 +7,8 @@ import { compact } from "@/lib/format";
 import { HeroStars } from "./HeroStars";
 import { ElementIcon } from "./ElementIcon";
 import { GameArt } from "./GameArt";
+
+const AURA: [number, number][] = [[50, 18.5], [75.9, 31.7], [74.7, 54.2], [50, 64.6], [25.4, 54.2], [24.3, 31.7]];
 
 /** Seleção 5v5 antes da batalha, com duas vagas na frente e três no fundo. */
 export function BattleFormationModal({ onClose, onFight }: { onClose: () => void; onFight: () => void }) {
@@ -32,7 +34,6 @@ export function BattleFormationModal({ onClose, onFight }: { onClose: () => void
   const total = f.reduce((s, id) => { const h = id && heroById(id); return h ? s + power(scaledHero(h)) : s; }, 0);
   const roster = [...ALL_HEROES].sort((a, b) => power(scaledHero(b)) - power(scaledHero(a)));
   const count = f.filter(Boolean).length;
-  const teamElements = [...new Set(f.map((id) => id ? heroById(id)?.element : undefined).filter(Boolean))].slice(0, 6);
 
   const Slot = ({ i }: { i: number }) => {
     const h = f[i] ? heroById(f[i]!) : null;
@@ -44,24 +45,23 @@ export function BattleFormationModal({ onClose, onFight }: { onClose: () => void
   return (
     <div className="bf-backdrop" role="dialog" aria-modal="true" aria-label="Formação dos Heróis">
       <section className="bf-panel">
-        <img src={frame.url} alt="" aria-hidden className="bf-frame" draggable={false} />
         <header className="bf-title">Formação Dos Heróis</header>
         <button type="button" onClick={onClose} className="bf-close" aria-label="Fechar">×</button>
         <div className="bf-content">
           <div className="bf-box">
             <div className="bf-toolbar">
-              <div className="bf-power"><GameArt name="heroes" /><strong>{compact(total)}</strong><span>Poder</span></div>
+              <div className="bf-power"><GameArt name="swords" /><strong>{compact(total)}</strong></div>
               <button type="button" className="bf-presets" onClick={() => update(strongest())}>Formações<br />Predefinidas</button>
             </div>
             <div className="bf-row">
-              <div className="bf-line"><p>Frente</p><div className="bf-slots"><Slot i={0} /><Slot i={1} /></div></div>
+              <div className="bf-line"><p>Fronte</p><div className="bf-slots"><Slot i={0} /><Slot i={1} /></div></div>
               <div className="bf-line is-back"><p>Fundo</p><div className="bf-slots"><Slot i={2} /><Slot i={3} /><Slot i={4} /></div></div>
               <button type="button" disabled={count === 0} onClick={onFight} className="bf-fight" aria-label="Lutar"><GameArt name="swords" /></button>
             </div>
           </div>
           <div className="bf-bonus">
             <div className="bf-aura" aria-hidden>
-              {Array.from({ length: 6 }, (_, i) => <span key={i}>{teamElements[i] && <ElementIcon element={teamElements[i]!} />}</span>)}
+              <img src={auraFrame.url} alt="" draggable={false} />{AURA.map(([x, y], i) => { const id = f[i]; const el = id ? heroById(id)?.element : undefined; return <span key={i} style={{ left: `${x}%`, top: `${y}%` }}>{el && <ElementIcon element={el} />}</span>; })}
             </div>
             <div className="bf-bonus-copy">
               <p>Resumo da formação atual <span>(escolha até 5 heróis):</span></p>

@@ -50,3 +50,8 @@
 - [x] Campanha: botão Batalha abre seleção de heróis (referência)
 - [x] Refazer a janela de seleção de heróis com moldura IA, resumo da equipe e faixa inferior fiéis à referência
 - [x] Corrigir a faixa superior da Campanha conforme image-85/image-86
+- [x] Campanha: refazer fases (nós) e recursos do topo conforme referência, centralizados
+- [x] Batalha: medalhão de elementos nos cantos igual referência
+- [x] Formação: janela limpa como referência (barra de poder, slots em linha, botão amarelo, resumo com aura)
+- [x] Auditoria de recortes nos sprites de batalha
+- [x] Vitória: um único título e fundo da cena de batalha

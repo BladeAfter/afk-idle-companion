@@ -1,5 +1,7 @@
 import { VictoryScreen } from "./VictoryScreen";
 import searchArt from "@/assets/ui/campaign-search.webp.asset.json";
+import padlockArt from "@/assets/ui/campaign-padlock.webp.asset.json";
+import compassArt from "@/assets/ui/campaign-compass.webp.asset.json";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -21,8 +23,13 @@ import { GameArt, type GameArtName } from "./GameArt";
 const NODE_X = [26.6, 35.9, 45.3, 54.8, 64.2, 73.7];
 type StageState = "done" | "cur" | "lock";
 
-function StageNode({ s, state, selected, onSelect, x }: { s: number; state: StageState; selected: boolean; onSelect: () => void; x: number }) {
-  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`campaign-reference-node ${selected ? "is-selected" : ""} ${state === "lock" ? "is-locked" : ""}`} style={{ left: `${x}%` }}><span>{stageLabel(s)}</span>{state === "lock" && <GameArt name="lock" />}</button>;
+function StageNode({ s, state, selected, next, onSelect, x }: { s: number; state: StageState; selected: boolean; next: boolean; onSelect: () => void; x: number }) {
+  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`campaign-reference-node is-${state} ${selected ? "is-selected" : ""}`} style={{ left: `${x}%` }}>
+    {state === "done" && <span>{stageLabel(s)}</span>}
+    {state === "cur" && <i className="campaign-node-radar" />}
+    {state === "lock" && <img src={padlockArt.url} alt="" className="campaign-node-lock" />}
+    {next && <img src={compassArt.url} alt="" className="campaign-node-compass" />}
+  </button>;
 }
 
 function Reward({ art, value, label }: { art: GameArtName; value: string; label: string }) {
@@ -126,19 +133,18 @@ export function CampaignScreen() {
       <nav className="campaign-reference-nav" aria-label="Fases da Campanha">
         {visibleStages.map((s, i) => {
           const state: StageState = s < g.stage ? "done" : s === g.stage ? "cur" : "lock";
-          return <StageNode key={s} s={s} state={state} selected={s === sel} onSelect={() => selectStage(s, state)} x={NODE_X[i] ?? 26.6} />;
+          return <StageNode key={s} s={s} state={state} selected={s === sel} next={s === g.stage + 1} onSelect={() => selectStage(s, state)} x={NODE_X[i] ?? 26.6} />;
         })}
       </nav>
 
       {advisor && <AdvisorPanel stage={sel} onClose={() => setAdvisor(false)} onApply={(f) => { saveFormation(f); force((x) => x + 1); setMsg("Formação recomendada aplicada"); }} />}
       {missions && <MissionsPanel onClose={() => setMissions(false)} />}
       {guildWar && <GuildWarPanel onClose={() => setGuildWar(false)} onChallenge={challengeGuild} />}
-      {battle && <BattleView setup={battle} onEnd={(win, summary) => {
-        setBattle(null);
+      {battle && <BattleView setup={battle} overlay={result?.win ? <VictoryScreen stage={stageLabel(Math.max(1, g.stage - (result.r ? 1 : 0)))} rewards={result.r} damage={result.summary.allyDamage} onClose={() => { setResult(null); setBattle(null); }} /> : null} onEnd={(win, summary) => {
+        if (!win) setBattle(null);
         if (battleGuild) { actions.guildBattle(win, battleGuild); setResult({ win, summary }); }
         else { setResult({ win, summary, ...(win ? { r: actions.winStage() } : {}) }); if (!win) actions.lose(); }
       }} />}
-      {result?.win && <VictoryScreen stage={stageLabel(Math.max(1, g.stage - (result.r ? 1 : 0)))} rewards={result.r} damage={result.summary.allyDamage} onClose={() => setResult(null)} />}
       {result && !result.win && <Modal title="Derrota" onClose={() => setResult(null)}>
         <div className="mb-3 rounded-xl border border-gold-deep/50 bg-panel p-3 text-center text-ink"><p className="text-[10px] uppercase tracking-widest text-ink-dim">Dano real da equipe</p><p className="font-display text-2xl font-black text-gold-soft">{compact(result.summary.allyDamage)}</p><p className="text-[10px] text-ink-dim">Dano recebido · {compact(result.summary.enemyDamage)}</p></div>
         <div className="mb-3 space-y-1">{result.summary.heroes.map((hero) => <div key={hero.id} className="flex items-center gap-2 rounded-lg bg-panel px-2 py-1 text-ink"><img src={hero.portrait} alt={hero.name} className="h-8 w-8 rounded-md object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{hero.name}</p><p className="text-[9px] text-ink-dim">ATK {compact(hero.attack)} · DEF {compact(hero.defense)}</p></div><b className="text-xs text-gold-soft">{compact(hero.damage)}</b></div>)}</div>

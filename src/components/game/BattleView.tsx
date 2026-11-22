@@ -1,5 +1,6 @@
 import { ElementChart, ElementIcon } from "./ElementIcon";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { type HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, summarizeBattle, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
 import arena from "@/assets/landscape/battle-forest.webp.asset.json";
@@ -13,7 +14,10 @@ type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; sid
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** Real-time 5v5 arena: replays the deterministic simulation as a visible, animated fight. */
-export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: boolean, summary: BattleSummary) => void }) {
+/** Socket centres (% of the aura frame art), top then clockwise-ish. */
+const AURA_SOCKETS: [number, number][] = [[50, 18.5], [75.9, 31.7], [74.7, 54.2], [50, 64.6], [25.4, 54.2], [24.3, 31.7]];
+
+export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEnd: (win: boolean, summary: BattleSummary) => void; overlay?: ReactNode }) {
   const result = useMemo(() => simulate(
     setup.allies.map((h, i) => makeUnit(h, "ally", i, 1)),
     setup.enemies.map((h, i) => makeUnit(h, "enemy", i, setup.enemyScale)), setup.seed), [setup]);
@@ -56,7 +60,7 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
     const win = result.win;
     setEnded(win);
     setAnim((a) => { const n = { ...a }; for (const u of result.units) if (u.side === (win ? "ally" : "enemy") && n[u.uid] !== "death") n[u.uid] = "victory"; return n; });
-    later(2600, () => onEnd(win, summary));
+    later(win ? 1500 : 2600, () => onEnd(win, summary));
   }, [result, summary, later, onEnd]);
 
   // play one event at a time
@@ -173,19 +177,20 @@ export function BattleView({ setup, onEnd }: { setup: BattleSetup; onEnd: (win: 
         <button onClick={() => setSpeed((v) => (v === 1 ? 2 : 1))} className="battle-hud-speed" aria-label={`Velocidade x${speed}`}><i aria-hidden><ElementIcon element="lightning" className="h-full w-full" /></i>x{speed}</button>
         {(["ally", "enemy"] as const).map((side) => (
           <button key={side} type="button" onClick={() => { setPaused(true); setChart(true); }} aria-label="Vantagens elementais" className={`battle-hud-emblem is-${side}`}>
-            {Array.from({ length: 6 }, (_, i) => { const u = result.units.filter((x) => x.side === side)[i]; return <span key={i}>{u && <ElementIcon element={u.hero.element} className="h-full w-full" />}</span>; })}
+            <img src={auraFrame.url} alt="" aria-hidden draggable={false} />{AURA_SOCKETS.map(([x, y], i) => { const u = result.units.filter((q) => q.side === side)[i]; return <span key={i} style={{ left: `${x}%`, top: `${y}%` }}>{u && <ElementIcon element={u.hero.element} className="h-full w-full" />}</span>; })}
           </button>
         ))}
         {chart && <ElementChart onClose={() => { setChart(false); setPaused(false); }} />}
 
         {paused && ended === null && <div className="battle-pause-menu"><p>Pausa</p><button onClick={() => setPaused(false)}>Continuar</button><button onClick={() => { setPaused(false); skip(); }}>Pular batalha</button></div>}
-        {ended !== null && (
+        {ended === false && (
           <div className="animate-fade-up absolute inset-x-[8%] top-[34%] z-[2400] rounded-2xl border border-gold bg-panel-strong/90 p-[3cqw] text-center shadow-2xl">
             <p className="font-display font-black text-gold-soft text-shadow-game" style={{ fontSize: "6cqw" }}>{ended ? "VITÓRIA" : "DERROTA"}</p>
             <p className="mt-[1cqw] font-ui text-[1.5cqw] font-bold text-ink">Dano da equipe · <span className="text-gold-soft">{fmt(summary.allyDamage)}</span></p>
             <p className="font-ui text-[1.1cqw] text-ink-dim">Maior dano: {summary.heroes[0]?.name ?? "—"} · {fmt(summary.heroes[0]?.damage ?? 0)}</p>
           </div>
         )}
+        {overlay && <div className="absolute inset-0 z-[3000]">{overlay}</div>}
       </main>
     </div>
   );
