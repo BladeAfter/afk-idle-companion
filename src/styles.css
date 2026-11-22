@@ -873,3 +873,9 @@
 .portrait-res i { border-radius: 50%; background: var(--gradient-gold); color: var(--wood-dark); }
 .portrait-stage { height: auto; width: min(100vw, calc(100dvh * 955 / 1647)); }
 .battle-unit-hp img { width: 1.3cqw; height: 1.3cqw; }
+
+/* Home: sem fundo branco ao tocar/focar em qualquer área clicável */
+.portrait-stage button, .portrait-stage a { -webkit-tap-highlight-color: transparent; background-color: transparent; outline: none; appearance: none; }
+.portrait-stage .portrait-spot, .portrait-stage .portrait-spot:active, .portrait-stage .portrait-spot:focus, .portrait-stage .portrait-spot:focus-visible { background: transparent !important; box-shadow: none; outline: none; }
+.portrait-stage .portrait-spot:active { filter: brightness(1.2) drop-shadow(0 0 2cqw var(--gold-soft)); }
+.portrait-stage button:focus-visible { outline: 0.4cqw solid var(--gold-soft); outline-offset: 0.3cqw; }
