@@ -4,11 +4,24 @@ import { actions, useGame } from "@/game/core/store";
 import { gearArt, gearById } from "@/game/equipment/catalog";
 import { RARITY } from "@/game/core/rarity";
 import { compact } from "@/lib/format";
-import { BOSS_HP, createGuild, getGuild, joinGuild, leaveGuild, type GuildView } from "@/lib/guild.functions";
+import {
+  BOSS_HP, createGuild, getGuild, joinGuild, leaveGuild, searchGuilds,
+  type GuildInfo, type GuildView,
+} from "@/lib/guild.functions";
 import { GameArt } from "./GameArt";
 import { GoldBtn, Modal } from "./Modal";
+import lionArt from "@/assets/guild/emblems/lion.webp.asset.json";
+import dragonArt from "@/assets/guild/emblems/dragon.webp.asset.json";
+import phoenixArt from "@/assets/guild/emblems/phoenix.webp.asset.json";
+import wolfArt from "@/assets/guild/emblems/wolf.webp.asset.json";
 
 export const tgInitData = () => (typeof window === "undefined" ? "" : ((window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData ?? ""));
+
+export const EMBLEM_ART: Record<string, string> = {
+  lion: lionArt.url, dragon: dragonArt.url, phoenix: phoenixArt.url, wolf: wolfArt.url,
+};
+export const EMBLEM_NAMES: Record<string, string> = { lion: "Leão", dragon: "Dragão", phoenix: "Fênix", wolf: "Lobo" };
+export const LANGUAGE_NAMES: Record<string, string> = { pt: "Português", en: "English", es: "Español" };
 
 /** Loads the verified guild state; null view = outside Telegram. */
 export function useGuild() {
@@ -18,7 +31,9 @@ export function useGuild() {
   const initData = typeof window === "undefined" ? "" : tgInitData();
   const run = useCallback(async (fn: () => Promise<GuildView>) => {
     setError(null);
-    try { setView(await fn()); } catch (e) { setError(e instanceof Error ? e.message : "Erro"); } finally { setLoading(false); }
+    try { const v = await fn(); setView(v); return v; }
+    catch (e) { setError(e instanceof Error ? e.message : "Erro"); return null; }
+    finally { setLoading(false); }
   }, []);
   useEffect(() => { if (!tgInitData()) { setLoading(false); return; } void run(() => getGuild({ data: { initData: tgInitData() } })); }, [run]);
   return { view, error, loading, online: !!initData, run, setView };
@@ -27,41 +42,146 @@ export type GuildCtl = ReturnType<typeof useGuild>;
 
 const Offline = () => <p className="rounded-xl bg-panel p-3 text-center text-xs text-ink-dim">Abra o jogo pelo Telegram para participar de guildas reais com outros jogadores.</p>;
 
-export function GuildMembersPanel({ ctl, onClose }: { ctl: GuildCtl; onClose: () => void }) {
+/** Full creation form — every field is validated again on the server. */
+export function GuildCreateModal({ ctl, onClose, onCreated }: { ctl: GuildCtl; onClose: () => void; onCreated: () => void }) {
   const [name, setName] = useState("");
+  const [emblem, setEmblem] = useState("lion");
+  const [description, setDescription] = useState("");
+  const [language, setLanguage] = useState("pt");
+  const [entry, setEntry] = useState<"free" | "approval">("free");
+  const [minLevel, setMinLevel] = useState(1);
+  const init = tgInitData();
+  const submit = async () => {
+    const v = await ctl.run(() => createGuild({ data: { initData: init, name: name.trim(), emblem, description: description.trim(), language, entry, minLevel } }));
+    if (v?.guild) onCreated();
+  };
+  return (
+    <Modal title="Criar Guilda" onClose={onClose}>
+      {!ctl.online ? <Offline /> : (
+        <div className="space-y-3">
+          {ctl.error && <p className="text-center text-xs text-destructive">{ctl.error}</p>}
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-widest text-ink-dim">Nome da guilda</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder="Ex.: Cavaleiros do Amanhecer" className="mt-1 w-full rounded-lg bg-panel px-3 py-2 text-sm" />
+          </label>
+          <div>
+            <span className="text-[10px] uppercase tracking-widest text-ink-dim">Emblema</span>
+            <div className="mt-1 grid grid-cols-4 gap-2">
+              {Object.keys(EMBLEM_ART).map((id) => (
+                <button key={id} onClick={() => setEmblem(id)} aria-pressed={emblem === id}
+                  className={`rounded-xl border p-2 transition ${emblem === id ? "border-gold bg-gold/15" : "border-gold-deep/40 bg-panel"}`}>
+                  <img src={EMBLEM_ART[id]} alt={EMBLEM_NAMES[id]} className="mx-auto h-12 w-auto object-contain" />
+                  <p className="mt-1 text-center text-[10px] font-bold">{EMBLEM_NAMES[id]}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-widest text-ink-dim">Descrição</span>
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={120} rows={2} placeholder="O convite da sua guilda" className="mt-1 w-full resize-none rounded-lg bg-panel px-3 py-2 text-sm" />
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block">
+              <span className="text-[10px] uppercase tracking-widest text-ink-dim">Idioma</span>
+              <select value={language} onChange={(e) => setLanguage(e.target.value)} className="mt-1 w-full rounded-lg bg-panel px-2 py-2 text-sm">
+                {Object.entries(LANGUAGE_NAMES).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-[10px] uppercase tracking-widest text-ink-dim">Nível mínimo</span>
+              <input type="number" min={1} max={999} value={minLevel} onChange={(e) => setMinLevel(Math.max(1, Math.min(999, Number(e.target.value) || 1)))} className="mt-1 w-full rounded-lg bg-panel px-3 py-2 text-sm" />
+            </label>
+          </div>
+          <div>
+            <span className="text-[10px] uppercase tracking-widest text-ink-dim">Entrada</span>
+            <div className="mt-1 grid grid-cols-2 gap-2">
+              {([["free", "Livre"], ["approval", "Com aprovação"]] as const).map(([id, label]) => (
+                <button key={id} onClick={() => setEntry(id)} aria-pressed={entry === id}
+                  className={`rounded-lg border px-3 py-2 font-display text-xs font-bold uppercase ${entry === id ? "border-gold bg-gold/15 text-gold-soft" : "border-gold-deep/40 bg-panel"}`}>{label}</button>
+              ))}
+            </div>
+          </div>
+          <p className="text-center text-[10px] uppercase tracking-widest text-ink-dim">Custo de criação: Grátis</p>
+          <div className="flex justify-center"><GoldBtn disabled={name.trim().length < 3} onClick={submit}>Confirmar criação</GoldBtn></div>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+/** Search available guilds; free ones admit at once, approval ones record a request. */
+export function GuildSearchModal({ ctl, onClose, onJoined }: { ctl: GuildCtl; onClose: () => void; onJoined: () => void }) {
+  const [query, setQuery] = useState("");
+  const [rows, setRows] = useState<(GuildInfo & { pending: boolean })[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const init = tgInitData();
+  useEffect(() => {
+    let alive = true;
+    const t = setTimeout(async () => {
+      if (!init) return;
+      setBusy(true);
+      try { const r = await searchGuilds({ data: { initData: init, query } }); if (alive) setRows(r); }
+      catch { if (alive) setRows([]); }
+      finally { if (alive) setBusy(false); }
+    }, 220);
+    return () => { alive = false; clearTimeout(t); };
+  }, [query, init]);
+
+  const act = async (r: GuildInfo & { pending: boolean }) => {
+    const v = await ctl.run(() => joinGuild({ data: { initData: init, guildId: r.id } }));
+    if (!v) return;
+    if (v.me.guildId === r.id) onJoined();
+    else setRows((prev) => (prev ?? []).map((x) => (x.id === r.id ? { ...x, pending: true } : x)));
+  };
+
+  return (
+    <Modal title="Buscar Guilda" onClose={onClose}>
+      {!ctl.online ? <Offline /> : (
+        <div className="space-y-3">
+          <input value={query} onChange={(e) => setQuery(e.target.value)} maxLength={24} placeholder="Buscar por nome" className="w-full rounded-lg bg-panel px-3 py-2 text-sm" />
+          {ctl.error && <p className="text-center text-xs text-destructive">{ctl.error}</p>}
+          {busy && !rows && <p className="text-center text-xs">Carregando…</p>}
+          {rows?.length === 0 && <p className="text-center text-xs text-ink-dim">Nenhuma guilda encontrada. Crie a sua!</p>}
+          <div className="max-h-[46vh] space-y-2 overflow-y-auto">
+            {(rows ?? []).map((r) => (
+              <article key={r.id} className="flex items-center gap-3 rounded-xl border border-gold-deep/40 bg-panel p-2">
+                <img src={EMBLEM_ART[r.emblem] ?? EMBLEM_ART["lion"]} alt="" className="h-10 w-auto object-contain" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-display text-xs font-bold">{r.name}</p>
+                  <p className="text-[10px] text-ink-dim">Nível {r.level} · {r.members}/30 · Poder {compact(r.power)} · {LANGUAGE_NAMES[r.language] ?? r.language}</p>
+                  <p className="text-[10px] text-ink-dim">{r.entry === "approval" ? "Aprovação necessária" : "Entrada livre"} · nível mín. {r.minLevel}</p>
+                </div>
+                <GoldBtn disabled={r.members >= 30 || r.pending} onClick={() => act(r)}>
+                  {r.pending ? "Pedido enviado" : r.entry === "approval" ? "Solicitar entrada" : "Entrar"}
+                </GoldBtn>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function GuildMembersPanel({ ctl, onClose }: { ctl: GuildCtl; onClose: () => void }) {
   const v = ctl.view; const init = tgInitData();
   return (
     <Modal title={v?.guild ? v.guild.name : "Guildas"} onClose={onClose}>
-      {!ctl.online ? <Offline /> : ctl.loading ? <p className="text-center text-xs">Carregando…</p> : (
+      {!ctl.online ? <Offline /> : ctl.loading ? <p className="text-center text-xs">Carregando…</p> : !v?.guild ? (
+        <p className="text-center text-xs text-ink-dim">Você ainda não faz parte de uma guilda.</p>
+      ) : (
         <div className="space-y-3">
-          {ctl.error && <p className="text-center text-xs text-destructive">{ctl.error}</p>}
-          {v?.guild ? (
-            <>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                {[["Pontos", v.guild.points], ["Vitórias", v.guild.wins], ["Derrotas", v.guild.losses]].map(([k, n]) => <div key={k} className="rounded-xl bg-panel p-2"><p className="text-[9px] uppercase text-ink-dim">{k}</p><b className="font-display text-lg text-gold-soft">{n}</b></div>)}
-              </div>
-              <p className="text-center text-[10px] uppercase tracking-widest text-ink-dim">Membros {v.members.length}/30</p>
-              {v.members.map((m, i) => (
-                <div key={i} className={`flex items-center gap-2 rounded-xl border p-2 ${m.me ? "border-gold bg-gold/10" : "border-gold-deep/40 bg-panel"}`}>
-                  <GameArt name="heroes" className="h-8 w-8" />
-                  <div className="flex-1"><p className="font-display text-xs font-bold">{m.name}</p><p className="text-[10px] text-ink-dim">{m.role === "leader" ? "Líder" : "Membro"} · contribuição {m.contribution}</p></div>
-                </div>
-              ))}
-              <GoldBtn onClick={() => ctl.run(() => leaveGuild({ data: { initData: init } }))}>Sair da guilda</GoldBtn>
-            </>
-          ) : (
-            <>
-              <div className="flex gap-2"><input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder="Nome da nova guilda" className="flex-1 rounded-lg bg-panel px-3 py-2 text-sm" /><GoldBtn disabled={name.trim().length < 3} onClick={() => ctl.run(() => createGuild({ data: { initData: init, name } }))}>Criar</GoldBtn></div>
-              <p className="text-center text-[10px] uppercase tracking-widest text-ink-dim">Ou entre em uma guilda</p>
-              {v?.ranking.length === 0 && <p className="text-center text-xs text-ink-dim">Ainda não existe nenhuma guilda. Crie a primeira!</p>}
-              {v?.ranking.map((r) => (
-                <div key={r.id} className="flex items-center gap-2 rounded-xl border border-gold-deep/40 bg-panel p-2">
-                  <div className="flex-1"><p className="font-display text-xs font-bold">{r.name}</p><p className="text-[10px] text-ink-dim">{r.members}/30 membros · {r.points} pontos</p></div>
-                  <GoldBtn disabled={r.members >= 30} onClick={() => ctl.run(() => joinGuild({ data: { initData: init, guildId: r.id } }))}>Entrar</GoldBtn>
-                </div>
-              ))}
-            </>
-          )}
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[["Pontos", v.guild.points], ["Vitórias", v.guild.wins], ["Derrotas", v.guild.losses]].map(([k, n]) => <div key={k} className="rounded-xl bg-panel p-2"><p className="text-[9px] uppercase text-ink-dim">{k}</p><b className="font-display text-lg text-gold-soft">{n}</b></div>)}
+          </div>
+          <p className="text-center text-[10px] uppercase tracking-widest text-ink-dim">Membros {v.members.length}/30</p>
+          {v.members.map((m, i) => (
+            <div key={i} className={`flex items-center gap-2 rounded-xl border p-2 ${m.me ? "border-gold bg-gold/10" : "border-gold-deep/40 bg-panel"}`}>
+              <GameArt name="heroes" className="h-8 w-8" />
+              <div className="flex-1"><p className="font-display text-xs font-bold">{m.name}</p><p className="text-[10px] text-ink-dim">{m.role === "leader" ? "Líder" : "Membro"} · contribuição {m.contribution}</p></div>
+            </div>
+          ))}
+          <GoldBtn onClick={() => ctl.run(() => leaveGuild({ data: { initData: init } }))}>Sair da guilda</GoldBtn>
         </div>
       )}
     </Modal>
@@ -72,7 +192,7 @@ export function GuildRankingPanel({ ctl, onClose, onChallenge }: { ctl: GuildCtl
   const v = ctl.view;
   return (
     <Modal title="Guerra de Guildas" onClose={onClose}>
-      {!ctl.online ? <Offline /> : !v?.guild ? <p className="text-center text-xs text-ink-dim">Entre ou crie uma guilda em Membros para lutar.</p> : (
+      {!ctl.online ? <Offline /> : !v?.guild ? <p className="text-center text-xs text-ink-dim">Entre ou crie uma guilda para lutar.</p> : (
         <div className="space-y-2">
           <p className="text-center text-[10px] uppercase tracking-widest text-ink-dim">Vitória +30 · derrota −10 · {v.me.warsLeft} guerras hoje</p>
           {ctl.error && <p className="text-center text-xs text-destructive">{ctl.error}</p>}
@@ -95,7 +215,7 @@ export function GuildBossPanel({ ctl, onClose, onFight }: { ctl: GuildCtl; onClo
   const left = Math.max(0, BOSS_HP - (v?.bossDamage ?? 0));
   return (
     <Modal title="Chefe da Guilda" onClose={onClose}>
-      {!ctl.online ? <Offline /> : !v?.guild ? <p className="text-center text-xs text-ink-dim">Entre ou crie uma guilda em Membros para enfrentar o Chefe.</p> : (
+      {!ctl.online ? <Offline /> : !v?.guild ? <p className="text-center text-xs text-ink-dim">Entre ou crie uma guilda para enfrentar o Chefe.</p> : (
         <div className="space-y-3 text-center">
           <GameArt name="swords" className="mx-auto h-16 w-16" />
           <p className="font-display text-sm font-bold">Dragão Abissal · hoje</p>

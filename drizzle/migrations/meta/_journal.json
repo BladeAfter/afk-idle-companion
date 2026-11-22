@@ -22,6 +22,13 @@
       "when": 1795386774067,
       "tag": "0002_guilds",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795390536979,
+      "tag": "0003_guild_profile_and_requests",
+      "breakpoints": true
     }
   ]
 }

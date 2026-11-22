@@ -105,6 +105,38 @@ export type Database = {
           },
         ]
       }
+      guild_requests: {
+        Row: {
+          created_at: string
+          guild_id: string
+          id: string
+          player_name: string
+          telegram_id: number
+        }
+        Insert: {
+          created_at?: string
+          guild_id: string
+          id?: string
+          player_name?: string
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          guild_id?: string
+          id?: string
+          player_name?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_requests_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guild_wars: {
         Row: {
           created_at: string
@@ -154,8 +186,13 @@ export type Database = {
         Row: {
           created_at: string
           created_by: number
+          description: string
+          emblem: string
+          entry: string
           id: string
+          language: string
           losses: number
+          min_level: number
           name: string
           points: number
           wins: number
@@ -163,8 +200,13 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by: number
+          description?: string
+          emblem?: string
+          entry?: string
           id?: string
+          language?: string
           losses?: number
+          min_level?: number
           name: string
           points?: number
           wins?: number
@@ -172,8 +214,13 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: number
+          description?: string
+          emblem?: string
+          entry?: string
           id?: string
+          language?: string
           losses?: number
+          min_level?: number
           name?: string
           points?: number
           wins?: number

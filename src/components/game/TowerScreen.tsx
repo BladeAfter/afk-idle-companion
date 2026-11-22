@@ -1,12 +1,15 @@
 import { towerWorld, stageForScene } from "@/game/core/scenes";
 import { towerAtmosphere } from "@/game/core/ambience";
 import { isBossFloor, towerEnemyTeam, worldBoss } from "@/game/core/towerBosses";
+import { RARITY } from "@/game/core/rarity";
+import { ELEMENTS, type ElementId } from "@/game/core/elements";
+import type { HeroDef } from "@/game/heroes/types";
 import towerEmblem from "@/assets/landscape/tw-tower-emblem.webp";
 import lockEmblem from "@/assets/landscape/tw-lock-emblem.webp";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/landscape/tower-scene.webp.asset.json";
-import { actions, battleTeam, useGame } from "@/game/core/store";
+import { actions, battleTeam, teamPower, useGame } from "@/game/core/store";
 import { power } from "@/game/heroes";
 import { compact } from "@/lib/format";
 import { ElementIcon } from "./ElementIcon";
@@ -22,16 +25,39 @@ const TOWERS = [
 ] as const;
 const towerScale = (floor: number) => 0.7 * Math.pow(1.12, floor - 1);
 
+const CLASS_COLOR: Record<string, string> = {
+  Fighter: "#d0563a", Tank: "#4a7fd0", Assassin: "#8a3ad0",
+  Mage: "#2fb8c8", Warrior: "#d0a24a", Support: "#3ac06a",
+};
+
+type Info = { title: string; sub: string; art: string; rows: [string, string][]; text: string };
+
 export function TowerScreen() {
   const g = useGame();
   const floor = g.towerFloor;
   const [battle, setBattle] = useState<BattleSetup | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [info, setInfo] = useState<Info | null>(null);
   const enemies = useMemo(() => towerEnemyTeam(floor), [floor]);
   const atmo = useMemo(() => towerAtmosphere(floor), [floor]);
   const boss = useMemo(() => (isBossFloor(floor) ? worldBoss(floor) : null), [floor]);
   const recommended = Math.round(enemies.reduce((s, e) => s + power(e), 0) * towerScale(floor));
-  const rewards = [{ art: "diamond" as const, n: "30" }, { art: "gold" as const, n: compact(10_000 * floor) }];
+  const myPower = useMemo(() => teamPower(), []);
+  const inRegion = ((floor - 1) % 10) + 1;
+
+  const rewards: Info[] = [
+    { title: "Diamantes", sub: "Recompensa do andar", art: "", rows: [["Quantidade", "30"]], text: "30 diamantes pagos por vitória neste andar." },
+    { title: "Ouro", sub: "Recompensa do andar", art: "", rows: [["Quantidade", compact(10_000 * floor)]], text: `10.000 de ouro multiplicados pelo andar atual (${floor}).` },
+    { title: "Próximo Andar", sub: "Progresso da torre", art: "", rows: [["Andar", `${floor} → ${floor + 1}`]], text: "Vencer libera o andar seguinte e o próximo mundo da torre." },
+  ];
+
+  const enemyInfo = (e: HeroDef): Info => ({
+    title: e.name,
+    sub: `${RARITY[e.rarity].label} · ${ELEMENTS[e.element as ElementId].name} · ${e.class} · Lv.${floor}`,
+    art: e.portraitAsset,
+    rows: [["Vida", e.maxHp.toLocaleString("pt-BR")], ["Ataque", e.attack.toLocaleString("pt-BR")], ["Defesa", e.defense.toLocaleString("pt-BR")], ["Velocidade", String(e.speed)]],
+    text: e.skills.map((s) => s.name).join(" · "),
+  });
 
   const challenge = () => {
     const seed = 1000 + floor;
@@ -73,29 +99,71 @@ export function TowerScreen() {
         </nav>
 
         <section className="tw-panel" aria-label={`Andar ${floor}`}>
-          <h2>Andar {floor}</h2>
-          <p className="tw-world">{atmo.world.name}{boss ? ` · ${boss.name}` : floor % 10 === 0 ? " · Chefão" : ""}</p>
-          <p className="tw-rec"><GameArt name="swords" />Poder Recomendado: <b>{recommended.toLocaleString("pt-BR")}</b></p>
+          <header className="tw-head">
+            <h2>Andar {floor}</h2>
+            <p className="tw-world">{atmo.world.name}{boss ? ` · ${boss.name}` : ""}</p>
+            <p className="tw-prog"><span>{inRegion} / 10</span><i aria-hidden><b style={{ width: `${inRegion * 10}%` }} /></i></p>
+          </header>
+
+          <p className="tw-rec"><GameArt name="swords" />Poder Recomendado<b>{recommended.toLocaleString("pt-BR")}</b></p>
+          {myPower < recommended && <p className="tw-warn">Seu poder é menor — você ainda pode lutar.</p>}
+
           <h3>Inimigos do Andar</h3>
           <div className="tw-enemies">
             {enemies.slice(0, 5).map((e, i) => (
-              <div key={`${e.id}-${i}`} className={`tw-enemy${e.id === boss?.id ? " is-boss" : ""}`}>
+              <button
+                key={`${e.id}-${i}`}
+                className={`tw-enemy${e.id === boss?.id ? " is-boss" : ""}`}
+                style={{ "--er": RARITY[e.rarity].color, "--ec": CLASS_COLOR[e.class] ?? "#c9a04a" } as CSSProperties}
+                onClick={() => setInfo(enemyInfo(e))}
+                aria-label={`${e.name}, ${RARITY[e.rarity].label}, nível ${floor}`}
+              >
                 <img src={e.portraitAsset} alt={e.name} />
                 <ElementIcon element={e.element} className="tw-el" />
-                <span>Lv.{floor}</span>
+                <b className="tw-rar">{RARITY[e.rarity].label}</b>
+                <span className="tw-lv">Lv.{floor}</span>
+                <i className="tw-cls" aria-hidden />
                 {e.id === boss?.id && <b className="tw-boss-tag">CHEFE</b>}
-              </div>
+              </button>
             ))}
           </div>
+
           <h3>Recompensas</h3>
           <div className="tw-rewards">
-            {rewards.map((r) => <div key={r.art} className={`tw-reward is-${r.art}`}><GameArt name={r.art} /><span>{r.n}</span></div>)}
-            <GameArt name="chest" className="tw-chest" />
+            {rewards.map((r, i) => (
+              <button
+                key={r.title}
+                className={`tw-reward is-${["diamond", "gold", "floor"][i]}`}
+                style={{ "--rf": i === 0 ? "#6ad8ff" : i === 1 ? "#f3cf6b" : "#b48cff" } as CSSProperties}
+                onClick={() => setInfo(r)}
+                aria-label={`${r.title}: ${r.rows[0]?.[1] ?? ""}`}
+              >
+                {i === 2 ? <img src={towerEmblem} alt="" /> : <GameArt name={i === 0 ? "diamond" : "gold"} className="h-full w-full" />}
+                <span>{r.rows[0]?.[1]}</span>
+                <em>{r.title}</em>
+              </button>
+            ))}
           </div>
+
           <button className="tw-go" onClick={challenge}><GameArt name="swords" />Desafiar</button>
           <p className="tw-best"><span aria-hidden>♛</span>Melhor Andar: <b>{Math.max(0, floor - 1)}</b></p>
           {note && <p className="tw-note">{note}</p>}
         </section>
+
+        {info && (
+          <div className="tw-modal" role="dialog" aria-label={info.title} onClick={() => setInfo(null)}>
+            <div className="tw-modal-card" onClick={(e) => e.stopPropagation()}>
+              {info.art ? <img src={info.art} alt="" /> : <GameArt name="oracle" className="h-16 w-16" />}
+              <h4>{info.title}</h4>
+              <p className="tw-modal-sub">{info.sub}</p>
+              <dl className="tw-modal-rows">
+                {info.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+              </dl>
+              <p className="tw-modal-text">{info.text}</p>
+              <button className="tw-modal-close" onClick={() => setInfo(null)}>Fechar</button>
+            </div>
+          </div>
+        )}
 
         {battle && <BattleView setup={battle} onEnd={(win) => { if (win) { actions.winTower(); setNote(`Andar ${floor} concluído! +30 diamantes`); } else setNote("Derrota — fortaleça seus heróis e tente de novo"); setBattle(null); }} />}
       </main>

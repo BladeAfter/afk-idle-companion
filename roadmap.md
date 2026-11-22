@@ -80,6 +80,9 @@
 - [x] Botão Obter da Campanha coleta ganhos offline e zera
 - [x] Torre: deixar menu lateral premium e fiel à referência
 - [x] Torre Infinita (arquivo enviado pelo usuário)
-- [ ] Chefes exclusivos por mundo da Torre (aparência + ataques combinando com o cenário)
-- [ ] Iluminação, partículas e efeitos de ambiente próprios por mundo da Torre
+- [x] Chefes exclusivos por mundo da Torre (aparência + ataques combinando com o cenário)
+- [x] Iluminação, partículas e efeitos de ambiente próprios por mundo da Torre
 - [ ] Redesign premium do painel de desafios da Torre (arquivo enviado)
+- [ ] Guilda em duas telas: sem guilda (Criar/Buscar) e com guilda (fortaleza interativa), com estados loading/sem/com
+- [ ] Arena PvP 100% fiel à image-150: coliseu monumental com portal roxo, painel do jogador (nome, avatar, liga, pontuação, ranking, poder defensivo, vitórias/derrotas, taxa), 3 adversários com avatar/ranking/poder/liga e Desafiar, emblema de liga (cristal roxo alado), Temporada + tempo restante, 5 botões premium (Ranking, Recompensas, Histórico, Defesa, Loja da Arena), batalha PvP resolvida no servidor, defesa salva no servidor, ranking e histórico reais
+- [ ] Fortuna 100% fiel à image-151: roleta monumental giratória (8–10 segmentos) com moldura dourada e portal violeta, menu esquerdo (Roleta da Fortuna, Baú da Sorte, Troca de Pontos, Ranking), painel direito (Prêmio Principal = Herói SSR Aleatório, Recompensas Extras com marcos 10/30/50/100, Tempo do Evento), botões Girar 1x e Girar 10x com custo real, probabilidades e custos configuráveis no servidor, sorteio e entrega no servidor, sem ovos e sem dragões como recompensa
