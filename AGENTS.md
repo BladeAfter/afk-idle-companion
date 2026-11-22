@@ -38,4 +38,4 @@ use the editor.
 - Analytics: window.__lovableEvents.track calls live in core/store.ts actions (project.campaign_battle, summon, resource_spent, hero_upgraded).
 - Hero rarity: HeroDef.rarity is the base rarity from data; current rarity = core/rarity.ts currentRarity(base, GameState.ascend) and only changes frame/badge, never stats.
 - Evolution stars are separate from rarity: core/stars.ts owns the 1–10 multipliers/costs, GameState.starAscend stores progress, and verified Telegram ascension goes through the atomic database function so concurrent/repeated requests cannot double-spend or duplicate rewards.
-- Orientation is handled centrally: lib/orientation.ts requests Telegram fullscreen/landscape and RotateOverlay (mounted in __root) covers upright phones — screens only build landscape layouts, so never add per-screen portrait recompositions.
+- Orientation is handled centrally: lib/orientation.ts requests Telegram fullscreen/landscape and RotateOverlay (mounted in __root) covers upright phones on every route except the vertical Home — non-Home screens only build landscape layouts, so never add per-screen portrait recompositions.
