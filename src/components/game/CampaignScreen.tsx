@@ -1,4 +1,5 @@
 import { VictoryScreen } from "./VictoryScreen";
+import searchArt from "@/assets/ui/campaign-search.webp.asset.json";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -25,7 +26,7 @@ function StageNode({ s, state, selected, onSelect, x }: { s: number; state: Stag
 }
 
 function Reward({ art, value, label }: { art: GameArtName; value: string; label: string }) {
-  return <span className="campaign-reference-reward" aria-label={`${value} ${label}`}><GameArt name={art} /><strong>{value}</strong></span>;
+  return <span className="campaign-reference-reward" aria-label={`${value} ${label}`}><GameArt name={art} />{label === "EXP" && <small>EXP</small>}<strong>{value}</strong></span>;
 }
 
 export function CampaignScreen() {
@@ -98,9 +99,12 @@ export function CampaignScreen() {
       <button onClick={() => setGuildWar(true)} aria-label="Guerra de guildas" className="reference-hotspot campaign-reference-top is-guild" />
       <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="reference-hotspot campaign-reference-top is-advisor" />
 
-      <div className="campaign-reference-title"><span>Floresta Sara · {stageLabel(sel)}</span></div>
-      <div className="campaign-reference-rewards"><Reward art="gold" value={compact(rew.gold)} label="ouro" /><Reward art="diamond" value={String(rew.diamonds)} label="diamantes" /><Reward art="exp" value={compact(rew.exp)} label="EXP" /></div>
-      <button onClick={collect} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>Obter</button>
+      <section className="campaign-reference-header" aria-label={`Recompensas da fase ${stageLabel(sel)}`}>
+        <button type="button" onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="campaign-reference-search" aria-label="Ver outras fases"><img src={searchArt.url} alt="" /></button>
+        <div className="campaign-reference-title"><span>Floresta Sara</span></div>
+        <div className="campaign-reference-rewards"><Reward art="gold" value={compact(rew.gold)} label="ouro" /><Reward art="diamond" value={String(rew.diamonds)} label="diamantes" /><Reward art="exp" value={compact(rew.exp)} label="EXP" /></div>
+        <button onClick={collect} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>Obter</button>
+      </section>
 
       <section key={sel} className="campaign-reference-details animate-fade-in">
         <div className="campaign-idle-scene" aria-label={`Seu poder ${compact(myPower)} contra ${compact(enemyPower)}`}>

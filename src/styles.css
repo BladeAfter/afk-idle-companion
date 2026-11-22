@@ -611,14 +611,17 @@
 .campaign-reference-top { top: 1%; width: 5%; height: 10%; }
 .campaign-reference-top.is-guild { left: 85.5%; }
 .campaign-reference-top.is-advisor { left: 90.2%; }
-.campaign-reference-title { position: absolute; z-index: 12; left: 22%; top: 16.5%; display: flex; width: 28%; align-items: center; justify-content: space-between; color: var(--parchment-light); text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); }
-.campaign-reference-title > span { font: 900 1.35cqw var(--font-display); }
-.campaign-reference-title small { color: var(--gold-soft); font: 900 0.65cqw var(--font-ui); }
-.campaign-reference-rewards { position: absolute; z-index: 12; left: 52%; top: 16.5%; display: flex; width: 22%; justify-content: space-around; }
-.campaign-reference-reward { display: flex; align-items: center; gap: 0.35cqw; color: var(--parchment-light); text-shadow: 0 0.1cqw 0.2cqw var(--wood-dark); }
-.campaign-reference-reward img { width: 1.6cqw; height: 1.6cqw; }
-.campaign-reference-reward strong { font: 900 0.85cqw var(--font-display); }
-.campaign-reference-obtain { position: absolute; z-index: 13; left: 75.8%; top: 16.5%; width: 6.3%; height: 7%; color: var(--parchment-light); font: 900 0.85cqw var(--font-display); text-shadow: 0 0.1cqw 0.18cqw var(--leaf-dark); cursor: pointer; }
+.campaign-reference-header { position: absolute; z-index: 12; left: 17.8%; top: 16.2%; display: flex; align-items: center; gap: 1.2cqw; width: 64.1%; height: 8.4%; padding: 0.35cqw 0.8cqw 0.35cqw 5.2cqw; border-radius: 0.55cqw; background: linear-gradient(180deg, color-mix(in oklab, var(--leaf-dark) 88%, var(--wood-dark)), color-mix(in oklab, var(--leaf-dark) 65%, var(--wood-dark))); box-shadow: inset 0 0 0 0.15cqw var(--gold-deep), inset 0 0.25cqw 0.4cqw color-mix(in oklab, var(--leaf) 25%, transparent); }
+.campaign-reference-search { position: absolute; left: 0; top: 50%; width: 5cqw; height: 5cqw; transform: translateY(-50%); cursor: pointer; }
+.campaign-reference-search img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0.15cqw 0.15cqw color-mix(in oklab, var(--wood-dark) 55%, transparent)); }
+.campaign-reference-title { display: flex; flex: 1; min-width: 0; align-items: center; color: var(--parchment-light); text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); }
+.campaign-reference-title > span { overflow: hidden; font: 900 1.55cqw var(--font-ui); white-space: nowrap; text-overflow: ellipsis; }
+.campaign-reference-rewards { display: flex; flex: 0 0 auto; align-items: center; gap: 1.55cqw; }
+.campaign-reference-reward { display: flex; align-items: center; gap: 0.35cqw; color: var(--parchment-light); text-shadow: 0 0.1cqw 0.2cqw var(--wood-dark); white-space: nowrap; }
+.campaign-reference-reward img { width: 2.15cqw; height: 2.15cqw; }
+.campaign-reference-reward small { font: 900 0.9cqw var(--font-ui); }
+.campaign-reference-reward strong { font: 900 1.15cqw var(--font-ui); }
+.campaign-reference-obtain { flex: 0 0 auto; width: 7.2cqw; height: 4.1cqw; border-radius: 0.35cqw; background: linear-gradient(180deg, oklch(0.82 0.22 130), oklch(0.59 0.19 135)); box-shadow: inset 0 0 0 0.12cqw oklch(0.9 0.18 125), 0 0.16cqw 0 var(--leaf-dark); color: var(--parchment-light); font: 900 1.15cqw var(--font-ui); text-shadow: 0 0.1cqw 0.18cqw var(--leaf-dark); cursor: pointer; }
 .campaign-reference-obtain.is-collecting { filter: brightness(1.35); }
 .campaign-reference-details { position: absolute; z-index: 11; left: 23%; top: 24%; width: 43%; height: 29%; pointer-events: none; }
 .campaign-reference-powers { display: flex; align-items: center; justify-content: center; gap: 1.2cqw; color: var(--parchment-light); font: 800 0.6cqw var(--font-ui); text-shadow: 0 0.12cqw 0.2cqw var(--wood-dark); }
@@ -881,10 +884,6 @@
 .portrait-stage button:focus-visible { outline: 0.4cqw solid var(--gold-soft); outline-offset: 0.3cqw; }
 
 /* Campanha: textos legíveis e simulação idle de ataque */
-.campaign-reference-title > span { font-size: 1.6cqw; }
-.campaign-reference-reward img { width: 2.2cqw; height: 2.2cqw; }
-.campaign-reference-reward strong { font-size: 1.25cqw; }
-.campaign-reference-obtain { font-size: 1.25cqw; }
 .campaign-reference-accelerate > span { font-size: 1.1cqw; }
 .campaign-reference-main-action { font-size: 1.15cqw; }
 .campaign-reference-main-action.is-battle { font-size: 1.6cqw; }

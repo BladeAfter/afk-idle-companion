@@ -49,3 +49,4 @@
 - [x] Home vertical 100% igual à referência image-73 (arte IA)
 - [x] Campanha: botão Batalha abre seleção de heróis (referência)
 - [x] Refazer a janela de seleção de heróis com moldura IA, resumo da equipe e faixa inferior fiéis à referência
+- [x] Corrigir a faixa superior da Campanha conforme image-85/image-86
