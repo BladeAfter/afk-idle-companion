@@ -115,11 +115,11 @@ export function CampaignScreen() {
       </section>
       <button onClick={fight} className="reference-hotspot campaign-reference-accelerate" aria-label="Acelerar batalha"><span>Acelerar</span></button>
 
-      <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards">Prêmio da<br />Fase</button>
-      <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes">Herói</Link>
-      <button onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle">{isCur ? "Batalha" : sel < g.stage ? "Passado" : "Bloqueada"}</button>
-      <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map">Mapa</button>
-      <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}>Ganhos<small>+{compact(idle.gold)}</small><i><b style={{ width: `${fill * 100}%` }} /></i></button>
+      <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards"><GameArt name="chest" className="campaign-bar-art" /><span>Prêmio da<br />Fase</span></button>
+      <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes"><GameArt name="heroes" className="campaign-bar-art" /><span>Herói</span></Link>
+      <button onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle"><span>{isCur ? "Batalha" : sel < g.stage ? "Passado" : "Bloqueada"}</span></button>
+      <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><GameArt name="campaign" className="campaign-bar-art" /><span>Mapa</span></button>
+      <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}><GameArt name="gold" className="campaign-bar-art" /><span>Ganhos</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label="Ganhos disponíveis" />}</button>
       {picking && <BattleFormationModal onClose={() => setPicking(false)} onFight={fight} />}
       {msg && <p className="campaign-reference-message">{msg}</p>}
 
