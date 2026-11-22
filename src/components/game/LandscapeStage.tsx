@@ -14,7 +14,8 @@ import { GameArt } from "./GameArt";
 const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, kingdom: kingdom.url, campaign: campaign.url, formation: formation.url } as const;
 
 /** Fixed 20:9 game stage used by the reference-style screens. */
-export function LandscapeStage({ scene, title, label, back = false, resources = true, children }: {
+export function LandscapeStage({ scene, title, label, back = false, resources = true, portrait = false, children }: {
+  portrait?: boolean;
   scene: keyof typeof SCENES;
   title?: string;
   label?: string;
@@ -26,7 +27,7 @@ export function LandscapeStage({ scene, title, label, back = false, resources = 
   return (
     <div className="reference-viewport">
       <img src={SCENES[scene]} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
-      <main className="reference-stage" aria-label={label ?? title ?? "Aetherfall"}>
+      <main className={`reference-stage ${portrait ? "portrait-fill" : ""}`} aria-label={label ?? title ?? "Aetherfall"}>
         <img src={SCENES[scene]} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         {(title || resources) && (
           <header className="pointer-events-none absolute inset-x-[1.5%] top-[2%] z-40 flex h-[8%] items-center justify-between">

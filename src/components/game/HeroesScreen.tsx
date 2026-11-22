@@ -23,12 +23,12 @@ export function HeroesScreen() {
   }, [g, filter, sort]);
 
   return (
-    <LandscapeStage scene="forest" title="Lista Herói" back resources={false}>
+    <LandscapeStage scene="forest" title="Lista Herói" back resources={false} portrait>
       <Link to="/formation" className="reference-location absolute right-[3%] top-[3%] z-30 flex w-[12%] flex-col items-center font-display text-[1.25cqw] font-black">
         <GameArt name="formation" className="h-[5cqw] w-[5cqw]" />Formação
       </Link>
-      <section className="reference-panel absolute bottom-[5%] left-[13%] top-[10%] flex w-[70%] flex-col p-[1.4%]">
-        <div className="mb-[1.2%] flex shrink-0 items-center gap-[0.7%] px-[2%] text-wood-dark">
+      <section className="heroes-panel reference-panel absolute bottom-[5%] left-[13%] top-[10%] flex w-[70%] flex-col p-[1.4%]">
+        <div className="heroes-filters mb-[1.2%] flex shrink-0 items-center gap-[0.7%] px-[2%] text-wood-dark">
           <strong className="font-ui text-[1.35cqw]">{list.length}/100</strong>
           <button onClick={() => setFilter("all")} className={`reference-filter ${filter === "all" ? "is-active" : ""}`}>Todos</button>
           {RARITIES.map((r) => (
@@ -42,13 +42,13 @@ export function HeroesScreen() {
           </label>
         </div>
         <div className="reference-panel-inner min-h-0 flex-1 overflow-y-auto rounded-[2cqw] p-[2%]">
-          <div className="grid grid-cols-8 gap-[1.4%]">
+          <div className="heroes-grid grid grid-cols-8 gap-[1.4%]">
             {list.map(({ h }) => <HeroCard key={h.id} hero={h} selected={sel?.id === h.id} onClick={() => setSel(h)} />)}
           </div>
           {list.length === 0 && <p className="mt-6 text-center font-ui text-[1.2cqw] text-parchment">Nenhum herói dessa raridade ainda.</p>}
         </div>
       </section>
-      <div className="absolute bottom-[7%] right-[3%] flex w-[8%] flex-col gap-[1cqw]">
+      <div className="heroes-side absolute bottom-[7%] right-[3%] flex w-[8%] flex-col gap-[1cqw]">
         <span className="reference-side-tab"><GameArt name="heroes" className="h-[3.5cqw] w-[3.5cqw]" /></span>
         <span className="reference-side-tab is-secondary"><GameArt name="chest" className="h-[3.5cqw] w-[3.5cqw]" /></span>
       </div>

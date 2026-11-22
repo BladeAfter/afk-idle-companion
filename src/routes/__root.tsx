@@ -1,3 +1,4 @@
+import { startViewportSync } from "@/lib/viewport";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -141,7 +142,8 @@ function RootComponent() {
         void startCloudSync();
       }
     }, 150);
-    return () => clearInterval(id);
+    const stopViewport = startViewportSync();
+    return () => { clearInterval(id); stopViewport(); };
   }, []);
 
   return (

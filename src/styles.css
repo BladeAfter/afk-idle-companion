@@ -1040,3 +1040,27 @@
 .bf-aura > span:nth-child(n) { right: auto; bottom: auto; }
 .bf-aura > span img { width: 100% !important; height: 100% !important; }
 .bf-roster { width: 76%; background: color-mix(in oklab, var(--wood-dark) 92%, transparent); box-shadow: 0 0 0 0.3cqw var(--gold), 0 0 0 0.45cqw var(--wood-dark); }
+
+/* ===== Portrait phones: stages fill the whole Telegram/browser viewport instead of a 20:9 strip ===== */
+.reference-viewport { height: var(--app-height, 100dvh); bottom: auto; }
+@media (orientation: portrait) {
+  .reference-stage.portrait-fill {
+    width: 100vw;
+    height: var(--app-height, 100dvh);
+    max-height: none;
+    aspect-ratio: auto;
+    padding-top: var(--safe-top, 0px);
+    padding-bottom: var(--safe-bottom, 0px);
+  }
+  .heroes-panel { left: 2% !important; right: 2%; width: auto !important; top: calc(var(--safe-top, 0px) + 9%) !important; bottom: calc(var(--safe-bottom, 0px) + 2%) !important; padding: 2.5vw !important; border-radius: 4vw; }
+  .heroes-filters { flex-wrap: wrap; gap: 1.5vw; font-size: 3.4vw; }
+  .heroes-filters strong, .heroes-filters label, .heroes-filters select { font-size: 3.4vw !important; }
+  .heroes-filters .reference-filter { height: 8vw; min-width: 11vw; font-size: 3vw; padding: 0 2vw; }
+  .heroes-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 2vw !important; }
+  .heroes-side { display: none !important; }
+  .reference-stage > header { height: 6% !important; top: calc(var(--safe-top, 0px) + 1%) !important; }
+  .reference-stage > header h1 { font-size: 5vw !important; }
+  .reference-stage > header a.reference-circle-button { width: 10vw !important; height: 10vw !important; font-size: 6vw !important; }
+  .reference-stage > header .reference-resource { font-size: 3.4vw !important; min-width: 20vw !important; padding: 0 2.5vw !important; }
+  .reference-stage > header .reference-resource > * { width: 5vw !important; height: 5vw !important; }
+}
