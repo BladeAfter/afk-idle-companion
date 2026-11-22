@@ -72,3 +72,4 @@
 - [x] Detalhes do herói: refazer painel Informação/Elevar premium com prévia real de atributos, custo e botão ELEVAR
 - [x] Ascensão: remover sobreposições
 - [ ] Tela de heróis/informações premium (nova referência)
+- [ ] 200 equipamentos premium com IA (raridades × elementos × classes; espada, botas, armaduras...)

@@ -2231,3 +2231,55 @@
 .aw-go { padding:1.4% 0; font-size:clamp(14px,3.8cqh,30px); margin-bottom:1%; }
 .aw-arrow { font-size:3.4em; background:radial-gradient(#2a1650cc,transparent 70%); border-radius:50%; }
 .aw-track span .aw-stars { font-size:clamp(10px,2.2cqh,16px); }
+
+/* Despertar v2 — width-based units (stage is inline-size container) */
+.aw-top { height:9%; top:1.2%; gap:1.2cqw; }
+.aw-back { width:4.4cqw; min-width:0; font-size:2.4cqw; border-width:.22cqw; }
+.aw-home-art { width:2.6cqw; height:2.6cqw; }
+.aw-top h1 { display:flex; align-items:center; gap:.8cqw; font-size:2.5cqw; }
+.aw-crest { width:3cqw; height:3cqw; }
+.aw-help { width:2.4cqw; height:2.4cqw; display:grid; place-items:center; border-radius:50%; border:.18cqw solid #e9b84a; background:#1a0f30; font-size:1.4cqw; color:#ffe08a; }
+.aw-res { gap:1.4cqw; }
+.aw-res span { font-size:1.25cqw; min-width:12cqw; padding:.2cqw .8cqw .2cqw .3cqw; border-width:.15cqw; gap:.6cqw; }
+.aw-res img { width:2cqw; height:2cqw; }
+.aw-menu { left:.7%; top:16%; width:8%; height:62%; gap:1.4cqw; }
+.aw-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2cqw; padding:0; font-size:1.05cqw; border-radius:.8cqw; border-width:.18cqw; }
+.aw-tab-art { width:3.4cqw; height:3.4cqw; }
+.aw-tab.is-active { transform:scale(1.1); transform-origin:left center; }
+.aw-center { left:9.5%; top:11%; width:48%; bottom:1%; }
+.aw-name h2 { font-size:2.3cqw; }
+.aw-stars { font-size:1.6cqw; }
+.aw-tags b,.aw-tags span { font-size:1cqw; padding:.05cqw .8cqw; border-width:.1cqw; }
+.aw-hero { height:62%; bottom:17%; }
+.aw-arrow { width:4cqw; font-size:4cqw; top:42%; }
+.aw-track { bottom:2%; width:70%; gap:1.6cqw; }
+.aw-track::before { height:.25cqw; }
+.aw-track span { position:relative; width:4.2cqw; min-width:0; border-width:.18cqw; }
+.aw-track .is-cur { width:5.4cqw; min-width:0; }
+.aw-track span .aw-stars { font-size:.75cqw; }
+.aw-track .is-lock { filter:none; background:radial-gradient(#4a4e58,#1a1c22); }
+.aw-lock { position:absolute; top:12%; left:50%; transform:translateX(-50%); width:1.6cqw; height:1.6cqw; }
+.aw-panel { top:13%; bottom:3%; width:40%; padding:2.4cqw 2cqw 1.4cqw; gap:.7cqw; border-radius:1cqw; border-width:.25cqw; overflow:visible; justify-content:flex-start; }
+.aw-wings { position:absolute; top:-2.6cqw; left:50%; transform:translateX(-50%); width:16cqw; height:4.4cqw; background:radial-gradient(ellipse at 50% 70%,#ffe08a 0 18%,transparent 19%),linear-gradient(100deg,transparent 10%,#e9b84a 11% 45%,transparent 46%),linear-gradient(-100deg,transparent 10%,#e9b84a 11% 45%,transparent 46%); clip-path:polygon(0 60%,30% 20%,50% 0,70% 20%,100% 60%,70% 100%,30% 100%); filter:drop-shadow(0 .2cqw 0 #6a3a08); }
+.aw-wings i { position:absolute; left:50%; top:30%; width:2.2cqw; height:2.2cqw; transform:translateX(-50%) rotate(45deg); background:linear-gradient(135deg,#e7b6ff,#8a2be2); border:.15cqw solid #fff0b0; }
+.aw-panel h3 { font-size:2.1cqw; }
+.aw-panel h4 { font-size:1.35cqw; }
+.aw-evo { padding:.2cqw 0 .6cqw; }
+.aw-evo .aw-stars { font-size:2.4cqw; } .aw-evo i { font-size:2cqw; }
+.aw-table { padding:.3cqw 1cqw; border-radius:.6cqw; }
+.aw-row { font-size:1.12cqw; padding:.3cqw 0; grid-template-columns:1.6fr .9fr .4fr .9fr 1fr; }
+.aw-row span { display:flex; align-items:center; gap:.5cqw; }
+.aw-row-art { width:1.5cqw; height:1.5cqw; }
+.aw-mats { gap:3cqw; }
+.aw-mats img, .aw-mats div > :first-child { width:5.6cqw; min-width:0; height:5.6cqw; border-width:.18cqw; border-radius:.5cqw; }
+.aw-mats span { font-size:1.2cqw; }
+.aw-go { margin-top:auto; width:80%; padding:.7cqw 0; font-size:2.2cqw; border-radius:.9cqw; border-width:.2cqw; display:flex; align-items:center; justify-content:center; gap:1cqw; margin-bottom:0; }
+.aw-up { font-size:1.9cqw; }
+.aw-msg { font-size:.95cqw; }
+.aw-panel { top:12%; bottom:2%; padding:2cqw 1.8cqw 1cqw; gap:.45cqw; }
+.aw-panel h3 { font-size:1.8cqw; }
+.aw-evo .aw-stars { font-size:2cqw; }
+.aw-row { padding:.18cqw 0; font-size:1.05cqw; }
+.aw-mats img, .aw-mats div > :first-child { width:4.4cqw; height:4.4cqw; }
+.aw-go { padding:.45cqw 0; font-size:1.9cqw; flex-shrink:0; }
+.aw-track span.is-lock .aw-lock { display:block; z-index:2; }

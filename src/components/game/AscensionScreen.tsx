@@ -9,7 +9,7 @@ import { ascendHeroStarsCloud } from "@/lib/ascension.functions";
 import { MAX_HERO_STARS, currentStars, starAscensionCost, starTier } from "@/game/core/stars";
 import { compact } from "@/lib/format";
 import { LandscapeStage } from "./LandscapeStage";
-import { GameArt } from "./GameArt";
+import { GameArt, type GameArtName } from "./GameArt";
 
 export function AscensionScreen({ heroId }: { heroId: string }) {
   const g = useGame();
@@ -63,41 +63,41 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
         <img src={awakenScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         <header className="aw-top">
           <Link to="/heroes" className="aw-back" aria-label="Voltar"><span aria-hidden>‹</span></Link>
-          <h1>Despertar</h1>
+          <h1><GameArt name="oracle" className="aw-crest" />Despertar<span className="aw-help" aria-hidden>?</span></h1>
           <div className="aw-res">
             <span><GameArt name="gold" />{compact(g.gold)}<b>+</b></span>
             <span><GameArt name="diamond" />{compact(g.diamonds)}<b>+</b></span>
           </div>
-          <Link to="/" className="aw-back aw-home" aria-label="Início"><span aria-hidden>⌂</span></Link>
+          <Link to="/" className="aw-back aw-home" aria-label="Início"><GameArt name="home" className="aw-home-art" /></Link>
         </header>
         <nav className="aw-menu" aria-label="Seções do herói">
-          {["Info", "Equip.", "Habilidade"].map((l) => <Link key={l} to="/heroes" className="aw-tab">{l}</Link>)}
-          <span className="aw-tab is-active" aria-current="page">Despertar</span>
+          {([["Info", "heroes"], ["Equip.", "armor"], ["Habilidade", "oracle"]] as const).map(([l, a]) => <Link key={l} to="/heroes" className="aw-tab"><GameArt name={a} className="aw-tab-art" />{l}</Link>)}
+          <span className="aw-tab is-active" aria-current="page"><GameArt name="swords" className="aw-tab-art" />Despertar</span>
         </nav>
         <section className="aw-center" style={{ "--star-color": tier.color } as CSSProperties}>
           <div className="aw-name"><h2>{base.name}</h2><Stars n={stars} color={tier.color} /><div className="aw-tags"><b style={{ background: rarity.color }}>{rarity.label}</b><span>{base.class}</span></div></div>
           <img src={base.battleAsset ?? base.showcaseAsset ?? base.portraitAsset} alt={base.name} className="aw-hero" />
           <Link to="/ascension/$heroId" params={{ heroId: prevId }} className="aw-arrow is-left" aria-label="Herói anterior">‹</Link>
           <Link to="/ascension/$heroId" params={{ heroId: nextId }} className="aw-arrow is-right" aria-label="Próximo herói">›</Link>
-          <div className="aw-track">{track.map((n) => <span key={n} className={n === stars ? "is-cur" : n > stars ? "is-lock" : ""}><Stars n={n} color={starTier(n).color} /></span>)}</div>
+          <div className="aw-track">{track.map((n) => <span key={n} className={n === stars ? "is-cur" : n > stars ? "is-lock" : ""}>{n > stars && <GameArt name="lock" className="aw-lock" />}<Stars n={n} color={n > stars ? "#cfd3dc" : starTier(n).color} /></span>)}</div>
         </section>
         <section className="aw-panel" aria-label="Painel de despertar">
-          <h3>Despertar</h3>
+          <div className="aw-wings" aria-hidden><i /></div><h3>Despertar</h3>
           <div className="aw-evo"><Stars n={stars} color={tier.color} /><i>»»</i>{max ? <strong>MAX</strong> : <Stars n={next} color={starTier(next).color} />}</div>
           <h4>Bônus do Despertar</h4>
           <div className="aw-table">
-            <StatRow label="Poder" current={power(hero)} next={max ? null : power(nextHero)} />
-            <StatRow label="Vida" current={hero.maxHp} next={max ? null : nextHero.maxHp} />
-            <StatRow label="Ataque" current={hero.attack} next={max ? null : nextHero.attack} />
-            <StatRow label="Defesa" current={hero.defense} next={max ? null : nextHero.defense} />
-            <StatRow label="Velocidade" current={hero.speed} next={max ? null : nextHero.speed} />
+            <StatRow art="swords" label="Poder" current={power(hero)} next={max ? null : power(nextHero)} />
+            <StatRow art="amulet" label="Vida" current={hero.maxHp} next={max ? null : nextHero.maxHp} />
+            <StatRow art="weapon" label="Ataque" current={hero.attack} next={max ? null : nextHero.attack} />
+            <StatRow art="armor" label="Defesa" current={hero.defense} next={max ? null : nextHero.defense} />
+            <StatRow art="boots" label="Velocidade" current={hero.speed} next={max ? null : nextHero.speed} />
           </div>
           <h4>Materiais Necessários</h4>
           <div className="aw-mats">
             <div><img src={base.portraitAsset} alt="Fragmentos" /><span className={cost && fragments >= cost.fragments ? "ok" : "no"}>{compact(fragments)}/{cost ? compact(cost.fragments) : "—"}</span></div>
             <div><GameArt name="gold" /><span className={cost && g.gold >= cost.gold ? "ok" : "no"}>{cost ? compact(cost.gold) : "—"}</span></div>
           </div>
-          <button type="button" className="aw-go" disabled={!enough || pending} onClick={ascend}>{pending ? "DESPERTANDO..." : max ? "SUPREMO" : "DESPERTAR"}</button>
+          <button type="button" className="aw-go" disabled={!enough || pending} onClick={ascend}><span aria-hidden className="aw-up">⬆</span>{pending ? "DESPERTANDO..." : max ? "SUPREMO" : "DESPERTAR"}</button>
           {message && <p className="aw-msg" role="status">{message}</p>}
         </section>
         {burst > 0 && <div key={burst} className="ascension-success" aria-hidden><span>{stars}★</span><strong>DESPERTAR</strong></div>}
@@ -106,7 +106,7 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
   );
 }
 
-function StatRow({ label, current, next }: { label: string; current: number; next: number | null }) {
+function StatRow({ art, label, current, next }: { art: GameArtName; label: string; current: number; next: number | null }) {
   const pct = next !== null && current > 0 ? ((next - current) / current) * 100 : 0;
-  return <div className="aw-row"><span>{label}</span><strong>{compact(current)}</strong><i>➜</i><b>{next !== null ? compact(next) : "MAX"}</b><small>{next !== null ? `(+${pct.toFixed(1).replace(".", ",")}%)` : ""}</small></div>;
+  return <div className="aw-row"><span><GameArt name={art} className="aw-row-art" />{label}</span><strong>{compact(current)}</strong><i>➜</i><b>{next !== null ? compact(next) : "MAX"}</b><small>{next !== null ? `(+${pct.toFixed(1).replace(".", ",")}%)` : ""}</small></div>;
 }
