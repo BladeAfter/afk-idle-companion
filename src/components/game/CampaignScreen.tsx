@@ -1,3 +1,4 @@
+import { VictoryScreen } from "./VictoryScreen";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -133,7 +134,8 @@ export function CampaignScreen() {
         if (battleGuild) { actions.guildBattle(win, battleGuild); setResult({ win, summary }); }
         else { setResult({ win, summary, ...(win ? { r: actions.winStage() } : {}) }); if (!win) actions.lose(); }
       }} />}
-      {result && <Modal title={result.win ? "Vitória!" : "Derrota"} onClose={() => setResult(null)}>
+      {result?.win && <VictoryScreen stage={stageLabel(Math.max(1, g.stage - (result.r ? 1 : 0)))} rewards={result.r} damage={result.summary.allyDamage} onClose={() => setResult(null)} />}
+      {result && !result.win && <Modal title="Derrota" onClose={() => setResult(null)}>
         <div className="mb-3 rounded-xl border border-gold-deep/50 bg-panel p-3 text-center text-ink"><p className="text-[10px] uppercase tracking-widest text-ink-dim">Dano real da equipe</p><p className="font-display text-2xl font-black text-gold-soft">{compact(result.summary.allyDamage)}</p><p className="text-[10px] text-ink-dim">Dano recebido · {compact(result.summary.enemyDamage)}</p></div>
         <div className="mb-3 space-y-1">{result.summary.heroes.map((hero) => <div key={hero.id} className="flex items-center gap-2 rounded-lg bg-panel px-2 py-1 text-ink"><img src={hero.portrait} alt={hero.name} className="h-8 w-8 rounded-md object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{hero.name}</p><p className="text-[9px] text-ink-dim">ATK {compact(hero.attack)} · DEF {compact(hero.defense)}</p></div><b className="text-xs text-gold-soft">{compact(hero.damage)}</b></div>)}</div>
         {result.r ? <p className="text-center text-sm font-bold">+{compact(result.r.gold)} ouro · +{compact(result.r.exp)} EXP · +{result.r.diamonds} diamantes</p> : !result.win ? <p className="text-sm">Evolua seus heróis ou mude a formação e tente de novo.</p> : null}
