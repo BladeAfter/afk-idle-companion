@@ -47,3 +47,4 @@
 - [x] Sistema elemental (6 elementos, +25%/-20%, botão ELEMENTAL ADVANTAGE no lugar das bolinhas da batalha, detalhes do herói, ADVANTAGE/RESIST na batalha)
 - [x] Batalha: cantos com emblemas elementais dourados (ícones de elemento) e velocidade com raio, como image-70/71/72
 - [x] Home vertical 100% igual à referência image-73 (arte IA)
+- [x] Campanha: botão Batalha abre seleção de heróis (referência)

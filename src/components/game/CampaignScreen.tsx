@@ -1,3 +1,4 @@
+import { BattleFormationModal } from "./BattleFormationModal";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { IDLE_CAP_MS, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, enemyScale, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
@@ -39,6 +40,7 @@ export function CampaignScreen() {
   const [stagePage, setStagePage] = useState((g.stage - 1) % STAGES_PER_CHAPTER >= 6 ? 1 : 0);
   const [collecting, setCollecting] = useState(false);
   const [advisor, setAdvisor] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [now, setNow] = useState(0);
   useEffect(() => {
     const update = () => { actions.tick(); setNow(Date.now()); };
@@ -66,7 +68,9 @@ export function CampaignScreen() {
     setSel(s);
     window.__lovableEvents?.track?.("project.campaign_stage_selected", { stage: s, state });
   };
+  const openPick = () => { if (!isCur) { setSel(g.stage); return; } setPicking(true); };
   const fight = () => {
+    setPicking(false);
     if (!isCur) { setSel(g.stage); return; }
     if (!actions.spendEnergy(STAGE_ENERGY_COST)) { setMsg("Energia insuficiente"); return; }
     setMsg(null);
@@ -93,21 +97,25 @@ export function CampaignScreen() {
       <button onClick={() => setGuildWar(true)} aria-label="Guerra de guildas" className="reference-hotspot campaign-reference-top is-guild" />
       <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="reference-hotspot campaign-reference-top is-advisor" />
 
-      <div className="campaign-reference-title"><span>Floresta Sara</span><small>Fase {stageLabel(sel)}</small></div>
+      <div className="campaign-reference-title"><span>Floresta Sara · {stageLabel(sel)}</span></div>
       <div className="campaign-reference-rewards"><Reward art="gold" value={compact(rew.gold)} label="ouro" /><Reward art="diamond" value={String(rew.diamonds)} label="diamantes" /><Reward art="exp" value={compact(rew.exp)} label="EXP" /></div>
       <button onClick={collect} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>Obter</button>
 
       <section key={sel} className="campaign-reference-details animate-fade-in">
-        <div className="campaign-reference-powers"><span>Seu poder <strong>{now === 0 ? "—" : compact(myPower)}</strong></span><b>VS</b><span>Poder inimigo <strong className={enemyPower > myPower ? "text-alert" : ""}>{compact(enemyPower)}</strong></span></div>
-        <div className="campaign-reference-enemies">{enemies.map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} style={{ left: `${i * 16}%`, zIndex: i + 1 }} />)}</div>
+        <div className="campaign-idle-scene" aria-label={`Seu poder ${compact(myPower)} contra ${compact(enemyPower)}`}>
+          {(now === 0 ? [] : battleTeam().slice(0, 2)).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className="is-ally" style={{ left: `${4 + i * 13}%`, animationDelay: `${i * 0.9}s` }} />)}
+          {enemies.slice(0, 3).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className="is-enemy" style={{ left: `${56 + i * 14}%`, animationDelay: `${0.45 + i * 0.6}s` }} />)}
+          <span className="campaign-idle-slash" />
+        </div>
       </section>
       <button onClick={fight} className="reference-hotspot campaign-reference-accelerate" aria-label="Acelerar batalha"><span>Acelerar</span></button>
 
       <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards">Prêmio da<br />Fase</button>
       <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes">Herói</Link>
-      <button onClick={fight} className="integrated-art-button campaign-reference-main-action is-battle">{isCur ? "Batalha" : sel < g.stage ? "Passado" : "Bloqueada"}</button>
+      <button onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle">{isCur ? "Batalha" : sel < g.stage ? "Passado" : "Bloqueada"}</button>
       <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map">Mapa</button>
       <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}>Ganhos<small>+{compact(idle.gold)}</small><i><b style={{ width: `${fill * 100}%` }} /></i></button>
+      {picking && <BattleFormationModal onClose={() => setPicking(false)} onFight={fight} />}
       {msg && <p className="campaign-reference-message">{msg}</p>}
 
       <nav className="campaign-reference-nav" aria-label="Fases da Campanha">
