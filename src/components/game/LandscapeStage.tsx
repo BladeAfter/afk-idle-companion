@@ -25,13 +25,14 @@ export function LandscapeStage({ scene, portraitScene, stageClassName = "", titl
   resources?: boolean;
   children: ReactNode;
 }) {
+  void portrait; void stageClassName;
   const g = useGame();
   return (
     <div className="reference-viewport">
       <img src={SCENES[scene]} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
-      <main className={`reference-stage ${portrait ? "portrait-fill" : ""} ${stageClassName}`} aria-label={label ?? title ?? "Aetherfall"}>
+      <main className={"reference-stage"} aria-label={label ?? title ?? "Aetherfall"}>
         <img src={SCENES[scene]} alt="" aria-hidden className="landscape-stage-scene absolute inset-0 h-full w-full object-cover" />
-        {portraitScene && <img src={SCENES[portraitScene]} alt="" aria-hidden className="portrait-stage-scene absolute inset-0 h-full w-full object-cover" />}
+        {false && portraitScene && <img src={SCENES[portraitScene]} alt="" aria-hidden className="portrait-stage-scene absolute inset-0 h-full w-full object-cover" />}
         {(title || resources) && (
           <header className="pointer-events-none absolute inset-x-[1.5%] top-[2%] z-40 flex h-[8%] items-center justify-between">
             <div className="pointer-events-auto flex min-w-0 items-center gap-[1cqw]">
