@@ -55,3 +55,7 @@
 - [x] Formação: janela limpa como referência (barra de poder, slots em linha, botão amarelo, resumo com aura)
 - [x] Auditoria de recortes nos sprites de batalha
 - [x] Vitória: um único título e fundo da cena de batalha
+
+- [ ] Responsividade mobile: substituir o palco horizontal reduzido por layouts verticais reais em todo o jogo
+- [ ] Validar visualmente Home, Campanha, Heróis, Detalhes, Formação e Batalha em 320×568, 360×800, 393×873, 412×915, 430×932 e tablet
+- [ ] Adaptar viewport, áreas seguras e eventos do Telegram sem alterar economia, dados ou regras de combate
