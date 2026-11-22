@@ -5,7 +5,7 @@ import { GameArt } from "./GameArt";
 type Rewards = { gold: number; exp: number; diamonds: number };
 
 /** Tela de vitória: título dourado, faixa vermelha com recompensas e botão Ok. */
-export function VictoryScreen({ stage, rewards, damage, onClose }: { stage: string; rewards?: Rewards; damage: number; onClose: () => void }) {
+export function VictoryScreen({ stage, rewards, damage, onClose }: { stage: string; rewards?: Rewards | undefined; damage: number; onClose: () => void }) {
   const items = rewards ? [
     { art: "gold" as const, value: rewards.gold, label: "ouro" },
     { art: "exp" as const, value: rewards.exp, label: "EXP" },
