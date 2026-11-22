@@ -23,7 +23,7 @@ export function HeroesScreen() {
   }, [g, filter, sort]);
 
   return (
-    <LandscapeStage scene="forest" title="Lista Herói" back resources={false} portrait>
+    <LandscapeStage scene="forest" title="Lista Herói" back resources={false} portrait stageClassName="heroes-portrait-stage">
       <Link to="/formation" className="reference-location absolute right-[3%] top-[3%] z-30 flex w-[12%] flex-col items-center font-display text-[1.25cqw] font-black">
         <GameArt name="formation" className="h-[5cqw] w-[5cqw]" />Formação
       </Link>

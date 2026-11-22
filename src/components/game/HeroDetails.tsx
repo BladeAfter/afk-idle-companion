@@ -47,19 +47,21 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <span className="reference-resource"><GameArt name="diamond" />{g.diamonds.toLocaleString("pt-BR")}</span>
         </div>
 
-        <div className="hero-details-name">
-          <div className="hero-details-titlebar"><ElementIcon element={hero.element} className="h-[2.6cqw] w-[2.6cqw]" /><h2>{hero.name}</h2></div>
-          <HeroStars baseStars={base.stars} ascension={starAscension} />
-        </div>
-        <div className="hero-details-hero">
-          <img src={stump} alt="" aria-hidden className="hero-details-stump" />
-          <img src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} />
-        </div>
-        {onChange && heroes.length > 1 && <>
-          <button onClick={() => cycleHero(-1)} className="hero-details-arrow is-previous" aria-label="Herói anterior"><span aria-hidden /></button>
-          <button onClick={() => cycleHero(1)} className="hero-details-arrow is-next" aria-label="Próximo herói"><span aria-hidden /></button>
-        </>}
-        <div className="hero-details-meta"><span>{ELEMENTS[toElement(hero.element)].name} · forte vs {ELEMENTS[ELEMENTS[toElement(hero.element)].strongVs].name} (+25%) · fraco vs {ELEMENTS[weakTo(toElement(hero.element))].name}</span><span>Poder {power(hero).toLocaleString("pt-BR")}</span></div>
+        <section className="hero-details-showcase" aria-label={`Apresentação de ${hero.name}`}>
+          <div className="hero-details-name">
+            <div className="hero-details-titlebar"><ElementIcon element={hero.element} className="h-[2.6cqw] w-[2.6cqw]" /><h2>{hero.name}</h2></div>
+            <HeroStars baseStars={base.stars} ascension={starAscension} />
+          </div>
+          <div className="hero-details-hero">
+            <img src={stump} alt="" aria-hidden className="hero-details-stump" />
+            <img src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} />
+          </div>
+          {onChange && heroes.length > 1 && <>
+            <button onClick={() => cycleHero(-1)} className="hero-details-arrow is-previous" aria-label="Herói anterior"><span aria-hidden /></button>
+            <button onClick={() => cycleHero(1)} className="hero-details-arrow is-next" aria-label="Próximo herói"><span aria-hidden /></button>
+          </>}
+          <div className="hero-details-meta"><span>{ELEMENTS[toElement(hero.element)].name} · forte vs {ELEMENTS[ELEMENTS[toElement(hero.element)].strongVs].name} (+25%) · fraco vs {ELEMENTS[weakTo(toElement(hero.element))].name}</span><span>Poder {power(hero).toLocaleString("pt-BR")}</span></div>
+        </section>
 
         <section className="reference-panel hero-details-panel hd-scroll absolute bottom-[5%] right-[7%] top-[7%] flex w-[41%] flex-col p-[1.4%]">
           <h3 className="shrink-0 text-center font-display text-[1.7cqw] font-black">{tabTitle}</h3>
@@ -107,7 +109,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
             {note && <p className="mt-[3%] text-center text-[1cqw] font-bold text-wood-dark">{note}</p>}
           </div>
         </section>
-        <div className="absolute right-[1%] top-[16%] flex w-[5%] flex-col gap-[1cqw]">
+        <div className="hero-details-tabs absolute right-[1%] top-[16%] flex w-[5%] flex-col gap-[1cqw]">
           <button onClick={() => setTab("info")} className={`reference-side-tab ${tab === "info" ? "is-active" : ""}`} aria-label="Informações"><GameArt name="heroes" className="h-[3cqw] w-[3cqw]" /></button>
           <button onClick={() => setTab("Equipment")} className={`reference-side-tab ${tab === "Equipment" ? "is-active" : ""}`} aria-label="Equipamentos"><GameArt name="armor" className="h-[3cqw] w-[3cqw]" /></button>
         </div>

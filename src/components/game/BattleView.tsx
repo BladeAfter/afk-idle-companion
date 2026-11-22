@@ -125,7 +125,8 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
       <img src={arena.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-      <main className="reference-stage">
+      <main className="reference-stage battle-portrait-stage">
+        <section className="battle-arena-view" aria-label={`Batalha ${setup.title}`}>
         {/* Arena */}
         <img src={arena.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="pointer-events-none absolute inset-0">
@@ -153,7 +154,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
             animation: `${f.kind === "slash" ? "fx-slash" : "fx-burst"} 520ms ease-out forwards` }} />
         ))}
         {dmg.map((d) => (
-          <span key={d.id} className="pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game"
+          <span key={d.id} className={`battle-damage-number pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game ${d.crit ? "is-crit" : ""}`}
             style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "3.4cqw" : "2.5cqw", color: d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>
             -{fmt(d.value)}
             {d.tag && <small className={`battle-elem-tag is-${d.tag}`}>{d.tag === "advantage" ? "ADVANTAGE" : "RESIST"}</small>}
@@ -161,13 +162,15 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         ))}
         {flash && <div key={flash.id} className="pointer-events-none absolute inset-0 z-[1900]" style={{ background: `radial-gradient(circle at 50% 55%, ${flash.color}, transparent 70%)`, animation: "ult-flash 700ms ease-out forwards" }} />}
         {banner && (
-          <div key={banner.id} className="pointer-events-none absolute left-1/2 top-[40%] z-[2200] whitespace-nowrap font-display font-black uppercase text-gold-gradient text-shadow-game"
+          <div key={banner.id} className="battle-event-banner pointer-events-none absolute left-1/2 top-[40%] z-[2200] whitespace-nowrap font-display font-black uppercase text-gold-gradient text-shadow-game"
             style={{ fontSize: "5cqw", animation: "banner-in 1.2s ease-out forwards", filter: banner.color ? `drop-shadow(0 0 12px ${banner.color})` : undefined }}>
             {banner.text}
           </div>
         )}
+        </section>
 
         {/* Reference HUD: menu, stage + round, speed, team element emblems. */}
+        <div className="battle-hud-top">
         <button onClick={() => setPaused((p) => !p)} aria-label={paused ? "Continuar" : "Menu"} className="battle-hud-menu"><span /><span /><span /></button>
         <div className="battle-hud-title">
           <strong>{setup.title.toUpperCase()}</strong>
@@ -175,11 +178,14 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
           <b>{Math.min(result.events.length, Math.max(1, idx + 1))}</b>
         </div>
         <button onClick={() => setSpeed((v) => (v === 1 ? 2 : 1))} className="battle-hud-speed" aria-label={`Velocidade x${speed}`}><i aria-hidden><ElementIcon element="lightning" className="h-full w-full" /></i>x{speed}</button>
+        </div>
+        <div className="battle-hud-bottom">
         {(["ally", "enemy"] as const).map((side) => (
           <button key={side} type="button" onClick={() => { setPaused(true); setChart(true); }} aria-label="Vantagens elementais" className={`battle-hud-emblem is-${side}`}>
             <img src={auraFrame.url} alt="" aria-hidden draggable={false} />{AURA_SOCKETS.map(([x, y], i) => { const u = result.units.filter((q) => q.side === side)[i]; return <span key={i} style={{ left: `${x}%`, top: `${y}%` }}>{u && <ElementIcon element={u.hero.element} className="h-full w-full" />}</span>; })}
           </button>
         ))}
+        </div>
         {chart && <ElementChart onClose={() => { setChart(false); setPaused(false); }} />}
 
         {paused && ended === null && <div className="battle-pause-menu"><p>Pausa</p><button onClick={() => setPaused(false)}>Continuar</button><button onClick={() => { setPaused(false); skip(); }}>Pular batalha</button></div>}

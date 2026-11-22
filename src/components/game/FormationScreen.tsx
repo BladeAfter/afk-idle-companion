@@ -41,16 +41,27 @@ export function FormationScreen() {
   };
 
   return (
-    <LandscapeStage scene="formation" resources={false} label="Formação dos Heróis">
-      <Link to="/" className="formation-reference-back">Voltar</Link>
-      <div className="formation-reference-resources">Ouro {compact(g.gold)} · Diamantes {compact(g.diamonds)} · Energia {g.energy}</div>
-      <h1 className="formation-reference-heading">Formação</h1>
+    <LandscapeStage scene="formation" resources={false} label="Formação dos Heróis" portrait stageClassName="formation-portrait-stage">
+      <div className="formation-portrait-header">
+        <Link to="/" className="formation-reference-back" aria-label="Voltar para Home">Voltar</Link>
+        <div className="formation-reference-resources">Ouro {compact(g.gold)} · Diamantes {compact(g.diamonds)} · Energia {g.energy}</div>
+        <h1 className="formation-reference-heading">Formação</h1>
+      </div>
+      <section className="formation-portrait-board" aria-label="Formação com dois heróis na frente e três atrás">
+        <div className="formation-portrait-line is-front">
+          <p className="formation-reference-row-label is-front">Frente</p>
+          <div className="formation-portrait-slots">{FRONT_SLOTS.map((i) => <Slot key={i} i={i} />)}</div>
+        </div>
+        <div className="formation-portrait-line is-back">
+          <p className="formation-reference-row-label is-back">Fundo</p>
+          <div className="formation-portrait-slots">{BACK_SLOTS.map((i) => <Slot key={i} i={i} />)}</div>
+        </div>
+      </section>
+      <div className="formation-portrait-actions">
+        <button onClick={() => setAdvisor(true)} className="integrated-art-button formation-reference-action is-advisor">Conselheiro IA</button>
+        <button onClick={() => { saveFormation(f); setSaved(true); setTimeout(() => setSaved(false), 1200); }} className="integrated-art-button formation-reference-action is-save">{saved ? "Salvo!" : "Salvar"}</button>
+      </div>
       <h2 className="formation-reference-collection-heading">Heróis · Poder {total.toLocaleString("pt-BR")}</h2>
-      <p className="formation-reference-row-label is-front">Frente</p>
-      <p className="formation-reference-row-label is-back">Fundo</p>
-      {[...FRONT_SLOTS, ...BACK_SLOTS].map((i) => <Slot key={i} i={i} />)}
-      <button onClick={() => setAdvisor(true)} className="integrated-art-button formation-reference-action is-advisor">Conselheiro IA</button>
-      <button onClick={() => { saveFormation(f); setSaved(true); setTimeout(() => setSaved(false), 1200); }} className="integrated-art-button formation-reference-action is-save">{saved ? "Salvo!" : "Salvar"}</button>
       <section className="formation-reference-grid" aria-label="Coleção de heróis">
         {ALL_HEROES.map((h) => <HeroCard key={h.id} hero={h} dim={f.includes(h.id)} onClick={() => { const n = placeHero(f, slot, h.id); setF(n); const e = n.findIndex((x) => !x); if (e >= 0) setSlot(e); }} />)}
       </section>

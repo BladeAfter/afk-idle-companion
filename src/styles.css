@@ -1293,3 +1293,524 @@
   .campaign-portrait-stage .campaign-reference-header { padding: 1.2vw; }
   .campaign-portrait-stage .campaign-reference-powers { top: 1vw; }
 }
+
+/* Shared wrappers keep the illustrated landscape composition intact. */
+.formation-portrait-header, .formation-portrait-board, .formation-portrait-line,
+.formation-portrait-actions, .summon-portrait-topbar, .summon-reference-types,
+.summon-portrait-circle-zone, .summon-portrait-actions, .summon-single-actions,
+.hero-details-showcase, .battle-hud-top, .battle-hud-bottom { display: contents; }
+.battle-arena-view { position: absolute; inset: 0; }
+.summon-portrait-control-label, .summon-type-short-name { display: none; }
+
+@media (orientation: portrait) {
+  .reference-stage:is(.heroes-portrait-stage, .formation-portrait-stage, .summon-portrait-stage, .battle-portrait-stage),
+  .reference-stage.hero-details-stage {
+    width: 100vw;
+    height: var(--app-height, 100dvh);
+    max-height: none;
+    aspect-ratio: auto;
+    box-sizing: border-box;
+  }
+
+  /* Hero collection */
+  .heroes-portrait-stage > .reference-location {
+    top: calc(var(--safe-top, 0px) + 1.5%) !important;
+    right: 3%;
+    width: auto;
+    min-height: 44px;
+    flex-direction: row;
+    gap: 1.5vw;
+    font-size: 3.2vw;
+  }
+  .heroes-portrait-stage > .reference-location img { width: 7vw; height: 7vw; min-width: 28px; min-height: 28px; }
+  .heroes-portrait-stage .heroes-panel { top: calc(var(--safe-top, 0px) + 12%) !important; }
+  .heroes-portrait-stage .heroes-filters { padding: 0; }
+  .heroes-portrait-stage .heroes-filters label { width: 100%; justify-content: space-between; margin-left: 0; }
+  .heroes-portrait-stage .heroes-filters select { min-height: 44px; padding: 0 3vw; }
+  .heroes-portrait-stage .reference-panel-inner { border-radius: 3vw; }
+
+  /* Hero details: header, complete character, scrollable stats and large tabs. */
+  .hero-details-stage {
+    display: grid;
+    grid-template-rows: auto minmax(160px, 34%) minmax(0, 1fr) auto;
+    gap: 2vw;
+    padding: calc(var(--safe-top, 0px) + 2.5vw) 3vw calc(var(--safe-bottom, 0px) + 2.5vw);
+  }
+  .hero-details-stage > img { object-position: 50% 50%; }
+  .hero-details-stage > .reference-circle-button {
+    position: relative;
+    inset: auto;
+    z-index: 40;
+    grid-row: 1;
+    width: max(44px, 11vw);
+    height: max(44px, 11vw);
+    justify-self: start;
+    font-size: 8vw;
+  }
+  .hero-details-stage .hero-details-resources {
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+    width: auto;
+    justify-self: end;
+    gap: 1.5vw;
+  }
+  .hero-details-resources > span { min-width: 25vw; height: max(40px, 10vw); gap: 1vw; padding: 0 2vw; font-size: clamp(11px, 3vw, 15px); }
+  .hero-details-resources img { width: 5vw; height: 5vw; min-width: 18px; min-height: 18px; }
+  .hero-details-showcase { position: relative; display: block; grid-row: 2; min-height: 0; }
+  .hero-details-stage .hero-details-name { left: 0; top: 0; width: 100%; }
+  .hero-details-stage .hero-details-name h2 { font-size: clamp(20px, 6vw, 28px); -webkit-text-stroke: 0; }
+  .hero-details-stage .hero-details-name .hero-element-badge { width: 7vw; height: 7vw; min-width: 26px; min-height: 26px; }
+  .hero-details-stage .hero-details-name .hero-evolution-stars { margin-top: 1vw; font-size: clamp(14px, 4vw, 20px); }
+  .hero-details-stage .hero-details-hero { left: 0; top: 17%; width: 100%; height: 72%; }
+  .hero-details-stage .hero-details-hero > img:not(.hero-details-stump) { left: 50%; top: 0; width: 88%; height: 100%; transform: translateX(-50%); object-fit: contain; }
+  .hero-details-stage .hero-details-hero > img.hero-details-stump { left: 50%; bottom: -8%; width: 48%; transform: translateX(-50%); }
+  .hero-details-stage .hero-details-arrow { top: 47%; width: 44px; height: 44px; }
+  .hero-details-stage .hero-details-arrow.is-previous { left: 0; }
+  .hero-details-stage .hero-details-arrow.is-next { left: auto; right: 0; }
+  .hero-details-stage .hero-details-arrow span { width: 16px; height: 16px; border-width: 4px; }
+  .hero-details-stage .hero-details-meta { left: 4%; bottom: 0; width: 92%; gap: 2vw; font-size: clamp(9px, 2.5vw, 12px); }
+  .hero-details-meta > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero-details-meta > span:last-child { flex: 0 0 auto; }
+  .hero-details-stage .hero-details-panel {
+    position: relative;
+    inset: auto;
+    grid-row: 3;
+    width: auto;
+    min-height: 0;
+    padding: 2.5vw;
+    border-radius: 4vw;
+  }
+  .hero-details-stage .hero-details-panel > h3 { font-size: clamp(16px, 4.5vw, 21px); }
+  .hero-details-stage .hero-details-inner { margin-top: 2vw; padding: 3vw; border-radius: 2.5vw; }
+  .hero-details-stage .hd-info { gap: 2vw; }
+  .hero-details-stage .hd-top { padding-bottom: 1.5vw; font-size: clamp(14px, 4vw, 18px); }
+  .hero-details-stage .hd-power { gap: 1.5vw; }
+  .hero-details-stage .hd-power img { width: 6vw; height: 6vw; }
+  .hero-details-stage .hd-label { font-size: clamp(12px, 3.4vw, 16px); }
+  .hero-details-stage .hd-hexes { gap: 1.5vw; }
+  .hero-details-stage .hd-hexes span { width: 6vw; height: 7vw; min-width: 22px; min-height: 25px; }
+  .hero-details-stage .hd-elevate { gap: 2vw; }
+  .hero-details-stage .hd-cost { gap: 3vw; padding: 1.5vw 2vw; border-radius: 1.5vw; font-size: clamp(12px, 3.3vw, 16px); }
+  .hero-details-stage .hd-cost img { width: 5vw; height: 5vw; min-width: 18px; min-height: 18px; }
+  .hero-details-stage .hd-up { width: 18vw; min-width: 64px; height: 44px; border-radius: 1.5vw; }
+  .hero-details-stage .hd-up span { border-left-width: 3vw; border-right-width: 3vw; border-bottom-width: 4vw; }
+  .hero-details-stage .hd-stats { margin-top: 1vw; padding: 1vw 2vw; border-radius: 1.5vw; }
+  .hero-details-stage .hd-class { min-height: 36px; padding: 1vw 0; font-size: clamp(13px, 3.6vw, 17px); }
+  .hero-details-stage .hd-class button { top: 0; width: 36px; height: 36px; font-size: 18px; }
+  .hero-details-stage .hd-row { min-height: 32px; align-items: center; padding: 1vw 0; font-size: clamp(12px, 3.3vw, 16px); }
+  .hero-details-stage .hd-ico { width: 16px; height: 16px; }
+  .hero-details-stage .hd-skills { gap: 5vw; margin-top: 2vw; }
+  .hero-details-stage .hd-skill { width: 48px; height: 48px; font-size: 20px; box-shadow: 0 0 0 2px var(--parchment), 0 0 0 4px var(--wood-dark); }
+  .hero-details-stage .hd-rarity { min-height: 44px; margin-top: 2vw; padding: 2vw; font-size: clamp(11px, 3vw, 14px); }
+  .hero-details-stage .hero-equipment-board { min-height: 300px; }
+  .hero-details-stage .hero-equipment-slot { border-radius: 2vw; }
+  .hero-details-stage .hero-equipment-slot > img { width: 44px; height: 44px; }
+  .hero-details-stage .hero-equipment-slot strong { font-size: 11px; }
+  .hero-details-stage .hero-equipment-slot small, .hero-details-stage .hero-equipment-slot > span { font-size: 9px; }
+  .hero-details-stage .hero-equipment-hint { font-size: 12px; }
+  .hero-details-stage .hero-details-tabs {
+    position: relative;
+    inset: auto;
+    grid-row: 4;
+    display: flex;
+    width: auto;
+    flex-direction: row;
+    justify-content: center;
+    gap: 4vw;
+  }
+  .hero-details-stage .hero-details-tabs .reference-side-tab { width: 52px; height: 52px; border-radius: 12px; }
+  .hero-details-stage .hero-details-tabs img { width: 30px !important; height: 30px !important; }
+
+  /* Formation */
+  .formation-portrait-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 2vw;
+    padding: calc(var(--safe-top, 0px) + 2.5vw) 3vw calc(var(--safe-bottom, 0px) + 2.5vw);
+  }
+  .formation-portrait-stage > .landscape-stage-scene { object-position: 50% 50%; }
+  .formation-portrait-header {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: max(44px, 11vw) minmax(0, 1fr);
+    gap: 1vw 2vw;
+    align-items: center;
+  }
+  .formation-portrait-stage .formation-reference-back {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-row: 1 / 3;
+    width: max(44px, 11vw);
+    height: max(44px, 11vw);
+    place-items: center;
+    border-radius: 50%;
+    background: var(--gradient-gold);
+    box-shadow: 0 0 0 0.6vw var(--gold-deep);
+    color: var(--wood-dark);
+    font-size: 0;
+  }
+  .formation-portrait-stage .formation-reference-back::before { content: "‹"; font: 900 9vw/0.7 var(--font-ui); }
+  .formation-portrait-stage .formation-reference-resources {
+    position: relative;
+    inset: auto;
+    width: auto;
+    padding: 1.5vw 2vw;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--wood-dark) 86%, transparent);
+    box-shadow: 0 0 0 0.35vw var(--gold-deep);
+    font-size: clamp(10px, 2.8vw, 14px);
+    text-align: center;
+  }
+  .formation-portrait-stage .formation-reference-heading {
+    position: relative;
+    inset: auto;
+    width: auto;
+    font-size: clamp(20px, 5.5vw, 26px);
+    text-align: left;
+  }
+  .formation-portrait-board {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2vw;
+    padding: 2.5vw;
+    border: 0.7vw solid var(--gold-deep);
+    border-radius: 4vw;
+    background: color-mix(in oklab, var(--parchment-light) 92%, var(--gold));
+    box-shadow: inset 0 0 0 0.3vw var(--gold-soft), 0 1vw 2vw color-mix(in oklab, var(--wood-dark) 40%, transparent);
+  }
+  .formation-portrait-line { display: block; min-width: 0; }
+  .formation-portrait-stage .formation-reference-row-label { position: relative; inset: auto; width: auto; font-size: clamp(11px, 3vw, 14px); }
+  .formation-portrait-slots { display: flex; justify-content: center; gap: 2vw; margin-top: 1.5vw; }
+  .formation-portrait-stage .formation-reference-slot {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    width: clamp(44px, 12vw, 62px);
+    min-width: 44px;
+    border: 0.5vw solid var(--gold-deep);
+    border-radius: 2vw;
+    background: var(--wood);
+    font-size: 10px;
+  }
+  .formation-portrait-actions { display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vw; }
+  .formation-portrait-stage .formation-reference-action {
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-height: 44px;
+    height: 12vw;
+    max-height: 58px;
+    padding: 1vw 2vw;
+    border: 0.4vw solid var(--gold-deep);
+    border-radius: 2vw;
+    background: var(--gradient-gold);
+    color: var(--wood-dark);
+    font-size: clamp(12px, 3.4vw, 16px);
+    text-shadow: none;
+  }
+  .formation-portrait-stage .formation-reference-action.is-advisor { background: linear-gradient(180deg, var(--leaf), var(--leaf-dark)); color: var(--parchment-light); }
+  .formation-portrait-stage .formation-reference-collection-heading {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: auto;
+    font-size: clamp(14px, 4vw, 19px);
+    text-align: left;
+  }
+  .formation-portrait-stage .formation-reference-grid {
+    position: relative;
+    inset: auto;
+    display: grid;
+    flex: 1 1 auto;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    align-content: start;
+    gap: 2vw;
+    padding: 2.5vw;
+    overflow-y: auto;
+    border: 0.6vw solid var(--gold-deep);
+    border-radius: 3vw;
+    background: color-mix(in oklab, var(--wood-dark) 88%, transparent);
+  }
+  .formation-portrait-stage .formation-reference-grid .reference-hero-card { width: 100%; height: auto; aspect-ratio: 1; }
+
+  /* Summoning */
+  .summon-portrait-stage {
+    display: grid;
+    grid-template-rows: auto auto minmax(150px, 1fr) auto auto auto;
+    gap: 2vw;
+    padding: calc(var(--safe-top, 0px) + 2vw) 2.5vw calc(var(--safe-bottom, 0px) + 2vw);
+  }
+  .summon-portrait-stage > .landscape-stage-scene { object-position: 50% 50%; }
+  .summon-portrait-topbar {
+    position: relative;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: max(44px, 11vw) minmax(0, 1fr) minmax(0, 1fr) repeat(3, max(44px, 11vw));
+    gap: 1vw;
+    align-items: center;
+  }
+  .summon-portrait-topbar > .reference-hotspot {
+    position: relative;
+    inset: auto;
+    display: grid;
+    width: max(44px, 11vw);
+    height: max(44px, 11vw);
+    place-items: center;
+    padding: 0.5vw;
+    border: 0.35vw solid var(--gold-deep);
+    border-radius: 50%;
+    background: var(--gradient-gold);
+    color: var(--wood-dark);
+  }
+  .summon-portrait-control-label { display: block; font: 900 clamp(8px, 2.2vw, 11px)/1 var(--font-ui); }
+  .summon-portrait-topbar > a:first-child .summon-portrait-control-label { font-size: 8vw; transform: translateY(-0.5vw); }
+  .summon-portrait-stage .summon-reference-diamonds,
+  .summon-portrait-stage .summon-reference-progress {
+    position: relative;
+    inset: auto;
+    display: grid;
+    width: auto;
+    min-width: 0;
+    height: max(40px, 9vw);
+    place-items: center;
+    padding: 0 1vw;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--wood-dark) 88%, transparent);
+    box-shadow: 0 0 0 0.35vw var(--gold-deep);
+    font-size: clamp(10px, 2.8vw, 14px);
+  }
+  .summon-portrait-topbar .summon-reference-progress-fill { display: none; }
+  .summon-reference-types { position: relative; z-index: 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5vw; }
+  .summon-portrait-stage .summon-reference-type {
+    position: relative;
+    left: auto;
+    top: auto !important;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 54px;
+    padding: 2vw;
+    border: 0.4vw solid var(--gold-deep);
+    border-radius: 2vw;
+    background: color-mix(in oklab, var(--panel) 92%, transparent);
+    text-align: center;
+  }
+  .summon-portrait-stage .summon-reference-type[aria-pressed="true"] { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--wood-dark); text-shadow: none; }
+  .summon-portrait-stage .summon-reference-type strong { font-size: clamp(11px, 3vw, 14px); white-space: normal; }
+  .summon-portrait-stage .summon-reference-counter { position: absolute; right: 1vw; top: 1vw; width: 20px; height: 18px; margin: 0; font-size: 10px; }
+  .summon-portrait-stage .summon-reference-type small { position: static; display: block; width: auto; margin-top: 0.7vw; color: inherit; font-size: clamp(8px, 2vw, 10px); white-space: normal; }
+  .summon-portrait-circle-zone { position: relative; display: grid; min-height: 0; place-items: center; }
+  .summon-portrait-stage .summon-reference-circle { position: relative; left: auto; top: auto; width: min(58vw, 250px); max-width: 100%; }
+  .summon-portrait-stage .summon-reference-feature { left: 0; bottom: 0; top: auto; width: 15vw; min-width: 52px; max-width: 70px; }
+  .summon-portrait-stage .summon-reference-feature-up { right: -2vw; top: -2vw; font-size: 4vw; }
+  .summon-portrait-stage .summon-reference-feature-plus { left: -1vw; top: -1vw; width: 5vw; height: 5vw; font-size: 3vw; }
+  .summon-portrait-stage .summon-reference-feature-stars { bottom: 2vw; font-size: 1.8vw; }
+  .summon-portrait-stage .summon-reference-feature > strong { font-size: 2.5vw; }
+  .summon-portrait-stage .summon-reference-skip {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 44px;
+    justify-content: center;
+    gap: 2vw;
+    font-size: clamp(12px, 3.4vw, 16px);
+  }
+  .summon-portrait-stage .summon-reference-skip > span { width: 22px; height: 22px; border-width: 2px; font-size: 16px; }
+  .summon-portrait-actions { position: relative; z-index: 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5vw; }
+  .summon-portrait-stage .summon-reference-action {
+    position: relative;
+    left: auto !important;
+    top: auto;
+    width: auto;
+    height: auto;
+    min-height: 52px;
+    padding: 1.5vw 0.5vw;
+    border: 0.4vw solid var(--gold-deep);
+    border-radius: 2vw;
+    background: var(--gradient-gold);
+  }
+  .summon-portrait-stage .summon-reference-action strong { font-size: clamp(11px, 3vw, 15px); }
+  .summon-portrait-stage .summon-reference-action span { font-size: clamp(8px, 2.2vw, 11px); }
+  .summon-portrait-stage .summon-reference-message { position: relative; inset: auto; width: auto; margin: 0; font-size: clamp(11px, 3vw, 14px); }
+  .summon-portrait-stage .summon-single-reveal { padding: calc(var(--safe-top, 0px) + 2vw) 3vw calc(var(--safe-bottom, 0px) + 2vw); }
+  .summon-portrait-stage .summon-single-reveal .summon-reference-diamonds { position: absolute; left: 26%; top: calc(var(--safe-top, 0px) + 3vw); width: 20%; }
+  .summon-portrait-stage .summon-single-reveal .summon-reference-progress { position: absolute; left: 52%; top: calc(var(--safe-top, 0px) + 3vw); width: 28%; }
+  .summon-single-progress-fill { display: none; }
+  .summon-portrait-stage .summon-single-title { top: 13%; width: 90%; white-space: normal; }
+  .summon-portrait-stage .summon-single-title .summon-reference-single-name { font-size: clamp(20px, 6vw, 28px); }
+  .summon-portrait-stage .summon-single-title .summon-reference-single-stars { font-size: clamp(17px, 5vw, 24px); }
+  .summon-portrait-stage .summon-single-hero { bottom: 24%; width: auto; max-width: 86%; height: 52%; object-fit: contain; }
+  .summon-single-actions { position: absolute; z-index: 4; left: 3%; right: 3%; bottom: calc(var(--safe-bottom, 0px) + 3vw); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1vw; }
+  .summon-portrait-stage .summon-single-btn { position: relative; left: auto !important; top: auto; width: auto; height: auto; min-height: 52px; padding: 1vw 0.5vw; border: 0.35vw solid var(--gold-deep); border-radius: 2vw; background: var(--gradient-gold); }
+  .summon-portrait-stage .summon-single-btn strong { font-size: clamp(10px, 2.8vw, 14px); }
+  .summon-portrait-stage .summon-single-btn span { font-size: clamp(8px, 2vw, 10px); }
+  .summon-portrait-stage .summon-single-message { left: 8%; top: auto; bottom: calc(var(--safe-bottom, 0px) + 20vw); width: 84%; font-size: 12px; }
+  .summon-portrait-stage .summon-reference-results { display: flex; flex-direction: column; gap: 2vw; padding: calc(var(--safe-top, 0px) + 3vw) 3vw calc(var(--safe-bottom, 0px) + 3vw); background: color-mix(in oklab, var(--wood-dark) 96%, var(--panel)); }
+  .summon-portrait-stage .summon-reference-back { position: relative; inset: auto; flex: 0 0 44px; width: 100%; height: 44px; border-radius: 2vw; background: var(--gradient-gold); color: var(--wood-dark); font-size: 14px; text-shadow: none; }
+  .summon-portrait-stage .summon-reference-grid { position: relative; inset: auto; flex: 1; width: auto; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 2vw; overflow-y: auto; }
+  .summon-portrait-stage .summon-reference-again { position: relative; inset: auto; flex: 0 0 44px; width: 100%; transform: none; font-size: 14px; }
+
+  /* Battle: fixed HUD, a proportional central arena and no tiny landscape strip. */
+  .battle-portrait-stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 2vw;
+    padding: calc(var(--safe-top, 0px) + 2vw) 2.5vw calc(var(--safe-bottom, 0px) + 2vw);
+  }
+  .battle-hud-top {
+    position: relative;
+    z-index: 2300;
+    display: grid;
+    grid-row: 1;
+    grid-template-columns: max(44px, 11vw) minmax(0, 1fr) auto;
+    gap: 2vw;
+    align-items: center;
+  }
+  .battle-portrait-stage .battle-hud-menu { position: relative; inset: auto; width: max(44px, 11vw); height: max(44px, 11vw); gap: 1vw; }
+  .battle-portrait-stage .battle-hud-menu span { width: 5vw; height: 0.8vw; }
+  .battle-portrait-stage .battle-hud-title { position: relative; inset: auto; transform: none; text-align: center; }
+  .battle-portrait-stage .battle-hud-title strong { overflow: hidden; font-size: clamp(14px, 4vw, 19px); text-overflow: ellipsis; white-space: nowrap; }
+  .battle-portrait-stage .battle-hud-title small { font-size: clamp(10px, 2.7vw, 13px); }
+  .battle-portrait-stage .battle-hud-title b { font-size: clamp(13px, 3.6vw, 17px); }
+  .battle-portrait-stage .battle-hud-speed { position: relative; inset: auto; height: 44px; gap: 1vw; padding: 0 2vw 0 0.5vw; font-size: clamp(12px, 3.4vw, 16px); }
+  .battle-portrait-stage .battle-hud-speed i { width: 36px; height: 36px; }
+  .battle-portrait-stage .battle-arena-view {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    grid-row: 2;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+    border: 0.6vw solid var(--gold-deep);
+    border-radius: 4vw;
+    box-shadow: inset 0 0 0 0.25vw var(--gold-soft), 0 1vw 2vw color-mix(in oklab, var(--wood-dark) 45%, transparent);
+  }
+  .battle-arena-view > img:first-child { object-position: 50% 50%; }
+  .battle-hud-bottom { position: relative; z-index: 2300; display: flex; grid-row: 3; align-items: center; justify-content: space-between; min-height: 78px; padding: 0 4vw; }
+  .battle-portrait-stage .battle-hud-emblem { position: relative; inset: auto; width: 64px; height: 82px; }
+  .battle-portrait-stage .battle-damage-number { font-size: 20px !important; }
+  .battle-portrait-stage .battle-damage-number.is-crit { font-size: 26px !important; }
+  .battle-portrait-stage .battle-event-banner { max-width: 94%; font-size: clamp(25px, 8vw, 38px) !important; white-space: normal; text-align: center; }
+  .battle-portrait-stage .battle-unit-hp { gap: 1px; }
+  .battle-portrait-stage .battle-unit-hp b { font-size: 9px; }
+  .battle-portrait-stage .battle-unit-hp img { width: 10px; height: 10px; }
+  .battle-portrait-stage .battle-unit-hp > span { height: 5px; }
+  .battle-portrait-stage .battle-elem-tag { font-size: 8px; }
+  .battle-portrait-stage .battle-pause-menu { position: absolute; gap: 12px; }
+  .battle-portrait-stage .battle-pause-menu p { font-size: 34px; }
+  .battle-portrait-stage .battle-pause-menu button { min-width: 180px; min-height: 48px; padding: 10px; font-size: 18px; }
+  .battle-portrait-stage .element-chart { width: 92%; padding: 16px; border-radius: 16px; }
+  .battle-portrait-stage .element-chart h2 { font-size: 20px; }
+  .battle-portrait-stage .element-chart-close { right: -6px; top: -6px; width: 40px; height: 40px; font-size: 24px; }
+  .battle-portrait-stage .element-chart-node { width: 42px; font-size: 10px; }
+  .battle-portrait-stage .element-chart-node img { width: 38px; height: 38px; }
+  .battle-portrait-stage .element-chart p { font-size: 12px; }
+  .battle-portrait-stage .victory-band { width: 94%; padding-top: 74px; }
+  .battle-portrait-stage .victory-title { width: min(76vw, 330px); }
+  .battle-portrait-stage .victory-tile { width: 58px; }
+  .battle-portrait-stage .victory-tile b { right: 3px; bottom: 2px; font-size: 14px; }
+  .battle-portrait-stage .victory-damage { margin-top: 14px; font-size: 13px; }
+  .battle-portrait-stage .victory-ok { width: 150px; min-height: 48px; margin-top: 22px; font-size: 18px; }
+
+  /* Pre-battle formation modal */
+  .bf-backdrop {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 2vw;
+    padding: calc(var(--safe-top, 0px) + 3vw) 3vw calc(var(--safe-bottom, 0px) + 3vw);
+    overflow: hidden;
+  }
+  .bf-panel { width: 100%; max-height: 100%; overflow-y: auto; border-radius: 4vw; }
+  .bf-title { height: 48px; border-radius: 4vw 4vw 0 0; font-size: clamp(15px, 4.2vw, 20px); }
+  .bf-close { right: -1vw; top: -1vw; width: 44px; height: 44px; font-size: 26px; }
+  .bf-content { padding: 54px 2.5vw 2.5vw; }
+  .bf-toolbar { min-height: 44px; gap: 2vw; padding: 1.5vw 1.5vw 0; }
+  .bf-power { height: 44px; padding-left: 2vw; font-size: 15px; }
+  .bf-power img { width: 26px; height: 26px; }
+  .bf-presets { min-height: 44px; padding: 1vw 2vw; font-size: 11px; }
+  .bf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vw; padding: 2vw; }
+  .bf-line p { margin-bottom: 1vw; font-size: 12px; }
+  .bf-slots { justify-content: center; gap: 1.5vw; }
+  .bf-slot { width: clamp(44px, 12vw, 58px); border-radius: 2vw; }
+  .bf-fight { grid-column: 1 / 3; width: 100%; height: 44px; margin: 0; border-radius: 2vw; }
+  .bf-fight img { width: 34px; height: 34px; }
+  .bf-bonus { min-height: 0; margin-top: 2vw; gap: 2vw; padding: 2vw; }
+  .bf-aura { width: 56px; }
+  .bf-bonus-copy > p { font-size: 12px; }
+  .bf-bonus-copy > div { gap: 1vw; margin-top: 1vw; }
+  .bf-bonus-copy > div span, .bf-bonus-copy strong { font-size: 11px; }
+  .bf-bonus-copy small { margin-top: 1vw; font-size: 10px; }
+  .bf-roster {
+    display: grid;
+    width: 100%;
+    min-height: 0;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-content: start;
+    gap: 2vw;
+    padding: 2.5vw;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-radius: 3vw;
+  }
+  .bf-card { width: 100%; min-width: 0; border-radius: 2vw; }
+  .bf-el { width: 18px !important; height: 18px !important; }
+  .bf-slot b, .bf-card b { right: 2px; font-size: 11px; }
+  .bf-stars { font-size: 8px; }
+}
+
+@media (orientation: portrait) and (max-width: 350px) {
+  .summon-portrait-topbar { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) repeat(3, 40px); gap: 2px; }
+  .summon-portrait-topbar > .reference-hotspot { width: 40px; height: 40px; }
+  .formation-portrait-stage .formation-reference-slot { width: 44px; }
+  .bf-roster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (orientation: portrait) and (max-height: 650px) {
+  .hero-details-stage { grid-template-rows: auto minmax(140px, 31%) minmax(0, 1fr) auto; gap: 1vw; }
+  .formation-portrait-stage, .summon-portrait-stage, .battle-portrait-stage { gap: 1.2vw; }
+  .formation-portrait-board { padding: 1.5vw; }
+  .formation-portrait-slots { margin-top: 0.5vw; }
+  .summon-portrait-stage { grid-template-rows: auto auto minmax(130px, 1fr) auto auto auto; }
+  .summon-portrait-stage .summon-reference-type { min-height: 46px; padding: 1vw; }
+  .summon-portrait-stage .summon-reference-circle { width: min(48vw, 180px); }
+  .summon-portrait-stage .summon-reference-skip { height: 40px; }
+  .battle-hud-bottom { min-height: 66px; }
+  .battle-portrait-stage .battle-hud-emblem { width: 52px; height: 66px; }
+  .bf-content { padding-top: 50px; }
+  .bf-bonus { display: none; }
+}
+
+/* Final phone-fit corrections found during real viewport checks. */
+@media (orientation: portrait) {
+  .heroes-portrait-stage > header a.reference-circle-button { width: max(44px, 11vw) !important; height: max(44px, 11vw) !important; }
+  .heroes-portrait-stage .heroes-filters .reference-filter { height: max(44px, 11vw); min-width: max(44px, 11vw); }
+
+  .hero-details-stage { grid-template-columns: minmax(0, 1fr); }
+  .hero-details-stage > * { grid-column: 1; }
+  .hero-details-stage .hero-details-resources { width: 100%; padding-left: 62px; justify-content: flex-end; }
+  .hero-details-stage .hero-details-resources > span { flex: 0 1 150px; min-width: 0; }
+  .hero-details-stage .hero-details-panel { width: 100% !important; justify-self: stretch; }
+  .hero-details-stage .hd-class button { width: 44px; height: 44px; top: -4px; }
+
+  .formation-portrait-board { position: relative; z-index: 12; }
+  .summon-portrait-stage .summon-reference-skip { width: auto; justify-self: center; padding: 0 18px; border-radius: 999px; background: color-mix(in oklab, var(--wood-dark) 82%, transparent); }
+
+  .bf-backdrop {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    justify-items: stretch;
+    justify-content: stretch;
+    background: color-mix(in oklab, var(--wood-dark) 94%, transparent);
+  }
+  .bf-panel { align-self: start; }
+  .bf-roster { align-self: stretch; height: auto; min-height: 0; grid-auto-rows: clamp(58px, 16vw, 88px); }
+  .bf-roster .bf-card { height: clamp(58px, 16vw, 88px); aspect-ratio: auto; }
+}

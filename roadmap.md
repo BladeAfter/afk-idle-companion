@@ -58,5 +58,7 @@
 
 - [ ] Responsividade mobile: substituir o palco horizontal reduzido por layouts verticais reais em todo o jogo
 - [x] Campanha vertical: reorganizar cenário, recompensas, ações e fases sem distorcer artes ou botões
-- [ ] Validar visualmente Home, Campanha, Heróis, Detalhes, Formação e Batalha em 320×568, 360×800, 393×873, 412×915, 430×932 e tablet
-- [ ] Adaptar viewport, áreas seguras e eventos do Telegram sem alterar economia, dados ou regras de combate
+- [x] Validar visualmente Home, Campanha, Heróis, Detalhes, Formação e Batalha em 320×568, 360×800, 393×873, 412×915, 430×932 e tablet
+- [x] Adaptar viewport, áreas seguras e eventos do Telegram sem alterar economia, dados ou regras de combate; simulação Android validada
+- [x] Adaptar Lista de Heróis, Detalhes, Formação, Invocação e Batalha ao formato vertical, preservando artes, proporções e regras
+- [ ] Conferir Campanha dentro do Telegram real em celular — bloqueado: este ambiente não possui o aplicativo Telegram nem um aparelho físico; viewport e áreas seguras foram simulados no Chromium
