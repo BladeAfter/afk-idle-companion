@@ -1943,3 +1943,12 @@
     max-height: calc(var(--app-height, 100dvh) - var(--safe-top, 0px) - var(--safe-bottom, 0px));
   }
 }
+
+/* Campaign bottom bar: the scene art now has a clean, continuous framed strip (no painted plates),
+   so the five real buttons sit evenly inside it with nothing showing through. */
+.campaign-reference-main-action { top: 55.2%; height: 7.6%; }
+.campaign-reference-main-action.is-rewards { left: 19.2%; width: 10.6%; }
+.campaign-reference-main-action.is-heroes { left: 30.8%; width: 10.6%; }
+.campaign-reference-main-action.is-battle { top: 54.5%; height: 9%; left: 42.4%; width: 16%; }
+.campaign-reference-main-action.is-map { left: 59.4%; width: 10.6%; }
+.campaign-reference-main-action.is-afk { left: 71%; width: 10.6%; }
