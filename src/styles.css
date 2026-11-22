@@ -2330,3 +2330,37 @@
 .tw-best { margin-top:.5cqw; }
 .tw-world { font-size:1.3cqw; color:var(--tw-gold); letter-spacing:.05em; margin-top:-.3cqw; }
 .tw-panel h3 { margin-top:.3cqw; font-size:1.5cqw; } .tw-rec { padding:.3cqw 0 .5cqw; } .tw-reward { width:5cqw; height:5cqw; } .tw-go { height:5cqw; font-size:2.5cqw; } .tw-best { font-size:1.3cqw; margin-top:.3cqw; }
+
+/* ============ Tower world ambience: per-world lighting + particles ============ */
+.battle-ambience { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+.battle-ambience.is-tower { z-index: 2; }
+.battle-ambience.is-particles { z-index: 1200; }
+.battle-ambience-light { position: absolute; inset: 0; background: var(--amb-light); mix-blend-mode: screen; opacity: .5; animation: amb-breathe 7s ease-in-out infinite; }
+.battle-ambience.is-tower .battle-ambience-light { opacity: .4; }
+.battle-ambience i { position: absolute; width: .7cqw; height: .7cqw; border-radius: 50%; background: var(--amb-particle); box-shadow: 0 0 .9cqw var(--amb-particle); opacity: 0; animation: amb-fall 7s linear infinite; }
+.battle-ambience.is-particles i { animation-name: var(--amb-motion, amb-fall); }
+.battle-ambience.is-tower i { animation-name: var(--amb-motion, amb-fall); }
+
+@keyframes amb-breathe { 50% { opacity: .32; } }
+@keyframes amb-fall { 0% { transform: translateY(-18vh) translateX(0) rotate(0deg); opacity: 0; } 12% { opacity: .9; } 100% { transform: translateY(85vh) translateX(5vw) rotate(200deg); opacity: 0; } }
+@keyframes amb-rise { 0% { transform: translateY(55vh) scale(.6); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-25vh) scale(1.15); opacity: 0; } }
+@keyframes amb-drift { 0% { transform: translateX(-18vw) translateY(0); opacity: 0; } 20% { opacity: .75; } 100% { transform: translateX(118vw) translateY(-7vh); opacity: 0; } }
+@keyframes amb-twinkle { 0%, 100% { opacity: 0; transform: scale(.45); } 50% { opacity: 1; transform: scale(1.25); } }
+
+.battle-ambience.is-forest { --amb-light: radial-gradient(120% 80% at 50% -10%, color-mix(in oklab, var(--fx-nature) 55%, transparent), transparent 62%), linear-gradient(180deg, transparent 45%, color-mix(in oklab, var(--fx-nature) 20%, transparent)); --amb-particle: var(--fx-nature); --amb-motion: amb-fall; }
+.battle-ambience.is-forest i { width: .95cqw; height: .68cqw; border-radius: 62% 8% 62% 8%; }
+.battle-ambience.is-vulcan { --amb-light: radial-gradient(130% 95% at 50% 112%, color-mix(in oklab, var(--fx-fire) 68%, transparent), transparent 62%); --amb-particle: var(--fx-fire); --amb-motion: amb-rise; }
+.battle-ambience.is-glacial { --amb-light: radial-gradient(120% 85% at 50% -12%, color-mix(in oklab, var(--fx-water) 52%, transparent), transparent 60%), linear-gradient(180deg, transparent 55%, color-mix(in oklab, var(--fx-water) 18%, transparent)); --amb-particle: var(--fx-water); --amb-motion: amb-fall; }
+.battle-ambience.is-glacial i { filter: blur(.1cqw); }
+.battle-ambience.is-shadow { --amb-light: radial-gradient(125% 125% at 50% 50%, transparent 28%, color-mix(in oklab, var(--fx-dark) 60%, transparent)); --amb-particle: var(--fx-dark); --amb-motion: amb-drift; }
+.battle-ambience.is-celestial { --amb-light: radial-gradient(95% 75% at 50% -8%, color-mix(in oklab, var(--fx-light) 55%, transparent), transparent 64%); --amb-particle: var(--fx-light); --amb-motion: amb-rise; }
+.battle-ambience.is-desert { --amb-light: linear-gradient(180deg, color-mix(in oklab, var(--gold) 30%, transparent), transparent 58%); --amb-particle: var(--gold-soft); --amb-motion: amb-drift; }
+.battle-ambience.is-desert i { width: 1.5cqw; height: .14cqw; border-radius: 999px; }
+.battle-ambience.is-abyss { --amb-light: radial-gradient(125% 95% at 50% 118%, color-mix(in oklab, var(--fx-water) 62%, transparent), transparent 66%); --amb-particle: var(--fx-water); --amb-motion: amb-rise; }
+.battle-ambience.is-dragon { --amb-light: radial-gradient(130% 95% at 50% 112%, color-mix(in oklab, var(--fx-fire) 72%, transparent), transparent 60%), radial-gradient(70% 45% at 50% -5%, color-mix(in oklab, var(--fx-dark) 45%, transparent), transparent); --amb-particle: var(--fx-fire); --amb-motion: amb-rise; }
+.battle-ambience.is-dragon i { width: .55cqw; height: .55cqw; box-shadow: 0 0 1.2cqw var(--fx-fire); }
+.battle-ambience.is-astral { --amb-light: radial-gradient(105% 85% at 50% 42%, color-mix(in oklab, var(--fx-arcane) 48%, transparent), transparent 72%); --amb-particle: var(--fx-arcane); --amb-motion: amb-twinkle; }
+.battle-ambience.is-astral i { width: .5cqw; height: .5cqw; box-shadow: 0 0 1.1cqw var(--fx-arcane); }
+
+.tw-enemy.is-boss { border-color: var(--gold-soft); box-shadow: 0 0 1.1cqw color-mix(in oklab, var(--gold) 70%, transparent), inset 0 0 .8cqw #000; }
+.tw-boss-tag { position: absolute; top: -.15cqw; left: 50%; transform: translateX(-50%); font: 900 .85cqw var(--font-ui); letter-spacing: .06em; color: #1a0f26; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); border-radius: .3cqw; padding: .05cqw .35cqw; box-shadow: 0 .1cqw .25cqw #000; }

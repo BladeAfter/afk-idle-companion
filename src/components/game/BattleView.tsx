@@ -5,11 +5,12 @@ import { type HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, summarizeBattle, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
 import arenaDefault from "@/assets/landscape/battle-forest.webp.asset.json";
 import { sceneIndex } from "@/game/core/scenes";
+import type { WorldAmbience } from "@/game/core/ambience";
 const SCENES = Object.entries(import.meta.glob("/src/assets/battle/scenes/*.webp", { eager: true, import: "default" }) as Record<string, string>).sort(([a], [b]) => a.localeCompare(b)).map(([, u]) => u);
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
 
-export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string; scene?: number }
+export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string; scene?: number; ambience?: WorldAmbience }
 
 type Fx = { id: number; kind: "burst" | "slash" | "bolt"; x: number; y: number; color: string; big?: boolean; img?: string; tx?: number; ty?: number };
 type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"]; detail: string; tag?: "advantage" | "resist" | undefined };
@@ -132,6 +133,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         <section className="battle-arena-view" aria-label={`Batalha ${setup.title}`}>
         {/* Arena */}
         <img src={arenaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        {setup.ambience && <div className={`battle-ambience is-${setup.ambience.kind}`} aria-hidden><span className="battle-ambience-light" /></div>}
         <div className="pointer-events-none absolute inset-0">
           {Array.from({ length: 14 }, (_, i) => (
             <span key={i} className="absolute h-1 w-1 rounded-full bg-gold-soft/80 blur-[1px]"
@@ -144,6 +146,19 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
           const p = where(u);
           return <BattleUnit key={u.uid} hero={u.hero} side={u.side} x={p.x} y={p.y} anim={anim[u.uid] ?? "idle"} moving={!!pos[u.uid]} hpPct={((hp.get(u.uid) ?? 0) / u.maxHp) * 100} />;
         })}
+
+        {setup.ambience && (
+          <div className={`battle-ambience is-${setup.ambience.kind} is-particles`} aria-hidden>
+            {Array.from({ length: setup.ambience.count }, (_, i) => (
+              <i key={i} style={{
+                left: `${(i * 61) % 100}%`,
+                top: `${(i * 29) % 100}%`,
+                animationDelay: `${(i * 0.73) % 7}s`,
+                animationDuration: `${5 + (i % 5) * 1.6}s`,
+              }} />
+            ))}
+          </div>
+        )}
 
         {/* VFX */}
         {fx.map((f) => f.kind === "bolt" ? <Bolt key={f.id} f={f} speed={speed} /> : f.img ? (

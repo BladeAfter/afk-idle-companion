@@ -80,3 +80,6 @@
 - [x] Botão Obter da Campanha coleta ganhos offline e zera
 - [x] Torre: deixar menu lateral premium e fiel à referência
 - [x] Torre Infinita (arquivo enviado pelo usuário)
+- [ ] Chefes exclusivos por mundo da Torre (aparência + ataques combinando com o cenário)
+- [ ] Iluminação, partículas e efeitos de ambiente próprios por mundo da Torre
+- [ ] Redesign premium do painel de desafios da Torre (arquivo enviado)

@@ -1,11 +1,12 @@
 import { towerWorld, stageForScene } from "@/game/core/scenes";
+import { towerAtmosphere } from "@/game/core/ambience";
+import { isBossFloor, towerEnemyTeam, worldBoss } from "@/game/core/towerBosses";
 import towerEmblem from "@/assets/landscape/tw-tower-emblem.webp";
 import lockEmblem from "@/assets/landscape/tw-lock-emblem.webp";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/landscape/tower-scene.webp.asset.json";
 import { actions, battleTeam, useGame } from "@/game/core/store";
-import { enemyTeam } from "@/game/core/enemies";
 import { power } from "@/game/heroes";
 import { compact } from "@/lib/format";
 import { ElementIcon } from "./ElementIcon";
@@ -26,19 +27,27 @@ export function TowerScreen() {
   const floor = g.towerFloor;
   const [battle, setBattle] = useState<BattleSetup | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const enemies = useMemo(() => enemyTeam(1000 + floor), [floor]);
+  const enemies = useMemo(() => towerEnemyTeam(floor), [floor]);
+  const atmo = useMemo(() => towerAtmosphere(floor), [floor]);
+  const boss = useMemo(() => (isBossFloor(floor) ? worldBoss(floor) : null), [floor]);
   const recommended = Math.round(enemies.reduce((s, e) => s + power(e), 0) * towerScale(floor));
   const rewards = [{ art: "diamond" as const, n: "30" }, { art: "gold" as const, n: compact(10_000 * floor) }];
 
   const challenge = () => {
     const seed = 1000 + floor;
-    setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(towerWorld(floor).scene), title: `Torre · Andar ${floor}` });
+    setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: `Torre · Andar ${floor}${boss ? ` · ${boss.name}` : ""}` });
   };
 
   return (
     <div className="reference-viewport">
       <main className="reference-stage tw" aria-label="Torre dos Desafios">
         <img src={scene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <div className={`battle-ambience is-${atmo.ambience.kind} is-tower`} aria-hidden>
+          <span className="battle-ambience-light" />
+          {Array.from({ length: atmo.ambience.count }, (_, i) => (
+            <i key={i} style={{ left: `${(i * 61) % 100}%`, top: `${(i * 29) % 100}%`, animationDelay: `${(i * 0.73) % 7}s`, animationDuration: `${5 + (i % 5) * 1.6}s` }} />
+          ))}
+        </div>
         <div className="tw-portal" aria-hidden />
         <div className="tw-sparks" aria-hidden>{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ left: `${22 + ((i * 29) % 36)}%`, animationDelay: `${(i * 0.6) % 6}s` }} />)}</div>
 
@@ -65,15 +74,16 @@ export function TowerScreen() {
 
         <section className="tw-panel" aria-label={`Andar ${floor}`}>
           <h2>Andar {floor}</h2>
-          <p className="tw-world">{towerWorld(floor).name}{floor % 10 === 0 ? " · Chefão" : ""}</p>
+          <p className="tw-world">{atmo.world.name}{boss ? ` · ${boss.name}` : floor % 10 === 0 ? " · Chefão" : ""}</p>
           <p className="tw-rec"><GameArt name="swords" />Poder Recomendado: <b>{recommended.toLocaleString("pt-BR")}</b></p>
           <h3>Inimigos do Andar</h3>
           <div className="tw-enemies">
             {enemies.slice(0, 5).map((e, i) => (
-              <div key={`${e.id}-${i}`} className="tw-enemy">
+              <div key={`${e.id}-${i}`} className={`tw-enemy${e.id === boss?.id ? " is-boss" : ""}`}>
                 <img src={e.portraitAsset} alt={e.name} />
                 <ElementIcon element={e.element} className="tw-el" />
                 <span>Lv.{floor}</span>
+                {e.id === boss?.id && <b className="tw-boss-tag">CHEFE</b>}
               </div>
             ))}
           </div>
