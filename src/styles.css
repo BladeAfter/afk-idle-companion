@@ -2312,3 +2312,5 @@
 .eqv-gear { width:80%; height:80%; object-fit:contain; filter:drop-shadow(0 .15cqw .3cqw #000a); }
 .eqv-empty { font-size:1cqw; opacity:.75; align-self:center; }
 .eqv-worn { font-size:1cqw; font-weight:700; margin:.2cqw 0; }
+.campaign-node-boss { position:absolute; left:50%; top:-38%; transform:translateX(-50%); white-space:nowrap; font:800 clamp(7px,0.9cqw,12px)/1 Cinzel,serif; padding:.15em .5em; border-radius:999px; color:oklch(0.97 0.03 85); background:linear-gradient(oklch(0.55 0.2 28), oklch(0.36 0.15 25)); border:1px solid oklch(0.82 0.14 85); box-shadow:0 0 .6em oklch(0.6 0.22 28 / .7); pointer-events:none; }
+.campaign-reference-node.is-boss-chapter { filter: drop-shadow(0 0 .5cqw oklch(0.65 0.22 28)); }

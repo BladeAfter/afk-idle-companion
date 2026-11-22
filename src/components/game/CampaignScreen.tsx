@@ -18,6 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { IDLE_CAP_MS, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, enemyScale, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
 import { actions, battleTeam, getGame, teamPower, useGame } from "@/game/core/store";
 import { enemyTeam } from "@/game/core/enemies";
+import { bossKind } from "@/game/core/monsters";
 import { teamUnitPower, type BattleSummary } from "@/game/core/battle";
 import type { GuildOpponent } from "@/game/core/guild";
 import { saveFormation } from "@/game/heroes/formation";
@@ -34,7 +35,8 @@ const NODE_X = [26.6, 35.9, 45.3, 54.8, 64.2, 73.7];
 type StageState = "done" | "cur" | "lock";
 
 function StageNode({ s, state, selected, next, onSelect, x }: { s: number; state: StageState; selected: boolean; next: boolean; onSelect: () => void; x: number }) {
-  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`campaign-reference-node is-${state} ${selected ? "is-selected" : ""}`} style={{ left: `${x}%` }}>
+  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`campaign-reference-node is-${state} ${selected ? "is-selected" : ""} ${bossKind(s) ? `is-boss-${bossKind(s)}` : ""}`} style={{ left: `${x}%` }}>
+    {bossKind(s) && <b className="campaign-node-boss">{bossKind(s) === "chapter" ? "CHEFÃO" : "CHEFE"}</b>}
     {state === "done" && <span>{stageLabel(s)}</span>}
     {state === "cur" && <i className="campaign-node-radar" />}
     {state === "lock" && <img src={padlockArt.url} alt="" className="campaign-node-lock" />}
@@ -96,7 +98,7 @@ export function CampaignScreen() {
     setMsg(null);
     setBattleGuild(null);
     window.__lovableEvents?.track?.("project.campaign_battle_started", { stage: g.stage, energy_cost: STAGE_ENERGY_COST });
-    setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed: g.stage * 31 + g.stats.battles, title: `Fase ${stageLabel(g.stage)}` });
+    setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed: g.stage * 31 + g.stats.battles, title: `Fase ${stageLabel(g.stage)}${bossKind(g.stage) === "chapter" ? " · CHEFÃO" : bossKind(g.stage) ? " · CHEFE" : ""}` });
   };
   const collect = () => {
     const l = actions.claimIdle(); setCollecting(true);
