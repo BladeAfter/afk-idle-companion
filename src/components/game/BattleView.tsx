@@ -3,11 +3,13 @@ import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { type HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, summarizeBattle, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
-import arena from "@/assets/landscape/battle-forest.webp.asset.json";
+import arenaDefault from "@/assets/landscape/battle-forest.webp.asset.json";
+import { sceneIndex } from "@/game/core/scenes";
+const SCENES = Object.entries(import.meta.glob("/src/assets/battle/scenes/*.webp", { eager: true, import: "default" }) as Record<string, string>).sort(([a], [b]) => a.localeCompare(b)).map(([, u]) => u);
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
 
-export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string }
+export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string; scene?: number }
 
 type Fx = { id: number; kind: "burst" | "slash" | "bolt"; x: number; y: number; color: string; big?: boolean; img?: string; tx?: number; ty?: number };
 type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"]; detail: string; tag?: "advantage" | "resist" | undefined };
@@ -18,6 +20,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const AURA_SOCKETS: [number, number][] = [[50, 18.5], [75.9, 31.7], [74.7, 54.2], [50, 64.6], [25.4, 54.2], [24.3, 31.7]];
 
 export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEnd: (win: boolean, summary: BattleSummary) => void; overlay?: ReactNode }) {
+  const arenaUrl = setup.scene ? SCENES[sceneIndex(setup.scene)] ?? arenaDefault.url : arenaDefault.url;
   const result = useMemo(() => simulate(
     setup.allies.map((h, i) => makeUnit(h, "ally", i, 1)),
     setup.enemies.map((h, i) => makeUnit(h, "enemy", i, setup.enemyScale)), setup.seed), [setup]);
@@ -124,11 +127,11 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
-      <img src={arena.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+      <img src={arenaUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
       <main className="reference-stage">
         <section className="battle-arena-view" aria-label={`Batalha ${setup.title}`}>
         {/* Arena */}
-        <img src={arena.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={arenaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="pointer-events-none absolute inset-0">
           {Array.from({ length: 14 }, (_, i) => (
             <span key={i} className="absolute h-1 w-1 rounded-full bg-gold-soft/80 blur-[1px]"

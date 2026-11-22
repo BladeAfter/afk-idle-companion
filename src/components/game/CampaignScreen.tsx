@@ -98,7 +98,7 @@ export function CampaignScreen() {
     setMsg(null);
     setBattleGuild(null);
     window.__lovableEvents?.track?.("project.campaign_battle_started", { stage: g.stage, energy_cost: STAGE_ENERGY_COST });
-    setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed: g.stage * 31 + g.stats.battles, title: `Fase ${stageLabel(g.stage)}${bossKind(g.stage) === "chapter" ? " · CHEFÃO" : bossKind(g.stage) ? " · CHEFE" : ""}` });
+    setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed: g.stage * 31 + g.stats.battles, scene: g.stage, title: `Fase ${stageLabel(g.stage)}${bossKind(g.stage) === "chapter" ? " · CHEFÃO" : bossKind(g.stage) ? " · CHEFE" : ""}` });
   };
   const collect = () => {
     const l = actions.claimIdle(); setCollecting(true);

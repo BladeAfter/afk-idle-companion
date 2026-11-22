@@ -1,3 +1,6 @@
+import { towerWorld, stageForScene } from "@/game/core/scenes";
+import towerEmblem from "@/assets/landscape/tw-tower-emblem.webp";
+import lockEmblem from "@/assets/landscape/tw-lock-emblem.webp";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/landscape/tower-scene.webp.asset.json";
@@ -29,7 +32,7 @@ export function TowerScreen() {
 
   const challenge = () => {
     const seed = 1000 + floor;
-    setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, title: `Torre · Andar ${floor}` });
+    setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(towerWorld(floor).scene), title: `Torre · Andar ${floor}` });
   };
 
   return (
@@ -53,7 +56,7 @@ export function TowerScreen() {
         <nav className="tw-menu" aria-label="Torres">
           {TOWERS.map((t) => (
             <button key={t.id} className={t.open ? "is-active" : "is-locked"} onClick={() => setNote(t.open ? null : `${t.name} ainda bloqueada`)}>
-              <span className="tw-emblem">{t.open ? <span className="tw-spire" aria-hidden /> : <GameArt name="lock" />}</span>
+              <span className="tw-emblem"><img src={t.open ? towerEmblem : lockEmblem} alt="" /></span>
               <span>{t.name}</span>
               {"isNew" in t && t.isNew && <i className="tw-new" aria-label="Novidade">!</i>}
             </button>
@@ -62,6 +65,7 @@ export function TowerScreen() {
 
         <section className="tw-panel" aria-label={`Andar ${floor}`}>
           <h2>Andar {floor}</h2>
+          <p className="tw-world">{towerWorld(floor).name}{floor % 10 === 0 ? " · Chefão" : ""}</p>
           <p className="tw-rec"><GameArt name="swords" />Poder Recomendado: <b>{recommended.toLocaleString("pt-BR")}</b></p>
           <h3>Inimigos do Andar</h3>
           <div className="tw-enemies">

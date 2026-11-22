@@ -2316,3 +2316,17 @@
 .campaign-reference-node.is-boss-chapter { filter: drop-shadow(0 0 .5cqw oklch(0.65 0.22 28)); }
 .campaign-idle-scene img.is-enemy.is-monster { transform: none; animation-name: idle-hit-monster; }
 @keyframes idle-hit-monster { 0%,20%,100% { transform: none; filter: none; } 30% { transform: translateX(12%); filter: brightness(1.8); } 45% { transform: none; } }
+/* Tower menu: premium, fixed-width sizing so all five rows fit */
+.tw-menu { top:17%; width:15%; gap:.3cqw; }
+.tw-menu button { height:6.8cqw; font-size:1.35cqw; padding:0 .6cqw; background:linear-gradient(90deg, #1d1018f5 0%, #120a10e6 70%, transparent); border-top:.1cqw solid #c9a04a55; border-bottom:.12cqw solid #8a6a30; }
+.tw-menu button.is-active { width:112%; height:7.6cqw; font-size:1.5cqw; }
+.tw-emblem { width:5.2cqw; height:5.2cqw; clip-path:none; background:none; filter:drop-shadow(0 .2cqw .3cqw #000); }
+.tw-emblem img { width:100%; height:100%; object-fit:contain; }
+.tw-menu button.is-locked .tw-emblem { filter:drop-shadow(0 .2cqw .3cqw #000) saturate(.7); }
+.tw-panel { top:10.5%; bottom:3%; padding:1.4cqw 2cqw 1cqw; }
+.tw-panel h2 { font-size:3cqw; }
+.tw-enemy { width:5.8cqw; height:5.8cqw; }
+.tw-go { height:5.6cqw; flex:none; }
+.tw-best { margin-top:.5cqw; }
+.tw-world { font-size:1.3cqw; color:var(--tw-gold); letter-spacing:.05em; margin-top:-.3cqw; }
+.tw-panel h3 { margin-top:.3cqw; font-size:1.5cqw; } .tw-rec { padding:.3cqw 0 .5cqw; } .tw-reward { width:5cqw; height:5cqw; } .tw-go { height:5cqw; font-size:2.5cqw; } .tw-best { font-size:1.3cqw; margin-top:.3cqw; }

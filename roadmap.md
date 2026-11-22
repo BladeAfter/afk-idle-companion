@@ -78,3 +78,5 @@
 - [x] Guildas reais (membros, ranking, vitórias) para Chefe e Guerra de Guildas
 - [ ] Painéis completos de Despertar e Ascensão (enfeites, ícones de atributos, materiais reais)
 - [x] Botão Obter da Campanha coleta ganhos offline e zera
+- [x] Torre: deixar menu lateral premium e fiel à referência
+- [x] Torre Infinita (arquivo enviado pelo usuário)
