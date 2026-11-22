@@ -45,8 +45,8 @@ export function GameHome() {
             <span className="portrait-avatar"><GameArt name="heroes" className="h-full w-full" /></span>
             <span className="min-w-0"><b className="block truncate">{g.playerName ?? "Viajante"}</b><small>Lv.{g.playerLevel} <em>VIP {g.vip ?? 0}</em></small></span>
           </button>
-          <button type="button" onClick={() => open("gold")} className="portrait-res"><GameArt name="gold" className="h-[7cqw] w-[7cqw]" />{compact(g.gold)}<i>+</i></button>
-          <button type="button" onClick={() => open("diamonds")} className="portrait-res"><GameArt name="diamond" className="h-[7cqw] w-[7cqw]" />{compact(g.diamonds)}<i>+</i></button>
+          <button type="button" onClick={() => open("gold")} className="portrait-res"><GameArt name="gold" className="portrait-res-art" />{compact(g.gold)}<i aria-hidden>+</i></button>
+          <button type="button" onClick={() => open("diamonds")} className="portrait-res"><GameArt name="diamond" className="portrait-res-art" />{compact(g.diamonds)}<i aria-hidden>+</i></button>
         </header>
       {panel && <HomePanel id={panel} onClose={() => setPanel(null)} startBattle={(setup, onResult) => { setBattle(setup); setOnBattleResult(() => onResult); setPanel(null); }} />}
       {battle && (
