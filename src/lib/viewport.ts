@@ -17,9 +17,13 @@ export function startViewportSync(): () => void {
     const bottom = (tg?.safeAreaInset?.bottom ?? 0) + (tg?.contentSafeAreaInset?.bottom ?? 0);
     root.style.setProperty("--safe-top", `max(env(safe-area-inset-top), ${top}px)`);
     root.style.setProperty("--safe-bottom", `max(env(safe-area-inset-bottom), ${bottom}px)`);
+    const left = (tg?.safeAreaInset?.left ?? 0) + (tg?.contentSafeAreaInset?.left ?? 0);
+    const right = (tg?.safeAreaInset?.right ?? 0) + (tg?.contentSafeAreaInset?.right ?? 0);
+    root.style.setProperty("--safe-left", `max(env(safe-area-inset-left), ${left}px)`);
+    root.style.setProperty("--safe-right", `max(env(safe-area-inset-right), ${right}px)`);
   };
   apply();
-  const events = ["viewportChanged", "safeAreaChanged", "contentSafeAreaChanged"];
+  const events = ["viewportChanged", "safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged"];
   let tgRef: TgViewport | undefined;
   const hook = setInterval(() => {
     tgRef = (window as unknown as { Telegram?: { WebApp?: TgViewport } }).Telegram?.WebApp;

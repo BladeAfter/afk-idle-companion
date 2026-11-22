@@ -66,3 +66,4 @@
 - [x] Jogo todo horizontal (Home incluída), aviso de girar o celular e tela cheia no Telegram
 - [x] Cards Black Clover sem fundo/estrelas fixas duplicadas (image-127)
 - [x] Fundo do herói conforme elemento (image-128)
+- [x] Telegram landscape: tela do jogo dentro das áreas seguras (Close/⋯ e câmera)
