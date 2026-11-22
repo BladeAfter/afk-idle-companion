@@ -1,5 +1,8 @@
 import { VictoryScreen } from "./VictoryScreen";
-import searchArt from "@/assets/ui/campaign-search.webp.asset.json";
+import searchArt from "@/assets/ui/campaign-search-ref.webp.asset.json";
+import bagArt from "@/assets/ui/campaign-bag.webp.asset.json";
+import medalArt from "@/assets/ui/campaign-medal.webp.asset.json";
+import helpArt from "@/assets/ui/campaign-help.webp.asset.json";
 import padlockArt from "@/assets/ui/campaign-padlock.webp.asset.json";
 import compassArt from "@/assets/ui/campaign-compass.webp.asset.json";
 import giftArt from "@/assets/ui/campaign-gift.webp.asset.json";
@@ -112,8 +115,8 @@ export function CampaignScreen() {
         <Link to="/" aria-label="Voltar para Home" className="reference-hotspot campaign-reference-back"><span className="campaign-portrait-only">‹</span></Link>
         <span className="campaign-reference-resource is-gold"><GameArt name="gold" className="campaign-portrait-only campaign-resource-art" />{compact(g.gold)}</span>
         <span className="campaign-reference-resource is-diamond"><GameArt name="diamond" className="campaign-portrait-only campaign-resource-art" />{compact(g.diamonds)}</span>
-        <button onClick={() => setGuildWar(true)} aria-label="Guerra de guildas" className="reference-hotspot campaign-reference-top is-guild"><GameArt name="chest" className="campaign-portrait-only" /></button>
-        <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="reference-hotspot campaign-reference-top is-advisor"><GameArt name="oracle" className="campaign-portrait-only" /></button>
+        <button onClick={() => setGuildWar(true)} aria-label="Guerra de guildas" className="reference-hotspot campaign-reference-top is-guild"><img src={medalArt.url} alt="" className="campaign-top-art" /></button>
+        <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="reference-hotspot campaign-reference-top is-advisor"><img src={helpArt.url} alt="" className="campaign-top-art" /></button>
       </div>
 
       <section className="campaign-reference-header" aria-label={`Recompensas da fase ${stageLabel(sel)}`}>
@@ -139,7 +142,7 @@ export function CampaignScreen() {
         <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes"><img src={shieldArt.url} alt="" className="campaign-bar-art" /><span>Herói</span></Link>
         <button onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle"><span>{isCur ? "Batalha" : sel < g.stage ? "Passado" : "Bloqueada"}</span></button>
         <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><img src={pinArt.url} alt="" className="campaign-bar-art" /><span>Mapa</span></button>
-        <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}><GameArt name="gold" className="campaign-bar-art" /><span>Ganhos</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label="Ganhos disponíveis" />}</button>
+        <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}><img src={bagArt.url} alt="" className="campaign-bar-art" /><span>Ganhos</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label="Ganhos disponíveis" />}</button>
       </div>
       {picking && <BattleFormationModal onClose={() => setPicking(false)} onFight={fight} />}
       {msg && <p className="campaign-reference-message">{msg}</p>}
