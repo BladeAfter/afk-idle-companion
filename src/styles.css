@@ -2122,3 +2122,33 @@
 .tw-best { margin-top:.8cqw; display:flex; align-items:center; gap:.6cqw; font-size:1.5cqw; }
 .tw-best span { color:var(--tw-gold); font-size:2cqw; }
 .tw-note { margin-top:.4cqw; text-align:center; font-family:var(--font-ui, sans-serif); font-size:1.1cqw; color:var(--tw-gold); }
+
+/* ===== Guild fortress (reference layout, blue/gold) ===== */
+.gd-portal { position:absolute; left:40%; top:41%; width:10%; height:17%; border-radius:50% 50% 6% 6%; background:radial-gradient(circle, #c8f0ff 0%, #2f8cff 45%, transparent 72%); mix-blend-mode:screen; animation:tw-portal 3s ease-in-out infinite; pointer-events:none; }
+.gd-sparks i { background:#a8e4ff; box-shadow:0 0 .8cqw #3aa0ff; }
+.gd-crest { width:4cqw; height:4.6cqw; flex:none; clip-path:polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); background:linear-gradient(180deg, #4a8cff, #123a8a); box-shadow:inset 0 0 0 .3cqw #f3cf6b; border:.25cqw solid #f3cf6b; }
+.gd-crest.is-big { width:8cqw; height:9.4cqw; }
+.gd .tw-top h1 { font-size:3cqw; color:#f3cf6b; }
+.gd-menu { top:14%; gap:.2cqw; } .gd-menu button { height:10cqh; font-size:1.5cqw; }
+.gd-menu-art { width:3.4cqw !important; height:3.4cqw !important; }
+.gd-plate { position:absolute; z-index:4; transform:translate(-50%,-50%); display:flex; align-items:center; gap:.6cqw; padding:.4cqw 1.6cqw .4cqw .6cqw; white-space:nowrap; font-size:1.45cqw; color:#fff4d8; text-shadow:0 .15cqw .3cqw #000; background:linear-gradient(180deg, #2a1a10f0, #120905f0); border:.2cqw solid #c9963a; border-radius:2cqw; box-shadow:0 0 1cqw #000; }
+.gd-plate img { width:2.6cqw; height:2.6cqw; }
+.gd-plate:active { transform:translate(-50%,-50%) scale(.96); }
+.gd-panel { width:23.5%; background:linear-gradient(180deg, #15203a, #0b1226); align-items:stretch; padding:1.6cqw; }
+.gd-panel::before { background:linear-gradient(135deg, #8ad8ff, #2a5ad0); }
+.gd-head { display:flex; align-items:center; gap:1cqw; padding-bottom:1cqw; border-bottom:.12cqw solid #a9803a; }
+.gd-head h2 { font-size:2.2cqw; } .gd-head p { display:inline-block; margin-top:.3cqw; padding:0 1cqw; border:.15cqw solid #c9963a; border-radius:1cqw; font-size:1.2cqw; color:#f3cf6b; }
+.gd-stats { padding:.8cqw 0; border-bottom:.12cqw solid #a9803a; }
+.gd-stats p { display:flex; align-items:center; gap:.6cqw; padding:.35cqw 0; font-size:1.45cqw; }
+.gd-stats img { width:2.2cqw; height:2.2cqw; } .gd-stats b { margin-left:auto; color:#f3cf6b; }
+.gd-notice { margin-top:1cqw; padding:1cqw; border-radius:1cqw; border:.15cqw solid #7a5a2a; background:#0006; }
+.gd-notice strong { display:block; text-align:center; font-size:1.55cqw; color:#f3cf6b; }
+.gd-notice p { margin-top:.5cqw; font-family:var(--font-ui, sans-serif); font-size:1.15cqw; line-height:1.35; }
+.gd-actions { margin-top:auto; display:flex; justify-content:space-around; }
+.gd-actions button { display:flex; flex-direction:column; align-items:center; gap:.3cqw; font-size:1.25cqw; color:#fff4d8; }
+.gd-actions button:disabled { opacity:.6; }
+.gd-ring { display:grid; place-items:center; width:5cqw; height:5cqw; border-radius:50%; background:radial-gradient(circle, #4a3018, #1a0f08); border:.3cqw solid #d9a944; color:#f3cf6b; font-size:2.4cqw; font-weight:900; }
+.gd-panel { top:12%; bottom:4%; padding:1.2cqw 1.4cqw; overflow:hidden; }
+.gd-crest.is-big { width:5.4cqw; height:6.2cqw; } .gd-head h2 { font-size:1.9cqw; }
+.gd-stats p { padding:.15cqw 0; font-size:1.3cqw; } .gd-notice { margin-top:.6cqw; padding:.7cqw; } .gd-notice p { font-size:1.05cqw; }
+.gd-ring { width:4cqw; height:4cqw; font-size:2cqw; } .gd-actions { margin-top:.8cqw; }
