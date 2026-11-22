@@ -11,6 +11,7 @@ import { HeroStars } from "./HeroStars";
 import { fxColor } from "./battle/arenaLayout";
 import { GameArt, type GameArtName } from "./GameArt";
 import { heroScene } from "@/game/heroes/heroScenes";
+import { EquipmentView } from "./EquipmentView";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
@@ -50,7 +51,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-panel-strong/90 font-ui" onClick={onClose}>
-      <div className="reference-stage hero-details-stage" onClick={(e) => e.stopPropagation()}>
+      <div className={`reference-stage hero-details-stage ${tab === "Equipment" ? "is-equip" : ""}`} onClick={(e) => e.stopPropagation()}>
         <img src={scene.image} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" data-scene={scene.sceneId} />
         <div className={`hd-ambient is-${scene.particles}`} style={{ ["--scene-light" as string]: scene.light }} aria-hidden>{Array.from({ length: 12 }).map((_, i) => <i key={i} style={{ left: `${4 + ((i * 37) % 44)}%`, animationDelay: `${(i * 0.7) % 5}s` }} />)}</div>
         <button onClick={onClose} aria-label="Fechar detalhes" className="reference-circle-button absolute left-[2%] top-[3%] z-40 grid h-[4.5cqw] w-[4.5cqw] place-items-center text-[3cqw] font-black">‹</button>
@@ -74,6 +75,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <div className="hero-details-meta"><span>{ELEMENTS[toElement(hero.element)].name} · forte vs {ELEMENTS[ELEMENTS[toElement(hero.element)].strongVs].name} (+25%) · fraco vs {ELEMENTS[weakTo(toElement(hero.element))].name}</span><span>Poder {power(hero).toLocaleString("pt-BR")}</span></div>
         </section>
 
+        {tab === "Equipment" && <EquipmentView hero={hero} base={base} onClose={() => setTab("info")} />}
         <section className="reference-panel hero-details-panel hd-scroll absolute bottom-[5%] right-[7%] top-[7%] flex w-[41%] flex-col p-[1.4%]">
           <h3 className="shrink-0 text-center font-display text-[1.7cqw] font-black">{tabTitle}</h3>
           <div className="reference-panel-inner hero-details-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
