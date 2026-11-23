@@ -111,3 +111,4 @@
 - [x] Fortuna: refinamento premium com molduras de dragão, placas ornamentadas, navegação ilustrada e hierarquia visual mais legível
 - [x] Fortuna: mostrar o herói SSR inteiro no card de Prêmio Principal, na roleta e nos resultados, sem cortes
 - [x] Fortuna: centralizar e reduzir os textos para caberem nas molduras
+- [x] Templo: reduzir o painel direito de atributos e seus textos conforme image-202/image-203; moldura ajustada ao conteúdo e validada em três viewports

@@ -3335,3 +3335,26 @@
 .ftn2-dialog { padding:3cqw 2cqw 2cqw; background:linear-gradient(180deg,oklch(0.22 0.08 305 / .98),oklch(0.11 0.04 300 / .99)); border:.2cqw solid var(--fg); border-radius:1cqw; }
 .ftn2-dialog > h2 { position:static; translate:none; padding:.4cqw; color:var(--fg-l); font:900 2cqw/1 var(--font-display); text-align:center; }
 .ftn2-dialog .ftn2-spin { flex:none; }
+
+/* Templo: painel de atributos compacto, com mais cenário visível como na referência. */
+.temple .temple-panel {
+  top:16.5%;
+  bottom:auto;
+  width:31%;
+  gap:.28cqw;
+  padding:1.9cqw 1.15cqw .65cqw;
+}
+.temple .temple-panel > h2 { font-size:1.55cqw; }
+.temple .temple-description { min-height:2.7cqw; font-size:.88cqw; line-height:1.25; }
+.temple .temple-panel > h3 { padding:.22cqw; font-size:1.02cqw; }
+.temple .temple-stats { padding:.18cqw .5cqw; }
+.temple .temple-stats > div { min-height:1.55cqw; font-size:.9cqw; }
+.temple .temple-stats img { width:1.2cqw; height:1.2cqw; }
+.temple .temple-skill { gap:.5cqw; padding:.22cqw .45cqw; }
+.temple .temple-skill-art { width:2.7cqw; height:2.7cqw; }
+.temple .temple-skill-art img { width:2.1cqw; height:2.1cqw; }
+.temple .temple-skill strong { font-size:.85cqw; }
+.temple .temple-panel .temple-skill small::after { font-size:.82cqw; }
+.temple .temple-skill div > span { font-size:.75cqw; }
+.temple .temple-panel-crest { width:4.4cqw; height:4.4cqw; top:-2.1cqw; }
+.temple .temple-panel-crest img { width:3.5cqw; height:3.5cqw; }
