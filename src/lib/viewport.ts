@@ -6,19 +6,42 @@
 import { useSyncExternalStore } from "react";
 
 type Inset = { top: number; bottom: number; left: number; right: number };
+type TelegramEvent = { error?: string; isStateStable?: boolean };
 type TgViewport = {
   viewportHeight?: number;
   viewportStableHeight?: number;
   isFullscreen?: boolean;
+  isVersionAtLeast?: (v: string) => boolean;
+  requestFullscreen?: () => void;
   safeAreaInset?: Inset;
   contentSafeAreaInset?: Inset;
-  onEvent?: (e: string, cb: () => void) => void;
-  offEvent?: (e: string, cb: () => void) => void;
+  onEvent?: (e: string, cb: (payload?: TelegramEvent) => void) => void;
+  offEvent?: (e: string, cb: (payload?: TelegramEvent) => void) => void;
 };
-export type ViewportState = { width: number; height: number; landscape: boolean; safe: Inset; content: Inset; fullscreen: boolean };
+export type ViewportState = {
+  width: number;
+  height: number;
+  landscape: boolean;
+  safe: Inset;
+  content: Inset;
+  fullscreen: boolean;
+  fullscreenSupported: boolean;
+  fullscreenError: string | null;
+  telegram: boolean;
+};
 
 const ZERO: Inset = { top: 0, bottom: 0, left: 0, right: 0 };
-let state: ViewportState = { width: 0, height: 0, landscape: true, safe: ZERO, content: ZERO, fullscreen: false };
+let state: ViewportState = {
+  width: 0,
+  height: 0,
+  landscape: true,
+  safe: ZERO,
+  content: ZERO,
+  fullscreen: false,
+  fullscreenSupported: false,
+  fullscreenError: null,
+  telegram: false,
+};
 const listeners = new Set<() => void>();
 const tg = () => (window as unknown as { Telegram?: { WebApp?: TgViewport } }).Telegram?.WebApp;
 
@@ -30,10 +53,29 @@ function measure(): ViewportState {
   const browserH = vv?.height ?? window.innerHeight;
   const tgH = t?.viewportHeight && t.viewportHeight > 0 ? t.viewportHeight : 0;
   const height = Math.round(tgH ? Math.min(tgH, browserH) : browserH);
-  return { width, height, landscape: width >= height, safe: { ...ZERO, ...t?.safeAreaInset }, content: { ...ZERO, ...t?.contentSafeAreaInset }, fullscreen: !!t?.isFullscreen };
+  const telegramFullscreen = !!t && (t.isVersionAtLeast?.("8.0") ?? typeof t.requestFullscreen === "function") && typeof t.requestFullscreen === "function";
+  const mobileBrowser = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  const nativeFullscreen = mobileBrowser && typeof document.documentElement.requestFullscreen === "function";
+  const fullscreen = !!t?.isFullscreen || !!document.fullscreenElement;
+  return {
+    width,
+    height,
+    landscape: width >= height,
+    safe: { ...ZERO, ...t?.safeAreaInset },
+    content: { ...ZERO, ...t?.contentSafeAreaInset },
+    fullscreen,
+    fullscreenSupported: telegramFullscreen || nativeFullscreen,
+    fullscreenError: fullscreen ? null : state.fullscreenError,
+    telegram: !!t,
+  };
 }
 
 let raf = 0;
+function publish(next: ViewportState) {
+  const changed = JSON.stringify(next) !== JSON.stringify(state);
+  state = next;
+  if (changed) listeners.forEach((listener) => listener());
+}
 function apply() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
@@ -46,37 +88,54 @@ function apply() {
       s.setProperty(`--tg-content-${k}`, `${next.content[k]}px`);
     }
     document.documentElement.dataset["orientation"] = next.landscape ? "landscape" : "portrait";
-    const changed = JSON.stringify(next) !== JSON.stringify(state);
-    state = next;
-    if (changed) listeners.forEach((l) => l());
+    publish(next);
   });
 }
 
 export function startViewportSync(): () => void {
   apply();
-  const events = ["viewportChanged", "safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged", "activated"];
+  const events = ["viewportChanged", "safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged", "activated", "deactivated"];
+  const onFullscreenFailed = (payload?: TelegramEvent) => {
+    publish({ ...state, fullscreenError: payload?.error ?? "UNKNOWN" });
+    apply();
+  };
   let tgRef: TgViewport | undefined;
   const hook = setInterval(() => {
     tgRef = tg();
-    if (tgRef) { clearInterval(hook); events.forEach((e) => tgRef?.onEvent?.(e, apply)); apply(); }
-  }, 200);
+    if (tgRef) {
+      clearInterval(hook);
+      events.forEach((event) => tgRef?.onEvent?.(event, apply));
+      tgRef.onEvent?.("fullscreenFailed", onFullscreenFailed);
+      apply();
+    }
+  }, 100);
   const ro = new ResizeObserver(apply);
   ro.observe(document.documentElement);
+  window.addEventListener("resize", apply);
   window.visualViewport?.addEventListener("resize", apply);
+  document.addEventListener("fullscreenchange", apply);
   const mq = window.matchMedia("(orientation: landscape)");
   mq.addEventListener("change", apply);
   const onVis = () => { if (document.visibilityState === "visible") apply(); };
   document.addEventListener("visibilitychange", onVis);
   return () => {
-    clearInterval(hook); ro.disconnect(); cancelAnimationFrame(raf);
+    clearInterval(hook);
+    ro.disconnect();
+    cancelAnimationFrame(raf);
+    window.removeEventListener("resize", apply);
     window.visualViewport?.removeEventListener("resize", apply);
+    document.removeEventListener("fullscreenchange", apply);
     mq.removeEventListener("change", apply);
     document.removeEventListener("visibilitychange", onVis);
-    events.forEach((e) => tgRef?.offEvent?.(e, apply));
+    events.forEach((event) => tgRef?.offEvent?.(event, apply));
+    tgRef?.offEvent?.("fullscreenFailed", onFullscreenFailed);
   };
 }
 
 const SSR_STATE = state;
 export function useViewport(): ViewportState {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state, () => SSR_STATE);
+  return useSyncExternalStore((listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }, () => state, () => SSR_STATE);
 }

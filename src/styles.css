@@ -1916,6 +1916,14 @@
 /* ===== Horizontal-only game: stage fills the landscape viewport; upright phones get a rotate prompt ===== */
 .reference-stage { width: min(100vw, calc(var(--app-height, 100dvh) * 20 / 9)); max-height: var(--app-height, 100dvh); }
 .rotate-overlay { display: none; }
+.fullscreen-request { position: fixed; z-index: 2147482500; left: 50%; bottom: max(12px, var(--safe-bottom, 0px)); display: flex; align-items: center; gap: 8px; transform: translateX(-50%); }
+.fullscreen-request button { padding: 10px 18px; border: 1px solid var(--gold-soft); border-radius: 999px; color: var(--parchment-light); background: color-mix(in oklab, var(--wood-dark) 94%, transparent); box-shadow: 0 4px 18px oklch(0 0 0 / .4), inset 0 0 0 1px var(--gold-deep); font: 900 13px var(--font-ui); white-space: nowrap; }
+.fullscreen-request span { padding: 6px 10px; border-radius: 999px; color: var(--parchment-light); background: color-mix(in oklab, var(--wood-dark) 94%, transparent); font: 700 11px var(--font-ui); white-space: nowrap; }
+@media (orientation: landscape) {
+  .fullscreen-request { top: max(8px, var(--tg-content-top, 0px)); bottom: auto; }
+  .fullscreen-request button { padding: 7px 14px; font-size: 12px; }
+  .fullscreen-request span { display: none; }
+}
 @media (orientation: portrait) and (max-width: 1024px) {
   .rotate-overlay {
     position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vw;
