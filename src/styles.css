@@ -3159,4 +3159,6 @@
 .temple-altar .temple-card-v2 { width:auto; height:calc(100% - 1.4cqw); }
 .temple-altar .temple-select { top:.9cqw; right:-.5cqw; }
 .temple-materials h3 { top:.15cqw; }
-.hud2-profile .hud2-avatar { top:20.5%; }
+/* Avatar fills the frame's circular hole exactly (hole: x50–283, y78–312 of 917×379); the art's own ring is cropped away. */
+.hud2-profile .hud2-avatar { left:5.25%; top:20.1%; width:25.8%; background:transparent; }
+.hud2-profile .hud2-avatar img { object-fit:cover; object-position:center; transform:scale(1.52); transform-origin:50% 50%; }
