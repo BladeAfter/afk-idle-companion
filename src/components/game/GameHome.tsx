@@ -7,6 +7,10 @@ import { BattleView, type BattleSetup } from "./BattleView";
 import { GameArt, type GameArtName } from "./GameArt";
 import homeArt from "@/assets/landscape/home-vertical.webp.asset.json";
 import { PORTRAIT_SPOTS } from "./homeLayout";
+import profileFrame from "@/assets/hud/profile.webp.asset.json";
+import pillL from "@/assets/hud/pill-l.webp.asset.json";
+import pillR from "@/assets/hud/pill-r.webp.asset.json";
+import avatarArt from "@/assets/hud/avatar.webp.asset.json";
 
 export function GameHome() {
   const g = useGame();
@@ -45,13 +49,15 @@ export function GameHome() {
             style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%` }}>
           </button>
         ))}
-        <header className="portrait-top">
-          <button type="button" onClick={() => open("profile")} className="portrait-profile" aria-label="Abrir perfil">
-            <span className="portrait-avatar"><GameArt name="heroes" className="h-full w-full" /></span>
-            <span className="min-w-0"><b className="block truncate">{g.playerName ?? "Viajante"}</b><small>Lv.{g.playerLevel} <em>VIP {g.vip ?? 0}</em></small></span>
+        <header className="portrait-top hud2">
+          <button type="button" onClick={() => open("profile")} className="hud2-profile" aria-label="Abrir perfil">
+            <img src={profileFrame.url} alt="" aria-hidden className="hud2-frame" />
+            <span className="hud2-avatar"><img src={avatarArt.url} alt="" /></span>
+            <b className="hud2-name">{g.playerName ?? "Viajante"}</b>
+            <span className="hud2-lv">Lv.{g.playerLevel}<em>VIP {g.vip ?? 0}</em></span>
           </button>
-          <button type="button" onClick={() => open("gold")} className="portrait-res"><GameArt name="gold" className="portrait-res-art" />{compact(g.gold)}<i aria-hidden>+</i></button>
-          <button type="button" onClick={() => open("diamonds")} className="portrait-res"><GameArt name="diamond" className="portrait-res-art" />{compact(g.diamonds)}<i aria-hidden>+</i></button>
+          <button type="button" onClick={() => open("gold")} className="hud2-pill"><img src={pillL.url} alt="" aria-hidden className="hud2-frame" /><GameArt name="gold" className="hud2-ico" /><b>{compact(g.gold)}</b><i aria-hidden>+</i></button>
+          <button type="button" onClick={() => open("diamonds")} className="hud2-pill is-r"><img src={pillR.url} alt="" aria-hidden className="hud2-frame" /><GameArt name="diamond" className="hud2-ico" /><b>{compact(g.diamonds)}</b><i aria-hidden>+</i></button>
         </header>
       {panel && <HomePanel id={panel} onClose={() => setPanel(null)} startBattle={(setup, onResult) => { setBattle(setup); setOnBattleResult(() => onResult); setPanel(null); }} />}
       {battle && (

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { actions, replaceGame, useGame } from "@/game/core/store";
@@ -7,7 +7,30 @@ import { purchaseMarketOfferCloud } from "@/lib/market.functions";
 import { compact } from "@/lib/format";
 import { useHydrated } from "@/lib/useHydrated";
 import { GameArt } from "./GameArt";
-import marketArt from "@/assets/market/marketplace.webp.asset.json";
+import marketArt from "@/assets/market/market-plaza.webp.asset.json";
+import ascensionArt from "@/assets/market/items/ascension.webp.asset.json";
+import awakenArt from "@/assets/market/items/awaken.webp.asset.json";
+import bookArt from "@/assets/market/items/skillbook.webp.asset.json";
+import essenceArt from "@/assets/market/items/essence.webp.asset.json";
+import chestArt from "@/assets/market/items/chest.webp.asset.json";
+import armorArt from "@/assets/market/items/armor.webp.asset.json";
+import ticketArt from "@/assets/market/items/ticket.webp.asset.json";
+import potionArt from "@/assets/market/items/potion.webp.asset.json";
+import coinArt from "@/assets/market/items/coin.webp.asset.json";
+import { heroById } from "@/game/heroes";
+const REF_ITEMS = [
+  { id: "frag", name: "Fragmento de Herói", qty: "x10", price: "500.000", cur: "gold", art: "hero", cat: "herois" },
+  { id: "asc", name: "Pedra de Ascensão", qty: "x10", price: "120.000", cur: "gold", art: ascensionArt.url, cat: "materiais" },
+  { id: "awk", name: "Pedra de Despertar", qty: "x5", price: "350.000", cur: "gold", art: awakenArt.url, cat: "materiais" },
+  { id: "book", name: "Livro de Habilidade", qty: "x1", price: "750.000", cur: "gold", art: bookArt.url, cat: "materiais" },
+  { id: "ess", name: "Essência Épica", qty: "x20", price: "200.000", cur: "gold", art: essenceArt.url, cat: "materiais" },
+  { id: "chest", name: "Baú de Equipamento SSR", qty: "x1", price: "1.500.000", cur: "gold", art: chestArt.url, cat: "equipamentos" },
+  { id: "armor", name: "Equipamento SSR", qty: "x1", price: "2.000.000", cur: "gold", art: armorArt.url, cat: "equipamentos" },
+  { id: "ticket", name: "Ticket de Herói", qty: "x1", price: "1.000.000", cur: "gold", art: ticketArt.url, cat: "herois" },
+  { id: "exp", name: "Poção de EXP (G)", qty: "x10", price: "80.000", cur: "gold", art: potionArt.url, cat: "outros" },
+  { id: "gold", name: "Ouro", qty: "x500K", price: "300", cur: "diamond", art: coinArt.url, cat: "outros" },
+] as const;
+
 
 const CATEGORIES = [["todos", "Todos"], ["herois", "Heróis"], ["equipamentos", "Equipamentos"], ["materiais", "Materiais"], ["outros", "Outros"]] as const;
 const TABS = [["buy", "Comprar"], ["sell", "Vender"], ["auction", "Leilão"], ["trade", "Troca"], ["points", "Loja de Pontos"]] as const;
@@ -24,11 +47,12 @@ export function MarketScreen() {
   const [quantityText, setQuantityText] = useState("1");
   const [note, setNote] = useState("");
   const [guide, setGuide] = useState(false);
+  const [clock, setClock] = useState(() => 6 * 3600 + 14 * 60 + 32);
+  useEffect(() => { const t = setInterval(() => setClock((c) => (c > 0 ? c - 1 : 86399)), 1000); return () => clearInterval(t); }, []);
   const [busy, setBusy] = useState(false);
   const requestId = useRef("");
   const hydrated = useHydrated();
   if (!hydrated) return <div className="reference-viewport" aria-label="Carregando Mercado" />;
-  const offers = category === "todos" ? MARKET_OFFERS : MARKET_OFFERS.filter((offer) => offer.category === category);
 
   const selectOffer = (offer: MarketOffer) => {
     setSelected(offer); setQuantity(1); setQuantityText("1"); setNote(""); requestId.current = "";
@@ -58,49 +82,57 @@ export function MarketScreen() {
     } finally { setBusy(false); }
   };
 
+  const asta = heroById("bc-asta")?.portraitAsset;
+  const hhmmss = [Math.floor(clock / 3600), Math.floor(clock / 60) % 60, clock % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  const soon = (name: string) => setNote(`${name}: preço aguardando liberação da economia do jogo.`);
+  const refShown = category === "todos" ? REF_ITEMS : REF_ITEMS.filter((i) => i.cat === category);
+
   return (
     <div className="reference-viewport">
       <img src={marketArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
-      <main className="reference-stage market-stage" aria-label="Mercado Real">
-        <img src={marketArt.url} alt="Mercado medieval mágico" className="absolute inset-0 h-full w-full object-cover" />
+      <main className="reference-stage market-stage mk2" aria-label="Mercado">
+        <img src={marketArt.url} alt="Praça do Mercado" className="absolute inset-0 h-full w-full object-cover" />
         <div className="market-ambience" aria-hidden />
-        <header className="market-header">
-          <Link to="/" className="tw-art-button" aria-label="Voltar"><GameArt name="back" /></Link>
+        <header className="mk2-header">
+          <Link to="/" className="mk2-round" aria-label="Voltar"><GameArt name="back" /></Link>
+          <span className="mk2-round mk2-cart" aria-hidden><img src={chestArt.url} alt="" /></span>
           <h1>Mercado</h1>
-          <button className="tw-art-button is-small" aria-label="Ajuda do Mercado" onClick={() => setGuide(true)}><GameArt name="help" /></button>
-          <div className="market-resources">
-            <span><GameArt name="gold" />{compact(g.gold)}</span>
-            <span><GameArt name="diamond" />{compact(g.diamonds)}</span>
-            <span><GameArt name="energy" />{g.energy}</span>
-          </div>
-          <Link to="/" className="market-home" aria-label="Início"><GameArt name="home" /></Link>
+          <button className="mk2-round is-small" aria-label="Ajuda do Mercado" onClick={() => setGuide(true)}><GameArt name="help" /></button>
+          <div className="mk2-res"><span><GameArt name="gold" /><b>{fmt(g.gold)}</b><i>+</i></span><span><GameArt name="diamond" /><b>{fmt(g.diamonds)}</b><i>+</i></span></div>
+          <Link to="/" className="mk2-round" aria-label="Início"><GameArt name="home" /></Link>
         </header>
 
-        <nav className="market-tabs" aria-label="Seções do Mercado">
-          {TABS.map(([id, label]) => <button key={id} className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setNote(""); }}>{label}</button>)}
+        <nav className="mk2-side" aria-label="Seções do Mercado">
+          {TABS.map(([id, label]) => <button key={id} className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setNote(""); }}><span>{label}</span></button>)}
         </nav>
 
         {tab === "buy" ? <>
-          <section className="market-catalog" aria-label="Catálogo do Mercado">
-            <div className="market-categories">{CATEGORIES.map(([id, label]) => <button key={id} className={category === id ? "is-active" : ""} onClick={() => setCategory(id)}>{label}</button>)}</div>
-            <div className="market-grid">
-              {offers.map((offer) => <button className="market-item" key={offer.id} onClick={() => selectOffer(offer)}>
-                <span className="market-item-art"><GameArt name={offer.gold ? "gold" : "energy"} /></span>
-                <strong>{offer.name}</strong>
-                <small>{offer.gold ? `× ${fmt(offer.gold)}` : `× ${offer.energy}`}</small>
-                <span className="market-price"><GameArt name="diamond" />{fmt(offer.diamonds)}</span>
-                <em>Disponível</em>
+          <section className="mk2-catalog" aria-label="Catálogo do Mercado">
+            <div className="mk2-cats">{CATEGORIES.map(([id, label]) => <button key={id} className={category === id ? "is-active" : ""} onClick={() => setCategory(id)}>{label}</button>)}</div>
+            <div className="mk2-grid">
+              {refShown.map((item) => <button key={item.id} className="mk2-item" onClick={() => {
+                soon(item.name);
+              }}>
+                <span className="mk2-art">{item.art === "hero" ? <>{asta && <img src={asta} alt="" />}<em className="mk2-ssr">SSR</em></> : <img src={item.art} alt="" />}</span>
+                <strong>{item.name}</strong>
+                <small>★ {item.qty}</small>
+                <span className="mk2-price"><GameArt name={item.cur} />{item.price}</span>
               </button>)}
-              {!offers.length && <p className="market-empty">Nenhum item com preço aprovado nesta categoria.</p>}
             </div>
           </section>
-          <aside className="market-feature">
-            <h2>Destaque do Mercado</h2>
-            <GameArt name="gold" />
-            <h3>Tesouro Real</h3><p>1.200.000 de ouro</p>
-            <span>Preço regular · sem desconto</span>
-            <button onClick={() => selectOffer(MARKET_OFFERS[1]!)}><GameArt name="diamond" />1.000 · COMPRAR</button>
+          <aside className="mk2-offer">
+            <h2>Oferta Especial</h2>
+            <div className="mk2-offer-hero">{asta && <img src={asta} alt="Asta" />}<em className="mk2-ssr is-big">SSR<span>★★★★★</span></em></div>
+            <h3>Pacote de Fragmentos</h3>
+            <div className="mk2-bundle">
+              <span>{asta && <img src={asta} alt="" />}<i>x50</i></span>
+              <span><img src={awakenArt.url} alt="" /><i>x20</i></span>
+              <span><img src={bookArt.url} alt="" /><i>x10</i></span>
+            </div>
+            <p className="mk2-old"><GameArt name="diamond" /><s>3.000</s><em>-30%</em></p>
+            <button className="mk2-buy" onClick={() => soon("Pacote de Fragmentos")}><GameArt name="diamond" />2.100</button>
           </aside>
+          <div className="mk2-timer"><span className="mk2-hourglass" aria-hidden /><p>Atualiza em:<b>{hhmmss}</b></p></div>
         </> : <MarketInactive tab={tab} />}
 
         {note && <p className="market-note" role="status">{note}</p>}
