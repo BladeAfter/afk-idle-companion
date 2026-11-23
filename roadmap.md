@@ -105,3 +105,4 @@
 - [ ] HUD superior da Home igual à referência (perfil + moedas com molduras de dragão)
 - [x] Centralizar nome/Lv/VIP dentro da moldura do perfil
 - [ ] Fortuna (roleta) fiel à referência — aguardando custos/chances aprovados
+- [x] Centralizar avatar na moldura do perfil

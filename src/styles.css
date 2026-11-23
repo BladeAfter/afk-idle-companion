@@ -3054,3 +3054,5 @@
 .hud2-lv { left:32%; right:16%; top:53%; justify-content:center; gap:1.6cqw; font-size:2.6cqw; line-height:1; }
 .hud2-lv em { font-size:2.1cqw; padding:.3cqw 1.4cqw; }
 .hud2-profile .hud2-avatar { z-index:2; left:6.5%; top:17%; width:22%; }
+.hud2-profile .hud2-avatar { left:7.8%; top:18.5%; width:23.2%; }
+.hud2-profile .hud2-avatar { left:6.4%; top:17%; width:22.6%; }
