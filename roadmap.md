@@ -115,3 +115,5 @@
 - [x] Templo: alinhar título e heróis ao mesmo centro dos materiais e do botão, conforme image-204/image-205; centros idênticos validados em três viewports
 - [x] Templo: esticar o painel de atributos para baixo, aumentando sua altura e legibilidade, conforme image-206
 - [x] Templo: remover o anel roxo giratório do altar, conforme image-207
+- [x] Fortuna: refazer o menu lateral premium da image-208 e manter “Em breve” dentro de cada placa
+- [x] Torre: refazer com IA as artes indicadas nas image-209/image-210, fielmente às referências e sem textos fora das molduras

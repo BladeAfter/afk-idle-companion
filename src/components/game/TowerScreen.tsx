@@ -9,7 +9,9 @@ import lockEmblem from "@/assets/landscape/tw-lock-emblem.webp";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/landscape/tower-scene.webp.asset.json";
-import challengePanel from "@/assets/tower/challenge-panel.webp.asset.json";
+import challengePanel from "@/assets/tower/challenge-panel-royal.webp.asset.json";
+import challengeButton from "@/assets/tower/challenge-button-royal.webp.asset.json";
+import sectionRibbon from "@/assets/tower/section-ribbon-royal.webp.asset.json";
 import { actions, battleTeam, teamPower, useGame } from "@/game/core/store";
 import { power } from "@/game/heroes";
 import { compact } from "@/lib/format";
@@ -50,7 +52,7 @@ export function TowerScreen() {
   const rewards: Info[] = [
     { title: "Diamantes", sub: "Recompensa do andar", art: "", rows: [["Quantidade", "30"]], text: "30 diamantes pagos por vitória neste andar." },
     { title: "Ouro", sub: "Recompensa do andar", art: "", rows: [["Quantidade", compact(10_000 * floor)]], text: `10.000 de ouro multiplicados pelo andar atual (${floor}).` },
-    { title: "Próximo Andar", sub: "Progresso da torre", art: "", rows: [["Andar", `${floor} → ${floor + 1}`]], text: "Vencer libera o andar seguinte e o próximo mundo da torre." },
+    { title: "Próximo Andar", sub: "Progresso da torre", art: "", rows: [["Andar", `${floor} ~ ${floor + 1}`]], text: "Vencer libera o andar seguinte e o próximo mundo da torre." },
   ];
 
   const enemyInfo = (e: HeroDef): Info => ({
@@ -102,15 +104,29 @@ export function TowerScreen() {
         <section className="tw-panel" aria-label={`Andar ${floor}`}>
           <img src={challengePanel.url} alt="" aria-hidden className="tw-panel-frame" />
           <header className="tw-head">
-            <h2><img src={towerEmblem} alt="" aria-hidden />Andar {floor}</h2>
-            <p className="tw-world">{atmo.world.name}{boss ? ` · ${boss.name}` : ""}</p>
-            <p className="tw-prog"><span>{inRegion} / 10</span><i aria-hidden><b style={{ width: `${inRegion * 10}%` }} /></i></p>
+            <div className="tw-title-ribbon">
+              <img src={sectionRibbon.url} alt="" aria-hidden />
+              <h2>Andar {floor}</h2>
+            </div>
+            <div className="tw-world-banner">
+              <img src={scene.url} alt="" aria-hidden />
+              <p className="tw-world">{atmo.world.name}{boss ? ` · ${boss.name}` : ""}</p>
+            </div>
+            <p className="tw-prog">
+              <img className="tw-prog-tower" src={towerEmblem} alt="" aria-hidden />
+              <span>Progresso: <strong>{inRegion} / 10</strong></span>
+              <i aria-hidden><b style={{ width: `${inRegion * 10}%` }} /></i>
+              <GameArt name="chest" className="tw-prog-chest" />
+            </p>
           </header>
 
-          <p className="tw-rec"><GameArt name="swords" /><span>Poder Recomendado<b>{recommended.toLocaleString("pt-BR")}</b></span><small>Sua equipe <strong>{myPower === null ? "—" : compact(myPower)}</strong></small></p>
+          <p className="tw-rec">
+            <span className="tw-rec-side"><GameArt name="swords" /><span>Poder Recomendado<b>{recommended.toLocaleString("pt-BR")}</b></span></span>
+            <span className="tw-rec-side is-team"><GameArt name="heroes" /><span>Poder da Equipe<strong>{myPower === null ? "—" : compact(myPower)}</strong></span></span>
+          </p>
           {myPower !== null && myPower < recommended && <p className="tw-warn">Seu poder é menor — você ainda pode lutar.</p>}
 
-          <h3>Inimigos do Andar</h3>
+          <h3 className="tw-section-title"><img src={sectionRibbon.url} alt="" aria-hidden /><span>Inimigos do Andar</span></h3>
           <div className="tw-enemies">
             {enemies.slice(0, 5).map((e, i) => (
               <button
@@ -130,7 +146,7 @@ export function TowerScreen() {
             ))}
           </div>
 
-          <h3>Recompensas</h3>
+          <h3 className="tw-section-title"><img src={sectionRibbon.url} alt="" aria-hidden /><span>Recompensas</span></h3>
           <div className="tw-rewards">
             {rewards.map((r, i) => (
               <button
@@ -147,7 +163,7 @@ export function TowerScreen() {
             ))}
           </div>
 
-          <button className="tw-go" onClick={challenge}><GameArt name="swords" /><span>Desafiar</span><GameArt name="swords" /></button>
+          <button className="tw-go" onClick={challenge}><img className="tw-go-art" src={challengeButton.url} alt="" aria-hidden /><GameArt name="swords" /><span>Desafiar</span><GameArt name="swords" /></button>
           <p className="tw-best"><span aria-hidden>♛</span>Melhor Andar: <b>{Math.max(0, floor - 1)}</b></p>
           {note && <p className="tw-note">{note}</p>}
         </section>

@@ -28,7 +28,8 @@ import chest2 from "@/assets/fortune/chest_2.webp.asset.json";
 import chest3 from "@/assets/fortune/chest_3.webp.asset.json";
 import chest4 from "@/assets/fortune/chest_4.webp.asset.json";
 import titlePlaque from "@/assets/fortune/title_plaque.webp.asset.json";
-import menuPanel from "@/assets/fortune/menu_panel.webp.asset.json";
+import menuPanel from "@/assets/fortune/menu-frame-royal.webp.asset.json";
+import menuOption from "@/assets/tower/section-ribbon-royal.webp.asset.json";
 import infoPanel from "@/assets/fortune/info_panel.webp.asset.json";
 import buttonBlue from "@/assets/fortune/button_blue.webp.asset.json";
 import buttonGold from "@/assets/fortune/button_gold.webp.asset.json";
@@ -103,7 +104,9 @@ export function FortuneScreen() {
           <img src={menuPanel.url} alt="" aria-hidden className="ftn2-menu-frame" />
           {MENU.map((m) => (
             <Button variant="ghost" key={m.id} type="button" disabled={!m.ready} className={m.ready ? "is-active" : ""} aria-current={m.ready ? "page" : undefined}>
-              {m.ready && <img src={buttonGold.url} alt="" aria-hidden className="ftn2-menu-active" />}
+              {m.ready
+                ? <img src={buttonGold.url} alt="" aria-hidden className="ftn2-menu-active" />
+                : <img src={menuOption.url} alt="" aria-hidden className="ftn2-menu-option" />}
               <span>{m.label}{!m.ready && <small>Em breve</small>}</span>
             </Button>
           ))}
