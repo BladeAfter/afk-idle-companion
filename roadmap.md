@@ -108,3 +108,4 @@
 - [x] Centralizar avatar na moldura do perfil
 - [ ] Templo: cabeçalho (voltar, ícone, título, ajuda) igual à referência
 - [x] Fortuna: reconstrução visual com cenário próprio IA, roleta de dragões dourados, menu lateral, prêmio SSR, marcos e botões azul/dourado; sem fundo de Invocação
+- [x] Fortuna: refinamento premium com molduras de dragão, placas ornamentadas, navegação ilustrada e hierarquia visual mais legível

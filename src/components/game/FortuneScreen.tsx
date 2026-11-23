@@ -27,6 +27,11 @@ import chest1 from "@/assets/fortune/chest_1.webp.asset.json";
 import chest2 from "@/assets/fortune/chest_2.webp.asset.json";
 import chest3 from "@/assets/fortune/chest_3.webp.asset.json";
 import chest4 from "@/assets/fortune/chest_4.webp.asset.json";
+import titlePlaque from "@/assets/fortune/title_plaque.webp.asset.json";
+import menuPanel from "@/assets/fortune/menu_panel.webp.asset.json";
+import infoPanel from "@/assets/fortune/info_panel.webp.asset.json";
+import buttonBlue from "@/assets/fortune/button_blue.webp.asset.json";
+import buttonGold from "@/assets/fortune/button_gold.webp.asset.json";
 
 const SEG = 360 / FORTUNE_SLOTS.length;
 /** Showcase SSR hero for the "random SSR" prize art (Noelle is a base-SSR hero). */
@@ -80,10 +85,13 @@ export function FortuneScreen() {
         <img src={bg.url} alt="" aria-hidden className="ftn2-bg" />
 
         <header className="ftn2-top">
-          <Link to="/" className="ftn2-round" aria-label="Voltar para Home"><span aria-hidden>➜</span></Link>
-          <img src={crest.url} alt="" aria-hidden className="ftn2-crest" />
-          <h1>Fortuna</h1>
-          <Button variant="ghost" type="button" className="ftn2-round is-help" onClick={() => setOdds(true)} aria-label="Ver chances da Fortuna">?</Button>
+          <Link to="/" className="ftn2-nav" aria-label="Voltar para Home"><GameArt name="back" className="h-full w-full" /></Link>
+          <div className="ftn2-title">
+            <img src={titlePlaque.url} alt="" aria-hidden className="ftn2-title-plaque" />
+            <img src={crest.url} alt="" aria-hidden className="ftn2-crest" />
+            <h1>Fortuna</h1>
+          </div>
+          <Button variant="ghost" type="button" className="ftn2-nav is-help" onClick={() => setOdds(true)} aria-label="Ver chances da Fortuna"><GameArt name="help" className="h-full w-full" /></Button>
           <div className="ftn2-res">
             <span><GameArt name="gold" className="ftn2-res-art" />{hydrated ? compact(g.gold) : "—"}<b>+</b></span>
             <span><GameArt name="diamond" className="ftn2-res-art" />{hydrated ? compact(g.diamonds) : "—"}<b>+</b></span>
@@ -92,9 +100,11 @@ export function FortuneScreen() {
         </header>
 
         <nav className="ftn2-menu" aria-label="Sistemas da Fortuna">
+          <img src={menuPanel.url} alt="" aria-hidden className="ftn2-menu-frame" />
           {MENU.map((m) => (
             <Button variant="ghost" key={m.id} type="button" disabled={!m.ready} className={m.ready ? "is-active" : ""} aria-current={m.ready ? "page" : undefined}>
-              <img src={m.art} alt="" aria-hidden /><span>{m.label}{!m.ready && <small>Em breve</small>}</span>
+              {m.ready && <img src={buttonGold.url} alt="" aria-hidden className="ftn2-menu-active" />}
+              <span>{m.label}{!m.ready && <small>Em breve</small>}</span>
             </Button>
           ))}
         </nav>
@@ -120,17 +130,20 @@ export function FortuneScreen() {
 
         <div className="ftn2-buttons">
           <Button variant="ghost" type="button" disabled={spinning} onClick={() => spin(1)} className="ftn2-spin is-blue">
-            <img src={menuWheel.url} alt="" aria-hidden /><span>Girar 1x<small><img src={diamondArt.url} alt="" aria-hidden />{FORTUNE_COST_1}</small></span>
+            <img src={buttonBlue.url} alt="" aria-hidden className="ftn2-button-bg" />
+            <span>Girar 1x<small><img src={diamondArt.url} alt="" aria-hidden />{FORTUNE_COST_1}</small></span>
           </Button>
           <Button variant="ghost" type="button" disabled={spinning} onClick={() => spin(10)} className="ftn2-spin is-gold">
-            <img src={menuWheel.url} alt="" aria-hidden /><span>Girar 10x<small><img src={diamondArt.url} alt="" aria-hidden />{FORTUNE_COST_10}</small></span>
+            <img src={buttonGold.url} alt="" aria-hidden className="ftn2-button-bg" />
+            <span>Girar 10x<small><img src={diamondArt.url} alt="" aria-hidden />{FORTUNE_COST_10}</small></span>
           </Button>
         </div>
         {error && <p className="ftn2-err" role="alert">{error}</p>}
 
         <aside className="ftn2-right">
           <section className="ftn2-card ftn2-main">
-            <h2>Prêmio Principal</h2>
+            <img src={infoPanel.url} alt="" aria-hidden className="ftn2-panel-frame" />
+            <h2><img src={titlePlaque.url} alt="" aria-hidden /><span>Prêmio Principal</span></h2>
             <div className="ftn2-main-art">
               <img src={SSR_ART} alt="Herói SSR aleatório" />
               <em>SSR</em>
@@ -138,7 +151,8 @@ export function FortuneScreen() {
             </div>
           </section>
           <section className="ftn2-card ftn2-extra">
-            <h2>Recompensas Extras</h2>
+            <img src={infoPanel.url} alt="" aria-hidden className="ftn2-panel-frame" />
+            <h2><img src={titlePlaque.url} alt="" aria-hidden /><span>Recompensas Extras</span></h2>
             <div className="ftn2-chests">
               {FORTUNE_MILESTONES.map((m, i) => (
                 <div key={m.spins} className={spins >= m.spins ? "is-done" : ""} title={m.label}><img src={CHESTS[i]} alt={`Baú de ${m.spins} giros: ${m.label}`} /><b>{m.spins}</b></div>
@@ -146,7 +160,7 @@ export function FortuneScreen() {
             </div>
             <div className="ftn2-bar"><img src={menuWheel.url} alt="" aria-hidden /><div><i style={{ width: `${Math.min(100, (spins / MAX_MILESTONE) * 100)}%` }} /><span>{Math.min(spins, MAX_MILESTONE)}/{MAX_MILESTONE}</span></div></div>
           </section>
-          <Button variant="ghost" type="button" className="ftn2-plate" onClick={() => setOdds(true)}><img src={shardsSsr.url} alt="" aria-hidden /><span><small>Chances da Roleta</small>Ver tabela</span></Button>
+          <Button variant="ghost" type="button" className="ftn2-plate" onClick={() => setOdds(true)}><img src={infoPanel.url} alt="" aria-hidden className="ftn2-plate-bg" /><span><small>Chances da Roleta</small>Ver tabela</span></Button>
         </aside>
 
         {odds && (
@@ -157,7 +171,7 @@ export function FortuneScreen() {
                 {FORTUNE_SLOTS.map((s) => <li key={s.id}><img src={PRIZE_ART[s.id]?.art} alt="" aria-hidden /><span>{s.label}</span><b>{s.chance}%</b></li>)}
               </ul>
               <p>Marcos: {FORTUNE_MILESTONES.map((m) => `${m.spins} giros — ${m.label}`).join(" · ")}</p>
-              <Button variant="ghost" type="button" className="ftn2-spin is-gold is-small" onClick={() => setOdds(false)}><span>Ok</span></Button>
+              <Button variant="ghost" type="button" className="ftn2-spin is-gold is-small" onClick={() => setOdds(false)}><img src={buttonGold.url} alt="" aria-hidden className="ftn2-button-bg" /><span>Ok</span></Button>
             </section>
           </div>
         )}
@@ -173,7 +187,7 @@ export function FortuneScreen() {
                   return <li key={i}><img src={art} alt="" aria-hidden /><span>{r.label}{r.heroId ? ` — ${heroById(r.heroId)?.name ?? ""}` : ""}</span></li>;
                 })}
               </ul>
-              <Button variant="ghost" type="button" className="ftn2-spin is-gold is-small" onClick={() => setResults(null)}><span>Ok</span></Button>
+              <Button variant="ghost" type="button" className="ftn2-spin is-gold is-small" onClick={() => setResults(null)}><img src={buttonGold.url} alt="" aria-hidden className="ftn2-button-bg" /><span>Ok</span></Button>
             </section>
           </div>
         )}
