@@ -243,10 +243,9 @@ export function TempleScreen() {
 
 function TempleHeroCard({ hero, level, stars, rarity, label, locked = false }: { hero: HeroDef; level: number; stars: number; rarity: ReturnType<typeof currentRarity>; label: string; locked?: boolean }) {
   return <div className={`temple-hero-card ${locked ? "is-locked" : ""}`} style={{ "--temple-rarity": RARITY[rarity].color } as CSSProperties}>
-    <span className="temple-card-label">{label}</span>
     <div className="temple-card-frame"><img src={hero.portraitAsset} alt={hero.name} /><strong>{RARITY[rarity].label}</strong><b>Lv.{level}</b></div>
     <HeroStars baseStars={stars} />
-    <span className="temple-card-name">{hero.name}</span>
+    <span className="temple-card-label is-bottom" title={label}>★ {stars} Estrelas</span>
   </div>;
 }
 
