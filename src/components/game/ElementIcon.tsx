@@ -5,6 +5,7 @@ import nature from "@/assets/ui/element-nature.webp.asset.json";
 import lightning from "@/assets/ui/element-lightning.webp.asset.json";
 import dark from "@/assets/ui/element-dark.webp.asset.json";
 import light from "@/assets/ui/element-light.webp.asset.json";
+import { useI18n } from "@/i18n";
 import { ADVANTAGE_MULT, ELEMENTS, RESIST_MULT, type ElementId, toElement, weakTo } from "@/game/core/elements";
 
 const ICON: Record<ElementId, string> = { fire: fire.url, ice: ice.url, nature: nature.url, lightning: lightning.url, dark: dark.url, light: light.url };
@@ -19,13 +20,15 @@ const CYCLE: ElementId[] = ["fire", "ice", "nature", "lightning"];
 /** "ELEMENTAL ADVANTAGE" window: cycle diagram + Light↔Dark, tap an element for its strengths. */
 export function ElementChart({ onClose, initial = "fire" }: { onClose: () => void; initial?: ElementId }) {
   const [sel, setSel] = useState<ElementId>(initial);
+  const { t } = useI18n();
+  const name = (id: ElementId) => t(`element.${id}`);
   const pos: Record<ElementId, [number, number]> = { fire: [50, 8], ice: [86, 44], nature: [50, 80], lightning: [14, 44], light: [32, 44], dark: [68, 44] };
   const e = ELEMENTS[sel];
   return (
     <div className="element-chart-backdrop" onClick={onClose}>
-      <section className="element-chart" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label="Elemental Advantage">
-        <button className="element-chart-close" onClick={onClose} aria-label="Fechar">×</button>
-        <h2>ELEMENTAL ADVANTAGE</h2>
+      <section className="element-chart" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label={t("element_chart.title")}>
+        <button className="element-chart-close" onClick={onClose} aria-label={t("common.close")}>×</button>
+        <h2>{t("element_chart.title")}</h2>
         <div className="element-chart-ring">
           <svg viewBox="0 0 100 100" aria-hidden>
             {CYCLE.map((a, i) => { const b = CYCLE[(i + 1) % 4]!; const [x1, y1] = pos[a]; const [x2, y2] = pos[b]; return <line key={a} x1={x1 + (x2 - x1) * 0.25} y1={y1 + 6 + (y2 - y1) * 0.25} x2={x1 + (x2 - x1) * 0.72} y2={y1 + 6 + (y2 - y1) * 0.72} className="element-arrow" markerEnd="url(#ah)" />; })}
@@ -34,12 +37,12 @@ export function ElementChart({ onClose, initial = "fire" }: { onClose: () => voi
           </svg>
           {(Object.keys(pos) as ElementId[]).map((id) => (
             <button key={id} onClick={() => setSel(id)} className={`element-chart-node ${sel === id ? "is-active" : ""}`} style={{ left: `${pos[id][0]}%`, top: `${pos[id][1]}%` }}>
-              <ElementIcon element={id} className="h-full w-full" /><span>{ELEMENTS[id].name}</span>
+              <ElementIcon element={id} className="h-full w-full" /><span>{name(id)}</span>
             </button>
           ))}
         </div>
-        <p><b>{e.name}</b> causa <b className="is-good">+{Math.round((ADVANTAGE_MULT - 1) * 100)}%</b> de dano contra <b>{ELEMENTS[e.strongVs].name}</b>
-          {sel !== "light" && sel !== "dark" ? <> e recebe <b className="is-bad">−{Math.round((1 - RESIST_MULT) * 100)}%</b> de dano ao atacar <b>{ELEMENTS[weakTo(sel)].name}</b>.</> : <>. Luz e Trevas são fortes uma contra a outra.</>}
+        <p>{t("element_chart.text", { element: name(sel), amount: Math.round((ADVANTAGE_MULT - 1) * 100), strong: name(e.strongVs) })}{" "}
+          {sel !== "light" && sel !== "dark" ? t("element_chart.weak", { amount: Math.round((1 - RESIST_MULT) * 100), weak: name(weakTo(sel)) }) : t("element_chart.light_dark")}
         </p>
       </section>
     </div>

@@ -5,8 +5,8 @@ import { depthScale, fxColor } from "./arenaLayout";
 export type UnitAnim = "idle" | "run" | "attack" | "skill" | "hit" | "death" | "victory";
 
 /** Full-body unit anchored at its feet; state drives the animation class. */
-export function BattleUnit({ hero, side, x, y, anim, hpPct, moving }: {
-  hero: HeroDef; side: "ally" | "enemy"; x: number; y: number; anim: UnitAnim; hpPct: number; moving: boolean;
+export function BattleUnit({ hero, name = hero.name, side, x, y, anim, hpPct, moving }: {
+  hero: HeroDef; name?: string; side: "ally" | "enemy"; x: number; y: number; anim: UnitAnim; hpPct: number; moving: boolean;
 }) {
   const s = depthScale(y);
   const cls = anim === "death" ? "unit-dead" : anim === "hit" ? "unit-hit" : anim === "victory" ? "unit-win" : anim === "attack" || anim === "skill" ? "unit-cast" : "unit-idle";
@@ -25,7 +25,7 @@ export function BattleUnit({ hero, side, x, y, anim, hpPct, moving }: {
       <div className={side === "enemy" && hero.universe !== "monsters" ? "-scale-x-100" : ""}>
         <div className={cls} style={anim === "idle" ? { animationDelay: `${(x * 37) % 1000}ms` } : undefined}>
           {hero.battleAsset
-            ? <img src={hero.battleAsset} alt={hero.name} draggable={false} className="block w-full select-none" />
+            ? <img src={hero.battleAsset} alt={name} draggable={false} className="block w-full select-none" />
             : <div title="Battle sprite pending" className="aspect-[3/5] w-full rounded-t-full border-2 border-dashed border-gold-deep bg-panel/70" />}
         </div>
       </div>

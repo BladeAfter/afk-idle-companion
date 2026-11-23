@@ -10,31 +10,33 @@ import {
   EMBLEM_ART, GuildBossPanel, GuildCreateModal, GuildMembersPanel, GuildMissionsPanel,
   GuildRankingPanel, GuildSearchModal, LANGUAGE_NAMES, tgInitData, useGuild,
 } from "./GuildOnline";
+import { useI18n } from "@/i18n";
 import { reportBossHit, reportGuildWar } from "@/lib/guild.functions";
 
 type Spot = "boss" | "missions" | "treasure" | "shop" | "hall" | "donate" | "war" | "overview";
 const MENU: { id: Spot; name: string; art: GameArtName }[] = [
-  { id: "overview", name: "Visão Geral", art: "home" },
-  { id: "hall", name: "Membros", art: "heroes" },
-  { id: "boss", name: "Chefe da Guilda", art: "swords" },
-  { id: "missions", name: "Missões", art: "campaign" },
-  { id: "donate", name: "Doações", art: "diamond" },
-  { id: "shop", name: "Loja da Guilda", art: "chest" },
-  { id: "war", name: "Guerra de Guildas", art: "formation" },
+  { id: "overview", name: "guild.overview", art: "home" },
+  { id: "hall", name: "guild.members", art: "heroes" },
+  { id: "boss", name: "guild.boss", art: "swords" },
+  { id: "missions", name: "guild.missions", art: "campaign" },
+  { id: "donate", name: "guild.donations", art: "diamond" },
+  { id: "shop", name: "guild.shop", art: "chest" },
+  { id: "war", name: "guild.war", art: "formation" },
 ];
 const BUILDINGS: { id: Spot; name: string; x: number; y: number; art: GameArtName }[] = [
-  { id: "boss", name: "Chefe da Guilda", x: 26, y: 32, art: "swords" },
-  { id: "missions", name: "Missões", x: 63, y: 32, art: "campaign" },
-  { id: "treasure", name: "Tesouro", x: 26, y: 54, art: "chest" },
-  { id: "shop", name: "Loja da Guilda", x: 65, y: 54, art: "gold" },
-  { id: "hall", name: "Salão dos Membros", x: 28, y: 79, art: "heroes" },
-  { id: "donate", name: "Doações", x: 64, y: 78, art: "diamond" },
+  { id: "boss", name: "guild.boss", x: 26, y: 32, art: "swords" },
+  { id: "missions", name: "guild.missions", x: 63, y: 32, art: "campaign" },
+  { id: "treasure", name: "guild.treasure", x: 26, y: 54, art: "chest" },
+  { id: "shop", name: "guild.shop", x: 65, y: 54, art: "gold" },
+  { id: "hall", name: "guild.hall", x: 28, y: 79, art: "heroes" },
+  { id: "donate", name: "guild.donations", x: 64, y: 78, art: "diamond" },
 ];
-const SOON: Partial<Record<Spot, string>> = { treasure: "Tesouro", shop: "Loja da Guilda", donate: "Doações" };
+const SOON: Partial<Record<Spot, string>> = { treasure: "guild.treasure", shop: "guild.shop", donate: "guild.donations" };
 type Fight = { setup: BattleSetup; kind: "war"; id: string } | { setup: BattleSetup; kind: "boss" };
 
 export function GuildScreen() {
   const g = useGame();
+  const { t, n } = useI18n();
   const [active, setActive] = useState<Spot>("overview");
   const ctl = useGuild();
   const [panel, setPanel] = useState<"war" | "boss" | "missions" | "members" | "create" | "search" | null>(null);
@@ -60,17 +62,17 @@ export function GuildScreen() {
     else if (id === "boss") setPanel("boss");
     else if (id === "missions") setPanel("missions");
     else if (id === "hall") setPanel("members");
-    else if (SOON[id]) setNote(`${SOON[id]} chega junto com as guildas entre jogadores.`);
+    else if (SOON[id]) setNote(t("guild.soon_note", { name: t(SOON[id]!) }));
   };
   const seedOf = (id: string) => [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 100_000;
   const challenge = (id: string, name: string, points: number) => {
     setPanel(null);
-    setBattle({ kind: "war", id, setup: { allies: battleTeam(), enemies: enemyTeam(seedOf(id)), enemyScale: Math.min(2, Math.max(0.7, points / 1200)), seed: seedOf(id) + Date.now() % 1000, title: `Guerra · ${name}` } });
+    setBattle({ kind: "war", id, setup: { allies: battleTeam(), enemies: enemyTeam(seedOf(id)), enemyScale: Math.min(2, Math.max(0.7, points / 1200)), seed: seedOf(id) + Date.now() % 1000, title: t("guild.war_title", { name }) } });
   };
   const fightBoss = () => {
     setPanel(null);
     const day = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ""));
-    setBattle({ kind: "boss", setup: { allies: battleTeam(), enemies: enemyTeam(day % 997), enemyScale: 1.8, seed: day + Date.now() % 1000, title: "Chefe da Guilda" } });
+    setBattle({ kind: "boss", setup: { allies: battleTeam(), enemies: enemyTeam(day % 997), enemyScale: 1.8, seed: day + Date.now() % 1000, title: t("guild.boss") } });
   };
   const ended = (win: boolean, dmg: number) => {
     const b = battle!; setBattle(null);
@@ -78,11 +80,11 @@ export function GuildScreen() {
     if (b.kind === "war") {
       actions.guildBattle(win, b.id);
       void ctl.run(async () => { const nv = await reportGuildWar({ data: { initData, opponentId: b.id, win } }); actions.guildProgress("war", win); return nv; });
-      setNote(win ? "Vitória! +30 pontos para sua guilda." : "Derrota — fortaleça sua equipe.");
+      setNote(win ? t("guild.win_note") : t("guild.loss_note"));
     } else {
       const damage = Math.round(Math.min(50_000_000, dmg));
       void ctl.run(async () => { const nv = await reportBossHit({ data: { initData, damage } }); actions.guildProgress("boss", true, damage); return nv; });
-      setNote(`Você causou ${damage.toLocaleString("pt-BR")} de dano no Chefe!`);
+      setNote(t("guild.boss_damage_note", { damage }));
     }
   };
 
@@ -93,21 +95,21 @@ export function GuildScreen() {
         <div className="gd-portal" aria-hidden />
         <div className="tw-sparks gd-sparks" aria-hidden>{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ left: `${24 + ((i * 29) % 40)}%`, animationDelay: `${(i * 0.6) % 6}s` }} />)}</div>
         <header className="tw-top">
-          <Link to="/" className="tw-round tw-art-button" aria-label="Voltar"><GameArt name="back" /></Link>
+          <Link to="/" className="tw-round tw-art-button" aria-label={t("common.back")}><GameArt name="back" /></Link>
           <img src={EMBLEM_ART["lion"]} alt="" className="gd-crest" />
-          <h1>Guilda</h1>
-          <button className="tw-round is-small tw-art-button" aria-label="Ajuda" onClick={() => setNote("Toque nas construções da fortaleza. O Chefe da Guilda abre a Guerra de Guildas.")}><GameArt name="help" /></button>
+          <h1>{t("guild.title")}</h1>
+          <button className="tw-round is-small tw-art-button" aria-label={t("common.help")} onClick={() => setNote(t("guild.help_note"))}><GameArt name="help" /></button>
         </header>
         <div className="tw-res">
-          <span><GameArt name="gold" />{g.gold.toLocaleString("pt-BR")}<b>+</b></span>
-          <span><GameArt name="diamond" />{g.diamonds.toLocaleString("pt-BR")}<b>+</b></span>
-          <Link to="/" className="tw-round" aria-label="Home"><GameArt name="home" /></Link>
+          <span><GameArt name="gold" />{n(g.gold)}<b>+</b></span>
+          <span><GameArt name="diamond" />{n(g.diamonds)}<b>+</b></span>
+          <Link to="/" className="tw-round" aria-label={t("nav.home")}><GameArt name="home" /></Link>
         </div>
         {children}
         {entering && (
           <div className="gd-enter" aria-hidden>
             <span className="gd-enter-ring" /><span className="gd-enter-ring is-2" /><span className="gd-enter-flash" />
-            <p>Entrando na fortaleza…</p>
+            <p>{t("guild.entering")}</p>
           </div>
         )}
       </main>
@@ -116,73 +118,73 @@ export function GuildScreen() {
 
   // 1. Verifying membership on the server — no internal content yet.
   if (loading) return shell(
-    <div className="gd-loading" role="status"><span className="gd-loading-ring" aria-hidden /><p>Verificando sua guilda…</p></div>,
-    "Verificando guilda",
+    <div className="gd-loading" role="status"><span className="gd-loading-ring" aria-hidden /><p>{t("guild.verifying")}</p></div>,
+    t("guild.verifying_label"),
   );
 
   // 2. No guild: castle gate with the two ways in, nothing else.
   if (!member) return shell(
     <>
-      <section className="gd-gate" aria-label="Entrada da guilda">
+      <section className="gd-gate" aria-label={t("guild.gate")}>
         <img src={EMBLEM_ART["lion"]} alt="" className="gd-gate-crest" />
-        <h2>Guilda dos Heróis</h2>
-        <p>Reúna outros heróis, enfrente o Chefe da Guilda e dispute a Guerra de Guildas pelo topo do ranking.</p>
+        <h2>{t("guild.gate_title")}</h2>
+        <p>{t("guild.gate_text")}</p>
         <div className="gd-gate-actions">
-          <button className="gd-big is-gold" onClick={() => { setNote(null); setPanel("create"); }}>Criar Guilda</button>
-          <button className="gd-big is-blue" onClick={() => { setNote(null); setPanel("search"); }}>Buscar Guilda</button>
+          <button className="gd-big is-gold" onClick={() => { setNote(null); setPanel("create"); }}>{t("guild.create")}</button>
+          <button className="gd-big is-blue" onClick={() => { setNote(null); setPanel("search"); }}>{t("guild.search")}</button>
         </div>
         {note && <p className="gd-gate-note">{note}</p>}
         {ctl.error && <p className="gd-gate-note is-error">{ctl.error}</p>}
-        {!ctl.online && <p className="gd-gate-note">Abra o jogo pelo Telegram para jogar com guildas reais.</p>}
+        {!ctl.online && <p className="gd-gate-note">{t("guild.offline_short")}</p>}
       </section>
       {panel === "create" && <GuildCreateModal ctl={ctl} onClose={() => setPanel(null)} onCreated={enterFortress} />}
       {panel === "search" && <GuildSearchModal ctl={ctl} onClose={() => setPanel(null)} onJoined={enterFortress} />}
     </>,
-    "Entrada da guilda",
+    t("guild.gate"),
   );
 
   // 3. Member: the interactive fortress.
   const guild = v!.guild!;
   return shell(
     <>
-      <nav className="tw-menu gd-menu" aria-label="Menu da guilda">
+      <nav className="tw-menu gd-menu" aria-label={t("guild.menu")}>
         {MENU.map((m) => (
           <button key={m.id} className={active === m.id ? "is-active" : ""} onClick={() => open(m.id)}>
-            <GameArt name={m.art} className="gd-menu-art" /><span>{m.name}</span>
+            <GameArt name={m.art} className="gd-menu-art" /><span>{t(m.name)}</span>
           </button>
         ))}
       </nav>
 
       {BUILDINGS.map((b) => (
         <button key={b.id} className="gd-plate" style={{ left: `${b.x}%`, top: `${b.y}%` }} onClick={() => open(b.id)}>
-          <GameArt name={b.art} />{b.name}
+          <GameArt name={b.art} />{t(b.name)}
         </button>
       ))}
 
-      <section className="tw-panel gd-panel" aria-label="Sua guilda">
+      <section className="tw-panel gd-panel" aria-label={t("guild.your_guild")}>
         <div className="gd-head">
           <img src={EMBLEM_ART[guild.emblem] ?? EMBLEM_ART["lion"]} alt="" className="gd-crest-img" />
           <div>
             <h2>{guild.name}</h2>
-            <p>Nível {guild.level} · {guild.members}/30 membros</p>
+            <p>{t("guild.level_members", { level: guild.level, members: guild.members })}</p>
             {guild.description && <span className="gd-desc">{guild.description}</span>}
           </div>
         </div>
         <div className="gd-stats">
-          <p><GameArt name="diamond" />Experiência:<b>{compact(guild.xp)} XP</b></p>
-          <p><GameArt name="swords" />Poder total:<b>{compact(guild.power)}</b></p>
-          <p><GameArt name="formation" />Pontos:<b>{guild.points.toLocaleString("pt-BR")}</b></p>
-          <p><GameArt name="heroes" />Idioma:<b>{LANGUAGE_NAMES[guild.language] ?? guild.language}</b></p>
-          <p><GameArt name="lock" />Vitórias / Derrotas:<b>{guild.wins}V / {guild.losses}D</b></p>
+          <p><GameArt name="diamond" />{t("guild.xp")}<b>{compact(guild.xp)} XP</b></p>
+          <p><GameArt name="swords" />{t("guild.total_power")}<b>{compact(guild.power)}</b></p>
+          <p><GameArt name="formation" />{t("guild.points")}:<b>{n(guild.points)}</b></p>
+          <p><GameArt name="heroes" />{t("guild.language")}:<b>{LANGUAGE_NAMES[guild.language] ?? guild.language}</b></p>
+          <p><GameArt name="lock" />{t("guild.wins_losses")}<b>{t("arena.wl", { w: guild.wins, l: guild.losses })}</b></p>
         </div>
         <div className="gd-notice">
-          <strong>Aviso da Guilda</strong>
-          <p>{note ?? (ctl.online ? `Hoje: ${v!.me.hitsLeft} ataques ao Chefe e ${v!.me.warsLeft} guerras disponíveis.` : "Abra pelo Telegram para jogar com guildas reais.")}</p>
+          <strong>{t("guild.notice")}</strong>
+          <p>{note ?? (ctl.online ? t("guild.today_status", { hits: v!.me.hitsLeft, wars: v!.me.warsLeft }) : t("guild.offline_short"))}</p>
         </div>
         <div className="gd-actions">
-          <button onClick={() => setPanel("members")}><span className="gd-ring">+</span>Membros</button>
-          <button onClick={() => setPanel("war")}><span className="gd-ring">⚔</span>Guerras</button>
-          <button onClick={() => setPanel("missions")}><span className="gd-ring">✉</span>Missões</button>
+          <button onClick={() => setPanel("members")}><span className="gd-ring">+</span>{t("guild.members")}</button>
+          <button onClick={() => setPanel("war")}><span className="gd-ring">⚔</span>{t("guild.wars")}</button>
+          <button onClick={() => setPanel("missions")}><span className="gd-ring">✉</span>{t("guild.missions")}</button>
         </div>
       </section>
 
@@ -192,6 +194,6 @@ export function GuildScreen() {
       {panel === "missions" && <GuildMissionsPanel onClose={() => setPanel(null)} />}
       {battle && <BattleView setup={battle.setup} onEnd={(win, sum) => ended(win, sum.allyDamage)} />}
     </>,
-    "Fortaleza da guilda",
+    t("guild.fortress"),
   );
 }

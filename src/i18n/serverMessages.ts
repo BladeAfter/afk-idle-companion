@@ -29,7 +29,13 @@ const KEYS: Record<string, string> = {
  "Invalid market offer": "server.m24",
  "Invalid hero": "server.m25",
  "Load failed": "server.m26",
- "Save failed": "server.m27"
+ "Save failed": "server.m27",
+ "Nome já usado": "server.m28",
+ "Não foi possível criar": "server.m29",
+ "Não foi possível entrar": "server.m30",
+ "Limite diário de guerras atingido": "server.m31",
+ "Limite diário de ataques atingido": "server.m32",
+ "Não foi possível registrar": "server.m33"
 };
 
 export function serverMessage(t: (key: string, vars?: Record<string, string | number>) => string, message: string): string {
