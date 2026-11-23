@@ -3212,7 +3212,7 @@
 .ftn2-prize { position:absolute; left:50%; top:4%; width:7cqw; margin-left:-3.5cqw; display:flex; flex-direction:column; align-items:center; }
 .ftn2-prize img { width:5.2cqw; height:5.2cqw; object-fit:contain; filter:drop-shadow(0 .2cqw .3cqw oklch(0.05 0.03 300 / .8)); }
 .ftn2-prize b { margin-top:-.4cqw; font:900 1.7cqw/1 var(--font-display); color:var(--fink); text-shadow:0 .12cqw 0 oklch(0.1 0.04 300),0 0 .4cqw oklch(0.1 0.04 300); }
-.ftn2-prize.is-hero img { width:5.6cqw; height:5.6cqw; object-fit:cover; object-position:center 18%; border-radius:.6cqw; }
+.ftn2-prize.is-hero img { width:5.6cqw; height:5.6cqw; object-fit:contain; object-position:center; }
 .ftn2-prize.is-hero b { color:var(--fg-l); font-style:italic; text-shadow:0 .14cqw 0 oklch(0.45 0.12 60),0 0 .5cqw oklch(0.1 0.04 300); }
 .ftn2-pointer { position:absolute; left:50%; top:22.5%; width:23%; height:29%; translate:-50% 0; pointer-events:none; clip-path:polygon(0 0,100% 0,50% 100%); background:linear-gradient(180deg,oklch(0.96 0.15 96 / .35),oklch(0.86 0.17 86 / .12)); filter:drop-shadow(0 0 .5cqw oklch(0.96 0.15 96)); }
 .ftn2-pointer::before { content:""; position:absolute; inset:0; clip-path:polygon(0 0,100% 0,50% 100%,50% 92%,92% 3%,8% 3%,50% 92%,50% 100%); background:var(--fg-l); }

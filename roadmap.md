@@ -109,5 +109,5 @@
 - [ ] Templo: cabeçalho (voltar, ícone, título, ajuda) igual à referência
 - [x] Fortuna: reconstrução visual com cenário próprio IA, roleta de dragões dourados, menu lateral, prêmio SSR, marcos e botões azul/dourado; sem fundo de Invocação
 - [x] Fortuna: refinamento premium com molduras de dragão, placas ornamentadas, navegação ilustrada e hierarquia visual mais legível
-- [x] Fortuna: mostrar o herói SSR inteiro no card de Prêmio Principal, sem cortes
+- [x] Fortuna: mostrar o herói SSR inteiro no card de Prêmio Principal, na roleta e nos resultados, sem cortes
 - [x] Fortuna: centralizar e reduzir os textos para caberem nas molduras
