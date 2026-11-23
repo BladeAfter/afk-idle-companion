@@ -104,3 +104,4 @@
 - [x] Templo: Ressonância gratuita com equipe de referência, prévia real, seleção de heróis, persistência atômica e atributos temporários aplicados às batalhas
 - [ ] HUD superior da Home igual à referência (perfil + moedas com molduras de dragão)
 - [x] Centralizar nome/Lv/VIP dentro da moldura do perfil
+- [ ] Fortuna (roleta) fiel à referência — aguardando custos/chances aprovados
