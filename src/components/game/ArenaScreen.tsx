@@ -1,25 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/arena/arena-coliseum.webp.asset.json";
-import leagueEmblem from "@/assets/arena/league-crystal.png.asset.json";
+import arenaPlate from "@/assets/arena/arena-reference-clean.webp";
 import { challengeArena, getArena, saveArenaDefense } from "@/lib/arena.functions";
 import { writeCloudSave } from "@/lib/cloudsave.functions";
 import { getGame, replaceGame, teamPower, useGame } from "@/game/core/store";
+import { heroById, type HeroDef } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
 import { arenaLeague, arenaSeason, type ArenaBattlePayload, type ArenaPlayer, type ArenaView } from "@/game/core/arena";
-import { compact } from "@/lib/format";
 import { tgInitData } from "./GuildOnline";
-import { GameArt, type GameArtName } from "./GameArt";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { ArenaAvatar, ArenaModal, PlayerStats, type ArenaPanel } from "./ArenaPanels";
+import { HeroStars } from "./HeroStars";
 
-const ACTIONS: { id: ArenaPanel; name: string; art: GameArtName }[] = [
-  { id: "ranking", name: "Ranking", art: "campaign" },
-  { id: "rewards", name: "Recompensas", art: "chest" },
-  { id: "history", name: "Histórico", art: "oracle" },
-  { id: "defense", name: "Defesa", art: "formation" },
-  { id: "shop", name: "Loja da Arena", art: "gold" },
+const ACTIONS: { id: ArenaPanel; name: string }[] = [
+  { id: "ranking", name: "Ranking" },
+  { id: "rewards", name: "Recompensas" },
+  { id: "history", name: "Histórico" },
+  { id: "defense", name: "Defesa" },
+  { id: "shop", name: "Loja da Arena" },
 ];
 
 type ActiveFight = { setup: BattleSetup; payload: ArenaBattlePayload; view: ArenaView; opponentName: string };
@@ -38,10 +38,11 @@ export function ArenaScreen() {
   const [localPower, setLocalPower] = useState(0);
   const [countdown, setCountdown] = useState("");
 
+  const [localDefense, setLocalDefense] = useState<HeroDef[]>([]);
   const fallback = useMemo<ArenaView>(() => ({
-    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: "", defense: [] },
+    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: localDefense[0]?.id ?? "", defense: localDefense },
     opponents: [], ranking: [], history: [], season: arenaSeason(new Date()),
-  }), [g.playerName, g.arenaPoints, localPower]);
+  }), [g.playerName, g.arenaPoints, localPower, localDefense]);
   const current = view ?? fallback;
 
   const load = useCallback(async () => {
@@ -68,7 +69,14 @@ export function ArenaScreen() {
     return () => { active = false; clearInterval(timer); };
   }, [load]);
 
-  useEffect(() => { setLocalPower(teamPower()); }, [g]);
+  useEffect(() => {
+    setLocalDefense(loadFormation()
+      .filter((id): id is string => !!id)
+      .slice(0, 5)
+      .map((id) => heroById(id))
+      .filter((hero): hero is HeroDef => !!hero));
+    setLocalPower(teamPower());
+  }, [g]);
   useEffect(() => {
     const update = () => {
       const ms = new Date(current.season.endsAt).getTime() - Date.now();
@@ -144,73 +152,91 @@ export function ArenaScreen() {
 
   return (
     <div className="reference-viewport">
-      <img src={scene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+      <img src={arenaPlate} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
       <main className="reference-stage arn" aria-label="Arena PvP">
-        <img src={scene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
-        <div className="arn-light" aria-hidden />
-        <header className="tw-top arn-top">
-          <Link to="/" className="tw-round tw-art-button" aria-label="Voltar"><GameArt name="back" /></Link>
-          <img src={leagueEmblem.url} alt="" className="arn-title-emblem" />
-          <h1>Arena PvP</h1>
-          <button className="tw-round is-small tw-art-button" aria-label="Ajuda" onClick={() => setPanel("help")}><GameArt name="help" /></button>
-        </header>
-        <div className="tw-res arn-resources">
-          <span><GameArt name="gold" />{g.gold.toLocaleString("pt-BR")}<b>+</b></span>
-          <span><GameArt name="diamond" />{g.diamonds.toLocaleString("pt-BR")}<b>+</b></span>
-          <Link to="/" className="tw-round" aria-label="Home"><GameArt name="home" /></Link>
-        </div>
-        <div className="arn-season"><b>{current.season.name}</b><span>Termina em {countdown || "—"}</span></div>
+        <img src={arenaPlate} alt="" aria-hidden className="arn-reference-plate" />
 
-        <nav className="arn-side" aria-label="Menu da Arena">
-          <button className="is-active" onClick={() => { setPanel(null); setNote(null); }}><GameArt name="swords" /><span>Arena PvP</span></button>
-          <button onClick={() => setPanel("ranking")}><GameArt name="campaign" /><span>Classificação</span></button>
-          <button onClick={() => setPanel("defense")}><GameArt name="formation" /><span>Minha Defesa</span></button>
-        </nav>
+        <header className="arn-header">
+          <Link to="/" className="arn-back" aria-label="Voltar" />
+          <h1>Arena</h1>
+          <button className="arn-help-button" aria-label="Ajuda" onClick={() => setPanel("help")}>?</button>
+          <div className="arn-resource is-gold"><span>{g.gold.toLocaleString("pt-BR")}</span><Link to="/market" aria-label="Comprar ouro">+</Link></div>
+          <div className="arn-resource is-diamond"><span>{g.diamonds.toLocaleString("pt-BR")}</span><Link to="/market" aria-label="Comprar diamantes">+</Link></div>
+          <Link to="/" className="arn-home" aria-label="Home" />
+        </header>
+
+        <section className="arn-season" aria-label="Temporada da Arena">
+          <b>{current.season.name}</b>
+          <span>Restante: {countdown || "—"}</span>
+        </section>
+
+        <section className="arn-league" aria-label="Sua liga">
+          <strong>Liga {arenaLeague(current.me.rating)} III</strong>
+          <span>{current.me.rating.toLocaleString("pt-BR")} Pontos</span>
+          <button onClick={() => setPanel("ranking")} aria-label="Informações da liga">i</button>
+        </section>
+
+        <section className="arn-player" aria-label="Seu desempenho na Arena">
+          <ArenaAvatar heroId={current.me.avatarHero} name={current.me.name} />
+          <div className="arn-player-name"><h2>{current.me.name}</h2><p>Lv.{g.playerLevel}</p></div>
+          <PlayerStats view={current} />
+          <button className="arn-defense-button" onClick={() => setPanel("defense")}>Formação de Defesa</button>
+          <ArenaTeam team={current.me.defense} showLevel />
+        </section>
 
         <section className="arn-opponents" aria-label="Adversários disponíveis">
-          <img src={leagueEmblem.url} alt="Emblema da liga" className="arn-league-art" />
-          <div className="arn-opponent-grid">
+          <h2>Adversários</h2>
+          <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()} aria-label="Atualizar adversários" />
+          <div className="arn-opponent-list">
             {Array.from({ length: 3 }, (_, index) => {
               const opponent = current.opponents[index];
               return opponent ? (
                 <article className="arn-opponent" key={opponent.id}>
-                  <span className="arn-rank">#{opponent.rank || "—"}</span>
                   <ArenaAvatar heroId={opponent.avatarHero} name={opponent.name} />
-                  <h2>{opponent.name}</h2>
-                  <p>{arenaLeague(opponent.rating)} · {opponent.rating.toLocaleString("pt-BR")} pts</p>
-                  <div className="arn-defense-team">{opponent.defense.slice(0, 5).map((hero) => <img key={hero.id} src={hero.portraitAsset} alt={hero.name} />)}</div>
-                  <strong><GameArt name="swords" />{compact(opponent.defensePower)}</strong>
-                  <button disabled={busy || !online} onClick={() => { setError(null); setPending(opponent); }}>Desafiar</button>
+                  <div className="arn-opponent-info">
+                    <h3>{opponent.name}</h3>
+                    <p>Ranking: <b>{opponent.rank ? `${opponent.rank}º` : "—"}</b></p>
+                    <p>Poder: <b>{opponent.defensePower.toLocaleString("pt-BR")}</b></p>
+                  </div>
+                  <ArenaTeam team={opponent.defense} />
+                  <button className="arn-challenge" disabled={busy || !online} onClick={() => { setError(null); setPending(opponent); }}>Desafiar</button>
                 </article>
               ) : (
                 <article className="arn-opponent is-empty" key={`empty-${index}`}>
-                  <GameArt name="heroes" />
-                  <h2>Aguardando jogador</h2>
-                  <p>Uma defesa real aparecerá aqui.</p>
+                  <div className="arn-opponent-info"><h3>Aguardando jogador</h3><p>Uma defesa real aparecerá aqui.</p></div>
                 </article>
               );
             })}
           </div>
-          {!online && !loading && <p className="arn-online-note">Abra pelo Telegram para encontrar jogadores reais e disputar o ranking.</p>}
+          {!online && !loading && <p className="arn-online-note">Abra pelo Telegram para encontrar jogadores reais.</p>}
           {loading && <p className="arn-online-note">Buscando defesas reais…</p>}
         </section>
 
-        <aside className="arn-player" aria-label="Seu desempenho na Arena">
-          <div className="arn-player-head"><ArenaAvatar heroId={current.me.avatarHero} name={current.me.name} /><div><h2>{current.me.name}</h2><p>{online ? "Jogador online" : "Perfil local"}</p></div></div>
-          <PlayerStats view={current} />
-          <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()}>Atualizar adversários</button>
-        </aside>
-
         <nav className="arn-actions" aria-label="Recursos da Arena">
-          {ACTIONS.map((action) => <button key={action.id} onClick={() => { setError(null); setPanel(action.id); }}><GameArt name={action.art} /><span>{action.name}</span></button>)}
+          {ACTIONS.map((action) => <button key={action.id} onClick={() => { setError(null); setPanel(action.id); }}><span>{action.name}</span></button>)}
         </nav>
+
         {(note || error) && <button className={`arn-note${error ? " is-error" : ""}`} onClick={() => { setNote(null); setError(null); }}>{error ?? note}<span>Fechar</span></button>}
         {busy && <div className="arn-busy" role="status">Validando batalha no servidor…</div>}
-
         {pending && <BattleFormationModal onClose={() => setPending(null)} onFight={() => void challenge()} />}
         {panel && <ArenaModal panel={panel} view={view} online={online} busy={busy} error={error} onClose={() => setPanel(null)} onSaveDefense={(ids) => void saveDefense(ids)} />}
         {fight && <BattleView setup={fight.setup} onEnd={finishBattle} />}
       </main>
     </div>
   );
+}
+
+function ArenaTeam({ team, showLevel = false }: { team: HeroDef[]; showLevel?: boolean }) {
+  return <div className={`arn-team${showLevel ? " is-player" : ""}`}>
+    {Array.from({ length: 5 }, (_, index) => {
+      const hero = team[index];
+      return <div className="arn-team-slot" key={hero?.id ?? `empty-${index}`}>
+        {hero && <>
+          <img src={hero.portraitAsset} alt={hero.name} />
+          {showLevel && <b>Lv.{hero.level}</b>}
+          <HeroStars baseStars={hero.stars} />
+        </>}
+      </div>;
+    })}
+  </div>;
 }

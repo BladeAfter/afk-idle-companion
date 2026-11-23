@@ -128,11 +128,10 @@ export function ArenaAvatar({ heroId, name }: { heroId: string; name: string }) 
 
 export function PlayerStats({ view }: { view: ArenaView }) {
   return <div className="arn-player-stats">
-    <p><span>Liga</span><b>{arenaLeague(view.me.rating)}</b></p>
-    <p><span>Pontuação</span><b>{view.me.rating.toLocaleString("pt-BR")}</b></p>
-    <p><span>Ranking</span><b>{view.me.rank ? `#${view.me.rank}` : "—"}</b></p>
-    <p><span>Poder defensivo</span><b>{compact(view.me.defensePower)}</b></p>
-    <div><span>Vitórias <b>{view.me.wins}</b></span><span>Derrotas <b>{view.me.losses}</b></span></div>
-    <small>Taxa de vitórias: {arenaWinRate(view.me.wins, view.me.losses)}%</small>
+    <p><span>Poder:</span><b>{compact(view.me.defensePower)}</b></p>
+    <p><span>Ranking:</span><b>{view.me.rank ? `${view.me.rank}º` : "—"}</b></p>
+    <p><span>Vitórias:</span><b>{view.me.wins}</b></p>
+    <p><span>Derrotas:</span><b>{view.me.losses}</b></p>
+    <p><span>Taxa:</span><b>{arenaWinRate(view.me.wins, view.me.losses).toLocaleString("pt-BR")}%</b></p>
   </div>;
 }
