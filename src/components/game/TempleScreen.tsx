@@ -173,7 +173,6 @@ export function TempleScreen() {
 
         <section className="temple-altar" aria-label={`Prévia de ${base.name}`}>
           <div className="temple-hero-name"><h2>{tab === "ascension" ? "Ascensão de Herói" : feature.label}</h2><span><ElementIcon element={base.element} />{base.name}</span></div>
-          <div className="temple-rings" aria-hidden><i /><i /><i /></div>
           <button type="button" className="temple-arrow is-left" onClick={() => cycle(previous)} aria-label="Herói anterior">‹</button>
           <div className="temple-comparison">
             <TempleHeroCard hero={base} level={permanentLevel} stars={stars} rarity={rarity} label="ATUAL" />

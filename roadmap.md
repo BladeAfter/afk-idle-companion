@@ -113,3 +113,5 @@
 - [x] Fortuna: centralizar e reduzir os textos para caberem nas molduras
 - [x] Templo: reduzir o painel direito de atributos e seus textos conforme image-202/image-203; moldura ajustada ao conteúdo e validada em três viewports
 - [x] Templo: alinhar título e heróis ao mesmo centro dos materiais e do botão, conforme image-204/image-205; centros idênticos validados em três viewports
+- [x] Templo: esticar o painel de atributos para baixo, aumentando sua altura e legibilidade, conforme image-206
+- [x] Templo: remover o anel roxo giratório do altar, conforme image-207

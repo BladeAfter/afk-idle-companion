@@ -2502,10 +2502,6 @@
 .temple-hero-name img { width:2.1cqw; height:2.1cqw; }
 .temple-hero-name h2 { margin:0; font-size:2.15cqw; color:var(--temple-gold-light); }
 .temple-hero-name span { padding:.1cqw .55cqw; border:.08cqw solid var(--temple-gold); border-radius:999px; background:oklch(0.15 0.06 310 / .85); font:800 .9cqw var(--font-ui); }
-.temple-rings { position:absolute; left:50%; bottom:-4%; width:35cqw; height:13cqw; transform:translateX(-50%); border-radius:50%; border:.22cqw solid var(--temple-gold); box-shadow:0 0 1.4cqw var(--temple-gold),inset 0 0 1.2cqw var(--temple-violet); opacity:.85; animation:temple-glow 2.8s ease-in-out infinite; }
-.temple-rings i { position:absolute; inset:12%; border:.13cqw solid var(--temple-violet); border-radius:50%; box-shadow:0 0 .8cqw var(--temple-violet); }
-.temple-rings i:nth-child(2) { inset:27%; border-style:dashed; animation:temple-spin 10s linear infinite; }
-.temple-rings i:nth-child(3) { inset:40%; background:radial-gradient(circle,var(--temple-gold-light),var(--temple-gold) 15%,transparent 18%); }
 @keyframes temple-spin { to { transform:rotate(360deg); } }
 @keyframes temple-glow { 50% { filter:brightness(1.25); } }
 .temple-comparison { position:absolute; inset:6.2cqw 3.4cqw 3.6cqw; display:flex; align-items:center; justify-content:center; gap:2.2cqw; }
@@ -3340,22 +3336,22 @@
 .temple .temple-altar { left:24%; }
 .temple .temple-panel {
   top:16.5%;
-  bottom:auto;
+  bottom:11%;
   width:31%;
-  gap:.28cqw;
-  padding:1.9cqw 1.15cqw .65cqw;
+  gap:.5cqw;
+  padding:1.9cqw 1.15cqw 1.1cqw;
 }
-.temple .temple-panel > h2 { font-size:1.55cqw; }
-.temple .temple-description { min-height:2.7cqw; font-size:.88cqw; line-height:1.25; }
-.temple .temple-panel > h3 { padding:.22cqw; font-size:1.02cqw; }
-.temple .temple-stats { padding:.18cqw .5cqw; }
-.temple .temple-stats > div { min-height:1.55cqw; font-size:.9cqw; }
-.temple .temple-stats img { width:1.2cqw; height:1.2cqw; }
-.temple .temple-skill { gap:.5cqw; padding:.22cqw .45cqw; }
-.temple .temple-skill-art { width:2.7cqw; height:2.7cqw; }
-.temple .temple-skill-art img { width:2.1cqw; height:2.1cqw; }
-.temple .temple-skill strong { font-size:.85cqw; }
-.temple .temple-panel .temple-skill small::after { font-size:.82cqw; }
-.temple .temple-skill div > span { font-size:.75cqw; }
+.temple .temple-panel > h2 { font-size:1.7cqw; }
+.temple .temple-description { min-height:3cqw; font-size:.95cqw; line-height:1.3; }
+.temple .temple-panel > h3 { padding:.32cqw; font-size:1.1cqw; }
+.temple .temple-stats { padding:.5cqw .55cqw; }
+.temple .temple-stats > div { min-height:2.5cqw; font-size:1.02cqw; }
+.temple .temple-stats img { width:1.6cqw; height:1.6cqw; }
+.temple .temple-panel .temple-skill { margin-top:auto; gap:.6cqw; padding:.4cqw .5cqw; }
+.temple .temple-skill-art { width:3.2cqw; height:3.2cqw; }
+.temple .temple-skill-art img { width:2.5cqw; height:2.5cqw; }
+.temple .temple-skill strong { font-size:.95cqw; }
+.temple .temple-panel .temple-skill small::after { font-size:.9cqw; }
+.temple .temple-skill div > span { font-size:.85cqw; }
 .temple .temple-panel-crest { width:4.4cqw; height:4.4cqw; top:-2.1cqw; }
 .temple .temple-panel-crest img { width:3.5cqw; height:3.5cqw; }
