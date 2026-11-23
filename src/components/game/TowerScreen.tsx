@@ -13,7 +13,6 @@ import challengePanel from "@/assets/tower/challenge-panel-royal.webp.asset.json
 import challengeButton from "@/assets/tower/challenge-button-royal.webp.asset.json";
 import sectionRibbon from "@/assets/tower/section-ribbon-royal.webp.asset.json";
 import enemyCardFrame from "@/assets/tower/enemy-card-royal.webp.asset.json";
-import enemyRowFrame from "@/assets/tower/enemy-row-royal-frame.webp.asset.json";
 import { actions, battleTeam, teamPower, useGame } from "@/game/core/store";
 import { power } from "@/game/heroes";
 import { compact } from "@/lib/format";
@@ -130,11 +129,10 @@ export function TowerScreen() {
 
           <h3 className="tw-section-title"><img src={sectionRibbon.url} alt="" aria-hidden /><span>Inimigos do Andar</span></h3>
           <div className="tw-enemies">
-            <img className="tw-enemies-frame" src={enemyRowFrame.url} alt="" aria-hidden />
             {enemies.slice(0, 5).map((e, i) => (
               <button
                 key={`${e.id}-${i}`}
-                className={`tw-enemy${e.id === boss?.id ? " is-boss" : ""}`}
+                className={`tw-enemy is-el-${e.element}${e.id === boss?.id ? " is-boss" : ""}`}
                 style={{ "--er": RARITY[e.rarity].color, "--ec": CLASS_COLOR[e.class] ?? "#c9a04a" } as CSSProperties}
                 onClick={() => setInfo(enemyInfo(e))}
                 aria-label={`${e.name}, ${RARITY[e.rarity].label}, nível ${floor}`}
