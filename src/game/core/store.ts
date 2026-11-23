@@ -202,7 +202,7 @@ export const actions = {
         const pr = p.prize; let heroId: string | undefined;
         if (pr.kind === "gold") gold += pr.amount; else if (pr.kind === "exp") exp += pr.amount; else if (pr.kind === "energy") energy += pr.amount;
         else if (pr.kind === "gear") { const g = GEAR[Math.floor(Math.random() * GEAR.length)]!; gearInv[g.id] = (gearInv[g.id] ?? 0) + 1; }
-        else { const pool = ALL_HEROES.filter((h) => h.rarity === pr.rarity); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
+        else if (pr.kind === "hero" || pr.kind === "shards") { const rar = pr.rarity; const pool = ALL_HEROES.filter((h) => h.rarity === rar); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
         out.push({ slot: p.slot, label: p.label, ...(heroId ? { heroId } : {}) });
       }
       return { diamonds: s.diamonds - cost, gold, exp, energy, shards, gearInv, fortuneSpins: s.fortuneSpins + count };
