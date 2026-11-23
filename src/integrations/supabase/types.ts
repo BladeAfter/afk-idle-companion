@@ -14,6 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
+      arena_battles: {
+        Row: {
+          attacker_id: number
+          attacker_name: string
+          attacker_rating: number
+          attacker_win: boolean
+          created_at: string
+          defender_id: number
+          defender_name: string
+          defender_rating: number
+          id: string
+          rating_delta: number
+          request_id: string
+          seed: number
+        }
+        Insert: {
+          attacker_id: number
+          attacker_name?: string
+          attacker_rating: number
+          attacker_win: boolean
+          created_at?: string
+          defender_id: number
+          defender_name?: string
+          defender_rating: number
+          id?: string
+          rating_delta: number
+          request_id?: string
+          seed: number
+        }
+        Update: {
+          attacker_id?: number
+          attacker_name?: string
+          attacker_rating?: number
+          attacker_win?: boolean
+          created_at?: string
+          defender_id?: number
+          defender_name?: string
+          defender_rating?: number
+          id?: string
+          rating_delta?: number
+          request_id?: string
+          seed?: number
+        }
+        Relationships: []
+      }
+      arena_profiles: {
+        Row: {
+          avatar_hero: string
+          defense: Json
+          defense_power: number
+          losses: number
+          player_name: string
+          rating: number
+          telegram_id: number
+          updated_at: string
+          wins: number
+        }
+        Insert: {
+          avatar_hero?: string
+          defense?: Json
+          defense_power?: number
+          losses?: number
+          player_name?: string
+          rating?: number
+          telegram_id: number
+          updated_at?: string
+          wins?: number
+        }
+        Update: {
+          avatar_hero?: string
+          defense?: Json
+          defense_power?: number
+          losses?: number
+          player_name?: string
+          rating?: number
+          telegram_id?: number
+          updated_at?: string
+          wins?: number
+        }
+        Relationships: []
+      }
       game_saves: {
         Row: {
           data: Json
@@ -248,6 +329,18 @@ export type Database = {
           p_quantity: number
           p_request_id: string
           p_telegram_id: number
+        }
+        Returns: Json
+      }
+      record_arena_battle: {
+        Args: {
+          p_attacker_id: number
+          p_attacker_name: string
+          p_attacker_win: boolean
+          p_defender_id: number
+          p_defender_name: string
+          p_request_id: string
+          p_seed: number
         }
         Returns: Json
       }

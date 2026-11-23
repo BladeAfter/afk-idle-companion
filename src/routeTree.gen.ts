@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArenaRouteImport } from './routes/arena'
 import { Route as ArsenalRouteImport } from './routes/arsenal'
 import { Route as CampaignRouteImport } from './routes/campaign'
 import { Route as FormationRouteImport } from './routes/formation'
@@ -25,6 +26,11 @@ import { Route as AscensionHeroIdRouteImport } from './routes/ascension.$heroId'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArenaRoute = ArenaRouteImport.update({
+  id: '/arena',
+  path: '/arena',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArsenalRoute = ArsenalRouteImport.update({
@@ -85,6 +91,7 @@ const AscensionHeroIdRoute = AscensionHeroIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/arena': typeof ArenaRoute
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/arena': typeof ArenaRoute
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/arena': typeof ArenaRoute
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/arena'
     | '/arsenal'
     | '/campaign'
     | '/formation'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/arena'
     | '/arsenal'
     | '/campaign'
     | '/formation'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/arena'
     | '/arsenal'
     | '/campaign'
     | '/formation'
@@ -173,6 +185,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArenaRoute: typeof ArenaRoute
   ArsenalRoute: typeof ArsenalRoute
   CampaignRoute: typeof CampaignRoute
   FormationRoute: typeof FormationRoute
@@ -193,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arena': {
+      id: '/arena'
+      path: '/arena'
+      fullPath: '/arena'
+      preLoaderRoute: typeof ArenaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/arsenal': {
@@ -277,6 +297,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArenaRoute: ArenaRoute,
   ArsenalRoute: ArsenalRoute,
   CampaignRoute: CampaignRoute,
   FormationRoute: FormationRoute,

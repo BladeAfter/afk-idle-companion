@@ -25,6 +25,7 @@ export function GameHome() {
     if (id === "nav-home") return;
     if (id === "profile") { navigate({ to: "/progress" }); return; }
     if (id === "tower") { navigate({ to: "/tower" }); return; }
+    if (id === "arena") { navigate({ to: "/arena" }); return; }
     if (id === "guild" || id === "nav-guild") { navigate({ to: "/guild" }); return; }
     if (id === "welfare") { navigate({ to: "/temple" }); return; }
     if (id === "nav-market") { navigate({ to: "/market" }); return; }

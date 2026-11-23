@@ -43,6 +43,27 @@
       "when": 1795392501081,
       "tag": "0005_add_atomic_market_purchases",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795446777639,
+      "tag": "0006_create_online_pvp_arena",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795446833742,
+      "tag": "0007_secure_arena_battle_recording",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795447036479,
+      "tag": "0008_drop_legacy_arena_battle_function",
+      "breakpoints": true
     }
   ]
 }

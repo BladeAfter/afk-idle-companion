@@ -2,7 +2,7 @@ import { ElementChart, ElementIcon } from "./ElementIcon";
 import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { type HeroDef } from "@/game/heroes";
-import { makeUnit, simulate, summarizeBattle, type BattleEvent, type BattleSummary, type Unit } from "@/game/core/battle";
+import { makeUnit, simulate, summarizeBattle, type BattleEvent, type BattleResult, type BattleSummary, type Unit } from "@/game/core/battle";
 import arenaDefault from "@/assets/landscape/battle-forest.webp.asset.json";
 import { sceneIndex } from "@/game/core/scenes";
 import type { WorldAmbience } from "@/game/core/ambience";
@@ -10,7 +10,7 @@ const SCENES = Object.entries(import.meta.glob("/src/assets/battle/scenes/*.webp
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
 
-export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string; scene?: number; ambience?: WorldAmbience }
+export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string; scene?: number; sceneUrl?: string; ambience?: WorldAmbience; result?: BattleResult }
 
 type Fx = { id: number; kind: "burst" | "slash" | "bolt"; x: number; y: number; color: string; big?: boolean; img?: string; tx?: number; ty?: number };
 type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"]; detail: string; tag?: "advantage" | "resist" | undefined };
@@ -21,8 +21,8 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const AURA_SOCKETS: [number, number][] = [[50, 18.5], [75.9, 31.7], [74.7, 54.2], [50, 64.6], [25.4, 54.2], [24.3, 31.7]];
 
 export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEnd: (win: boolean, summary: BattleSummary) => void; overlay?: ReactNode }) {
-  const arenaUrl = setup.scene ? SCENES[sceneIndex(setup.scene)] ?? arenaDefault.url : arenaDefault.url;
-  const result = useMemo(() => simulate(
+  const arenaUrl = setup.sceneUrl ?? (setup.scene ? SCENES[sceneIndex(setup.scene)] ?? arenaDefault.url : arenaDefault.url);
+  const result = useMemo(() => setup.result ?? simulate(
     setup.allies.map((h, i) => makeUnit(h, "ally", i, 1)),
     setup.enemies.map((h, i) => makeUnit(h, "enemy", i, setup.enemyScale)), setup.seed), [setup]);
   const byId = useMemo(() => new Map(result.units.map((u) => [u.uid, u])), [result]);

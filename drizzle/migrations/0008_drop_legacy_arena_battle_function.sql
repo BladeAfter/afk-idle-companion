@@ -1,0 +1,1 @@
+DROP FUNCTION IF EXISTS public.record_arena_battle(bigint, bigint, text, text, boolean, bigint);

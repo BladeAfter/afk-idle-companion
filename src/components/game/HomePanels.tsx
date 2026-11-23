@@ -95,17 +95,16 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
         {pulled && <p className="mb-2 text-center text-sm text-gold-soft">{pulled.name} · +10 shards</p>}
         <GoldBtn onClick={() => { const h = actions.summon(); if (h) setPulled(h); else flash("Diamantes insuficientes"); }}>Invocar · <Res name="diamond" /> {SUMMON_COST}</GoldBtn><Note />
       </Modal>);
-    case "tower": case "arena": {
-      const isTower = id === "tower";
+    case "tower": {
       const go = () => {
-        const seed = isTower ? 1000 + g.towerFloor : Math.floor(Math.random() * 999);
-        const scale = isTower ? 0.7 * Math.pow(1.12, g.towerFloor - 1) : (teamPower() / Math.max(1, battleTeam().length)) / 3700 * (0.8 + Math.random() * 0.4);
-        startBattle({ allies: battleTeam(), enemies: enemyTeam(seed), enemyScale: scale, seed, title: isTower ? `Tower · Floor ${g.towerFloor}` : "Arena" }, (win) => { if (isTower) { if (win) actions.winTower(); } else actions.arena(win); });
+        const seed = 1000 + g.towerFloor;
+        const scale = 0.7 * Math.pow(1.12, g.towerFloor - 1);
+        startBattle({ allies: battleTeam(), enemies: enemyTeam(seed), enemyScale: scale, seed, title: `Tower · Floor ${g.towerFloor}` }, (win) => { if (win) actions.winTower(); });
       };
       return (
-        <Modal title={isTower ? "Tower of Trials" : "Arena"} onClose={onClose}>
-          <Row><span className="flex-1">{isTower ? `Andar atual: ${g.towerFloor}` : `Pontos: ${g.arenaPoints}`}</span><span className="flex items-center gap-1 text-xs text-gold-soft"><Res name="swords" />{fmt(teamPower())}</span></Row>
-          <p className="mb-3 text-xs text-ink-dim">{isTower ? <>Cada andar é mais difícil. Vitória: <Res name="diamond" /> 30 + ouro.</> : "Lute contra um oponente aleatório. Vitória: +25 pontos e 20,000 ouro."}</p>
+        <Modal title="Tower of Trials" onClose={onClose}>
+          <Row><span className="flex-1">Andar atual: {g.towerFloor}</span><span className="flex items-center gap-1 text-xs text-gold-soft"><Res name="swords" />{fmt(teamPower())}</span></Row>
+          <p className="mb-3 text-xs text-ink-dim">Cada andar é mais difícil. Vitória: <Res name="diamond" /> 30 + ouro.</p>
           <GoldBtn onClick={go}>Lutar</GoldBtn>
         </Modal>);
     }
