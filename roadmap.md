@@ -56,6 +56,8 @@
 - [x] Auditoria de recortes nos sprites de batalha
 - [x] Auditoria completa dos inimigos das image-154/image-155: remover fundos, bordas e fragmentos indevidos sem alterar os personagens
 - [x] Varredura completa nos 100 heróis das image-160/image-161: cards, detalhes e batalhas usam as versões limpas, preservando os arquivos originais
+- [x] Mercado premium da image-162: cenário, catálogo com preços existentes, compra atômica, categorias e navegação; Venda/Leilão/Troca/Pontos aguardam regras econômicas aprovadas
+- [x] Templo: Ascensão da image-163 integrada ao Despertar existente, com seleção de herói, custos reais, confirmação, estrelas/atributos atualizados e animação
 - [x] Vitória: um único título e fundo da cena de batalha
 
 - [ ] Responsividade mobile: substituir o palco horizontal reduzido por layouts verticais reais em todo o jogo

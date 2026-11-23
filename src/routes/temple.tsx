@@ -2,6 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TempleScreen } from "@/components/game/TempleScreen";
 
 export const Route = createFileRoute("/temple")({
+  validateSearch: (search): { hero?: string; tab?: "ascension" | "transcendence" | "resonance" | "reset" | "inheritance" } => ({
+    ...(typeof search["hero"] === "string" ? { hero: search["hero"] } : {}),
+    ...(typeof search["tab"] === "string" && ["ascension", "transcendence", "resonance", "reset", "inheritance"].includes(search["tab"])
+      ? { tab: search["tab"] as "ascension" | "transcendence" | "resonance" | "reset" | "inheritance" } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Templo da Ressonância — Aetherfall Idle RPG" },

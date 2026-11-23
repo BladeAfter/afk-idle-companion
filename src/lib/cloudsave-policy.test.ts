@@ -13,6 +13,14 @@ describe("cloud ascension protection", () => {
     expect(result["ascensionHistory"]).toEqual([{ id: "real" }]);
   });
 
+  it("discards forged market receipts injected through a general save", () => {
+    const result = preserveServerAscension(
+      { marketHistory: [{ requestId: "fake", diamonds: -100 }] },
+      { marketHistory: [{ requestId: "real", diamonds: 100 }] },
+    );
+    expect(result["marketHistory"]).toEqual([{ requestId: "real", diamonds: 100 }]);
+  });
+
   it("discards resonance changes injected through a general save", () => {
     const result = preserveServerAscension(
       { resonance: { heroIds: ["fake"], teamIds: ["fake"] } },

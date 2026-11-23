@@ -36,6 +36,13 @@
       "when": 1795391579675,
       "tag": "0004_add_atomic_temple_resonance",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795392501081,
+      "tag": "0005_add_atomic_market_purchases",
+      "breakpoints": true
     }
   ]
 }

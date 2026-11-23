@@ -242,6 +242,15 @@ export type Database = {
         }
         Returns: Json
       }
+      purchase_market_offer: {
+        Args: {
+          p_offer_id: string
+          p_quantity: number
+          p_request_id: string
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
       record_guild_boss_hit: {
         Args: { p_damage: number; p_telegram_id: number }
         Returns: Json

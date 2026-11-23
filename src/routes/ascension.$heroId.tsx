@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AscensionScreen } from "@/components/game/AscensionScreen";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/ascension/$heroId")({
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: "/temple", search: { hero: params.heroId, tab: "ascension" } });
+  },
   head: () => ({
     meta: [
       { title: "Ascensão de Herói — Aetherfall Idle RPG" },
@@ -12,8 +14,4 @@ export const Route = createFileRoute("/ascension/$heroId")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => {
-    const { heroId } = Route.useParams();
-    return <AscensionScreen heroId={heroId} />;
-  },
 });
