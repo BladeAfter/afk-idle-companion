@@ -3132,3 +3132,5 @@
 .temple-altar { bottom:34%; }
 .temple-materials { bottom:13%; height:18.5%; }
 .temple-action.is-center { font-size:1.55cqw; white-space:nowrap; min-height:0; height:9.5%; bottom:1.8%; left:33%; width:27%; }
+.temple-panel .temple-skill:not(.is-bonus) small { font-size:.75cqw; } .temple-panel .temple-skill:not(.is-bonus) small::after { content:none; }
+.temple-select { top:.4cqw; bottom:auto; left:auto; right:0; transform:none; z-index:9; }

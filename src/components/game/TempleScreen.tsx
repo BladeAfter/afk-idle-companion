@@ -207,7 +207,7 @@ export function TempleScreen() {
           <div className="temple-reference">
             {tab === "resonance" ? <><span>Equipe de referência</span><strong>Nível {referenceLevel}</strong><small>{referenceTeam.map((id) => heroById(id)?.name).filter(Boolean).join(" · ")}</small></> : tab === "ascension" ? <><span>Próxima evolução</span><strong>{maxStars ? "ESTRELAS MÁXIMAS" : `${stars}★ → ${nextStars}★`}</strong><small>{RARITY[rarity].label} permanece {RARITY[rarity].label} · nível e habilidades preservados</small></> : <><span>Progresso permanente</span><strong>Preservado</strong><small>Nenhuma alteração ou cobrança disponível nesta aba.</small></>}
           </div>
-          {skill && <div className="temple-skill"><span className="temple-skill-art"><GameArt name="oracle" /></span><div><small>Habilidade preservada</small><strong>{skill.name}</strong><span>Nv.{g.skills[base.id]?.skill ?? 1}</span></div></div>}
+          {skill && <div className={`temple-skill${tab === "ascension" ? " is-bonus" : ""}`}><span className="temple-skill-art"><GameArt name="oracle" /></span><div><small>Habilidade preservada</small><strong>{skill.name}</strong><span>Nv.{g.skills[base.id]?.skill ?? 1}</span></div></div>}
           
           <p className="temple-message" role="status">{message || (tab === "resonance" ? `Nível permanente ${permanentLevel} · temporário ${previewLevel} · custo zero` : tab === "ascension" ? maxStars ? `${base.name} alcançou o nível Supremo.` : `${compact(fragments)} fragmentos disponíveis · ${compact(g.gold)} de ouro` : "Selecione Ressonância ou Ascensão para usar um sistema disponível.")}</p>
         </aside>
