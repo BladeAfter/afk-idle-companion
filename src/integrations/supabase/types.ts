@@ -308,6 +308,42 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          telegram_id: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          telegram_id: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          telegram_id?: number
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          invitee_id: number
+          inviter_id: number
+        }
+        Insert: {
+          created_at?: string
+          invitee_id: number
+          inviter_id: number
+        }
+        Update: {
+          created_at?: string
+          invitee_id?: number
+          inviter_id?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -322,6 +358,10 @@ export type Database = {
           p_telegram_id: number
         }
         Returns: Json
+      }
+      claim_referral: {
+        Args: { p_code: string; p_invitee: number }
+        Returns: string
       }
       purchase_market_offer: {
         Args: {

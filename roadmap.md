@@ -123,3 +123,5 @@
 - [x] Traduzir Torre, Perfil e barra inferior
 - [ ] Traduzir as demais telas (Campanha, Heróis, Guilda, Arena, Fortuna, Templo, Mercado, Invocação, batalha, missões, mensagens do servidor)
 - [ ] Arena PvP premium (documento enviado) — aguardando
+- [x] Convites de Amigos no lugar do Correio (código único, link do bot, 3 níveis, Correio dentro da tela de Convites)
+- [ ] Pagamento das comissões 3%/2%/1% — aguardando a base de cálculo

@@ -64,6 +64,13 @@
       "when": 1795447036479,
       "tag": "0008_drop_legacy_arena_battle_function",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795462990934,
+      "tag": "0009_referrals",
+      "breakpoints": true
     }
   ]
 }

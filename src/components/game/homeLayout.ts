@@ -47,7 +47,7 @@ export const PORTRAIT_SPOTS: { id: string; label: string; x: number; y: number; 
   { id: "nav-summon", label: "Círculo de Convocação", x: 30, y: 43, w: 40, h: 18 },
   { id: "nav-heroes", label: "Heróis", x: 74, y: 44, w: 24, h: 16 },
   { id: "nav-market", label: "Mercado", x: 2, y: 59, w: 40, h: 17 },
-  { id: "mail", label: "Correio", x: 68, y: 61, w: 30, h: 15 },
+  { id: "invites", label: "Convites", x: 68, y: 59, w: 30, h: 17 },
   { id: "nav-battle", label: "Menu Campanha", x: 4, y: 88, w: 19, h: 11 },
   { id: "nav-heroes", label: "Menu Heróis", x: 23, y: 88, w: 18, h: 11 },
   { id: "nav-home", label: "Início", x: 41, y: 85, w: 18, h: 14 },
