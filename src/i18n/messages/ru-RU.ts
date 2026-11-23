@@ -36,6 +36,12 @@ const messages: Record<string, string> = {
  "tower.gold": "Золото",
  "tower.next": "Следующий этаж",
  "tower.cleared": "Этаж {n} пройден! +{amount} алмазов",
- "tower.defeat": "Поражение — усильте героев и попробуйте снова"
+ "tower.defeat": "Поражение — усильте героев и попробуйте снова",
+ "error.not_found": "Страница не найдена",
+ "error.not_found_detail": "Запрошенная страница не существует или была перемещена.",
+ "error.go_home": "На главную",
+ "error.load": "Не удалось загрузить страницу",
+ "error.load_detail": "Что-то пошло не так. Обновите страницу или вернитесь на главную.",
+ "error.retry": "Попробовать снова"
 };
 export default messages;

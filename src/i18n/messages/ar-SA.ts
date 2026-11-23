@@ -36,6 +36,12 @@ const messages: Record<string, string> = {
  "tower.gold": "الذهب",
  "tower.next": "الطابق التالي",
  "tower.cleared": "تم اجتياز الطابق {n}! +{amount} ماسة",
- "tower.defeat": "هزيمة — قوِّ أبطالك وحاول مجددًا"
+ "tower.defeat": "هزيمة — قوِّ أبطالك وحاول مجددًا",
+ "error.not_found": "الصفحة غير موجودة",
+ "error.not_found_detail": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+ "error.go_home": "العودة إلى الرئيسية",
+ "error.load": "تعذر تحميل هذه الصفحة",
+ "error.load_detail": "حدث خطأ ما. حاول تحديث الصفحة أو العودة إلى الرئيسية.",
+ "error.retry": "حاول مجددًا"
 };
 export default messages;

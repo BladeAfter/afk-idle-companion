@@ -36,6 +36,12 @@ const messages: Record<string, string> = {
  "tower.gold": "Altın",
  "tower.next": "Sonraki Kat",
  "tower.cleared": "Kat {n} tamamlandı! +{amount} elmas",
- "tower.defeat": "Yenilgi — kahramanlarını güçlendir ve tekrar dene"
+ "tower.defeat": "Yenilgi — kahramanlarını güçlendir ve tekrar dene",
+ "error.not_found": "Sayfa bulunamadı",
+ "error.not_found_detail": "Aradığın sayfa mevcut değil veya taşınmış.",
+ "error.go_home": "Ana sayfaya dön",
+ "error.load": "Bu sayfa yüklenemedi",
+ "error.load_detail": "Bir sorun oluştu. Sayfayı yenileyebilir veya ana sayfaya dönebilirsin.",
+ "error.retry": "Tekrar dene"
 };
 export default messages;

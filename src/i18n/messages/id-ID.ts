@@ -36,6 +36,12 @@ const messages: Record<string, string> = {
  "tower.gold": "Emas",
  "tower.next": "Lantai Berikutnya",
  "tower.cleared": "Lantai {n} selesai! +{amount} berlian",
- "tower.defeat": "Kalah — perkuat pahlawanmu dan coba lagi"
+ "tower.defeat": "Kalah — perkuat pahlawanmu dan coba lagi",
+ "error.not_found": "Halaman tidak ditemukan",
+ "error.not_found_detail": "Halaman yang kamu cari tidak ada atau telah dipindahkan.",
+ "error.go_home": "Kembali ke beranda",
+ "error.load": "Halaman ini tidak dapat dimuat",
+ "error.load_detail": "Terjadi kesalahan. Coba muat ulang atau kembali ke beranda.",
+ "error.retry": "Coba lagi"
 };
 export default messages;

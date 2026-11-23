@@ -36,6 +36,12 @@ const messages: Record<string, string> = {
  "tower.gold": "Gold",
  "tower.next": "Nächste Etage",
  "tower.cleared": "Etage {n} geschafft! +{amount} Diamanten",
- "tower.defeat": "Niederlage — stärke deine Helden und versuche es erneut"
+ "tower.defeat": "Niederlage — stärke deine Helden und versuche es erneut",
+ "error.not_found": "Seite nicht gefunden",
+ "error.not_found_detail": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+ "error.go_home": "Zur Startseite",
+ "error.load": "Diese Seite konnte nicht geladen werden",
+ "error.load_detail": "Etwas ist schiefgelaufen. Lade die Seite neu oder kehre zur Startseite zurück.",
+ "error.retry": "Erneut versuchen"
 };
 export default messages;

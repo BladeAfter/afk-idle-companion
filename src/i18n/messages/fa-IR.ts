@@ -36,6 +36,12 @@ const messages: Record<string, string> = {
  "tower.gold": "طلا",
  "tower.next": "طبقه بعد",
  "tower.cleared": "طبقه {n} فتح شد! +{amount} الماس",
- "tower.defeat": "شکست — قهرمانانت را قوی‌تر کن و دوباره تلاش کن"
+ "tower.defeat": "شکست — قهرمانانت را قوی‌تر کن و دوباره تلاش کن",
+ "error.not_found": "صفحه پیدا نشد",
+ "error.not_found_detail": "صفحه‌ای که دنبال آن هستید وجود ندارد یا جابه‌جا شده است.",
+ "error.go_home": "بازگشت به خانه",
+ "error.load": "این صفحه بارگیری نشد",
+ "error.load_detail": "مشکلی پیش آمد. صفحه را تازه کنید یا به خانه برگردید.",
+ "error.retry": "تلاش دوباره"
 };
 export default messages;

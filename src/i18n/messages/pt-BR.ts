@@ -36,6 +36,12 @@ const messages: Record<string, string> = {
  "tower.gold": "Ouro",
  "tower.next": "Próximo Andar",
  "tower.cleared": "Andar {n} concluído! +{amount} diamantes",
- "tower.defeat": "Derrota — fortaleça seus heróis e tente de novo"
+ "tower.defeat": "Derrota — fortaleça seus heróis e tente de novo",
+ "error.not_found": "Página não encontrada",
+ "error.not_found_detail": "A página que você procura não existe ou foi movida.",
+ "error.go_home": "Ir para o início",
+ "error.load": "Não foi possível carregar esta página",
+ "error.load_detail": "Algo deu errado. Tente atualizar ou volte ao início.",
+ "error.retry": "Tentar novamente"
 };
 export default messages;
