@@ -44,3 +44,5 @@ use the editor.
 - Enemies are monsters from core/monsters.ts (120, 20 per element, last 5 per element are bosses); enemies.ts picks the chapter's element and puts a boss on stages x-5 and x-10 — campaign, tower and guild all share it.
 - Tower worlds each have their own exclusive boss (core/towerBosses.ts, art in src/assets/tower/bosses/) that replaces the enemy team on every 10th floor, and their own lighting/particle ambience (core/ambience.ts, .battle-ambience.is-<kind> CSS) — keep both driven by the world index, never hardcode per-floor.
 - Temple screen cards use Temple-only bust portraits (src/assets/heroes/temple/<heroId>.webp.asset.json via game/heroes/templePortraits.ts), falling back to portraitAsset — so Temple art can change without touching battle sprites or card art.
+
+- Fortuna uses its own layered scene and transparent wheel/reward assets; interactive labels remain DOM elements so scene art cannot duplicate controls.

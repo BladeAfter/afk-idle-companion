@@ -22,6 +22,12 @@ import { templePortrait } from "@/game/heroes/templePortraits";
 import goldIcon from "@/assets/temple/ui/icon_gold.webp.asset.json";
 import starIcon from "@/assets/temple/ui/icon_star.webp.asset.json";
 import chevronArt from "@/assets/temple/ui/chevrons.webp.asset.json";
+import titleTempleIcon from "@/assets/temple/ui/title_temple.webp.asset.json";
+import menuAscension from "@/assets/temple/ui/menu_ascension.webp.asset.json";
+import menuTranscendence from "@/assets/temple/ui/menu_transcendence.webp.asset.json";
+import menuResonance from "@/assets/temple/ui/menu_resonance.webp.asset.json";
+import menuReset from "@/assets/temple/ui/menu_reset.webp.asset.json";
+import menuInheritance from "@/assets/temple/ui/menu_inheritance.webp.asset.json";
 import { HeroStars } from "./HeroStars";
 import { ElementIcon } from "./ElementIcon";
 
@@ -33,6 +39,8 @@ const FEATURES: { id: TempleTab; label: string; art: string; title: string; desc
   { id: "reset", label: "Redefinir", art: resetArt.url, title: "Redefinir Herói", description: "A devolução de recursos e os limites da redefinição ainda precisam ser definidos. Seu progresso permanece protegido." },
   { id: "inheritance", label: "Herança", art: inheritanceArt.url, title: "Herança de Heróis", description: "A transferência de progresso entre heróis exige regras de origem, destino e materiais antes de poder ser ativada." },
 ];
+
+const MENU_ICONS: Record<TempleTab, string> = { ascension: menuAscension.url, transcendence: menuTranscendence.url, resonance: menuResonance.url, reset: menuReset.url, inheritance: menuInheritance.url };
 
 export function TempleScreen() {
   const g = useGame();
@@ -143,9 +151,11 @@ export function TempleScreen() {
         <img src={templeScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         <div className="temple-light" aria-hidden />
         <header className="temple-top">
-          <Link to="/" className="temple-round" aria-label="Voltar para Home">‹</Link>
-          <h1><GameArt name="oracle" />Templo</h1>
-          <button type="button" className="temple-help" onClick={() => setGuide(true)} aria-label="Como funciona o Templo">?</button>
+          <div className="temple-titlebar">
+            <Link to="/" className="temple-back" aria-label="Voltar para Home"><span aria-hidden>➜</span></Link>
+            <h1><img src={titleTempleIcon.url} alt="" aria-hidden />Templo</h1>
+            <button type="button" className="temple-help" onClick={() => setGuide(true)} aria-label="Como funciona o Templo">?</button>
+          </div>
           <div className="temple-resources">
             <span><GameArt name="gold" />{compact(g.gold)}<b>+</b></span>
             <span><GameArt name="diamond" />{compact(g.diamonds)}<b>+</b></span>
@@ -156,7 +166,7 @@ export function TempleScreen() {
         <nav className="temple-menu" aria-label="Sistemas do Templo">
           {FEATURES.map((item) => (
             <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} aria-current={tab === item.id ? "page" : undefined} onClick={() => { setTab(item.id); setMessage(""); }}>
-              <img src={item.art} alt="" aria-hidden /><span>{item.label}</span>
+              <img src={MENU_ICONS[item.id]} alt="" aria-hidden /><span>{item.label}</span>
             </button>
           ))}
         </nav>
