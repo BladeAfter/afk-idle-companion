@@ -5,6 +5,7 @@ import { RARITY } from "@/game/core/rarity";
 import { ELEMENTS, type ElementId } from "@/game/core/elements";
 import type { HeroDef } from "@/game/heroes/types";
 import towerEmblem from "@/assets/landscape/tw-tower-emblem.webp";
+import nextFloorCrystals from "@/assets/tower/next-floor-crystals.webp";
 import lockEmblem from "@/assets/landscape/tw-lock-emblem.webp";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
@@ -158,7 +159,7 @@ export function TowerScreen() {
                 onClick={() => setInfo(r)}
                 aria-label={`${r.title}: ${r.rows[0]?.[1] ?? ""}`}
               >
-                {i === 2 ? <img src={towerEmblem} alt="" /> : <GameArt name={i === 0 ? "diamond" : "gold"} className="h-full w-full" />}
+                {i === 2 ? <img src={nextFloorCrystals} alt="" /> : <GameArt name={i === 0 ? "diamond" : "gold"} className="h-full w-full" />}
                 <span>{r.rows[0]?.[1]}</span>
                 <em>{r.title}</em>
               </button>
