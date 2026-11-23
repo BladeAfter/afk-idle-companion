@@ -2723,3 +2723,17 @@
   .temple-skill { padding:.15cqw .5cqw; }
   .temple-action { min-height:3.2cqw; }
 }
+
+/* ===== Global fullscreen frame (last rule wins): the viewport is the real measured area from lib/viewport.ts.
+   Landscape stage = largest 20:9 frame inside it (painted art keeps button alignment, never stretched);
+   only the device notch/nav safe areas shrink it — Telegram's own Close/⋯ float over the art.
+   Leftover bands are filled with the same scene, blurred, instead of a dark frame. */
+.reference-viewport { position: fixed; inset: 0 auto auto 0; width: var(--app-width, 100vw); height: var(--app-height, 100dvh); padding: 0; }
+@media (orientation: landscape) {
+  .reference-viewport { padding: 0 var(--safe-right, 0px) var(--safe-bottom, 0px) var(--safe-left, 0px); }
+  .reference-viewport > img:first-child { display: block; }
+  .reference-stage {
+    width: min(calc(var(--app-width, 100vw) - var(--safe-left, 0px) - var(--safe-right, 0px)), calc((var(--app-height, 100dvh) - var(--safe-bottom, 0px)) * 20 / 9));
+    height: auto; max-width: none; max-height: none; aspect-ratio: 20 / 9; box-shadow: none;
+  }
+}
