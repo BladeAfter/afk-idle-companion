@@ -8,11 +8,13 @@ import { HeroDetails } from "./HeroDetails";
 import { LandscapeStage } from "./LandscapeStage";
 import { rarityVars } from "./RarityBadge";
 import { GameArt } from "./GameArt";
+import { useI18n } from "@/i18n";
 
 type Sort = "power" | "level" | "rarity" | "element" | "stars";
 
 export function HeroesScreen() {
   const g = useGame();
+  const { t } = useI18n();
   const [sel, setSel] = useState<HeroDef | null>(null);
   const [filter, setFilter] = useState<Rarity | "all">("all");
   const [sort, setSort] = useState<Sort>("rarity");
@@ -23,21 +25,21 @@ export function HeroesScreen() {
   }, [g, filter, sort]);
 
   return (
-    <LandscapeStage scene="forest" title="Lista Herói" back resources={false} portrait stageClassName="heroes-portrait-stage">
+    <LandscapeStage scene="forest" title={t("heroes.title")} back resources={false} portrait stageClassName="heroes-portrait-stage">
       <Link to="/formation" className="reference-location absolute right-[3%] top-[3%] z-30 flex w-[12%] flex-col items-center font-display text-[1.25cqw] font-black">
-        <GameArt name="formation" className="h-[5cqw] w-[5cqw]" />Formação
+        <GameArt name="formation" className="h-[5cqw] w-[5cqw]" />{t("heroes.formation")}
       </Link>
       <section className="heroes-panel reference-panel absolute bottom-[5%] left-[13%] top-[10%] flex w-[70%] flex-col p-[1.4%]">
         <div className="heroes-filters mb-[1.2%] flex shrink-0 items-center gap-[0.7%] px-[2%] text-wood-dark">
           <strong className="font-ui text-[1.35cqw]">{list.length}/100</strong>
-          <button onClick={() => setFilter("all")} className={`reference-filter ${filter === "all" ? "is-active" : ""}`}>Todos</button>
+          <button onClick={() => setFilter("all")} className={`reference-filter ${filter === "all" ? "is-active" : ""}`}>{t("heroes.all")}</button>
           {RARITIES.map((r) => (
             <button key={r} onClick={() => setFilter(r)} style={rarityVars(r)} className={`reference-filter border-[var(--r)] text-[var(--r)] ${filter === r ? "is-active" : ""}`}>{RARITY[r].label}</button>
           ))}
           <label className="ml-auto flex items-center gap-[0.5cqw] font-ui text-[1.1cqw] font-black">
-            Layout
+            {t("heroes.sort")}
             <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="reference-select rounded-full px-[0.8cqw] py-[0.25cqw] font-ui text-[1.05cqw] font-bold">
-              <option value="rarity">Raridade</option><option value="stars">Estrelas</option><option value="power">Poder</option><option value="level">Nível</option><option value="element">Elemento</option>
+              <option value="rarity">{t("heroes.sort_rarity")}</option><option value="stars">{t("heroes.sort_stars")}</option><option value="power">{t("heroes.sort_power")}</option><option value="level">{t("heroes.sort_level")}</option><option value="element">{t("heroes.sort_element")}</option>
             </select>
           </label>
         </div>
@@ -45,7 +47,7 @@ export function HeroesScreen() {
           <div className="heroes-grid grid grid-cols-8 gap-[1.4%]">
             {list.map(({ h }) => <HeroCard key={h.id} hero={h} selected={sel?.id === h.id} onClick={() => setSel(h)} />)}
           </div>
-          {list.length === 0 && <p className="mt-6 text-center font-ui text-[1.2cqw] text-parchment">Nenhum herói dessa raridade ainda.</p>}
+          {list.length === 0 && <p className="mt-6 text-center font-ui text-[1.2cqw] text-parchment">{t("heroes.empty")}</p>}
         </div>
       </section>
       <div className="heroes-side absolute bottom-[7%] right-[3%] flex w-[8%] flex-col gap-[1cqw]">

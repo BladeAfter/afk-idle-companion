@@ -121,7 +121,8 @@
 - [x] Cards de inimigos da Torre fiéis à referência + cristais no Próximo Andar
 - [x] Base de tradução para 10 idiomas (escolha no Perfil, detecção, árabe/persa da direita p/ esquerda, teste de chaves)
 - [x] Traduzir Torre, Perfil e barra inferior
-- [ ] Traduzir as demais telas (Campanha, Heróis, Guilda, Arena, Fortuna, Templo, Mercado, Invocação, batalha, missões, mensagens do servidor)
+- [x] Traduzir Campanha, Heróis/Detalhes/Formação, Arena, Fortuna, Templo, Mercado, Invocação, missões e erros do servidor
+- [ ] Traduzir Guilda (telas internas), tela de batalha/vitória, nomes de monstros/equipamentos e habilidades dos heróis
 - [ ] Arena PvP premium (documento enviado) — aguardando
 - [x] Convites de Amigos no lugar do Correio (código único, link do bot, 3 níveis, Correio dentro da tela de Convites)
 - [x] Convites: moldura premium com dragões, cards com baús, estatísticas e botões Histórico/Convite/Recompensas fiéis à referência

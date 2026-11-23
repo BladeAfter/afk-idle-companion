@@ -6,6 +6,8 @@ import { MARKET_OFFERS, canBuyMarketOffer, marketTotal, type MarketOffer } from 
 import { purchaseMarketOfferCloud } from "@/lib/market.functions";
 import { compact } from "@/lib/format";
 import { useHydrated } from "@/lib/useHydrated";
+import { useI18n } from "@/i18n";
+import { serverMessage } from "@/i18n/serverMessages";
 import { GameArt } from "./GameArt";
 import marketArt from "@/assets/market/market-plaza.webp.asset.json";
 import ascensionArt from "@/assets/market/items/ascension.webp.asset.json";
@@ -35,10 +37,11 @@ const REF_ITEMS = [
 const CATEGORIES = [["todos", "Todos"], ["herois", "Heróis"], ["equipamentos", "Equipamentos"], ["materiais", "Materiais"], ["outros", "Outros"]] as const;
 const TABS = [["buy", "Comprar"], ["sell", "Vender"], ["auction", "Leilão"], ["trade", "Troca"], ["points", "Loja de Pontos"]] as const;
 type Tab = (typeof TABS)[number][0];
-const fmt = (n: number) => n.toLocaleString("pt-BR");
 
 export function MarketScreen() {
   const g = useGame();
+  const { t, n: fmt } = useI18n();
+  const offerName = (o: MarketOffer) => t(`market.offer.${o.id}`) || o.name;
   const cloudPurchase = useServerFn(purchaseMarketOfferCloud);
   const [tab, setTab] = useState<Tab>("buy");
   const [category, setCategory] = useState<(typeof CATEGORIES)[number][0]>("todos");
@@ -52,7 +55,7 @@ export function MarketScreen() {
   const [busy, setBusy] = useState(false);
   const requestId = useRef("");
   const hydrated = useHydrated();
-  if (!hydrated) return <div className="reference-viewport" aria-label="Carregando Mercado" />;
+  if (!hydrated) return <div className="reference-viewport" aria-label={t("market.loading")} />;
 
   const selectOffer = (offer: MarketOffer) => {
     setSelected(offer); setQuantity(1); setQuantityText("1"); setNote(""); requestId.current = "";
@@ -72,91 +75,87 @@ export function MarketScreen() {
         replaceGame(JSON.parse(result.data) as Record<string, unknown>);
       } else {
         const give = { gold: selected.gold * quantity, energy: selected.energy * quantity };
-        if (!actions.buy(marketTotal(selected, quantity), give)) throw new Error("Diamantes insuficientes");
+        if (!actions.buy(marketTotal(selected, quantity), give)) throw new Error(t("common.no_diamonds"));
       }
       window.__lovableEvents?.track?.("project.market_purchase", { offer_id: selected.id, quantity, diamonds: marketTotal(selected, quantity) });
-      setNote(`Compra concluída: ${quantity}× ${selected.name}.`);
+      setNote(t("market.done", { n: quantity, name: offerName(selected) }));
       setSelected(null);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : "A compra não pôde ser concluída.");
+      setNote(error instanceof Error ? serverMessage(t, error.message) : t("market.failed"));
     } finally { setBusy(false); }
   };
 
   const asta = heroById("bc-asta")?.portraitAsset;
   const hhmmss = [Math.floor(clock / 3600), Math.floor(clock / 60) % 60, clock % 60].map((n) => String(n).padStart(2, "0")).join(":");
-  const soon = (name: string) => setNote(`${name}: preço aguardando liberação da economia do jogo.`);
+  const soon = (name: string) => setNote(t("market.soon", { name }));
   const refShown = category === "todos" ? REF_ITEMS : REF_ITEMS.filter((i) => i.cat === category);
 
   return (
     <div className="reference-viewport">
       <img src={marketArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
-      <main className="reference-stage market-stage mk2" aria-label="Mercado">
-        <img src={marketArt.url} alt="Praça do Mercado" className="absolute inset-0 h-full w-full object-cover" />
+      <main className="reference-stage market-stage mk2" aria-label={t("market.title")}>
+        <img src={marketArt.url} alt={t("market.scene")} className="absolute inset-0 h-full w-full object-cover" />
         <div className="market-ambience" aria-hidden />
         <header className="mk2-header">
-          <Link to="/" className="mk2-round" aria-label="Voltar"><GameArt name="back" /></Link>
+          <Link to="/" className="mk2-round" aria-label={t("common.back")}><GameArt name="back" /></Link>
           <span className="mk2-round mk2-cart" aria-hidden><img src={chestArt.url} alt="" /></span>
-          <h1>Mercado</h1>
-          <button className="mk2-round is-small" aria-label="Ajuda do Mercado" onClick={() => setGuide(true)}><GameArt name="help" /></button>
+          <h1>{t("market.title")}</h1>
+          <button className="mk2-round is-small" aria-label={t("market.help")} onClick={() => setGuide(true)}><GameArt name="help" /></button>
           <div className="mk2-res"><span><GameArt name="gold" /><b>{fmt(g.gold)}</b><i>+</i></span><span><GameArt name="diamond" /><b>{fmt(g.diamonds)}</b><i>+</i></span></div>
-          <Link to="/" className="mk2-round" aria-label="Início"><GameArt name="home" /></Link>
+          <Link to="/" className="mk2-round" aria-label={t("nav.home")}><GameArt name="home" /></Link>
         </header>
 
-        <nav className="mk2-side" aria-label="Seções do Mercado">
-          {TABS.map(([id, label]) => <button key={id} className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setNote(""); }}><span>{label}</span></button>)}
+        <nav className="mk2-side" aria-label={t("market.sections")}>
+          {TABS.map(([id, label]) => <button key={id} className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setNote(""); }}><span>{t(`market.tab.${id}`) || label}</span></button>)}
         </nav>
 
         {tab === "buy" ? <>
-          <section className="mk2-catalog" aria-label="Catálogo do Mercado">
-            <div className="mk2-cats">{CATEGORIES.map(([id, label]) => <button key={id} className={category === id ? "is-active" : ""} onClick={() => setCategory(id)}>{label}</button>)}</div>
+          <section className="mk2-catalog" aria-label={t("market.catalog")}>
+            <div className="mk2-cats">{CATEGORIES.map(([id, label]) => <button key={id} className={category === id ? "is-active" : ""} onClick={() => setCategory(id)}>{t(`market.cat.${id}`) || label}</button>)}</div>
             <div className="mk2-grid">
               {refShown.map((item) => <button key={item.id} className="mk2-item" onClick={() => {
-                soon(item.name);
+                soon(t(`market.item.${item.id}`));
               }}>
                 <span className="mk2-art">{item.art === "hero" ? <>{asta && <img src={asta} alt="" />}<em className="mk2-ssr">SSR</em></> : <img src={item.art} alt="" />}</span>
-                <strong>{item.name}</strong>
+                <strong>{t(`market.item.${item.id}`)}</strong>
                 <small>★ {item.qty}</small>
                 <span className="mk2-price"><GameArt name={item.cur} />{item.price}</span>
               </button>)}
             </div>
           </section>
           <aside className="mk2-offer">
-            <h2>Oferta Especial</h2>
+            <h2>{t("market.special")}</h2>
             <div className="mk2-offer-hero">{asta && <img src={asta} alt="Asta" />}<em className="mk2-ssr is-big">SSR<span>★★★★★</span></em></div>
-            <h3>Pacote de Fragmentos</h3>
+            <h3>{t("market.bundle")}</h3>
             <div className="mk2-bundle">
               <span>{asta && <img src={asta} alt="" />}<i>x50</i></span>
               <span><img src={awakenArt.url} alt="" /><i>x20</i></span>
               <span><img src={bookArt.url} alt="" /><i>x10</i></span>
             </div>
             <p className="mk2-old"><GameArt name="diamond" /><s>3.000</s><em>-30%</em></p>
-            <button className="mk2-buy" onClick={() => soon("Pacote de Fragmentos")}><GameArt name="diamond" />2.100</button>
+            <button className="mk2-buy" onClick={() => soon(t("market.bundle"))}><GameArt name="diamond" />2.100</button>
           </aside>
-          <div className="mk2-timer"><span className="mk2-hourglass" aria-hidden /><p>Atualiza em:<b>{hhmmss}</b></p></div>
+          <div className="mk2-timer"><span className="mk2-hourglass" aria-hidden /><p>{t("market.refresh")}<b>{hhmmss}</b></p></div>
         </> : <MarketInactive tab={tab} />}
 
         {note && <p className="market-note" role="status">{note}</p>}
         {selected && <div className="market-modal-backdrop" onClick={() => !busy && setSelected(null)}>
-          <section className="market-modal" role="dialog" aria-modal="true" aria-label={`Comprar ${selected.name}`} onClick={(event) => event.stopPropagation()}>
+          <section className="market-modal" role="dialog" aria-modal="true" aria-label={t("market.buy_x", { name: offerName(selected) })} onClick={(event) => event.stopPropagation()}>
             <GameArt name={selected.gold ? "gold" : "energy"} />
-            <h2>{selected.name}</h2><p>{selected.description}</p>
-            <div className="market-quantity"><button onClick={() => changeQuantity(quantity - 1)} disabled={quantity <= 1 || busy}>−</button><label>Quantidade<input aria-label="Quantidade desejada" inputMode="numeric" value={quantityText} disabled={busy} onChange={(e) => { setQuantityText(e.target.value); const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n <= 99) { setQuantity(n); requestId.current = ""; } }} onBlur={() => changeQuantity(Number(quantityText))} /></label><button onClick={() => changeQuantity(quantity + 1)} disabled={quantity >= 99 || busy}>+</button></div>
-            <p className="market-total">Total: <GameArt name="diamond" />{fmt(marketTotal(selected, quantity))}</p>
-            <button className="market-confirm" disabled={busy || !canBuyMarketOffer(selected, quantity, g.diamonds)} onClick={() => void buy()}>{busy ? "CONFIRMANDO…" : g.diamonds < marketTotal(selected, quantity) ? "DIAMANTES INSUFICIENTES" : "CONFIRMAR COMPRA"}</button>
+            <h2>{offerName(selected)}</h2><p>{t(`market.offer.${selected.id}.desc`) || selected.description}</p>
+            <div className="market-quantity"><button onClick={() => changeQuantity(quantity - 1)} disabled={quantity <= 1 || busy}>−</button><label>{t("market.quantity")}<input aria-label={t("market.quantity_wanted")} inputMode="numeric" value={quantityText} disabled={busy} onChange={(e) => { setQuantityText(e.target.value); const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n <= 99) { setQuantity(n); requestId.current = ""; } }} onBlur={() => changeQuantity(Number(quantityText))} /></label><button onClick={() => changeQuantity(quantity + 1)} disabled={quantity >= 99 || busy}>+</button></div>
+            <p className="market-total">{t("market.total")} <GameArt name="diamond" />{fmt(marketTotal(selected, quantity))}</p>
+            <button className="market-confirm" disabled={busy || !canBuyMarketOffer(selected, quantity, g.diamonds)} onClick={() => void buy()}>{busy ? t("market.confirming") : g.diamonds < marketTotal(selected, quantity) ? t("market.no_diamonds") : t("market.confirm")}</button>
           </section>
         </div>}
-        {guide && <div className="market-modal-backdrop" onClick={() => setGuide(false)}><section className="market-modal market-guide" role="dialog" aria-modal="true" aria-label="Como funciona o Mercado" onClick={(e) => e.stopPropagation()}><h2>Como funciona</h2><p>O Mercado usa somente os preços que já existiam no jogo. No Telegram, o saldo e a entrega são confirmados no servidor antes de atualizar seu progresso.</p><p>Venda, Leilão, Troca e Loja de Pontos serão liberados somente quando suas regras econômicas forem definidas.</p><button className="market-confirm" onClick={() => setGuide(false)}>ENTENDI</button></section></div>}
+        {guide && <div className="market-modal-backdrop" onClick={() => setGuide(false)}><section className="market-modal market-guide" role="dialog" aria-modal="true" aria-label={t("market.how")} onClick={(e) => e.stopPropagation()}><h2>{t("market.how_title")}</h2><p>{t("market.how_1")}</p><p>{t("market.how_2")}</p><button className="market-confirm" onClick={() => setGuide(false)}>{t("market.got_it")}</button></section></div>}
       </main>
     </div>
   );
 }
 
 function MarketInactive({ tab }: { tab: Exclude<Tab, "buy"> }) {
-  const copy = {
-    sell: ["Venda do inventário", "Os preços de venda e as taxas ainda não foram definidos. Nenhum item pode ser vendido até essa regra ser aprovada."],
-    auction: ["Casa de Leilões", "Ainda não existem regras de taxas, duração ou lances. Nenhum anúncio fictício é exibido."],
-    trade: ["Troca entre jogadores", "A negociação será ativada quando os itens elegíveis e as regras de confirmação forem aprovados."],
-    points: ["Loja de Pontos", "Não existe uma moeda de pontos do Mercado aprovada. Pontos de Arena e Guilda não serão convertidos."],
-  }[tab];
-  return <section className="market-inactive"><GameArt name={tab === "points" ? "formation" : "chest"} /><h2>{copy[0]}</h2><p>{copy[1]}</p><button disabled>INDISPONÍVEL</button></section>;
+  const { t } = useI18n();
+  const copy = [t(`market.${tab}.t`), t(`market.${tab}.d`)];
+  return <section className="market-inactive"><GameArt name={tab === "points" ? "formation" : "chest"} /><h2>{copy[0]}</h2><p>{copy[1]}</p><button disabled>{t("market.unavailable")}</button></section>;
 }

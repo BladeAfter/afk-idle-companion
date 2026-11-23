@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "@/i18n";
 import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
 import { ALL_HEROES, heroById, power } from "@/game/heroes";
 import { loadFormation, saveFormation, placeHero, removeHero, type Formation } from "@/game/heroes/formation";
@@ -24,6 +25,7 @@ export function BattleFormationModal({ onClose, onFight }: { onClose: () => void
     saveFormation(best);
     return best;
   });
+  const { t } = useI18n();
   const update = (n: Formation) => { setF(n); saveFormation(n); };
   const toggle = (id: string) => {
     const at = f.indexOf(id);
@@ -37,26 +39,26 @@ export function BattleFormationModal({ onClose, onFight }: { onClose: () => void
 
   const Slot = ({ i }: { i: number }) => {
     const h = f[i] ? heroById(f[i]!) : null;
-    return <button type="button" onClick={() => h && update(removeHero(f, i))} className="bf-slot" aria-label={h ? `Remover ${h.name}` : `Espaço vazio ${i < 2 ? "da frente" : "do fundo"}`}>
+    return <button type="button" onClick={() => h && update(removeHero(f, i))} className="bf-slot" aria-label={h ? t("formation.remove", { name: h.name }) : i < 2 ? t("formation.empty_front") : t("formation.empty_back")}>
       {h && <><img src={h.portraitAsset} alt={h.name} /><ElementIcon element={h.element} className="bf-el" /><b>{g.heroLevels?.[h.id] ?? 1}</b><HeroStars baseStars={h.stars} ascension={g.starAscend?.[h.id] ?? 0} className="bf-stars" /></>}
     </button>;
   };
 
   return (
-    <div className="bf-backdrop" role="dialog" aria-modal="true" aria-label="Formação dos Heróis">
+    <div className="bf-backdrop" role="dialog" aria-modal="true" aria-label={t("formation.title")}>
       <section className="bf-panel">
-        <header className="bf-title">Formação Dos Heróis</header>
-        <button type="button" onClick={onClose} className="bf-close" aria-label="Fechar">×</button>
+        <header className="bf-title">{t("formation.title")}</header>
+        <button type="button" onClick={onClose} className="bf-close" aria-label={t("common.close")}>×</button>
         <div className="bf-content">
           <div className="bf-box">
             <div className="bf-toolbar">
               <div className="bf-power"><GameArt name="swords" /><strong>{compact(total)}</strong></div>
-              <button type="button" className="bf-presets" onClick={() => update(strongest())}>Formações<br />Predefinidas</button>
+              <button type="button" className="bf-presets" onClick={() => update(strongest())}>{t("formation.presets")}</button>
             </div>
             <div className="bf-row">
-              <div className="bf-line"><p>Fronte</p><div className="bf-slots"><Slot i={0} /><Slot i={1} /></div></div>
-              <div className="bf-line is-back"><p>Fundo</p><div className="bf-slots"><Slot i={2} /><Slot i={3} /><Slot i={4} /></div></div>
-              <button type="button" disabled={count === 0} onClick={onFight} className="bf-fight" aria-label="Lutar"><GameArt name="swords" /></button>
+              <div className="bf-line"><p>{t("formation.front")}</p><div className="bf-slots"><Slot i={0} /><Slot i={1} /></div></div>
+              <div className="bf-line is-back"><p>{t("formation.back")}</p><div className="bf-slots"><Slot i={2} /><Slot i={3} /><Slot i={4} /></div></div>
+              <button type="button" disabled={count === 0} onClick={onFight} className="bf-fight" aria-label={t("formation.fight")}><GameArt name="swords" /></button>
             </div>
           </div>
           <div className="bf-bonus">
@@ -64,14 +66,14 @@ export function BattleFormationModal({ onClose, onFight }: { onClose: () => void
               <img src={auraFrame.url} alt="" draggable={false} />{AURA.map(([x, y], i) => { const id = f[i]; const el = id ? heroById(id)?.element : undefined; return <span key={i} style={{ left: `${x}%`, top: `${y}%` }}>{el && <ElementIcon element={el} />}</span>; })}
             </div>
             <div className="bf-bonus-copy">
-              <p>Resumo da formação atual <span>(escolha até 5 heróis):</span></p>
-              <div><span><strong>{count}/5</strong> Heróis</span><span><strong>{f.slice(0, 2).filter(Boolean).length}/2</strong> Frente</span><span><strong>{f.slice(2).filter(Boolean).length}/3</strong> Fundo</span></div>
-              <small>Toque num herói para colocar ou tirar · a escolha fica salva</small>
+              <p>{t("formation.summary")} <span>{t("formation.summary_hint")}</span></p>
+              <div><span><strong>{count}/5</strong> {t("nav.heroes")}</span><span><strong>{f.slice(0, 2).filter(Boolean).length}/2</strong> {t("formation.front")}</span><span><strong>{f.slice(2).filter(Boolean).length}/3</strong> {t("formation.back")}</span></div>
+              <small>{t("formation.tap_hint")}</small>
             </div>
           </div>
         </div>
       </section>
-      <div className="bf-roster" aria-label="Heróis disponíveis">
+      <div className="bf-roster" aria-label={t("formation.available")}>
         {roster.map((h) => {
           const on = f.includes(h.id);
           return <button key={h.id} type="button" onClick={() => toggle(h.id)} className={`bf-card ${on ? "is-on" : ""}`} aria-pressed={on} aria-label={h.name}>

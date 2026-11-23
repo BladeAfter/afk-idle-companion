@@ -30,13 +30,15 @@ import { MissionsPanel } from "./MissionsPanel";
 import { GuildWarPanel } from "./GuildWarPanel";
 import { LandscapeStage } from "./LandscapeStage";
 import { GameArt, type GameArtName } from "./GameArt";
+import { useI18n } from "@/i18n";
 
 const NODE_X = [26.6, 35.9, 45.3, 54.8, 64.2, 73.7];
 type StageState = "done" | "cur" | "lock";
 
 function StageNode({ s, state, selected, next, onSelect, x }: { s: number; state: StageState; selected: boolean; next: boolean; onSelect: () => void; x: number }) {
-  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={`Fase ${stageLabel(s)}`} className={`campaign-reference-node is-${state} ${selected ? "is-selected" : ""} ${bossKind(s) ? `is-boss-${bossKind(s)}` : ""}`} style={{ left: `${x}%` }}>
-    {bossKind(s) && <b className="campaign-node-boss">{bossKind(s) === "chapter" ? "CHEFÃO" : "CHEFE"}</b>}
+  const { t } = useI18n();
+  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={t("campaign.stage", { s: stageLabel(s) })} className={`campaign-reference-node is-${state} ${selected ? "is-selected" : ""} ${bossKind(s) ? `is-boss-${bossKind(s)}` : ""}`} style={{ left: `${x}%` }}>
+    {bossKind(s) && <b className="campaign-node-boss">{bossKind(s) === "chapter" ? t("campaign.big_boss") : t("campaign.boss")}</b>}
     {state === "done" && <span>{stageLabel(s)}</span>}
     {state === "cur" && <i className="campaign-node-radar" />}
     {state === "lock" && <img src={padlockArt.url} alt="" className="campaign-node-lock" />}
@@ -51,6 +53,7 @@ function Reward({ art, value, label }: { art: GameArtName; value: string; label:
 
 export function CampaignScreen() {
   const g = useGame();
+  const { t } = useI18n();
   const [, force] = useState(0);
   const [battle, setBattle] = useState<BattleSetup | null>(null);
   const [result, setResult] = useState<null | { win: boolean; summary: BattleSummary; r?: ReturnType<typeof stageRewards> }>(null);
@@ -94,69 +97,69 @@ export function CampaignScreen() {
   const fight = () => {
     setPicking(false);
     if (!isCur) { setSel(g.stage); return; }
-    if (!actions.spendEnergy(STAGE_ENERGY_COST)) { setMsg("Energia insuficiente"); return; }
+    if (!actions.spendEnergy(STAGE_ENERGY_COST)) { setMsg(t("campaign.no_energy")); return; }
     setMsg(null);
     setBattleGuild(null);
     window.__lovableEvents?.track?.("project.campaign_battle_started", { stage: g.stage, energy_cost: STAGE_ENERGY_COST });
-    setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed: g.stage * 31 + g.stats.battles, scene: g.stage, title: `Fase ${stageLabel(g.stage)}${bossKind(g.stage) === "chapter" ? " · CHEFÃO" : bossKind(g.stage) ? " · CHEFE" : ""}` });
+    setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed: g.stage * 31 + g.stats.battles, scene: g.stage, title: `${t("campaign.stage", { s: stageLabel(g.stage) })}${bossKind(g.stage) === "chapter" ? ` · ${t("campaign.big_boss")}` : bossKind(g.stage) ? ` · ${t("campaign.boss")}` : ""}` });
   };
   const collect = () => {
     const l = actions.claimIdle(); setCollecting(true);
     window.__lovableEvents?.track?.("project.afk_rewards_claimed", { gold: l.gold, exp: l.exp, diamonds: l.diamonds });
-    setMsg(`+${compact(l.gold)} ouro · +${compact(l.exp)} EXP`);
+    setMsg(t("campaign.collected", { gold: compact(l.gold), exp: compact(l.exp) }));
     setTimeout(() => setCollecting(false), 600);
   };
   const challengeGuild = (guild: GuildOpponent) => {
     setGuildWar(false); setResult(null); setBattleGuild(guild.id);
-    setBattle({ allies: battleTeam(), enemies: enemyTeam(guild.seed), enemyScale: guild.enemyScale, seed: guild.seed + g.guild.wins + g.guild.losses, title: `Guilda · ${guild.name}` });
+    setBattle({ allies: battleTeam(), enemies: enemyTeam(guild.seed), enemyScale: guild.enemyScale, seed: guild.seed + g.guild.wins + g.guild.losses, title: t("campaign.guild_battle", { name: guild.name }) });
   };
 
   return (
-    <LandscapeStage scene="campaign" portraitScene="map" portrait stageClassName="campaign-portrait-stage" resources={false} label={`Campanha · Reino ${chapter + 1}`}>
+    <LandscapeStage scene="campaign" portraitScene="map" portrait stageClassName="campaign-portrait-stage" resources={false} label={t("campaign.label", { n: chapter + 1 })}>
       <div className="campaign-portrait-topbar">
-        <Link to="/" aria-label="Voltar para Home" className="reference-hotspot campaign-reference-back"><span className="campaign-portrait-only">‹</span></Link>
+        <Link to="/" aria-label={t("common.back_home")} className="reference-hotspot campaign-reference-back"><span className="campaign-portrait-only">‹</span></Link>
         <span className="campaign-reference-resource is-gold"><GameArt name="gold" className="campaign-portrait-only campaign-resource-art" />{compact(g.gold)}</span>
         <span className="campaign-reference-resource is-diamond"><GameArt name="diamond" className="campaign-portrait-only campaign-resource-art" />{compact(g.diamonds)}</span>
-        <button onClick={() => setGuildWar(true)} aria-label="Guerra de guildas" className="reference-hotspot campaign-reference-top is-guild"><img src={medalArt.url} alt="" className="campaign-top-art" /></button>
-        <button onClick={() => setAdvisor(true)} aria-label="Conselheiro de batalha" className="reference-hotspot campaign-reference-top is-advisor"><img src={helpArt.url} alt="" className="campaign-top-art" /></button>
+        <button onClick={() => setGuildWar(true)} aria-label={t("campaign.guild_war")} className="reference-hotspot campaign-reference-top is-guild"><img src={medalArt.url} alt="" className="campaign-top-art" /></button>
+        <button onClick={() => setAdvisor(true)} aria-label={t("campaign.advisor")} className="reference-hotspot campaign-reference-top is-advisor"><img src={helpArt.url} alt="" className="campaign-top-art" /></button>
       </div>
 
-      <section className="campaign-reference-header" aria-label={`Recompensas da fase ${stageLabel(sel)}`}>
-        <button type="button" onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="campaign-reference-search" aria-label="Ver outras fases"><img src={searchArt.url} alt="" /></button>
-        <div className="campaign-reference-title"><span>Floresta Sara</span></div>
-        <div className="campaign-reference-rewards"><Reward art="gold" value={compact(idle.gold)} label="ouro acumulado" /><Reward art="diamond" value={String(idle.diamonds)} label="diamantes acumulados" /><Reward art="exp" value={compact(idle.exp)} label="EXP acumulada" /></div>
-        <button onClick={collect} disabled={idle.gold <= 0 && idle.exp <= 0} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>Obter</button>
+      <section className="campaign-reference-header" aria-label={t("campaign.stage_rewards", { s: stageLabel(sel) })}>
+        <button type="button" onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="campaign-reference-search" aria-label={t("campaign.other_stages")}><img src={searchArt.url} alt="" /></button>
+        <div className="campaign-reference-title"><span>{t("campaign.region")}</span></div>
+        <div className="campaign-reference-rewards"><Reward art="gold" value={compact(idle.gold)} label={t("campaign.acc_gold")} /><Reward art="diamond" value={String(idle.diamonds)} label={t("campaign.acc_diamonds")} /><Reward art="exp" value={compact(idle.exp)} label={t("campaign.acc_exp")} /></div>
+        <button onClick={collect} disabled={idle.gold <= 0 && idle.exp <= 0} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>{t("campaign.obtain")}</button>
       </section>
 
       <section key={sel} className="campaign-reference-details animate-fade-in">
         <img src={portraitArena.url} alt="" aria-hidden className="campaign-portrait-arena-bg campaign-portrait-only" />
-        <div className="campaign-reference-powers campaign-portrait-only"><span>Seu poder <strong>{compact(myPower)}</strong></span><b>VS</b><span>Inimigo <strong>{compact(enemyPower)}</strong></span></div>
-        <div className="campaign-idle-scene" aria-label={`Seu poder ${compact(myPower)} contra ${compact(enemyPower)}`}>
+        <div className="campaign-reference-powers campaign-portrait-only"><span>{t("campaign.your_power")} <strong>{compact(myPower)}</strong></span><b>VS</b><span>{t("campaign.enemy")} <strong>{compact(enemyPower)}</strong></span></div>
+        <div className="campaign-idle-scene" aria-label={t("campaign.power_vs", { a: compact(myPower), b: compact(enemyPower) })}>
           {(now === 0 ? [] : battleTeam().slice(0, 2)).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className="is-ally" style={{ left: `${4 + i * 13}%`, animationDelay: `${i * 0.9}s` }} />)}
           {enemies.slice(0, 3).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className={h.universe === "monsters" ? "is-enemy is-monster" : "is-enemy"} style={{ left: `${56 + i * 14}%`, animationDelay: `${0.45 + i * 0.6}s` }} />)}
           <span className="campaign-idle-slash" />
         </div>
       </section>
-      <button onClick={fight} className="reference-hotspot campaign-reference-accelerate" aria-label="Acelerar batalha"><span>Acelerar</span></button>
+      <button onClick={fight} className="reference-hotspot campaign-reference-accelerate" aria-label={t("campaign.accelerate")}><span>{t("campaign.accelerate")}</span></button>
 
       <div className="campaign-action-bar">
-        <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards"><img src={giftArt.url} alt="" className="campaign-bar-art" /><span>Prêmio da<br />Fase</span></button>
-        <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes"><img src={shieldArt.url} alt="" className="campaign-bar-art" /><span>Herói</span></Link>
-        <button onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle"><span>{isCur ? "Batalha" : sel < g.stage ? "Passado" : "Bloqueada"}</span></button>
-        <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><img src={pinArt.url} alt="" className="campaign-bar-art" /><span>Mapa</span></button>
-        <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={`${compact(rate.gold)} ouro/m · ${compact(rate.exp)} EXP/m · máximo 12h`}><img src={bagArt.url} alt="" className="campaign-bar-art" /><span>Ganhos</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label="Ganhos disponíveis" />}</button>
+        <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards"><img src={giftArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.stage_prize")}</span></button>
+        <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes"><img src={shieldArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.hero")}</span></Link>
+        <button onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle"><span>{isCur ? t("campaign.battle") : sel < g.stage ? t("campaign.past") : t("campaign.locked")}</span></button>
+        <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><img src={pinArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.map")}</span></button>
+        <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={t("campaign.rate", { gold: compact(rate.gold), exp: compact(rate.exp) })}><img src={bagArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.earnings")}</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label={t("campaign.earnings_ready")} />}</button>
       </div>
       {picking && <BattleFormationModal onClose={() => setPicking(false)} onFight={fight} />}
       {msg && <p className="campaign-reference-message">{msg}</p>}
 
-      <nav className="campaign-reference-nav" aria-label="Fases da Campanha">
+      <nav className="campaign-reference-nav" aria-label={t("campaign.stages")}>
         {visibleStages.map((s, i) => {
           const state: StageState = s < g.stage ? "done" : s === g.stage ? "cur" : "lock";
           return <StageNode key={s} s={s} state={state} selected={s === sel} next={s === g.stage + 1} onSelect={() => selectStage(s, state)} x={NODE_X[i] ?? 26.6} />;
         })}
       </nav>
 
-      {advisor && <AdvisorPanel stage={sel} onClose={() => setAdvisor(false)} onApply={(f) => { saveFormation(f); force((x) => x + 1); setMsg("Formação recomendada aplicada"); }} />}
+      {advisor && <AdvisorPanel stage={sel} onClose={() => setAdvisor(false)} onApply={(f) => { saveFormation(f); force((x) => x + 1); setMsg(t("campaign.advice_applied")); }} />}
       {missions && <MissionsPanel onClose={() => setMissions(false)} />}
       {guildWar && <GuildWarPanel onClose={() => setGuildWar(false)} onChallenge={challengeGuild} />}
       {battle && <BattleView setup={battle} overlay={result?.win ? <VictoryScreen stage={stageLabel(Math.max(1, g.stage - (result.r ? 1 : 0)))} rewards={result.r} damage={result.summary.allyDamage} onClose={() => { setResult(null); setBattle(null); }} /> : null} onEnd={(win, summary) => {
@@ -164,10 +167,10 @@ export function CampaignScreen() {
         if (battleGuild) { actions.guildBattle(win, battleGuild); setResult({ win, summary }); }
         else { setResult({ win, summary, ...(win ? { r: actions.winStage() } : {}) }); if (!win) actions.lose(); }
       }} />}
-      {result && !result.win && <Modal title="Derrota" onClose={() => setResult(null)}>
-        <div className="mb-3 rounded-xl border border-gold-deep/50 bg-panel p-3 text-center text-ink"><p className="text-[10px] uppercase tracking-widest text-ink-dim">Dano real da equipe</p><p className="font-display text-2xl font-black text-gold-soft">{compact(result.summary.allyDamage)}</p><p className="text-[10px] text-ink-dim">Dano recebido · {compact(result.summary.enemyDamage)}</p></div>
+      {result && !result.win && <Modal title={t("battle.defeat")} onClose={() => setResult(null)}>
+        <div className="mb-3 rounded-xl border border-gold-deep/50 bg-panel p-3 text-center text-ink"><p className="text-[10px] uppercase tracking-widest text-ink-dim">{t("battle.team_damage")}</p><p className="font-display text-2xl font-black text-gold-soft">{compact(result.summary.allyDamage)}</p><p className="text-[10px] text-ink-dim">{t("battle.damage_taken")} · {compact(result.summary.enemyDamage)}</p></div>
         <div className="mb-3 space-y-1">{result.summary.heroes.map((hero) => <div key={hero.id} className="flex items-center gap-2 rounded-lg bg-panel px-2 py-1 text-ink"><img src={hero.portrait} alt={hero.name} className="h-8 w-8 rounded-md object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{hero.name}</p><p className="text-[9px] text-ink-dim">ATK {compact(hero.attack)} · DEF {compact(hero.defense)}</p></div><b className="text-xs text-gold-soft">{compact(hero.damage)}</b></div>)}</div>
-        {result.r ? <p className="text-center text-sm font-bold">+{compact(result.r.gold)} ouro · +{compact(result.r.exp)} EXP · +{result.r.diamonds} diamantes</p> : !result.win ? <p className="text-sm">Evolua seus heróis ou mude a formação e tente de novo.</p> : null}
+        {result.r ? <p className="text-center text-sm font-bold">{t("campaign.win_rewards", { gold: compact(result.r.gold), exp: compact(result.r.exp), d: result.r.diamonds })}</p> : !result.win ? <p className="text-sm">{t("battle.defeat_tip")}</p> : null}
       </Modal>}
     </LandscapeStage>
   );

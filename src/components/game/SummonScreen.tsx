@@ -10,17 +10,19 @@ import ringInner from "@/assets/landscape/summon-ring-inner.png.asset.json";
 import singleAltar from "@/assets/landscape/summon-single-altar.webp.asset.json";
 import { HeroCard } from "./HeroCard";
 import { LandscapeStage } from "./LandscapeStage";
+import { useI18n } from "@/i18n";
 
 type SummonType = "basic" | "heroic" | "friendship";
 
 const TYPES: { id: SummonType; name: string; shortName: string; note: string; top: string }[] = [
-  { id: "basic", name: "Convocação básica", shortName: "Básica", note: "", top: "17.5%" },
-  { id: "heroic", name: "Convocação heroica", shortName: "Heroica", note: `${SUMMON_COST} diamantes por herói`, top: "38%" },
-  { id: "friendship", name: "Convocação Amiga", shortName: "Amiga", note: "", top: "60%" },
+  { id: "basic", name: "summon.basic", shortName: "summon.basic_short", note: "", top: "17.5%" },
+  { id: "heroic", name: "summon.heroic", shortName: "summon.heroic_short", note: "summon.per_hero", top: "38%" },
+  { id: "friendship", name: "summon.friend", shortName: "summon.friend_short", note: "", top: "60%" },
 ];
 
 export function SummonScreen() {
   const g = useGame();
+  const { t } = useI18n();
   const featured = ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0];
   const [activeType, setActiveType] = useState<SummonType>("heroic");
   const [results, setResults] = useState<HeroDef[] | null>(null);
@@ -37,12 +39,12 @@ export function SummonScreen() {
   const perform = (count: 1 | 10 | 100) => {
     if (casting) return;
     if (activeType !== "heroic") {
-      setMessage("Este círculo ainda está selado. Use a Invocação Heroica.");
+      setMessage(t("summon.sealed"));
       return;
     }
     const total = SUMMON_COST * count;
     if (g.diamonds < total) {
-      setMessage(`Diamantes insuficientes: faltam ${compact(total - g.diamonds)}.`);
+      setMessage(t("summon.no_diamonds", { n: compact(total - g.diamonds) }));
       return;
     }
     const heroes: HeroDef[] = [];
@@ -51,7 +53,7 @@ export function SummonScreen() {
       if (hero) heroes.push(hero);
     }
     if (!heroes.length) {
-      setMessage("Não foi possível concluir a invocação.");
+      setMessage(t("summon.failed"));
       return;
     }
     setMessage("");
@@ -71,7 +73,7 @@ export function SummonScreen() {
 
   const selectType = (type: SummonType) => {
     setActiveType(type);
-    setMessage(type === "heroic" ? "" : "Este círculo será liberado em uma próxima atualização.");
+    setMessage(type === "heroic" ? "" : t("summon.soon"));
   };
 
   const toggleSkip = () => {
@@ -87,15 +89,15 @@ export function SummonScreen() {
   };
 
   return (
-    <LandscapeStage scene="summon" resources={false} label="Círculo de Convocação" portrait stageClassName="summon-portrait-stage">
+    <LandscapeStage scene="summon" resources={false} label={t("summon.title")} portrait stageClassName="summon-portrait-stage">
       <div className="summon-portrait-topbar">
-        <Link to="/" aria-label="Voltar ao reino" className="reference-hotspot left-[4.3%] top-[0.8%] h-[10%] w-[6%]"><span className="summon-portrait-control-label">‹</span></Link>
-        <div className="summon-reference-diamonds" aria-label={`${g.diamonds} diamantes`}>{compact(g.diamonds)}</div>
+        <Link to="/" aria-label={t("common.back_home")} className="reference-hotspot left-[4.3%] top-[0.8%] h-[10%] w-[6%]"><span className="summon-portrait-control-label">‹</span></Link>
+        <div className="summon-reference-diamonds" aria-label={t("summon.diamonds", { n: g.diamonds })}>{compact(g.diamonds)}</div>
         <div className="summon-reference-progress-fill" style={{ width: `${((g.stats.summons % 1000) / 1000) * 21.6}%` }} aria-hidden />
         <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
-        <Link to="/heroes" aria-label="Ver coleção de heróis" className="reference-hotspot left-[81.8%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">Heróis</span></Link>
-        <button onClick={() => setMessage(`Cada invocação custa ${SUMMON_COST} diamantes e concede um herói e 10 fragmentos.`)} aria-label="Informações da invocação" className="reference-hotspot left-[86.9%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">Info</span></button>
-        <button onClick={() => setMessage("Invoque no círculo heroico, monte sua formação e evolua os heróis com os fragmentos recebidos.")} aria-label="Ajuda da invocação" className="reference-hotspot left-[92%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">Ajuda</span></button>
+        <Link to="/heroes" aria-label={t("summon.collection")} className="reference-hotspot left-[81.8%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">{t("nav.heroes")}</span></Link>
+        <button onClick={() => setMessage(t("summon.info_text", { n: SUMMON_COST }))} aria-label={t("summon.info")} className="reference-hotspot left-[86.9%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">Info</span></button>
+        <button onClick={() => setMessage(t("summon.help_text"))} aria-label={t("summon.help")} className="reference-hotspot left-[92%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">{t("summon.help_short")}</span></button>
       </div>
 
       <div className="summon-reference-types">
@@ -108,20 +110,20 @@ export function SummonScreen() {
             className="summon-reference-type"
             style={{ top: type.top }}
           >
-            <strong><span className="summon-type-full-name">{type.name}</span><span className="summon-type-short-name">{type.shortName}</span></strong>
+            <strong><span className="summon-type-full-name">{t(type.name)}</span><span className="summon-type-short-name">{t(type.shortName)}</span></strong>
             <span className="summon-reference-counter">0</span>
-            {type.note && <small>{type.note}</small>}
+            {type.note && <small>{t(type.note, { n: SUMMON_COST })}</small>}
           </button>
         ))}
       </div>
 
-      <section className="summon-portrait-circle-zone" aria-label="Círculo mágico e herói em destaque">
+      <section className="summon-portrait-circle-zone" aria-label={t("summon.circle")}>
         <div className={`summon-reference-circle ${casting ? "is-casting" : ""}`} aria-hidden>
           <div className="summon-reference-core" />
           <img src={ringOuter.url} alt="" className="summon-reference-ring-outer" />
           <img src={ringInner.url} alt="" className="summon-reference-ring-inner" />
         </div>
-        {featured && <Link to="/heroes" aria-label={`Herói em destaque: ${featured.name}`} className="summon-reference-feature">
+        {featured && <Link to="/heroes" aria-label={t("summon.featured", { name: featured.name })} className="summon-reference-feature">
           <span className="summon-reference-feature-up">UP</span>
           <span className="summon-reference-feature-plus" aria-hidden>+</span>
           <img src={featured.portraitAsset} alt={featured.name} />
@@ -131,18 +133,18 @@ export function SummonScreen() {
       </section>
 
       <button type="button" onClick={toggleSkip} aria-pressed={skip} className="summon-reference-skip">
-        <span aria-hidden>{skip ? "✓" : ""}</span><strong>Pular cena</strong>
+        <span aria-hidden>{skip ? "✓" : ""}</span><strong>{t("summon.skip")}</strong>
       </button>
 
       <div className="summon-portrait-actions">
         <button type="button" disabled={casting} onClick={() => perform(1)} className="summon-reference-action left-[36.8%]">
-          <strong>Convocar</strong><span>{compact(SUMMON_COST)} diamantes</span>
+          <strong>{t("summon.summon")}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST) })}</span>
         </button>
         <button type="button" disabled={casting} onClick={() => perform(10)} className="summon-reference-action left-[55%]">
-          <strong>Convocar 10</strong><span>{compact(SUMMON_COST * 10)} diamantes</span>
+          <strong>{t("summon.summon_n", { n: 10 })}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST * 10) })}</span>
         </button>
         <button type="button" disabled={casting} onClick={() => perform(100)} className="summon-reference-action left-[73.4%]">
-          <strong>Convocar 100</strong><span>{compact(SUMMON_COST * 100)} diamantes</span>
+          <strong>{t("summon.summon_n", { n: 100 })}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST * 100) })}</span>
         </button>
       </div>
 
@@ -151,9 +153,9 @@ export function SummonScreen() {
       {results && results.length === 1 && results[0] && (() => {
         const hero = results[0];
         return (
-          <div className={`summon-single-reveal ${skip ? "is-skipped" : ""}`} role="dialog" aria-label={`Resultado da invocação: ${hero.name}`}>
+          <div className={`summon-single-reveal ${skip ? "is-skipped" : ""}`} role="dialog" aria-label={t("summon.result_of", { name: hero.name })}>
             <img src={singleAltar.url} alt="" className="summon-single-bg" />
-            <div className="summon-reference-diamonds" aria-label={`${g.diamonds} diamantes`}>{compact(g.diamonds)}</div>
+            <div className="summon-reference-diamonds" aria-label={t("summon.diamonds", { n: g.diamonds })}>{compact(g.diamonds)}</div>
             <div className="summon-single-progress-fill" style={{ width: `${((g.stats.summons % 1000) / 1000) * 21.6}%` }} aria-hidden />
             <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
             <div className="summon-single-title">
@@ -161,12 +163,12 @@ export function SummonScreen() {
               <HeroStars baseStars={hero.stars} ascension={g.starAscend?.[hero.id] ?? 0} className="summon-reference-single-stars" />
             </div>
             <img src={hero.summonAsset ?? hero.battleAsset ?? hero.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className="summon-single-hero" />
-            <span className="sr-only">Nível 1 · +10 fragmentos</span>
+            <span className="sr-only">{t("summon.reveal_note")}</span>
             <div className="summon-single-actions">
               <button type="button" onClick={() => setResults(null)} className="summon-single-btn left-[17.3%]"><strong>Ok</strong></button>
-              <button type="button" onClick={() => { setResults(null); perform(1); }} className="summon-single-btn left-[34.4%]"><strong>Convocar</strong><span>{compact(SUMMON_COST)} diamantes</span></button>
-              <button type="button" onClick={() => { setResults(null); perform(10); }} className="summon-single-btn left-[51.5%]"><strong>Convocar 10</strong><span>{compact(SUMMON_COST * 10)} diamantes</span></button>
-              <button type="button" onClick={() => { setResults(null); perform(100); }} className="summon-single-btn left-[68.6%]"><strong>Convocar 100</strong><span>{compact(SUMMON_COST * 100)} diamantes</span></button>
+              <button type="button" onClick={() => { setResults(null); perform(1); }} className="summon-single-btn left-[34.4%]"><strong>{t("summon.summon")}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST) })}</span></button>
+              <button type="button" onClick={() => { setResults(null); perform(10); }} className="summon-single-btn left-[51.5%]"><strong>{t("summon.summon_n", { n: 10 })}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST * 10) })}</span></button>
+              <button type="button" onClick={() => { setResults(null); perform(100); }} className="summon-single-btn left-[68.6%]"><strong>{t("summon.summon_n", { n: 100 })}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST * 100) })}</span></button>
             </div>
             {message && <p role="status" className="summon-single-message">{message}</p>}
           </div>
@@ -174,12 +176,12 @@ export function SummonScreen() {
       })()}
 
       {results && results.length > 1 && (
-        <div className={`summon-reference-results ${skip ? "is-skipped" : ""}`} role="dialog" aria-label="Resultado da invocação">
-          <button type="button" onClick={() => setResults(null)} className="summon-reference-back">Voltar</button>
+        <div className={`summon-reference-results ${skip ? "is-skipped" : ""}`} role="dialog" aria-label={t("summon.result")}>
+          <button type="button" onClick={() => setResults(null)} className="summon-reference-back">{t("common.back")}</button>
           <div className="summon-reference-grid">
             {results.map((hero, index) => <HeroCard key={`${hero.id}-${index}`} hero={hero} />)}
           </div>
-          <button type="button" onClick={() => setResults(null)} className="reference-button summon-reference-again">Invocar novamente</button>
+          <button type="button" onClick={() => setResults(null)} className="reference-button summon-reference-again">{t("summon.again")}</button>
         </div>
       )}
     </LandscapeStage>

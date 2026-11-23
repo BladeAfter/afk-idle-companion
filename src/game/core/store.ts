@@ -188,14 +188,14 @@ export const actions = {
     return true;
   },
   /** Fortuna: spend diamonds, roll approved odds, apply prizes + milestones. Returns results or null. */
-  spinFortune(count: 1 | 10): { slot: number; label: string; heroId?: string }[] | null {
+  spinFortune(count: 1 | 10): { slot: number; label: string; heroId?: string; milestone?: number }[] | null {
     const cost = fortuneCost(count);
     if (getGame().diamonds < cost) return null;
     const before = getGame().fortuneSpins;
-    const out: { slot: number; label: string; heroId?: string }[] = [];
-    const prizes: { prize: FortunePrize; label: string; slot: number }[] = [];
+    const out: { slot: number; label: string; heroId?: string; milestone?: number }[] = [];
+    const prizes: { prize: FortunePrize; label: string; slot: number; milestone?: number }[] = [];
     for (let i = 0; i < count; i++) { const slot = pickFortuneSlot(Math.random()); prizes.push({ prize: FORTUNE_SLOTS[slot]!.prize, label: FORTUNE_SLOTS[slot]!.label, slot }); }
-    for (const m of reachedMilestones(before, before + count)) prizes.push({ prize: m.prize, label: `Marco ${m.spins}: ${m.label}`, slot: -1 });
+    for (const m of reachedMilestones(before, before + count)) prizes.push({ prize: m.prize, label: `Marco ${m.spins}: ${m.label}`, slot: -1, milestone: m.spins });
     set((s) => {
       let { gold, exp, energy } = s; const shards = { ...s.shards }; const gearInv = { ...s.gearInv };
       for (const p of prizes) {
@@ -203,7 +203,7 @@ export const actions = {
         if (pr.kind === "gold") gold += pr.amount; else if (pr.kind === "exp") exp += pr.amount; else if (pr.kind === "energy") energy += pr.amount;
         else if (pr.kind === "gear") { const g = GEAR[Math.floor(Math.random() * GEAR.length)]!; gearInv[g.id] = (gearInv[g.id] ?? 0) + 1; }
         else if (pr.kind === "hero" || pr.kind === "shards") { const rar = pr.rarity; const pool = ALL_HEROES.filter((h) => h.rarity === rar); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
-        out.push({ slot: p.slot, label: p.label, ...(heroId ? { heroId } : {}) });
+        out.push({ slot: p.slot, label: p.label, ...(heroId ? { heroId } : {}), ...(p.milestone ? { milestone: p.milestone } : {}) });
       }
       return { diamonds: s.diamonds - cost, gold, exp, energy, shards, gearInv, fortuneSpins: s.fortuneSpins + count };
     });

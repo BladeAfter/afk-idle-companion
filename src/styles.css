@@ -3121,7 +3121,7 @@
 .temple-action.is-center img { display:none; }
 .temple-panel { top:14.5%; bottom:22%; }
 .temple-panel .temple-reference { display:none; }
-.temple-panel .temple-skill small { font-size:0; } .temple-panel .temple-skill small::after { content:"Bônus Desbloqueado"; font-size:1cqw; }
+/* skill label text comes from i18n (temple.bonus) */
 .temple-hero-name span { display:none; }
 .temple-hero-name h2 { font-size:1.7cqw; }
 .temple-comparison { inset:4.6cqw 2cqw 3.4cqw; }

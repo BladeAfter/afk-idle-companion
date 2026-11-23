@@ -47,3 +47,4 @@ use the editor.
 
 - Fortuna uses its own layered scene and transparent wheel/reward assets; interactive labels remain DOM elements so scene art cannot duplicate controls.
 - Translations: all visible text goes through src/i18n (useI18n().t with keys; one messages/<locale>.ts per language, lazy-loaded, pt-BR base, en-US fallback); i18n.test.ts enforces key/variable parity — keeps 10 languages in sync.
+- Server error texts stay stable on the server and are translated on the client via src/i18n/serverMessages.ts (serverMessage(t, msg)) — no server contract change needed; data catalogs (missions, market, fortune prizes, star tiers, equipment) are translated by id keys in the UI, keeping data files language-neutral.

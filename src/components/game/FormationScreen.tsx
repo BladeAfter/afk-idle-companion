@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useI18n } from "@/i18n";
 import { Link } from "@tanstack/react-router";
 import { ALL_HEROES, heroById, power } from "@/game/heroes";
 import { scaledHero, useGame } from "@/game/core/store";
@@ -18,6 +19,7 @@ const SLOT_POSITIONS: Record<number, { left: number; top: number }> = {
 
 export function FormationScreen() {
   const g = useGame();
+  const { t, n } = useI18n();
   const [f, setF] = useState<Formation>(emptyFormation);
   const [slot, setSlot] = useState(0);
   const [saved, setSaved] = useState(false);
@@ -31,38 +33,38 @@ export function FormationScreen() {
     return (
       <button
         onClick={() => (h && slot === i ? setF(removeHero(f, i)) : setSlot(i))}
-        aria-label={`${i < 2 ? "Frente" : "Fundo"} ${h ? h.name : "vazio"}`}
+        aria-label={`${i < 2 ? t("formation.front") : t("formation.back")} ${h ? h.name : t("formation.empty")}`}
         className={`formation-reference-slot ${slot === i ? "is-selected" : ""}`}
         style={{ left: `${position.left}%`, top: `${position.top}%` }}
       >
-        {h ? <img src={h.portraitAsset} alt={h.name} className="h-full w-full object-contain" /> : <span>Vazio</span>}
+        {h ? <img src={h.portraitAsset} alt={h.name} className="h-full w-full object-contain" /> : <span>{t("formation.empty_c")}</span>}
       </button>
     );
   };
 
   return (
-    <LandscapeStage scene="formation" resources={false} label="Formação dos Heróis" portrait stageClassName="formation-portrait-stage">
+    <LandscapeStage scene="formation" resources={false} label={t("formation.title")} portrait stageClassName="formation-portrait-stage">
       <div className="formation-portrait-header">
-        <Link to="/" className="formation-reference-back" aria-label="Voltar para Home">Voltar</Link>
+        <Link to="/" className="formation-reference-back" aria-label={t("common.back_home")}>{t("common.back")}</Link>
         <div className="formation-reference-resources">Ouro {compact(g.gold)} · Diamantes {compact(g.diamonds)} · Energia {g.energy}</div>
-        <h1 className="formation-reference-heading">Formação</h1>
+        <h1 className="formation-reference-heading">{t("heroes.formation")}</h1>
       </div>
-      <section className="formation-portrait-board" aria-label="Formação com dois heróis na frente e três atrás">
+      <section className="formation-portrait-board" aria-label={t("formation.board")}>
         <div className="formation-portrait-line is-front">
-          <p className="formation-reference-row-label is-front">Frente</p>
+          <p className="formation-reference-row-label is-front">{t("formation.front")}</p>
           <div className="formation-portrait-slots">{FRONT_SLOTS.map((i) => <Slot key={i} i={i} />)}</div>
         </div>
         <div className="formation-portrait-line is-back">
-          <p className="formation-reference-row-label is-back">Fundo</p>
+          <p className="formation-reference-row-label is-back">{t("formation.back")}</p>
           <div className="formation-portrait-slots">{BACK_SLOTS.map((i) => <Slot key={i} i={i} />)}</div>
         </div>
       </section>
       <div className="formation-portrait-actions">
-        <button onClick={() => setAdvisor(true)} className="integrated-art-button formation-reference-action is-advisor">Conselheiro IA</button>
-        <button onClick={() => { saveFormation(f); setSaved(true); setTimeout(() => setSaved(false), 1200); }} className="integrated-art-button formation-reference-action is-save">{saved ? "Salvo!" : "Salvar"}</button>
+        <button onClick={() => setAdvisor(true)} className="integrated-art-button formation-reference-action is-advisor">{t("formation.ai")}</button>
+        <button onClick={() => { saveFormation(f); setSaved(true); setTimeout(() => setSaved(false), 1200); }} className="integrated-art-button formation-reference-action is-save">{saved ? t("formation.saved") : t("formation.save")}</button>
       </div>
-      <h2 className="formation-reference-collection-heading">Heróis · Poder {total.toLocaleString("pt-BR")}</h2>
-      <section className="formation-reference-grid" aria-label="Coleção de heróis">
+      <h2 className="formation-reference-collection-heading">{t("formation.collection_power", { n: n(total) })}</h2>
+      <section className="formation-reference-grid" aria-label={t("formation.collection")}>
         {ALL_HEROES.map((h) => <HeroCard key={h.id} hero={h} dim={f.includes(h.id)} onClick={() => { const n = placeHero(f, slot, h.id); setF(n); const e = n.findIndex((x) => !x); if (e >= 0) setSlot(e); }} />)}
       </section>
       {advisor && <AdvisorPanel onClose={() => setAdvisor(false)} onApply={(n) => { setF(n); saveFormation(n); }} />}

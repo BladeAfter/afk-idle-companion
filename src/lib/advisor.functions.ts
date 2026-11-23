@@ -9,6 +9,7 @@ const Input = z.object({
   })).min(1).max(20),
   opponent: z.string().trim().min(1).max(300),
   objective: z.string().trim().min(1).max(300),
+  language: z.string().max(40).optional(),
 });
 
 export interface AdvisorResult { formation: string[]; strategy: string; reasons: { id: string; reason: string }[] }
@@ -23,8 +24,8 @@ export const recommendFormation = createServerFn({ method: "POST" })
       const res = await generateResponse({
         model: "openai/gpt-6-astra",
         instructions:
-          "Você é um estrategista de um RPG idle de turnos automáticos. Times têm 5 posições: 0 e 1 são linha de frente (recebem ataques primeiro), 2, 3 e 4 são retaguarda. Velocidade decide a ordem de ação; skills e ultimates causam dano multiplicado. Escolha até 5 heróis APENAS da lista fornecida, pelo id, colocando tanques/alta DEF/HP na frente e atacantes/suporte atrás. Responda em português do Brasil, de forma curta e prática.",
-        input: `Heróis disponíveis (JSON): ${JSON.stringify(data.heroes)}\nOponente: ${data.opponent}\nObjetivo: ${data.objective}`,
+          "Você é um estrategista de um RPG idle de turnos automáticos. Times têm 5 posições: 0 e 1 são linha de frente (recebem ataques primeiro), 2, 3 e 4 são retaguarda. Velocidade decide a ordem de ação; skills e ultimates causam dano multiplicado. Escolha até 5 heróis APENAS da lista fornecida, pelo id, colocando tanques/alta DEF/HP na frente e atacantes/suporte atrás. Responda de forma curta e prática no idioma solicitado.",
+        input: `Idioma da resposta: ${data.language ?? "Português (Brasil)"}\nHeróis disponíveis (JSON): ${JSON.stringify(data.heroes)}\nOponente: ${data.opponent}\nObjetivo: ${data.objective}`,
         text: {
           format: {
             type: "json_schema", name: "advice", strict: true,

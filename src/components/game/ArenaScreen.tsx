@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useI18n } from "@/i18n";
+import { serverMessage } from "@/i18n/serverMessages";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/arena/arena-coliseum.webp.asset.json";
 import arenaPlate from "@/assets/arena/arena-reference-clean.webp";
@@ -15,17 +17,19 @@ import { ArenaAvatar, ArenaModal, PlayerStats, type ArenaPanel } from "./ArenaPa
 import { HeroStars } from "./HeroStars";
 
 const ACTIONS: { id: ArenaPanel; name: string }[] = [
-  { id: "ranking", name: "Ranking" },
-  { id: "rewards", name: "Recompensas" },
-  { id: "history", name: "Histórico" },
-  { id: "defense", name: "Defesa" },
-  { id: "shop", name: "Loja da Arena" },
+  { id: "ranking", name: "arena.ranking" },
+  { id: "rewards", name: "arena.rewards" },
+  { id: "history", name: "arena.history" },
+  { id: "defense", name: "arena.defense" },
+  { id: "shop", name: "arena.shop" },
 ];
 
 type ActiveFight = { setup: BattleSetup; payload: ArenaBattlePayload; view: ArenaView; opponentName: string };
 
 export function ArenaScreen() {
   const g = useGame();
+  const { t, n } = useI18n();
+  const errText = (cause: unknown, key: string) => cause instanceof Error ? serverMessage(t, cause.message) : t(key);
   const [view, setView] = useState<ArenaView | null>(null);
   const [online, setOnline] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -53,7 +57,7 @@ export function ArenaScreen() {
       const defenseIds = loadFormation().filter((id): id is string => !!id);
       setView(await getArena({ data: { initData, defenseIds } }));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível carregar a Arena");
+      setError(errText(cause, "arena.load_failed"));
     } finally { setLoading(false); }
   }, []);
 
@@ -82,7 +86,7 @@ export function ArenaScreen() {
       const ms = new Date(current.season.endsAt).getTime() - Date.now();
       const days = Math.max(0, Math.floor(ms / 86_400_000));
       const hours = Math.max(0, Math.floor((ms % 86_400_000) / 3_600_000));
-      setCountdown(`${days}d ${hours}h`);
+      setCountdown(t("arena.countdown", { d: days, h: hours }));
     };
     update();
     const timer = setInterval(update, 60_000);
@@ -91,7 +95,7 @@ export function ArenaScreen() {
 
   const syncProgress = async () => {
     const initData = tgInitData();
-    if (!initData) throw new Error("Abra o jogo pelo Telegram para disputar a Arena online");
+    if (!initData) throw new Error(t("arena.need_telegram"));
     await writeCloudSave({ data: { initData, data: JSON.stringify({ ...getGame(), formation: loadFormation() }) } });
     return initData;
   };
@@ -101,8 +105,8 @@ export function ArenaScreen() {
     try {
       const initData = await syncProgress();
       const next = await saveArenaDefense({ data: { initData, teamIds } });
-      setView(next); setPanel(null); setNote("Defesa salva. Ela já pode ser desafiada por outros jogadores.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível salvar a defesa"); }
+      setView(next); setPanel(null); setNote(t("arena.defense_saved"));
+    } catch (cause) { setError(errText(cause, "server.m20")); }
     finally { setBusy(false); }
   };
 
@@ -112,7 +116,7 @@ export function ArenaScreen() {
     try {
       const initData = await syncProgress();
       const ids = loadFormation().filter((id): id is string => !!id);
-      if (!ids.length) throw new Error("Escolha pelo menos um herói");
+      if (!ids.length) throw new Error(t("arena.pick_hero"));
       const response = await challengeArena({ data: {
         initData,
         opponentId: pending.id,
@@ -131,13 +135,13 @@ export function ArenaScreen() {
           enemyScale: 1,
           seed: payload.seed,
           result: payload.result,
-          title: `Arena · ${pending.name}`,
+          title: t("arena.battle_title", { name: pending.name }),
           sceneUrl: scene.url,
         },
       });
       setPending(null);
       window.__lovableEvents?.track?.("project.arena_battle", { opponent_id: pending.id, result: payload.win ? "win" : "loss", rating_delta: payload.ratingDelta });
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível iniciar a batalha"); }
+    } catch (cause) { setError(errText(cause, "arena.start_failed")); }
     finally { setBusy(false); }
   };
 
@@ -145,48 +149,48 @@ export function ArenaScreen() {
     if (!fight) return;
     setView(fight.view);
     setNote(fight.payload.win
-      ? `Vitória contra ${fight.opponentName}! +${fight.payload.ratingDelta} pontos e ${fight.payload.gold.toLocaleString("pt-BR")} de ouro.`
-      : `Derrota contra ${fight.opponentName}. ${fight.payload.ratingDelta} pontos e ${fight.payload.gold.toLocaleString("pt-BR")} de ouro.`);
+      ? t("arena.win_msg", { name: fight.opponentName, pts: fight.payload.ratingDelta, gold: fight.payload.gold })
+      : t("arena.loss_msg", { name: fight.opponentName, pts: fight.payload.ratingDelta, gold: fight.payload.gold }));
     setFight(null);
   };
 
   return (
     <div className="reference-viewport">
       <img src={arenaPlate} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
-      <main className="reference-stage arn" aria-label="Arena PvP">
+      <main className="reference-stage arn" aria-label={t("arena.pvp")}>
         <img src={arenaPlate} alt="" aria-hidden className="arn-reference-plate" />
 
         <header className="arn-header">
-          <Link to="/" className="arn-back" aria-label="Voltar" />
+          <Link to="/" className="arn-back" aria-label={t("common.back")} />
           <h1>Arena</h1>
-          <button className="arn-help-button" aria-label="Ajuda" onClick={() => setPanel("help")}>?</button>
-          <div className="arn-resource is-gold"><span>{g.gold.toLocaleString("pt-BR")}</span><Link to="/market" aria-label="Comprar ouro">+</Link></div>
-          <div className="arn-resource is-diamond"><span>{g.diamonds.toLocaleString("pt-BR")}</span><Link to="/market" aria-label="Comprar diamantes">+</Link></div>
-          <Link to="/" className="arn-home" aria-label="Home" />
+          <button className="arn-help-button" aria-label={t("common.help")} onClick={() => setPanel("help")}>?</button>
+          <div className="arn-resource is-gold"><span>{n(g.gold)}</span><Link to="/market" aria-label={t("arena.buy_gold")}>+</Link></div>
+          <div className="arn-resource is-diamond"><span>{n(g.diamonds)}</span><Link to="/market" aria-label={t("arena.buy_diamonds")}>+</Link></div>
+          <Link to="/" className="arn-home" aria-label={t("nav.home")} />
         </header>
 
-        <section className="arn-season" aria-label="Temporada da Arena">
-          <b>{current.season.name}</b>
-          <span>Restante: {countdown || "—"}</span>
+        <section className="arn-season" aria-label={t("arena.season_label")}>
+          <b>{t("arena.season", { n: Number(current.season.name.replace(/\D/g, "")) || 1 })}</b>
+          <span>{t("arena.remaining")} {countdown || "—"}</span>
         </section>
 
-        <section className="arn-league" aria-label="Sua liga">
-          <strong>Liga {arenaLeague(current.me.rating)} III</strong>
-          <span>{current.me.rating.toLocaleString("pt-BR")} Pontos</span>
-          <button onClick={() => setPanel("ranking")} aria-label="Informações da liga">i</button>
+        <section className="arn-league" aria-label={t("arena.your_league")}>
+          <strong>{t("arena.league", { name: t(`arena.league.${arenaLeague(current.me.rating)}`) })}</strong>
+          <span>{t("arena.points", { n: current.me.rating })}</span>
+          <button onClick={() => setPanel("ranking")} aria-label={t("arena.league_info")}>i</button>
         </section>
 
-        <section className="arn-player" aria-label="Seu desempenho na Arena">
+        <section className="arn-player" aria-label={t("arena.performance")}>
           <ArenaAvatar heroId={current.me.avatarHero} name={current.me.name} />
           <div className="arn-player-name"><h2>{current.me.name}</h2><p>Lv.{g.playerLevel}</p></div>
           <PlayerStats view={current} />
-          <button className="arn-defense-button" onClick={() => setPanel("defense")}>Formação de Defesa</button>
+          <button className="arn-defense-button" onClick={() => setPanel("defense")}>{t("arena.defense_formation")}</button>
           <ArenaTeam team={current.me.defense} showLevel />
         </section>
 
-        <section className="arn-opponents" aria-label="Adversários disponíveis">
-          <h2>Adversários</h2>
-          <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()} aria-label="Atualizar adversários" />
+        <section className="arn-opponents" aria-label={t("arena.opponents_available")}>
+          <h2>{t("arena.opponents")}</h2>
+          <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()} aria-label={t("arena.refresh")} />
           <div className="arn-opponent-list">
             {Array.from({ length: 3 }, (_, index) => {
               const opponent = current.opponents[index];
@@ -195,29 +199,29 @@ export function ArenaScreen() {
                   <ArenaAvatar heroId={opponent.avatarHero} name={opponent.name} />
                   <div className="arn-opponent-info">
                     <h3>{opponent.name}</h3>
-                    <p>Ranking: <b>{opponent.rank ? `${opponent.rank}º` : "—"}</b></p>
-                    <p>Poder: <b>{opponent.defensePower.toLocaleString("pt-BR")}</b></p>
+                    <p>{t("arena.rank_label")} <b>{opponent.rank ? t("arena.rank", { n: opponent.rank }) : "—"}</b></p>
+                    <p>{t("arena.power")} <b>{n(opponent.defensePower)}</b></p>
                   </div>
                   <ArenaTeam team={opponent.defense} />
-                  <button className="arn-challenge" disabled={busy || !online} onClick={() => { setError(null); setPending(opponent); }}>Desafiar</button>
+                  <button className="arn-challenge" disabled={busy || !online} onClick={() => { setError(null); setPending(opponent); }}>{t("tower.challenge")}</button>
                 </article>
               ) : (
                 <article className="arn-opponent is-empty" key={`empty-${index}`}>
-                  <div className="arn-opponent-info"><h3>Aguardando jogador</h3><p>Uma defesa real aparecerá aqui.</p></div>
+                  <div className="arn-opponent-info"><h3>{t("arena.waiting")}</h3><p>{t("arena.waiting_d")}</p></div>
                 </article>
               );
             })}
           </div>
-          {!online && !loading && <p className="arn-online-note">Abra pelo Telegram para encontrar jogadores reais.</p>}
-          {loading && <p className="arn-online-note">Buscando defesas reais…</p>}
+          {!online && !loading && <p className="arn-online-note">{t("arena.open_telegram")}</p>}
+          {loading && <p className="arn-online-note">{t("arena.searching")}</p>}
         </section>
 
-        <nav className="arn-actions" aria-label="Recursos da Arena">
-          {ACTIONS.map((action) => <button key={action.id} onClick={() => { setError(null); setPanel(action.id); }}><span>{action.name}</span></button>)}
+        <nav className="arn-actions" aria-label={t("arena.features")}>
+          {ACTIONS.map((action) => <button key={action.id} onClick={() => { setError(null); setPanel(action.id); }}><span>{t(action.name)}</span></button>)}
         </nav>
 
-        {(note || error) && <button className={`arn-note${error ? " is-error" : ""}`} onClick={() => { setNote(null); setError(null); }}>{error ?? note}<span>Fechar</span></button>}
-        {busy && <div className="arn-busy" role="status">Validando batalha no servidor…</div>}
+        {(note || error) && <button className={`arn-note${error ? " is-error" : ""}`} onClick={() => { setNote(null); setError(null); }}>{error ?? note}<span>{t("common.close")}</span></button>}
+        {busy && <div className="arn-busy" role="status">{t("arena.validating")}</div>}
         {pending && <BattleFormationModal onClose={() => setPending(null)} onFight={() => void challenge()} />}
         {panel && <ArenaModal panel={panel} view={view} online={online} busy={busy} error={error} onClose={() => setPanel(null)} onSaveDefense={(ids) => void saveDefense(ids)} />}
         {fight && <BattleView setup={fight.setup} onEnd={finishBattle} />}

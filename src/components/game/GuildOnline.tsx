@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "@/i18n";
+import { serverMessage } from "@/i18n/serverMessages";
 import { MISSIONS, missionClaimId, missionProgress, type MissionPeriod } from "@/game/core/missions";
 import { actions, useGame } from "@/game/core/store";
 import { gearArt, gearById } from "@/game/equipment/catalog";
@@ -25,6 +27,7 @@ export const LANGUAGE_NAMES: Record<string, string> = { pt: "Português", en: "E
 
 /** Loads the verified guild state; null view = outside Telegram. */
 export function useGuild() {
+  const { t } = useI18n();
   const [view, setView] = useState<GuildView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,9 +35,9 @@ export function useGuild() {
   const run = useCallback(async (fn: () => Promise<GuildView>) => {
     setError(null);
     try { const v = await fn(); setView(v); return v; }
-    catch (e) { setError(e instanceof Error ? e.message : "Erro"); return null; }
+    catch (e) { setError(e instanceof Error ? serverMessage(t, e.message) : t("common.error")); return null; }
     finally { setLoading(false); }
-  }, []);
+  }, [t]);
   useEffect(() => { if (!tgInitData()) { setLoading(false); return; } void run(() => getGuild({ data: { initData: tgInitData() } })); }, [run]);
   return { view, error, loading, online: !!initData, run, setView };
 }
@@ -231,13 +234,15 @@ export function GuildBossPanel({ ctl, onClose, onFight }: { ctl: GuildCtl; onClo
 
 export function GuildMissionsPanel({ onClose }: { onClose: () => void }) {
   const g = useGame();
+  const { t } = useI18n();
+  const title = (m: { id: string; title: string }) => t(`mission.${m.id}`) || m.title;
   const [period, setPeriod] = useState<MissionPeriod>("daily");
   const [msg, setMsg] = useState("");
   const list = MISSIONS.filter((m) => m.guild && m.period === period);
   return (
-    <Modal title="Missões da Guilda" onClose={onClose}>
+    <Modal title={t("missions.guild")} onClose={onClose}>
       <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl bg-panel-strong/70 p-1">
-        {(["daily", "weekly"] as const).map((p) => <button key={p} onClick={() => setPeriod(p)} className={`rounded-lg px-3 py-2 font-display text-xs font-bold uppercase ${period === p ? "bg-gold-gradient text-panel-strong" : "text-ink-dim"}`}>{p === "daily" ? "Diárias" : "Semanais"}</button>)}
+        {(["daily", "weekly"] as const).map((p) => <button key={p} onClick={() => setPeriod(p)} className={`rounded-lg px-3 py-2 font-display text-xs font-bold uppercase ${period === p ? "bg-gold-gradient text-panel-strong" : "text-ink-dim"}`}>{p === "daily" ? t("missions.daily") : t("missions.weekly")}</button>)}
       </div>
       {msg && <p className="mb-2 text-center text-xs text-gold-soft">{msg}</p>}
       <div className="space-y-2">
@@ -247,14 +252,14 @@ export function GuildMissionsPanel({ onClose }: { onClose: () => void }) {
           const gear = m.rewards.gear ? gearById(m.rewards.gear) : undefined;
           return (
             <article key={m.id} className="rounded-xl border border-gold-deep/50 bg-panel p-3">
-              <p className="font-display text-xs font-bold">{m.title}</p>
+              <p className="font-display text-xs font-bold">{title(m)}</p>
               <div className="my-1 h-2 overflow-hidden rounded-full bg-panel-strong"><div className="h-full bg-gold-gradient" style={{ width: `${(prog / m.target) * 100}%` }} /></div>
               <div className="flex items-center gap-2 text-[11px]">
                 <span className="flex items-center gap-1"><GameArt name="diamond" className="h-4 w-4" />{m.rewards.diamonds}</span>
                 <span className="flex items-center gap-1"><GameArt name="gold" className="h-4 w-4" />{compact(m.rewards.gold)}</span>
                 {gear && <span className="flex items-center gap-1" style={{ color: RARITY[gear.rarity].color }}><img src={gearArt(gear)} alt="" className="h-5 w-5 object-contain" />{RARITY[gear.rarity].label} {gear.name}</span>}
                 <span className="ml-auto">{compact(prog)}/{compact(m.target)}</span>
-                <GoldBtn disabled={claimed || prog < m.target} onClick={() => actions.claimMission(m.id) && setMsg(`Recompensa de "${m.title}" coletada!`)}>{claimed ? "Coletado" : "Coletar"}</GoldBtn>
+                <GoldBtn disabled={claimed || prog < m.target} onClick={() => actions.claimMission(m.id) && setMsg(t("missions.collected_msg", { title: title(m) }))}>{claimed ? t("missions.collected") : t("missions.collect")}</GoldBtn>
               </div>
             </article>
           );
