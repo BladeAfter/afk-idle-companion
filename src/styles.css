@@ -920,11 +920,11 @@
 .bf-line.is-back { margin-left: 1.2cqw; }
 .bf-slots { display: flex; gap: 0.75cqw; }
 .bf-slot, .bf-card { position: relative; flex: none; width: 5.5cqw; aspect-ratio: 1; overflow: hidden; border-radius: 0.65cqw; background: color-mix(in oklab, var(--wood-dark) 70%, var(--wood)); box-shadow: inset 0 0 0 0.24cqw color-mix(in oklab, var(--wood-dark) 75%, transparent); }
-.bf-slot img, .bf-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.bf-slot img, .bf-card img { position: absolute; top: 2%; left: 50%; width: 94%; height: 78%; object-fit: contain; object-position: center; transform: translateX(-50%); }
 .bf-slot:has(img), .bf-card { background: var(--wood); box-shadow: 0 0 0 0.2cqw var(--parchment-light), 0 0 0 0.34cqw var(--gold-deep); }
 .bf-el { position: absolute !important; left: 0.12cqw; top: 0.12cqw; z-index: 2; width: 1.55cqw !important; height: 1.55cqw !important; }
 .bf-slot b, .bf-card b { position: absolute; z-index: 3; right: 0.3cqw; top: 0; color: var(--parchment-light); font: 900 1cqw var(--font-ui); text-shadow: 0 0.1cqw 0.2cqw var(--wood-dark); }
-.bf-stars { position: absolute; z-index: 3; inset-inline: 0; bottom: 0.05cqw; font-size: 0.72cqw; line-height: 0.85; text-shadow: 0 0.08cqw 0 var(--wood-dark); }
+.bf-stars { position: absolute; z-index: 3; inset-inline: 0; bottom: 0.12cqw; font-size: 0.62cqw; line-height: 0.85; text-align: center; text-shadow: 0 0.08cqw 0 var(--wood-dark); }
 .bf-fight { display: grid; place-items: center; margin-left: auto; width: 7.2cqw; height: 5.5cqw; border-radius: 0.4cqw; background: var(--gradient-gold); box-shadow: inset 0 0 0 0.15cqw var(--gold-soft), 0 0 0 0.25cqw var(--gold-deep), 0 0.3cqw 0 var(--wood-dark); cursor: pointer; }
 .bf-fight img { width: 4.3cqw; height: 4.3cqw; filter: sepia(1) saturate(2); }
 .bf-fight:disabled { filter: grayscale(0.8); opacity: 0.65; }
@@ -2586,7 +2586,7 @@
 
 /* ============ Tower challenge panel v3 — sculpted AI frame with independent DOM content ============ */
 .tw-panel {
-  top:10.5%; bottom:2.8%; right:2.2%; width:34%;
+  top:10.5%; bottom:2.8%; right:2.2%; width:38%;
   gap:.28cqw; padding:2.15cqw 2.75cqw 1.45cqw; overflow:visible;
   border:0; border-radius:2cqw;
   background:radial-gradient(ellipse at 50% 0,oklch(0.42 0.18 315 / .32),transparent 32%),linear-gradient(180deg,oklch(0.2 0.09 312 / .97),oklch(0.1 0.045 305 / .98));

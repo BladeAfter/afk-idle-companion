@@ -76,6 +76,8 @@
 - [x] Arena: centralizar heróis e estrelas dentro dos cinco cards, sem cortes, transbordo nem sobreposição dos níveis; geometria validada em três viewports (image-172)
 - [x] Arena: centralizar a pontuação da liga na placa sem transbordar; validado com 1.025 pontos (image-173)
 - [x] Arena/Defesa: corrigir seletor antigo das estrelas e validar que retratos, níveis e dez estrelas ficam dentro dos cards da grade
+- [x] Ampliar a moldura da Torre indicada na image-174 de 34% para 38%; cinco cards validados dentro do painel em 915×412 e 1280×720
+- [x] Formação de batalha: heróis inteiros e centralizados, com estrelas e níveis dentro dos cards; fluxo aberto pela Campanha e 15 cards verificados
 - [x] Cards Black Clover sem fundo/estrelas fixas duplicadas (image-127)
 - [x] Fundo do herói conforme elemento (image-128)
 - [x] Telegram landscape: tela do jogo dentro das áreas seguras (Close/⋯ e câmera)
