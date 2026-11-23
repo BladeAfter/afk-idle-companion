@@ -28,6 +28,7 @@ export type ViewportState = {
   fullscreenSupported: boolean;
   fullscreenError: string | null;
   telegram: boolean;
+  contentInsetsKnown: boolean;
 };
 
 const ZERO: Inset = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -41,6 +42,7 @@ let state: ViewportState = {
   fullscreenSupported: false,
   fullscreenError: null,
   telegram: false,
+  contentInsetsKnown: false,
 };
 const listeners = new Set<() => void>();
 const tg = () => (window as unknown as { Telegram?: { WebApp?: TgViewport } }).Telegram?.WebApp;
@@ -67,6 +69,7 @@ function measure(): ViewportState {
     fullscreenSupported: telegramFullscreen || nativeFullscreen,
     fullscreenError: fullscreen ? null : state.fullscreenError,
     telegram: !!t,
+    contentInsetsKnown: !!t?.contentSafeAreaInset,
   };
 }
 
@@ -88,6 +91,9 @@ function apply() {
       s.setProperty(`--tg-content-${k}`, `${next.content[k]}px`);
     }
     document.documentElement.dataset["orientation"] = next.landscape ? "landscape" : "portrait";
+    document.documentElement.dataset["fullscreen"] = String(next.fullscreen);
+    document.documentElement.dataset["telegram"] = String(next.telegram);
+    document.documentElement.dataset["contentInsets"] = String(next.contentInsetsKnown);
     publish(next);
   });
 }

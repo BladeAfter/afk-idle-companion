@@ -68,8 +68,13 @@
 - [x] Adaptar Lista de Heróis, Detalhes, Formação, Invocação e Batalha ao formato vertical, preservando artes, proporções e regras
 - [ ] Conferir Campanha dentro do Telegram real em celular — bloqueado: este ambiente não possui o aplicativo Telegram nem um aparelho físico; viewport e áreas seguras foram simulados no Chromium
 - [x] Jogo todo horizontal (Home incluída), aviso de girar o celular e tela cheia no Telegram
-- [ ] Android/Telegram: corrigir tentativa de fullscreen após falha automática, oferecer ação por toque e preencher toda a área útil sem a faixa escura extra (image-167)
-- [ ] Investigar e remover a notificação exibida nas capturas image-168/image-169 durante a correção de fullscreen
+- [x] Android/Telegram: corrigir tentativa de fullscreen após falha automática, oferecer ação por toque e preencher toda a área útil sem a faixa escura extra; fluxo validado em Chromium simulado (image-167)
+- [ ] Confirmar fullscreen e áreas seguras no Telegram Android real — bloqueado: este ambiente não possui o aplicativo nem um aparelho físico
+- [x] Investigar e remover a notificação exibida nas capturas image-168/image-169 durante a correção de fullscreen (selo Lovable oculto; barra do Android é controlada pelo sistema)
+- [x] Impedir que os controles nativos do Telegram cubram ou atrapalhem os botões do jogo usando contentSafeAreaInset e reserva para clientes antigos; simulação validada (image-170)
+- [x] Arena: subir somente o emblema indicado na image-171, sem alterar textos dinâmicos ou pedestais
+- [x] Arena: centralizar heróis e estrelas dentro dos cinco cards, sem cortes, transbordo nem sobreposição dos níveis; geometria validada em três viewports (image-172)
+- [x] Arena: centralizar a pontuação da liga na placa sem transbordar; validado com 1.025 pontos (image-173)
 - [x] Cards Black Clover sem fundo/estrelas fixas duplicadas (image-127)
 - [x] Fundo do herói conforme elemento (image-128)
 - [x] Telegram landscape: tela do jogo dentro das áreas seguras (Close/⋯ e câmera)
