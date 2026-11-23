@@ -9,6 +9,8 @@ import { ascendCost, currentRarity, rarityRank } from "./rarity";
 import { currentStars, starAscensionCost, type AscensionHistoryEntry, type HeroStarStats } from "./stars";
 import { addMissionProgress, MISSIONS, missionClaimId, missionFragmentHero, missionProgress, type MissionStats } from "./missions";
 import { guildScore } from "./guild";
+import { FORTUNE_SLOTS, fortuneCost, pickFortuneSlot, reachedMilestones, type FortunePrize } from "./fortune";
+import { GEAR } from "@/game/equipment/catalog";
 import { effectiveHeroLevel, emptyResonance, normalizeResonance, type ResonanceState } from "./resonance";
 export interface GameState {
   gold: number; diamonds: number; energy: number; energyAt: number; exp: number;
@@ -25,6 +27,7 @@ export interface GameState {
   guild: { wins: number; losses: number; points: number };
   gearInv: Record<string, number>; gearOn: Record<string, GearOn>;
   resonance: ResonanceState;
+  fortuneSpins: number;
 }
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -34,7 +37,7 @@ export const freshGame = (): GameState => ({
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 },
-  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(),
+  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0,
 });
 
 let state: GameState = freshGame();
@@ -183,6 +186,29 @@ export const actions = {
     set((st) => ({ shards: { ...st.shards, [id]: (st.shards[id] ?? 0) - cost }, ascend: { ...st.ascend, [id]: (st.ascend[id] ?? 0) + 1 } }));
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "rarity", level: rarityRank(cur) + 2 });
     return true;
+  },
+  /** Fortuna: spend diamonds, roll approved odds, apply prizes + milestones. Returns results or null. */
+  spinFortune(count: 1 | 10): { slot: number; label: string; heroId?: string }[] | null {
+    const cost = fortuneCost(count);
+    if (getGame().diamonds < cost) return null;
+    const before = getGame().fortuneSpins;
+    const out: { slot: number; label: string; heroId?: string }[] = [];
+    const prizes: { prize: FortunePrize; label: string; slot: number }[] = [];
+    for (let i = 0; i < count; i++) { const slot = pickFortuneSlot(Math.random()); prizes.push({ prize: FORTUNE_SLOTS[slot]!.prize, label: FORTUNE_SLOTS[slot]!.label, slot }); }
+    for (const m of reachedMilestones(before, before + count)) prizes.push({ prize: m.prize, label: `Marco ${m.spins}: ${m.label}`, slot: -1 });
+    set((s) => {
+      let { gold, exp, energy } = s; const shards = { ...s.shards }; const gearInv = { ...s.gearInv };
+      for (const p of prizes) {
+        const pr = p.prize; let heroId: string | undefined;
+        if (pr.kind === "gold") gold += pr.amount; else if (pr.kind === "exp") exp += pr.amount; else if (pr.kind === "energy") energy += pr.amount;
+        else if (pr.kind === "gear") { const g = GEAR[Math.floor(Math.random() * GEAR.length)]!; gearInv[g.id] = (gearInv[g.id] ?? 0) + 1; }
+        else { const pool = ALL_HEROES.filter((h) => h.rarity === pr.rarity); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
+        out.push({ slot: p.slot, label: p.label, ...(heroId ? { heroId } : {}) });
+      }
+      return { diamonds: s.diamonds - cost, gold, exp, energy, shards, gearInv, fortuneSpins: s.fortuneSpins + count };
+    });
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: "fortune" });
+    return out;
   },
   summon(): HeroDef | null {
     if (getGame().diamonds < SUMMON_COST) return null;

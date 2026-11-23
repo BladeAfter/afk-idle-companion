@@ -3056,3 +3056,37 @@
 .hud2-profile .hud2-avatar { z-index:2; left:6.5%; top:17%; width:22%; }
 .hud2-profile .hud2-avatar { left:7.8%; top:18.5%; width:23.2%; }
 .hud2-profile .hud2-avatar { left:6.4%; top:17%; width:22.6%; }
+
+/* Fortuna */
+.ftn { position: absolute; inset: 9% 2% 4%; display: grid; grid-template-columns: 24% 1fr 26%; gap: 2%; align-items: center; color: var(--foreground); }
+.ftn-panel { background: linear-gradient(180deg, color-mix(in oklab, var(--card) 88%, transparent), color-mix(in oklab, var(--background) 92%, transparent)); border: 2px solid color-mix(in oklab, var(--primary) 70%, transparent); border-radius: 14px; box-shadow: 0 0 18px color-mix(in oklab, var(--primary) 35%, transparent), inset 0 0 12px color-mix(in oklab, var(--primary) 20%, transparent); padding: 3% 5%; }
+.ftn-side { display: flex; flex-direction: column; gap: 4px; font-size: clamp(9px, 1.4vmin, 13px); max-height: 100%; overflow: auto; }
+.ftn-side h2, .ftn-result-box h2 { text-align: center; font-weight: 800; color: var(--primary); letter-spacing: .05em; text-transform: uppercase; }
+.ftn-count { text-align: center; font-weight: 700; }
+.ftn-mile, .ftn-odd { display: flex; justify-content: space-between; gap: 6px; padding: 3px 6px; border-radius: 8px; background: color-mix(in oklab, var(--muted) 50%, transparent); }
+.ftn-mile b { color: var(--primary); }
+.ftn-mile.is-done { opacity: .55; text-decoration: line-through; }
+.ftn-wheel-wrap { position: relative; aspect-ratio: 1; height: min(100%, 78vmin); margin: 0 auto; }
+.ftn-ring { position: absolute; inset: -6%; width: 112%; height: 112%; animation: ftn-ring-spin 30s linear infinite; pointer-events: none; }
+.ftn-wheel { position: absolute; inset: 6%; border-radius: 50%; border: 4px solid var(--primary); overflow: hidden;
+  background: conic-gradient(from 0deg, oklch(.45 .2 300) 0 12.5%, oklch(.35 .15 270) 0 25%, oklch(.45 .2 300) 0 37.5%, oklch(.35 .15 270) 0 50%, oklch(.45 .2 300) 0 62.5%, oklch(.35 .15 270) 0 75%, oklch(.45 .2 300) 0 87.5%, oklch(.35 .15 270) 0 100%);
+  box-shadow: 0 0 30px color-mix(in oklab, var(--primary) 60%, transparent); }
+.ftn-seg { position: absolute; left: 50%; top: 0; width: 22%; height: 50%; margin-left: -11%; transform-origin: 50% 100%; display: flex; justify-content: center; padding-top: 6%; }
+.ftn-seg em { font-style: normal; font-weight: 800; font-size: clamp(7px, 1.25vmin, 12px); text-align: center; line-height: 1.1; color: var(--primary-foreground); text-shadow: 0 1px 3px oklch(0 0 0 / .9); writing-mode: vertical-rl; transform: rotate(180deg); }
+.ftn-seg.is-hero em { color: var(--primary); }
+.ftn-pointer { position: absolute; left: 50%; top: 2%; width: 0; height: 0; margin-left: -12px; border: 12px solid transparent; border-top: 22px solid var(--primary); filter: drop-shadow(0 2px 4px oklch(0 0 0 / .7)); }
+.ftn-hub { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: clamp(8px, 1.4vmin, 13px); background: radial-gradient(circle, var(--primary), color-mix(in oklab, var(--primary) 40%, var(--background))); color: var(--primary-foreground); border: 3px solid var(--primary); }
+.ftn-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.ftn-btn { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; font-weight: 800; background: linear-gradient(180deg, oklch(.55 .2 300), oklch(.38 .16 290)); color: var(--primary-foreground); border: 2px solid var(--primary); }
+.ftn-btn.is-gold { background: linear-gradient(180deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--background))); }
+.ftn-btn:disabled { opacity: .6; }
+.ftn-bal { text-align: center; font-weight: 700; }
+.ftn-err { text-align: center; color: var(--destructive); font-weight: 700; }
+.ftn-result { position: absolute; inset: 0; display: grid; place-items: center; background: oklch(0 0 0 / .55); z-index: 20; }
+.ftn-result-box { min-width: 40%; max-height: 90%; overflow: auto; display: flex; flex-direction: column; gap: 6px; font-size: clamp(10px, 1.6vmin, 14px); }
+.ftn-result-box ul { display: grid; gap: 3px; }
+@keyframes ftn-ring-spin { to { transform: rotate(360deg); } }
+.ftn-btn small { display: flex; align-items: center; gap: 3px; } .ftn-ico { width: 14px; height: 14px; }
+.ftn-panel { background: linear-gradient(180deg, oklch(.24 .07 295 / .94), oklch(.15 .05 285 / .96)); color: oklch(.95 .03 90); border-color: oklch(.78 .13 80); }
+.ftn-mile, .ftn-odd { background: oklch(.32 .08 295 / .7); }
+.ftn-side h2, .ftn-result-box h2, .ftn-mile b { color: oklch(.85 .14 85); }

@@ -14,6 +14,7 @@ import { Route as ArenaRouteImport } from './routes/arena'
 import { Route as ArsenalRouteImport } from './routes/arsenal'
 import { Route as CampaignRouteImport } from './routes/campaign'
 import { Route as FormationRouteImport } from './routes/formation'
+import { Route as FortuneRouteImport } from './routes/fortune'
 import { Route as GuildRouteImport } from './routes/guild'
 import { Route as HeroesRouteImport } from './routes/heroes'
 import { Route as MarketRouteImport } from './routes/market'
@@ -46,6 +47,11 @@ const CampaignRoute = CampaignRouteImport.update({
 const FormationRoute = FormationRouteImport.update({
   id: '/formation',
   path: '/formation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FortuneRoute = FortuneRouteImport.update({
+  id: '/fortune',
+  path: '/fortune',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuildRoute = GuildRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
+  '/fortune': typeof FortuneRoute
   '/guild': typeof GuildRoute
   '/heroes': typeof HeroesRoute
   '/market': typeof MarketRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
+  '/fortune': typeof FortuneRoute
   '/guild': typeof GuildRoute
   '/heroes': typeof HeroesRoute
   '/market': typeof MarketRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
   '/formation': typeof FormationRoute
+  '/fortune': typeof FortuneRoute
   '/guild': typeof GuildRoute
   '/heroes': typeof HeroesRoute
   '/market': typeof MarketRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/arsenal'
     | '/campaign'
     | '/formation'
+    | '/fortune'
     | '/guild'
     | '/heroes'
     | '/market'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/arsenal'
     | '/campaign'
     | '/formation'
+    | '/fortune'
     | '/guild'
     | '/heroes'
     | '/market'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/arsenal'
     | '/campaign'
     | '/formation'
+    | '/fortune'
     | '/guild'
     | '/heroes'
     | '/market'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   ArsenalRoute: typeof ArsenalRoute
   CampaignRoute: typeof CampaignRoute
   FormationRoute: typeof FormationRoute
+  FortuneRoute: typeof FortuneRoute
   GuildRoute: typeof GuildRoute
   HeroesRoute: typeof HeroesRoute
   MarketRoute: typeof MarketRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/formation'
       fullPath: '/formation'
       preLoaderRoute: typeof FormationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fortune': {
+      id: '/fortune'
+      path: '/fortune'
+      fullPath: '/fortune'
+      preLoaderRoute: typeof FortuneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guild': {
@@ -301,6 +321,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArsenalRoute: ArsenalRoute,
   CampaignRoute: CampaignRoute,
   FormationRoute: FormationRoute,
+  FortuneRoute: FortuneRoute,
   GuildRoute: GuildRoute,
   HeroesRoute: HeroesRoute,
   MarketRoute: MarketRoute,

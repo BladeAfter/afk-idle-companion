@@ -32,6 +32,7 @@ export function GameHome() {
     if (id === "arena") { navigate({ to: "/arena" }); return; }
     if (id === "guild" || id === "nav-guild") { navigate({ to: "/guild" }); return; }
     if (id === "welfare") { navigate({ to: "/temple" }); return; }
+    if (id === "events") { navigate({ to: "/fortune" }); return; }
     if (id === "nav-market") { navigate({ to: "/market" }); return; }
     if (id === "nav-heroes") { navigate({ to: "/heroes" }); return; }
     if (id === "nav-summon") { navigate({ to: "/summon" }); return; }
