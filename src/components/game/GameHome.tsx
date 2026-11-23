@@ -5,13 +5,12 @@ import { compact } from "@/lib/format";
 import { HomePanel } from "./HomePanels";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { GameArt, type GameArtName } from "./GameArt";
-import homeArt from "@/assets/landscape/home-vertical.webp.asset.json";
+import homeArt from "@/assets/landscape/home-vertical-convites.webp.asset.json";
 import { PORTRAIT_SPOTS } from "./homeLayout";
 import profileFrame from "@/assets/hud/profile.webp.asset.json";
 import pillL from "@/assets/hud/pill-l.webp.asset.json";
 import pillR from "@/assets/hud/pill-r.webp.asset.json";
 import avatarArt from "@/assets/hud/avatar.webp.asset.json";
-import invitesIcon from "@/assets/invites/invites-icon.webp";
 import { useServerFn } from "@tanstack/react-start";
 import { claimReferral } from "@/lib/referral.functions";
 import { tgInitData } from "./GuildOnline";
@@ -61,7 +60,7 @@ export function GameHome() {
       <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
       <main className="portrait-stage" aria-label="Aetherfall — Reino de Aether">
         <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
-        <div className="home-invites" aria-hidden><img src={invitesIcon} alt="" /><span>CONVITES</span></div>
+        <div className="home-invites" aria-hidden><span>CONVITES</span></div>
         {PORTRAIT_SPOTS.map((s) => (
           <button key={s.label} type="button" data-hotspot={s.id} onClick={() => open(s.id)} aria-label={s.label} className="portrait-spot"
             style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%` }}>

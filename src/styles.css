@@ -3512,3 +3512,6 @@
 /* Home Convites: icon above, label plaque styled like the painted Home labels, no overlap. */
 .home-invites img { left:14%; top:0; width:72%; height:70%; }
 .home-invites span { left:16%; right:16%; bottom:4%; padding:.28em 0; border-radius:.35em; border:.1em solid var(--gold-soft); background:linear-gradient(180deg,oklch(0.3 0.08 300),oklch(0.14 0.05 300)); font:800 clamp(7px,2.3cqw,11px) var(--font-display); letter-spacing:.04em; color:var(--gold-soft); text-shadow:0 .1em .2em #000; box-shadow:0 .15em .3em oklch(0.05 0.02 300 / .7); }
+/* Home: invites house is painted into the scene; only the label plaque is DOM. */
+.home-invites { left:68%; top:78.2%; width:29%; height:4.6%; }
+.home-invites span { left:6%; right:6%; top:0; bottom:0; display:flex; align-items:center; justify-content:center; padding:0; border-radius:999px; border:.14em solid var(--gold); background:linear-gradient(180deg,oklch(0.2 0.05 300),oklch(0.1 0.03 300)); font:800 clamp(9px,3cqw,15px) var(--font-display); color:var(--parchment-light); }
