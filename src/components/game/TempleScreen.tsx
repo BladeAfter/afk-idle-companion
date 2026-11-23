@@ -168,7 +168,7 @@ export function TempleScreen() {
           <div className="temple-comparison">
             <TempleHeroCard hero={base} level={permanentLevel} stars={stars} rarity={rarity} label="ATUAL" />
             <img className="temple-chevrons-art" src={chevronArt.url} alt="" aria-hidden />
-            <TempleHeroCard hero={base} level={previewLevel} stars={tab === "ascension" ? nextStars : stars} rarity={rarity} label={tab === "resonance" ? "RESSONÂNCIA" : tab === "ascension" ? `${nextStars} ESTRELAS` : "PRÉVIA BLOQUEADA"} locked={tab !== "resonance" && tab !== "ascension"} />
+            <TempleHeroCard next hero={base} level={previewLevel} stars={tab === "ascension" ? nextStars : stars} rarity={rarity} label={tab === "resonance" ? "RESSONÂNCIA" : tab === "ascension" ? `${nextStars} ESTRELAS` : "PRÉVIA BLOQUEADA"} locked={tab !== "resonance" && tab !== "ascension"} />
           </div>
           <button type="button" className="temple-arrow is-right" onClick={() => cycle(next)} aria-label="Próximo herói">›</button>
           <button type="button" className="temple-select" onClick={openPicker}>{tab === "ascension" ? "Selecionar herói" : <>Selecionar heróis <span>{saved.heroIds.length}</span></>}</button>
@@ -206,14 +206,13 @@ export function TempleScreen() {
             <TempleStat art="amulet" label="HP" current={current.maxHp} next={tab === "resonance" ? preview.maxHp : tab === "ascension" && !maxStars ? nextStarHero.maxHp : null} />
             <TempleStat art="weapon" label="ATQ" current={current.attack} next={tab === "resonance" ? preview.attack : tab === "ascension" && !maxStars ? nextStarHero.attack : null} />
             <TempleStat art="armor" label="DEF" current={current.defense} next={tab === "resonance" ? preview.defense : tab === "ascension" && !maxStars ? nextStarHero.defense : null} />
-            <TempleStat art="boots" label="VEL" current={current.speed} next={tab === "resonance" ? preview.speed : tab === "ascension" && !maxStars ? nextStarHero.speed : null} />
           </div>
           <div className="temple-reference">
             {tab === "resonance" ? <><span>Equipe de referência</span><strong>Nível {referenceLevel}</strong><small>{referenceTeam.map((id) => heroById(id)?.name).filter(Boolean).join(" · ")}</small></> : tab === "ascension" ? <><span>Próxima evolução</span><strong>{maxStars ? "ESTRELAS MÁXIMAS" : `${stars}★ → ${nextStars}★`}</strong><small>{RARITY[rarity].label} permanece {RARITY[rarity].label} · nível e habilidades preservados</small></> : <><span>Progresso permanente</span><strong>Preservado</strong><small>Nenhuma alteração ou cobrança disponível nesta aba.</small></>}
           </div>
           {skill && <div className={`temple-skill${tab === "ascension" ? " is-bonus" : ""}`}><span className="temple-skill-art"><GameArt name="oracle" /></span><div><small>Habilidade preservada</small><strong>{skill.name}</strong><span>Nv.{g.skills[base.id]?.skill ?? 1}</span></div></div>}
           
-          <p className="temple-message" role="status">{message || (tab === "resonance" ? `Nível permanente ${permanentLevel} · temporário ${previewLevel} · custo zero` : tab === "ascension" ? maxStars ? `${base.name} alcançou o nível Supremo.` : `${compact(fragments)} fragmentos disponíveis · ${compact(g.gold)} de ouro` : "Selecione Ressonância ou Ascensão para usar um sistema disponível.")}</p>
+          {message && <p className="temple-message" role="status">{message}</p>}
         </aside>
 
         {picker && <div className="temple-modal" role="dialog" aria-modal="true" aria-label={tab === "ascension" ? "Selecionar herói para Ascensão" : "Selecionar heróis para Ressonância"}>
@@ -246,9 +245,9 @@ export function TempleScreen() {
   );
 }
 
-function TempleHeroCard({ hero, level, stars, rarity, label, locked = false }: { hero: HeroDef; level: number; stars: number; rarity: ReturnType<typeof currentRarity>; label: string; locked?: boolean }) {
+function TempleHeroCard({ hero, level, stars, rarity, label, locked = false, next = false }: { next?: boolean; hero: HeroDef; level: number; stars: number; rarity: ReturnType<typeof currentRarity>; label: string; locked?: boolean }) {
   const art = templePortrait(hero.id);
-  return <div className={`temple-hero-card temple-hero-card-v2 ${locked ? "is-locked" : ""}`} title={label} style={{ "--temple-rarity": RARITY[rarity].color } as CSSProperties}>
+  return <div className={`temple-hero-card temple-hero-card-v2 ${locked ? "is-locked" : ""} ${next ? "is-next" : ""}`} title={label} style={{ "--temple-rarity": RARITY[rarity].color } as CSSProperties}>
     <div className={`temple-card-v2 ${art ? "has-art" : ""}`}>
       <img src={art ?? hero.portraitAsset} alt={hero.name} />
       <strong>{RARITY[rarity].label}</strong>
@@ -259,7 +258,9 @@ function TempleHeroCard({ hero, level, stars, rarity, label, locked = false }: {
   </div>;
 }
 
+const full = (n: number) => Math.round(n).toLocaleString("pt-BR");
+
 function TempleStat({ art, label, current, next }: { art: "swords" | "amulet" | "weapon" | "armor" | "boots"; label: string; current: number; next: number | null }) {
   const increased = next !== null && next > current;
-  return <div><span><GameArt name={art} />{label}</span><strong>{compact(current)}</strong><i>»</i><b className={increased ? "is-up" : ""}>{next === null ? "—" : compact(next)}</b></div>;
+  return <div><span><GameArt name={art} />{label}</span><strong>{full(current)}</strong><i>»</i><b className={increased ? "is-up" : ""}>{next === null ? "—" : full(next)}</b></div>;
 }
