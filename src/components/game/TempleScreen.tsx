@@ -18,6 +18,10 @@ import { ascendHeroStarsCloud } from "@/lib/ascension.functions";
 import { compact } from "@/lib/format";
 import { useHydrated } from "@/lib/useHydrated";
 import { GameArt } from "./GameArt";
+import { templePortrait } from "@/game/heroes/templePortraits";
+import goldIcon from "@/assets/temple/ui/icon_gold.webp.asset.json";
+import starIcon from "@/assets/temple/ui/icon_star.webp.asset.json";
+import chevronArt from "@/assets/temple/ui/chevrons.webp.asset.json";
 import { HeroStars } from "./HeroStars";
 import { ElementIcon } from "./ElementIcon";
 
@@ -163,7 +167,7 @@ export function TempleScreen() {
           <button type="button" className="temple-arrow is-left" onClick={() => cycle(previous)} aria-label="Herói anterior">‹</button>
           <div className="temple-comparison">
             <TempleHeroCard hero={base} level={permanentLevel} stars={stars} rarity={rarity} label="ATUAL" />
-            <div className="temple-chevrons" aria-hidden>»</div>
+            <img className="temple-chevrons-art" src={chevronArt.url} alt="" aria-hidden />
             <TempleHeroCard hero={base} level={previewLevel} stars={tab === "ascension" ? nextStars : stars} rarity={rarity} label={tab === "resonance" ? "RESSONÂNCIA" : tab === "ascension" ? `${nextStars} ESTRELAS` : "PRÉVIA BLOQUEADA"} locked={tab !== "resonance" && tab !== "ascension"} />
           </div>
           <button type="button" className="temple-arrow is-right" onClick={() => cycle(next)} aria-label="Próximo herói">›</button>
@@ -174,15 +178,15 @@ export function TempleScreen() {
           <h3>Materiais Necessários</h3>
           {tab === "ascension" ? (
             <div className="temple-material-row is-ascension">
-              <div><img src={base.portraitAsset} alt="Fragmentos do herói" /><strong className={cost && fragments >= cost.fragments ? "is-enough" : "is-missing"}>{compact(fragments)}/{cost ? compact(cost.fragments) : "—"}</strong><small>Fragmentos</small></div>
-              <div><GameArt name="gold" /><strong className={cost && g.gold >= cost.gold ? "is-enough" : "is-missing"}>{cost ? compact(cost.gold) : "—"}</strong><small>Ouro</small></div>
-              <div className="temple-star-material"><span>★</span><strong>{stars} → {maxStars ? "MAX" : nextStars}</strong><small>{starTier(stars).name}</small></div>
+              <div className="temple-mat-hero"><img src={templePortrait(base.id) ?? base.portraitAsset} alt="Fragmentos do herói" /><em>{RARITY[rarity].label}</em><strong className={cost && fragments >= cost.fragments ? "is-enough" : "is-missing"}>{compact(fragments)}/{cost ? compact(cost.fragments) : "—"}</strong><small>Fragmentos</small></div>
+              <div><img src={goldIcon.url} alt="Ouro" /><strong className={cost && g.gold >= cost.gold ? "is-enough" : "is-missing"}>{cost ? compact(cost.gold) : "—"}</strong><small>Ouro</small></div>
+              <div><img src={starIcon.url} alt="Estrelas" /><strong>{stars} → {maxStars ? "MAX" : nextStars}</strong><small>{starTier(stars).name}</small></div>
             </div>
           ) : tab === "resonance" ? (
             <div className="temple-material-row">
-              <div><GameArt name="gold" /><strong>0</strong><small>Ouro</small></div>
+              <div><img src={goldIcon.url} alt="Ouro" /><strong>0</strong><small>Ouro</small></div>
               <div><GameArt name="diamond" /><strong>0</strong><small>Diamantes</small></div>
-              <div><img src={base.portraitAsset} alt="Fragmentos do herói" /><strong>0</strong><small>Fragmentos</small></div>
+              <div className="temple-mat-hero"><img src={templePortrait(base.id) ?? base.portraitAsset} alt="Fragmentos do herói" /><em>{RARITY[rarity].label}</em><strong>0</strong><small>Fragmentos</small></div>
             </div>
           ) : (
             <div className="temple-no-materials"><GameArt name="lock" /><span>Nenhum material será consumido enquanto as regras deste sistema não forem definidas.</span></div>
@@ -223,7 +227,7 @@ export function TempleScreen() {
                 const heroCost = starAscensionCost(heroStars);
                 const eligible = !!heroCost && (g.shards[hero.id] ?? 0) >= heroCost.fragments && g.gold >= heroCost.gold;
                 return <button key={hero.id} type="button" aria-pressed={chosen} className={chosen ? "is-chosen" : ""} onClick={() => { setHeroId(hero.id); setMessage(""); setDraft((ids) => tab === "ascension" ? [hero.id] : chosen ? ids.filter((id) => id !== hero.id) : [...ids, hero.id]); }}>
-                  <img src={hero.portraitAsset} alt={hero.name} /><strong>{hero.name}</strong><small>{RARITY[currentRarity(hero.rarity, g.ascend[hero.id] ?? 0)].label} · Nv.{g.heroLevels[hero.id] ?? 1} · {heroStars}★</small><span className={tab === "ascension" ? eligible ? "is-enough" : "is-missing" : ""}>{tab === "ascension" ? heroStars >= MAX_HERO_STARS ? "ESTRELAS MÁXIMAS" : eligible ? "PODE ASCENDER" : "MATERIAIS INSUFICIENTES" : chosen ? "SELECIONADO" : "TOQUE PARA ESCOLHER"}</span>
+                  <img src={templePortrait(hero.id) ?? hero.portraitAsset} alt={hero.name} /><strong>{hero.name}</strong><small>{RARITY[currentRarity(hero.rarity, g.ascend[hero.id] ?? 0)].label} · Nv.{g.heroLevels[hero.id] ?? 1} · {heroStars}★</small><span className={tab === "ascension" ? eligible ? "is-enough" : "is-missing" : ""}>{tab === "ascension" ? heroStars >= MAX_HERO_STARS ? "ESTRELAS MÁXIMAS" : eligible ? "PODE ASCENDER" : "MATERIAIS INSUFICIENTES" : chosen ? "SELECIONADO" : "TOQUE PARA ESCOLHER"}</span>
                 </button>;
               })}
             </div>
@@ -243,10 +247,15 @@ export function TempleScreen() {
 }
 
 function TempleHeroCard({ hero, level, stars, rarity, label, locked = false }: { hero: HeroDef; level: number; stars: number; rarity: ReturnType<typeof currentRarity>; label: string; locked?: boolean }) {
-  return <div className={`temple-hero-card ${locked ? "is-locked" : ""}`} style={{ "--temple-rarity": RARITY[rarity].color } as CSSProperties}>
-    <div className="temple-card-frame"><img src={hero.portraitAsset} alt={hero.name} /><strong>{RARITY[rarity].label}</strong><b>Lv.{level}</b></div>
-    <HeroStars baseStars={stars} />
-    <span className="temple-card-label is-bottom" title={label}>★ {stars} Estrelas</span>
+  const art = templePortrait(hero.id);
+  return <div className={`temple-hero-card temple-hero-card-v2 ${locked ? "is-locked" : ""}`} title={label} style={{ "--temple-rarity": RARITY[rarity].color } as CSSProperties}>
+    <div className={`temple-card-v2 ${art ? "has-art" : ""}`}>
+      <img src={art ?? hero.portraitAsset} alt={hero.name} />
+      <strong>{RARITY[rarity].label}</strong>
+      <HeroStars baseStars={stars} />
+      <b>Lv.{level}</b>
+    </div>
+    <span className="temple-card-label is-bottom">★ {stars} Estrelas</span>
   </div>;
 }
 

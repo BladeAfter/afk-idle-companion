@@ -3134,3 +3134,28 @@
 .temple-action.is-center { font-size:1.55cqw; white-space:nowrap; min-height:0; height:9.5%; bottom:1.8%; left:33%; width:27%; }
 .temple-panel .temple-skill:not(.is-bonus) small { font-size:.75cqw; } .temple-panel .temple-skill:not(.is-bonus) small::after { content:none; }
 .temple-select { top:.4cqw; bottom:auto; left:auto; right:0; transform:none; z-index:9; }
+
+/* Temple v2 hero cards: generated bust portraits fill the frame like the reference. */
+.temple-hero-card-v2 { width:14.5cqw; filter:drop-shadow(0 .5cqw .8cqw oklch(0.05 0.03 300 / .85)); }
+.temple-card-v2 { position:relative; width:100%; aspect-ratio:4/5; overflow:hidden; border:.28cqw solid var(--temple-gold); border-radius:.7cqw; background:var(--temple-purple-deep); box-shadow:0 0 1.2cqw oklch(0.86 0.17 86 / .55), inset 0 0 0 .18cqw var(--temple-gold-deep); }
+.temple-hero-card-v2:last-child .temple-card-v2 { border-color:oklch(0.85 0.12 300); box-shadow:0 0 1.8cqw oklch(0.7 0.25 310), inset 0 0 0 .18cqw oklch(0.55 0.2 310); }
+.temple-card-v2::before { content:""; position:absolute; inset:.35cqw; z-index:2; border:.08cqw solid var(--temple-gold-light); border-radius:.45cqw; opacity:.7; pointer-events:none; }
+.temple-card-v2::after { content:""; position:absolute; inset:auto 0 0; height:40%; z-index:1; background:linear-gradient(180deg,transparent,oklch(0.1 0.05 305 / .95) 78%); }
+.temple-card-v2 > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 18%; }
+.temple-card-v2:not(.has-art) > img { object-fit:contain; object-position:50% 100%; }
+.temple-card-v2 > strong { position:absolute; z-index:3; top:.5cqw; left:.7cqw; font:italic 900 2.9cqw/1 var(--font-display); color:var(--temple-gold-light); text-shadow:0 .18cqw 0 var(--temple-purple-deep),0 0 .6cqw var(--temple-gold); }
+.temple-card-v2 > .hero-evolution-stars { position:absolute; z-index:3; left:0; right:0; bottom:2.6cqw; justify-content:center; font-size:1.5cqw; background:transparent; }
+.temple-card-v2 > b { position:absolute; z-index:3; left:0; right:0; bottom:0; padding:.35cqw 0 .45cqw; text-align:center; font:900 1.45cqw/1 var(--font-ui); color:var(--temple-ink, oklch(0.97 0.02 90)); background:linear-gradient(180deg,oklch(0.16 0.06 305 / .2),oklch(0.12 0.05 305)); border-top:.1cqw solid var(--temple-gold-deep); text-shadow:0 .12cqw .2cqw oklch(0 0 0 / .9); }
+.temple-hero-card-v2.is-locked { filter:grayscale(.45) brightness(.7); }
+.temple-chevrons-art { width:7.5cqw; height:auto; flex:none; filter:drop-shadow(0 0 .9cqw oklch(0.8 0.18 70 / .8)); animation:temple-glow 1.8s ease-in-out infinite; }
+.temple-material-row > div > img { object-fit:contain !important; }
+.temple-mat-hero { position:relative; }
+.temple-mat-hero > img { object-fit:cover !important; object-position:50% 15% !important; padding:0 !important; }
+.temple-mat-hero > em { position:absolute; top:.15cqw; left:50%; transform:translateX(-1.9cqw); font:italic 900 .95cqw/1 var(--font-display); color:var(--temple-gold-light); text-shadow:0 .1cqw 0 var(--temple-purple-deep); pointer-events:none; }
+.temple-roster img { object-fit:cover; object-position:50% 15%; border-radius:.3cqw; }
+.temple-altar { top:10.5%; bottom:31.5%; }
+.temple-altar .temple-comparison { inset:5cqw 2cqw 2.2cqw; gap:2.6cqw; }
+.temple-altar .temple-hero-card-v2 { width:auto; height:100%; display:flex; flex-direction:column; align-items:center; }
+.temple-altar .temple-card-v2 { width:auto; height:calc(100% - 1.4cqw); }
+.temple-altar .temple-select { top:.9cqw; right:-.5cqw; }
+.temple-materials h3 { top:.15cqw; }
