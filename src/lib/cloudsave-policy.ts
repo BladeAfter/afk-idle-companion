@@ -5,5 +5,6 @@ export function preserveServerAscension(incoming: Record<string, unknown>, curre
     starAscend: current["starAscend"] ?? {},
     calculatedStats: current["calculatedStats"] ?? {},
     ascensionHistory: current["ascensionHistory"] ?? [],
+    resonance: current["resonance"] ?? { heroIds: [], teamIds: [] },
   };
 }

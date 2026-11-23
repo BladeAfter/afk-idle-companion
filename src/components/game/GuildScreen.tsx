@@ -93,10 +93,10 @@ export function GuildScreen() {
         <div className="gd-portal" aria-hidden />
         <div className="tw-sparks gd-sparks" aria-hidden>{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ left: `${24 + ((i * 29) % 40)}%`, animationDelay: `${(i * 0.6) % 6}s` }} />)}</div>
         <header className="tw-top">
-          <Link to="/" className="tw-round" aria-label="Voltar"><span className="tw-arrow" aria-hidden /></Link>
-          <span className="gd-crest" aria-hidden />
+          <Link to="/" className="tw-round tw-art-button" aria-label="Voltar"><GameArt name="back" /></Link>
+          <img src={EMBLEM_ART["lion"]} alt="" className="gd-crest" />
           <h1>Guilda</h1>
-          <button className="tw-round is-small" aria-label="Ajuda" onClick={() => setNote("Toque nas construções da fortaleza. O Chefe da Guilda abre a Guerra de Guildas.")}>?</button>
+          <button className="tw-round is-small tw-art-button" aria-label="Ajuda" onClick={() => setNote("Toque nas construções da fortaleza. O Chefe da Guilda abre a Guerra de Guildas.")}><GameArt name="help" /></button>
         </header>
         <div className="tw-res">
           <span><GameArt name="gold" />{g.gold.toLocaleString("pt-BR")}<b>+</b></span>
@@ -149,7 +149,6 @@ export function GuildScreen() {
         {MENU.map((m) => (
           <button key={m.id} className={active === m.id ? "is-active" : ""} onClick={() => open(m.id)}>
             <GameArt name={m.art} className="gd-menu-art" /><span>{m.name}</span>
-            {m.id === "missions" && <i className="tw-new" aria-hidden>!</i>}
           </button>
         ))}
       </nav>

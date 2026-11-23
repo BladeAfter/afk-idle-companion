@@ -29,6 +29,13 @@
       "when": 1795390536979,
       "tag": "0003_guild_profile_and_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795391579675,
+      "tag": "0004_add_atomic_temple_resonance",
+      "breakpoints": true
     }
   ]
 }

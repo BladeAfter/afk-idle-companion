@@ -12,4 +12,12 @@ describe("cloud ascension protection", () => {
     expect(result["calculatedStats"]).toEqual({ yuno: { stars: 7 } });
     expect(result["ascensionHistory"]).toEqual([{ id: "real" }]);
   });
+
+  it("discards resonance changes injected through a general save", () => {
+    const result = preserveServerAscension(
+      { resonance: { heroIds: ["fake"], teamIds: ["fake"] } },
+      { resonance: { heroIds: ["asta"], teamIds: ["yuno"] } },
+    );
+    expect(result["resonance"]).toEqual({ heroIds: ["asta"], teamIds: ["yuno"] });
+  });
 });

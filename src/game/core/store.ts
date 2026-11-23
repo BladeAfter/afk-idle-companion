@@ -9,6 +9,7 @@ import { ascendCost, currentRarity, rarityRank } from "./rarity";
 import { currentStars, starAscensionCost, type AscensionHistoryEntry, type HeroStarStats } from "./stars";
 import { addMissionProgress, MISSIONS, missionClaimId, missionFragmentHero, missionProgress, type MissionStats } from "./missions";
 import { guildScore } from "./guild";
+import { effectiveHeroLevel, emptyResonance, normalizeResonance, type ResonanceState } from "./resonance";
 export interface GameState {
   gold: number; diamonds: number; energy: number; energyAt: number; exp: number;
   stage: number; idleSince: number; towerFloor: number; arenaPoints: number;
@@ -23,6 +24,7 @@ export interface GameState {
   missionStats: MissionStats;
   guild: { wins: number; losses: number; points: number };
   gearInv: Record<string, number>; gearOn: Record<string, GearOn>;
+  resonance: ResonanceState;
 }
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -32,7 +34,7 @@ export const freshGame = (): GameState => ({
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 },
-  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {},
+  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(),
 });
 
 let state: GameState = freshGame();
@@ -41,7 +43,7 @@ const subs = new Set<() => void>();
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) state = { ...freshGame(), ...s, stats: { ...freshGame().stats, ...s.stats }, guild: { ...freshGame().guild, ...s.guild }, missionStats: s.missionStats ?? {} }; } catch { /* ignore */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) state = { ...freshGame(), ...s, resonance: normalizeResonance(s.resonance, new Set(ALL_HEROES.map((h) => h.id))), stats: { ...freshGame().stats, ...s.stats }, guild: { ...freshGame().guild, ...s.guild }, missionStats: s.missionStats ?? {} }; } catch { /* ignore */ }
 }
 function set(patch: Partial<GameState> | ((s: GameState) => Partial<GameState>)) {
   load();
@@ -55,12 +57,13 @@ export function useGame(): GameState {
 }
 export const getGame = () => { load(); return state; };
 /** Replace the whole state (used when a cloud save is loaded). */
-export function replaceGame(next: Partial<GameState>) { load(); state = { ...freshGame(), ...next, starAscend: next.starAscend ?? {}, calculatedStats: next.calculatedStats ?? {}, ascensionHistory: next.ascensionHistory ?? [], stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
+export function replaceGame(next: Partial<GameState>) { load(); state = { ...freshGame(), ...next, resonance: normalizeResonance(next.resonance, new Set(ALL_HEROES.map((h) => h.id))), starAscend: next.starAscend ?? {}, calculatedStats: next.calculatedStats ?? {}, ascensionHistory: next.ascensionHistory ?? [], stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
 export function setPlayerName(name: string) { set({ playerName: name }); }
 export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 
 export const heroLevel = (id: string) => getGame().heroLevels[id] ?? 1;
-export function scaledHero(h: HeroDef, lvl = heroLevel(h.id)): HeroDef {
+/** Permanent stats only; Temple resonance never changes this stored level. */
+export function permanentHero(h: HeroDef, lvl = heroLevel(h.id)): HeroDef {
   const g = getGame();
   const stars = currentStars(h.stars, g.starAscend[h.id]);
   const local = applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills(), stars);
@@ -68,9 +71,15 @@ export function scaledHero(h: HeroDef, lvl = heroLevel(h.id)): HeroDef {
   const base = authoritative?.stars === stars && authoritative.level === lvl ? { ...local, maxHp: authoritative.maxHp, attack: authoritative.attack, defense: authoritative.defense, speed: authoritative.speed } : local;
   return applyGear(base, g.gearOn[h.id]);
 }
-export function previewHeroStars(h: HeroDef, stars: number, lvl = heroLevel(h.id)): HeroDef {
+export function scaledHero(h: HeroDef, lvl?: number): HeroDef {
   const g = getGame();
-  return applyGear(applyProgress(h, lvl, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills(), stars), g.gearOn[h.id]);
+  const level = Math.max(lvl ?? heroLevel(h.id), effectiveHeroLevel(h.id, g.resonance, g.heroLevels));
+  return permanentHero(h, level);
+}
+export function previewHeroStars(h: HeroDef, stars: number, lvl?: number): HeroDef {
+  const g = getGame();
+  const level = Math.max(lvl ?? heroLevel(h.id), effectiveHeroLevel(h.id, g.resonance, g.heroLevels));
+  return applyGear(applyProgress(h, level, g.equip[h.id] ?? emptyEquip(), g.skills[h.id] ?? baseSkills(), stars), g.gearOn[h.id]);
 }
 export function battleTeam(): HeroDef[] {
   const f = loadFormation();
@@ -96,6 +105,14 @@ export const actions = {
     set((s) => { const on = { ...s.gearOn[heroId] }; delete on[slot]; return { gearOn: { ...s.gearOn, [heroId]: on } }; });
   },
   grantGear(gearId: string, n = 1) { set((s) => ({ gearInv: { ...s.gearInv, [gearId]: (s.gearInv[gearId] ?? 0) + n } })); },
+  /** Free and reversible: only temporary resonance membership is stored. */
+  setResonance(heroIds: string[], teamIds: string[]) {
+    const valid = new Set(ALL_HEROES.map((h) => h.id));
+    const resonance = normalizeResonance({ heroIds, teamIds: heroIds.length ? teamIds : [] }, valid);
+    set({ resonance });
+    window.__lovableEvents?.track?.("project.temple_resonance", { heroes: resonance.heroIds.length, active: resonance.heroIds.length > 0 });
+    return resonance;
+  },
   tick() { const s = getGame(); const r = regenEnergy(s.energy, s.energyAt, Date.now()); if (r.energy !== s.energy || r.last !== s.energyAt) set({ energy: r.energy, energyAt: r.last }); },
   pendingIdle() { const s = getGame(); return idleLoot(s.stage, Date.now() - s.idleSince); },
   claimIdle() {

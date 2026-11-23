@@ -6,9 +6,10 @@ import { ELEMENTS, type ElementId } from "@/game/core/elements";
 import type { HeroDef } from "@/game/heroes/types";
 import towerEmblem from "@/assets/landscape/tw-tower-emblem.webp";
 import lockEmblem from "@/assets/landscape/tw-lock-emblem.webp";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/landscape/tower-scene.webp.asset.json";
+import challengePanel from "@/assets/tower/challenge-panel.webp.asset.json";
 import { actions, battleTeam, teamPower, useGame } from "@/game/core/store";
 import { power } from "@/game/heroes";
 import { compact } from "@/lib/format";
@@ -42,7 +43,8 @@ export function TowerScreen() {
   const atmo = useMemo(() => towerAtmosphere(floor), [floor]);
   const boss = useMemo(() => (isBossFloor(floor) ? worldBoss(floor) : null), [floor]);
   const recommended = Math.round(enemies.reduce((s, e) => s + power(e), 0) * towerScale(floor));
-  const myPower = useMemo(() => teamPower(), []);
+  const [myPower, setMyPower] = useState<number | null>(null);
+  useEffect(() => setMyPower(teamPower()), [g]);
   const inRegion = ((floor - 1) % 10) + 1;
 
   const rewards: Info[] = [
@@ -78,9 +80,9 @@ export function TowerScreen() {
         <div className="tw-sparks" aria-hidden>{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ left: `${22 + ((i * 29) % 36)}%`, animationDelay: `${(i * 0.6) % 6}s` }} />)}</div>
 
         <header className="tw-top">
-          <Link to="/" className="tw-round" aria-label="Voltar"><span className="tw-arrow" aria-hidden /></Link>
+          <Link to="/" className="tw-round tw-art-button" aria-label="Voltar"><GameArt name="back" /></Link>
           <h1>Torre dos Desafios</h1>
-          <button className="tw-round is-small" aria-label="Ajuda" onClick={() => setNote("Vença cada andar para subir. Os inimigos ficam mais fortes a cada andar.")}>?</button>
+          <button className="tw-round is-small tw-art-button" aria-label="Ajuda" onClick={() => setNote("Vença cada andar para subir. Os inimigos ficam mais fortes a cada andar.")}><GameArt name="help" /></button>
         </header>
         <div className="tw-res">
           <span><GameArt name="gold" />{g.gold.toLocaleString("pt-BR")}<b>+</b></span>
@@ -93,20 +95,20 @@ export function TowerScreen() {
             <button key={t.id} className={t.open ? "is-active" : "is-locked"} onClick={() => setNote(t.open ? null : `${t.name} ainda bloqueada`)}>
               <span className="tw-emblem"><img src={t.open ? towerEmblem : lockEmblem} alt="" /></span>
               <span>{t.name}</span>
-              {"isNew" in t && t.isNew && <i className="tw-new" aria-label="Novidade">!</i>}
             </button>
           ))}
         </nav>
 
         <section className="tw-panel" aria-label={`Andar ${floor}`}>
+          <img src={challengePanel.url} alt="" aria-hidden className="tw-panel-frame" />
           <header className="tw-head">
-            <h2>Andar {floor}</h2>
+            <h2><img src={towerEmblem} alt="" aria-hidden />Andar {floor}</h2>
             <p className="tw-world">{atmo.world.name}{boss ? ` · ${boss.name}` : ""}</p>
             <p className="tw-prog"><span>{inRegion} / 10</span><i aria-hidden><b style={{ width: `${inRegion * 10}%` }} /></i></p>
           </header>
 
-          <p className="tw-rec"><GameArt name="swords" />Poder Recomendado<b>{recommended.toLocaleString("pt-BR")}</b></p>
-          {myPower < recommended && <p className="tw-warn">Seu poder é menor — você ainda pode lutar.</p>}
+          <p className="tw-rec"><GameArt name="swords" /><span>Poder Recomendado<b>{recommended.toLocaleString("pt-BR")}</b></span><small>Sua equipe <strong>{myPower === null ? "—" : compact(myPower)}</strong></small></p>
+          {myPower !== null && myPower < recommended && <p className="tw-warn">Seu poder é menor — você ainda pode lutar.</p>}
 
           <h3>Inimigos do Andar</h3>
           <div className="tw-enemies">
@@ -145,7 +147,7 @@ export function TowerScreen() {
             ))}
           </div>
 
-          <button className="tw-go" onClick={challenge}><GameArt name="swords" />Desafiar</button>
+          <button className="tw-go" onClick={challenge}><GameArt name="swords" /><span>Desafiar</span><GameArt name="swords" /></button>
           <p className="tw-best"><span aria-hidden>♛</span>Melhor Andar: <b>{Math.max(0, floor - 1)}</b></p>
           {note && <p className="tw-note">{note}</p>}
         </section>

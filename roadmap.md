@@ -54,6 +54,8 @@
 - [x] Batalha: medalhão de elementos nos cantos igual referência
 - [x] Formação: janela limpa como referência (barra de poder, slots em linha, botão amarelo, resumo com aura)
 - [x] Auditoria de recortes nos sprites de batalha
+- [x] Auditoria completa dos inimigos das image-154/image-155: remover fundos, bordas e fragmentos indevidos sem alterar os personagens
+- [x] Varredura completa nos 100 heróis das image-160/image-161: cards, detalhes e batalhas usam as versões limpas, preservando os arquivos originais
 - [x] Vitória: um único título e fundo da cena de batalha
 
 - [ ] Responsividade mobile: substituir o palco horizontal reduzido por layouts verticais reais em todo o jogo
@@ -82,7 +84,9 @@
 - [x] Torre Infinita (arquivo enviado pelo usuário)
 - [x] Chefes exclusivos por mundo da Torre (aparência + ataques combinando com o cenário)
 - [x] Iluminação, partículas e efeitos de ambiente próprios por mundo da Torre
-- [ ] Redesign premium do painel de desafios da Torre (arquivo enviado)
-- [ ] Guilda em duas telas: sem guilda (Criar/Buscar) e com guilda (fortaleza interativa), com estados loading/sem/com
+- [x] Redesign premium do painel de desafios da Torre (arquivo enviado), incluindo o acabamento ornamentado da image-153, correção dos cortes da image-156 e remoção do ponto vermelho da image-157
+- [ ] Guilda em duas telas: sem guilda (Criar/Buscar) e com guilda (fortaleza interativa), com estados loading/sem/com; substituir ícones simples das image-158/image-159 por artes premium padronizadas
 - [ ] Arena PvP 100% fiel à image-150: coliseu monumental com portal roxo, painel do jogador (nome, avatar, liga, pontuação, ranking, poder defensivo, vitórias/derrotas, taxa), 3 adversários com avatar/ranking/poder/liga e Desafiar, emblema de liga (cristal roxo alado), Temporada + tempo restante, 5 botões premium (Ranking, Recompensas, Histórico, Defesa, Loja da Arena), batalha PvP resolvida no servidor, defesa salva no servidor, ranking e histórico reais
 - [ ] Fortuna 100% fiel à image-151: roleta monumental giratória (8–10 segmentos) com moldura dourada e portal violeta, menu esquerdo (Roleta da Fortuna, Baú da Sorte, Troca de Pontos, Ranking), painel direito (Prêmio Principal = Herói SSR Aleatório, Recompensas Extras com marcos 10/30/50/100, Tempo do Evento), botões Girar 1x e Girar 10x com custo real, probabilidades e custos configuráveis no servidor, sorteio e entrega no servidor, sem ovos e sem dragões como recompensa
+- [ ] Templo Sagrado fiel à image-152: cenário monumental dourado/roxo, menu com Ascensão, Transcendência, Ressonância, Redefinir e Herança, herói central, prévia real, materiais existentes e operações validadas no servidor; sem Invocação, sem duplicar Despertar e sem inventar custos/bônus
+- [x] Templo: Ressonância gratuita com equipe de referência, prévia real, seleção de heróis, persistência atômica e atributos temporários aplicados às batalhas

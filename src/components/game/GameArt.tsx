@@ -14,8 +14,10 @@ import weapon from "@/assets/ui/weapon.webp.asset.json";
 import armor from "@/assets/ui/armor.webp.asset.json";
 import amulet from "@/assets/ui/amulet.webp.asset.json";
 import boots from "@/assets/ui/boots.webp.asset.json";
+import back from "@/assets/ui/back.webp.asset.json";
+import help from "@/assets/ui/campaign-help.webp.asset.json";
 
-const ART = { gold, diamond, energy, exp, chest, swords, lock, oracle, home, heroes, campaign, formation, weapon, armor, amulet, boots } as const;
+const ART = { gold, diamond, energy, exp, chest, swords, lock, oracle, home, heroes, campaign, formation, weapon, armor, amulet, boots, back, help } as const;
 export type GameArtName = keyof typeof ART;
 
 /** Painted, transparent game props shared by every screen. Decorative: nearby text supplies the label. */

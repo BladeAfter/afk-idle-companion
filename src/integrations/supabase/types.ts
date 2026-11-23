@@ -250,6 +250,14 @@ export type Database = {
         Args: { p_opponent: string; p_telegram_id: number; p_win: boolean }
         Returns: Json
       }
+      set_temple_resonance: {
+        Args: {
+          p_hero_ids: string[]
+          p_team_ids: string[]
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
