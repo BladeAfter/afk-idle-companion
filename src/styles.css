@@ -3392,11 +3392,15 @@
 .tw-panel .tw-section-title::before,.tw-panel .tw-section-title::after { content:none; }
 .tw-panel .tw-section-title > img { position:absolute; inset:-47% -8%; width:116%; height:194%; object-fit:fill; pointer-events:none; }
 .tw-panel .tw-section-title > span { position:relative; z-index:1; color:var(--tw-ink); font-size:1.18cqw; line-height:1; letter-spacing:.035em; text-transform:none; text-shadow:0 .12cqw .25cqw oklch(0.04 0.02 300); }
-.tw-enemies { height:6.15cqw; min-height:6.15cqw; gap:.38cqw; padding:.38cqw; border-color:oklch(0.86 0.17 86 / .55); border-radius:.55cqw; }
-.tw-enemy { height:5.35cqw; max-width:5.65cqw; border-width:.12cqw; border-radius:.4cqw; }
-.tw-enemy .tw-el { left:.1cqw; top:.1cqw; width:1.35cqw !important; height:1.35cqw !important; }
+.tw-enemies { position:relative; isolation:isolate; height:6.65cqw; min-height:6.65cqw; margin-top:.12cqw; gap:.45cqw; padding:.55cqw; overflow:hidden; border:0; border-radius:.55cqw; background:none; box-shadow:none; }
+.tw-enemies-frame { position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+.tw-enemy { position:relative; isolation:isolate; flex:1 1 0; min-width:0; max-width:none; height:5.55cqw; padding:0; overflow:hidden; border:0; border-radius:.45cqw; background:transparent; box-shadow:none; }
+.tw-enemy-frame { position:absolute; z-index:0; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+.tw-enemy .tw-enemy-portrait { position:absolute; z-index:1; left:12%; top:13%; width:76%; height:69%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 .16cqw .18cqw oklch(0.04 0.02 300 / .85)); }
+.tw-enemy .tw-el { z-index:3; left:9%; top:9%; width:1.5cqw !important; height:1.5cqw !important; max-width:28%; max-height:28%; object-fit:contain; filter:drop-shadow(0 .1cqw .15cqw oklch(0.04 0.02 300)); }
 .tw-enemy .tw-rar,.tw-enemy .tw-cls { display:none; }
-.tw-enemy .tw-lv { bottom:0; padding:.12cqw 0 .16cqw; font:900 .92cqw/1 var(--font-display); background:linear-gradient(0deg,oklch(0.04 0.02 300 / .9),transparent); }
+.tw-enemy .tw-lv { z-index:4; inset-inline:11%; bottom:8%; padding:.14cqw 0 .18cqw; font:900 .98cqw/1 var(--font-display); color:var(--tw-ink); text-shadow:0 .1cqw .18cqw oklch(0.04 0.02 300); background:linear-gradient(0deg,oklch(0.04 0.02 300 / .94),oklch(0.04 0.02 300 / .42) 65%,transparent); }
+.tw-enemy .tw-boss-tag { z-index:5; top:9%; right:9%; font-size:.5cqw; line-height:1; }
 .tw-rewards { height:5.55cqw; min-height:5.55cqw; gap:.65cqw; }
 .tw-reward { height:5.45cqw; max-width:9.2cqw; gap:.02cqw; padding:.28cqw .2cqw .32cqw; border-width:.12cqw; border-radius:.45cqw; }
 .tw-reward img { width:2.85cqw; height:2.85cqw; }
