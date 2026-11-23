@@ -2868,7 +2868,8 @@
 .arn-defense-roster button.is-active { border-color:var(--arena-gold); box-shadow:0 0 .8cqw var(--arena-violet); }
 .arn-defense-roster img { width:100%; height:100%; object-fit:contain; }
 .arn-defense-roster button > span { position:absolute; right:.15cqw; bottom:.1cqw; font:800 .65cqw var(--font-ui); text-shadow:0 .1cqw .2cqw var(--wood-dark); }
-.arn-defense-roster .hero-stars { position:absolute; left:.15cqw; top:.15cqw; transform:scale(.55); transform-origin:top left; }
+.arn-defense-roster .hero-evolution-stars { position:absolute; z-index:2; left:0; right:0; top:.15cqw; color:var(--gold-soft); font-size:.38cqw; line-height:1; letter-spacing:-.04em; text-align:center; white-space:nowrap; pointer-events:none; }
+.arn-defense-roster .hero-evolution-stars > span { display:block; text-align:center; }
 .arn-save { flex:none; align-self:center; width:30%; margin:.4cqw 0 .8cqw; padding:.7cqw; color:var(--wood-dark); background:linear-gradient(180deg,var(--parchment-light),var(--arena-gold)); border:.16cqw solid var(--parchment-light); border-radius:.6cqw; font-size:1.25cqw; font-weight:900; text-shadow:none; }
 .arn-save:disabled { opacity:.55; }
 .arn-error { flex:none; margin:0; text-align:center; color:var(--destructive); font:800 .9cqw var(--font-ui); }

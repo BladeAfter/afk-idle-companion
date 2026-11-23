@@ -75,6 +75,7 @@
 - [x] Arena: subir somente o emblema indicado na image-171, sem alterar textos dinâmicos ou pedestais
 - [x] Arena: centralizar heróis e estrelas dentro dos cinco cards, sem cortes, transbordo nem sobreposição dos níveis; geometria validada em três viewports (image-172)
 - [x] Arena: centralizar a pontuação da liga na placa sem transbordar; validado com 1.025 pontos (image-173)
+- [x] Arena/Defesa: corrigir seletor antigo das estrelas e validar que retratos, níveis e dez estrelas ficam dentro dos cards da grade
 - [x] Cards Black Clover sem fundo/estrelas fixas duplicadas (image-127)
 - [x] Fundo do herói conforme elemento (image-128)
 - [x] Telegram landscape: tela do jogo dentro das áreas seguras (Close/⋯ e câmera)
