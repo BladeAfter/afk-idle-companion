@@ -158,7 +158,7 @@ export function TempleScreen() {
         </nav>
 
         <section className="temple-altar" aria-label={`Prévia de ${base.name}`}>
-          <div className="temple-hero-name"><ElementIcon element={base.element} /><h2>{base.name}</h2><span>{base.class}</span></div>
+          <div className="temple-hero-name"><h2>{tab === "ascension" ? "Ascensão de Herói" : feature.label}</h2><span><ElementIcon element={base.element} />{base.name}</span></div>
           <div className="temple-rings" aria-hidden><i /><i /><i /></div>
           <button type="button" className="temple-arrow is-left" onClick={() => cycle(previous)} aria-label="Herói anterior">‹</button>
           <div className="temple-comparison">
@@ -189,6 +189,9 @@ export function TempleScreen() {
           )}
         </section>
 
+<button type="button" className="temple-action is-center" disabled={pending || (tab === "ascension" ? !enough : tab !== "resonance")} onClick={() => tab === "ascension" ? setConfirmAscend(true) : commit(active ? saved.heroIds.filter((id) => id !== base.id) : [...saved.heroIds, base.id])}>
+            <img src={feature.art} alt="" aria-hidden />{pending ? "SALVANDO..." : tab === "ascension" ? maxStars ? "ESTRELAS MÁXIMAS" : enough ? "ASCENDER" : "MATERIAIS INSUFICIENTES" : tab !== "resonance" ? "REGRAS PENDENTES" : active ? "REMOVER RESSONÂNCIA" : "ATIVAR RESSONÂNCIA"}
+          </button>
         <aside className="temple-panel">
           <div className="temple-panel-crest" aria-hidden><img src={feature.art} alt="" /></div>
           <h2>{feature.title}</h2>
@@ -205,9 +208,7 @@ export function TempleScreen() {
             {tab === "resonance" ? <><span>Equipe de referência</span><strong>Nível {referenceLevel}</strong><small>{referenceTeam.map((id) => heroById(id)?.name).filter(Boolean).join(" · ")}</small></> : tab === "ascension" ? <><span>Próxima evolução</span><strong>{maxStars ? "ESTRELAS MÁXIMAS" : `${stars}★ → ${nextStars}★`}</strong><small>{RARITY[rarity].label} permanece {RARITY[rarity].label} · nível e habilidades preservados</small></> : <><span>Progresso permanente</span><strong>Preservado</strong><small>Nenhuma alteração ou cobrança disponível nesta aba.</small></>}
           </div>
           {skill && <div className="temple-skill"><span className="temple-skill-art"><GameArt name="oracle" /></span><div><small>Habilidade preservada</small><strong>{skill.name}</strong><span>Nv.{g.skills[base.id]?.skill ?? 1}</span></div></div>}
-          <button type="button" className="temple-action" disabled={pending || (tab === "ascension" ? !enough : tab !== "resonance")} onClick={() => tab === "ascension" ? setConfirmAscend(true) : commit(active ? saved.heroIds.filter((id) => id !== base.id) : [...saved.heroIds, base.id])}>
-            <img src={feature.art} alt="" aria-hidden />{pending ? "SALVANDO..." : tab === "ascension" ? maxStars ? "ESTRELAS MÁXIMAS" : enough ? "ASCENDER" : "MATERIAIS INSUFICIENTES" : tab !== "resonance" ? "REGRAS PENDENTES" : active ? "REMOVER RESSONÂNCIA" : "ATIVAR RESSONÂNCIA"}
-          </button>
+          
           <p className="temple-message" role="status">{message || (tab === "resonance" ? `Nível permanente ${permanentLevel} · temporário ${previewLevel} · custo zero` : tab === "ascension" ? maxStars ? `${base.name} alcançou o nível Supremo.` : `${compact(fragments)} fragmentos disponíveis · ${compact(g.gold)} de ouro` : "Selecione Ressonância ou Ascensão para usar um sistema disponível.")}</p>
         </aside>
 
