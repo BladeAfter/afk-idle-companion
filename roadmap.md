@@ -118,3 +118,8 @@
 - [x] Fortuna: refazer o menu lateral premium da image-208 e manter “Em breve” dentro de cada placa
 - [x] Torre: refazer com IA as artes indicadas nas image-209/image-210, fielmente às referências e sem textos fora das molduras
 - [x] Torre: refazer do zero os cards de inimigos das image-211/image-212 com molduras IA, sem retratos/emblemas fora dos cards e sem fundos indevidos
+- [x] Cards de inimigos da Torre fiéis à referência + cristais no Próximo Andar
+- [x] Base de tradução para 10 idiomas (escolha no Perfil, detecção, árabe/persa da direita p/ esquerda, teste de chaves)
+- [x] Traduzir Torre, Perfil e barra inferior
+- [ ] Traduzir as demais telas (Campanha, Heróis, Guilda, Arena, Fortuna, Templo, Mercado, Invocação, batalha, missões, mensagens do servidor)
+- [ ] Arena PvP premium (documento enviado) — aguardando

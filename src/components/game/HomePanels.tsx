@@ -7,6 +7,29 @@ import type { BattleSetup } from "./BattleView";
 import { GoldBtn, Modal, Row } from "./Modal";
 import { GameArt, type GameArtName } from "./GameArt";
 import { MissionsPanel } from "./MissionsPanel";
+import { LOCALES, setLocale, useI18n, type Locale } from "@/i18n";
+
+function ProfilePanel({ onClose }: { onClose: () => void }) {
+  const g = useGame();
+  const { t, n, locale } = useI18n();
+  return (
+    <Modal title={t("profile.title")} onClose={onClose}>
+      <Row><span className="flex-1">{t("profile.level")}</span><b className="text-gold-soft">{g.playerLevel}</b></Row>
+      <Row><span className="flex-1">VIP</span><b className="text-gold-soft">{g.vip}</b></Row>
+      <Row><span className="flex-1">{t("profile.team_power")}</span><b className="text-gold-soft">{n(Math.floor(teamPower()))}</b></Row>
+      <Row><span className="flex-1">{t("profile.campaign")}</span><b>{stageLabel(g.stage)}</b></Row>
+      <Row><span className="flex-1">{t("profile.tower_floor")}</span><b>{g.towerFloor}</b></Row>
+      <Row><span className="flex-1">{t("profile.arena_points")}</span><b>{n(g.arenaPoints)}</b></Row>
+      <Row><span className="flex-1">{t("profile.battles")}</span><b>{n(g.stats.battles)}</b></Row>
+      <Row>
+        <label className="flex-1" htmlFor="game-lang">{t("lang.title")}</label>
+        <select id="game-lang" value={locale} onChange={(e) => void setLocale(e.target.value as Locale)} className="rounded-md border border-gold/50 bg-panel px-2 py-1 text-sm text-gold-soft">
+          {LOCALES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+        </select>
+      </Row>
+    </Modal>
+  );
+}
 
 const fmt = (n: number) => Math.floor(n).toLocaleString("en-US");
 const Res = ({ name }: { name: GameArtName }) => <GameArt name={name} className="inline-block h-5 w-5 align-[-5px]" />;
@@ -21,16 +44,7 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
 
   if (id === "quests") return <MissionsPanel onClose={onClose} />;
   switch (id) {
-    case "profile": return (
-      <Modal title="Profile" onClose={onClose}>
-        <Row><span className="flex-1">Player level</span><b className="text-gold-soft">{g.playerLevel}</b></Row>
-        <Row><span className="flex-1">VIP</span><b className="text-gold-soft">{g.vip}</b></Row>
-        <Row><span className="flex-1">Team power</span><b className="text-gold-soft">{fmt(teamPower())}</b></Row>
-        <Row><span className="flex-1">Campaign</span><b>{stageLabel(g.stage)}</b></Row>
-        <Row><span className="flex-1">Tower floor</span><b>{g.towerFloor}</b></Row>
-        <Row><span className="flex-1">Arena points</span><b>{g.arenaPoints}</b></Row>
-        <Row><span className="flex-1">Battles fought</span><b>{g.stats.battles}</b></Row>
-      </Modal>);
+    case "profile": return <ProfilePanel onClose={onClose} />;
     case "gold": case "diamonds": case "energy": case "nav-market": return (
       <Modal title="Market" onClose={onClose}>
         <Row><span className="flex-1"><Res name="gold" /> 100,000 Gold</span><GoldBtn onClick={() => flash(actions.buy(100, { gold: 100_000 }) ? "+100,000 gold" : "Diamantes insuficientes")}><Res name="diamond" /> 100</GoldBtn></Row>

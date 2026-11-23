@@ -12,6 +12,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { initLocale } from "@/i18n";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -127,6 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => { initLocale(); }, []);
   useEffect(() => {
     // Load Telegram after hydration: its script mutates <html>, which must match SSR first.
     let script = document.querySelector<HTMLScriptElement>("script[data-telegram-web-app]");

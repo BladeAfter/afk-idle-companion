@@ -46,3 +46,4 @@ use the editor.
 - Temple screen cards use Temple-only bust portraits (src/assets/heroes/temple/<heroId>.webp.asset.json via game/heroes/templePortraits.ts), falling back to portraitAsset — so Temple art can change without touching battle sprites or card art.
 
 - Fortuna uses its own layered scene and transparent wheel/reward assets; interactive labels remain DOM elements so scene art cannot duplicate controls.
+- Translations: all visible text goes through src/i18n (useI18n().t with keys; one messages/<locale>.ts per language, lazy-loaded, pt-BR base, en-US fallback); i18n.test.ts enforces key/variable parity — keeps 10 languages in sync.
