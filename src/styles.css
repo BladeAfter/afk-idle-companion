@@ -3337,6 +3337,7 @@
 .ftn2-dialog .ftn2-spin { flex:none; }
 
 /* Templo: painel de atributos compacto, com mais cenário visível como na referência. */
+.temple .temple-altar { left:24%; }
 .temple .temple-panel {
   top:16.5%;
   bottom:auto;
