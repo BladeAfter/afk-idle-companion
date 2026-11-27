@@ -46,5 +46,6 @@ use the editor.
 - Temple screen cards use Temple-only bust portraits (src/assets/heroes/temple/<heroId>.webp.asset.json via game/heroes/templePortraits.ts), falling back to portraitAsset — so Temple art can change without touching battle sprites or card art.
 
 - Fortuna uses its own layered scene and transparent wheel/reward assets; interactive labels remain DOM elements so scene art cannot duplicate controls.
+- Invites reserves the illustrated frame's inner area with explicit grid rows, including a permanent status row; content must not depend on flex overflow or negative offsets to fit the artwork.
 - Translations: all visible text goes through src/i18n (useI18n().t with keys; one messages/<locale>.ts per language, lazy-loaded, pt-BR base, en-US fallback); i18n.test.ts enforces key/variable parity — keeps 10 languages in sync.
 - Server error texts stay stable on the server and are translated on the client via src/i18n/serverMessages.ts (serverMessage(t, msg)) — no server contract change needed; data catalogs (missions, market, fortune prizes, star tiers, equipment) are translated by id keys in the UI, keeping data files language-neutral.

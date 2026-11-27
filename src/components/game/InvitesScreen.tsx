@@ -106,7 +106,7 @@ export function InvitesScreen() {
             <button className="inv-go" disabled={!view?.link} onClick={share}><ShareIcon /><span>Convidar Amigos</span></button>
             <button className="inv-secondary inv-rewards" onClick={() => setInfo("rewards")}><GiftIcon /><span>Recompensas</span><i /></button>
           </div>
-          {(note || error) && <p className="inv-note">{error ?? note}</p>}
+          <p className="inv-note" role="status">{error ?? note}</p>
         </section>
 
         {level !== null && (

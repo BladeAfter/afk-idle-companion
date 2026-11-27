@@ -129,4 +129,5 @@
 - [ ] Arena PvP premium (documento enviado) — aguardando
 - [x] Convites de Amigos no lugar do Correio (código único, link do bot, 3 níveis, Correio dentro da tela de Convites)
 - [x] Convites: moldura premium com dragões, cards com baús, estatísticas e botões Histórico/Convite/Recompensas fiéis à referência
+- [x] Convites: reduzir e acomodar título, cards, estatísticas, botões e avisos dentro da moldura (image-225/image-226/image-227); conferido em 827×610, 1280×720 e 915×412
 - [ ] Pagamento das comissões 3%/2%/1% — aguardando a base de cálculo
