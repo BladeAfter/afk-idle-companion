@@ -3365,7 +3365,7 @@
   background:linear-gradient(180deg,oklch(0.18 0.075 312 / .97),oklch(0.095 0.04 305 / .98));
   box-shadow:inset 0 0 2.2cqw oklch(0.04 0.02 300),0 .7cqw 1.8cqw oklch(0.04 0.02 300 / .82);
 }
-.tw-panel-frame { inset:-1.25cqw -1.65cqw -1.15cqw; width:calc(100% + 3.3cqw); height:calc(100% + 2.4cqw); object-fit:fill; }
+.tw-panel-frame { inset:-1.25cqw -1.65cqw -1.15cqw; width:calc(100% + 3.3cqw); max-width:none; height:calc(100% + 2.4cqw); object-fit:fill; }
 .tw-head { gap:.12cqw; padding:0; border:0; }
 .tw-head::after { content:none; }
 .tw-title-ribbon { position:relative; width:91%; height:4.15cqw; flex:none; display:grid; place-items:center; }
@@ -3504,7 +3504,7 @@
 .home-invites img { position:absolute; left:8%; top:0; width:84%; height:78%; object-fit:contain; filter:drop-shadow(0 .4cqw .6cqw oklch(0.05 0.02 300 / .7)); }
 .home-invites span { position:absolute; left:3%; right:3%; bottom:2%; padding:.4em 0; border-radius:999px; border:.12em solid var(--gold); background:linear-gradient(180deg,oklch(0.22 0.06 300),oklch(0.1 0.03 300)); font:900 clamp(9px,3.2cqw,15px) var(--font-display); letter-spacing:.06em; text-align:center; color:var(--parchment-light); }
 /* Tower enemy row: no dark backdrop; five cards always contained in the plate. */
-.tw-enemies { box-sizing:border-box; width:92%; max-width:92%; margin-inline:auto; padding:.3cqw 0; gap:.4cqw; overflow:hidden; background:none; border:0; box-shadow:none; }
+.tw-enemies { box-sizing:border-box; width:84%; max-width:84%; margin-inline:auto; padding:.3cqw 0; gap:.4cqw; overflow:hidden; background:none; border:0; box-shadow:none; }
 .tw-enemy { box-sizing:border-box; min-width:0; }
 .victory-title-text { margin:0; color:var(--gold-soft); font:900 6cqw/1 var(--font-display); text-shadow:0 .3cqw 0 var(--wood-dark),0 0 1.2cqw var(--gold); white-space:nowrap; }
 /* Tower: frame art alone draws the panel — no dark box behind it. */

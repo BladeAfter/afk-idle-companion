@@ -123,7 +123,8 @@
 - [x] Traduzir Torre, Perfil e barra inferior
 - [x] Traduzir Campanha, Heróis/Detalhes/Formação, Arena, Fortuna, Templo, Mercado, Invocação, missões e erros do servidor
 - [ ] Traduzir Guilda (telas internas), tela de batalha/vitória, nomes de monstros/equipamentos e habilidades dos heróis
-- [ ] Torre: remover fundo preto atrás dos cards de inimigos e manter cards dentro da placa (image-218)
+- [x] Torre: remover fundo preto atrás dos cards de inimigos e manter cards dentro da placa (image-218)
+- [x] Torre: diminuir os cinco cards e centralizar a fileira na moldura, com margens equilibradas (image-223/image-224)
 - [ ] Wallet premium no menu inferior no lugar de Heróis, com saldos reais, sem TON/operações fictícias, coleção preservada na Home e 10 idiomas (documento e image-216/image-217)
 - [ ] Arena PvP premium (documento enviado) — aguardando
 - [x] Convites de Amigos no lugar do Correio (código único, link do bot, 3 níveis, Correio dentro da tela de Convites)
