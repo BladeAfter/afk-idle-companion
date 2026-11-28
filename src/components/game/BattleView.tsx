@@ -8,6 +8,7 @@ import { sceneIndex } from "@/game/core/scenes";
 import type { WorldAmbience } from "@/game/core/ambience";
 const SCENES = Object.entries(import.meta.glob("/src/assets/battle/scenes/*.webp", { eager: true, import: "default" }) as Record<string, string>).sort(([a], [b]) => a.localeCompare(b)).map(([, u]) => u);
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
+import { ImportedSpecial, type ImportedCast } from "./battle/ImportedSpecial";
 import { useI18n } from "@/i18n";
 import { heroName, skillName } from "@/i18n/gameText";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
@@ -31,6 +32,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const summary = useMemo(() => summarizeBattle(result), [result]);
 
   const [idx, setIdx] = useState(-1); // -1 = intro
+  const [importedCast,setImportedCast]=useState<ImportedCast|null>(null);
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
   const [hp, setHp] = useState(() => new Map(result.units.map((u) => [u.uid, u.hp])));
@@ -78,6 +80,9 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     const D = (e.kind === "ultimate" ? 1300 : 820) / speed;
     const color = fxColor(a.hero.element);
     const tp = where(t), ap = where(a);
+    if(e.kind!=="attack" && a.hero.sourceId!==undefined){
+      setImportedCast({id:idx,special:a.hero.specialId??a.hero.id.replace("bc-",""),x:ap.x,y:ap.y,tx:tp.x,ty:tp.y,duration:D});
+    }
     const melee = isMelee(a.hero);
     const dir = a.side === "ally" ? -1 : 1;
 
@@ -144,6 +149,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         </div>
 
         {/* Units */}
+        <ImportedSpecial cast={importedCast}/>
         {result.units.map((u) => {
           const p = where(u);
           return <BattleUnit key={u.uid} hero={u.hero} name={heroName(u.hero, tr)} side={u.side} x={p.x} y={p.y} anim={anim[u.uid] ?? "idle"} moving={!!pos[u.uid]} hpPct={((hp.get(u.uid) ?? 0) / u.maxHp) * 100} />;

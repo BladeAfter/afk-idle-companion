@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { MONSTERS, BOSS_LIST, bossKind } from "./monsters";
 import { enemyTeam } from "./enemies";
 describe("monsters", () => {
-  it("has 120 unique creatures with 30 bosses", () => {
-    expect(MONSTERS).toHaveLength(120);
-    expect(new Set(MONSTERS.map((m) => m.id)).size).toBe(120);
+  it("has 130 unique creatures with 30 bosses", () => {
+    expect(MONSTERS).toHaveLength(130);
+    expect(new Set(MONSTERS.map((m) => m.id)).size).toBe(130);
     expect(BOSS_LIST).toHaveLength(30);
   });
   it("stage 1-5 and 1-10 bring a boss, 1-4 does not", () => {

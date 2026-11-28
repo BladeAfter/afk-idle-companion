@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { actions, freshGame, getGame, replaceGame } from "./store";
-import { BLACK_CLOVER_HEROES } from "@/game/heroes/blackClover";
+import { ALL_HEROES } from "@/game/heroes";
 import { applyProgress, baseSkills, emptyEquip } from "./progression";
 import { STAR_ASCENSION_COSTS, STAR_STAT_MULTIPLIERS, STAR_TIERS, currentStars, starAscensionCost, starMultiplier, starSpeedMultiplier, starTier } from "./stars";
 
@@ -17,7 +17,7 @@ describe("hero star ascension", () => {
 
   it("uses the exact ATK, HP and DEF multipliers from 100% to 800%", () => {
     expect(STAR_STAT_MULTIPLIERS).toEqual([1, 1.2, 1.5, 2, 2.5, 3.2, 4, 5, 6.5, 8]);
-    const hero = BLACK_CLOVER_HEROES[0]!;
+    const hero = ALL_HEROES[0]!;
     const one = applyProgress(hero, 1, emptyEquip(), baseSkills(), 1);
     const ten = applyProgress(hero, 1, emptyEquip(), baseSkills(), 10);
     expect(ten.maxHp).toBe(Math.round(hero.maxHp * 8));
@@ -44,7 +44,7 @@ describe("hero star ascension", () => {
   it("atomically spends 10 fragments and 1,000 gold once for 1→2 stars", () => {
     vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn() });
     vi.stubGlobal("window", { __lovableEvents: undefined });
-    const hero = BLACK_CLOVER_HEROES.find((item) => item.stars === 1)!;
+    const hero = ALL_HEROES.find((item) => item.stars === 1)!;
     replaceGame({ ...freshGame(), gold: 1_000, shards: { [hero.id]: 10 } });
     expect(actions.ascendStars(hero.id)).toBe(true);
     expect(getGame().gold).toBe(0);
@@ -56,7 +56,7 @@ describe("hero star ascension", () => {
   });
 
   it("keeps stars separate from rarity and caps evolution at ten", () => {
-    const hero = BLACK_CLOVER_HEROES.find((item) => item.rarity === "ssr")!;
+    const hero = ALL_HEROES.find((item) => item.rarity === "ssr")!;
     expect(currentStars(hero.stars, 20)).toBe(10);
     expect(hero.rarity).toBe("ssr");
     expect(currentStars(1, 0)).toBe(1);

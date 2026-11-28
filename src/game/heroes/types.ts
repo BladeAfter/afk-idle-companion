@@ -9,6 +9,9 @@ export interface AnimationConfig {
   states: Record<AnimState, string | null>;
 }
 export interface HeroDef {
+  sourceId?: number;
+  combatRig?: string;
+  specialId?: string | null;
   id: string;
   universe: string; // "black-clover", later "naruto", "bleach"...
   name: string;

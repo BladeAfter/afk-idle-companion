@@ -1,0 +1,750 @@
+{
+  "version": 1,
+  "hero_id": 106,
+  "hero": "Goku",
+  "image_size": [
+    1254,
+    1254
+  ],
+  "texture": "res://assets/dragon-ball/01-goku.png",
+  "grid_cells": 32,
+  "transition_seconds": 0.24,
+  "bones": [
+    {
+      "name": "Root",
+      "parent": "",
+      "pivot": [
+        620,
+        1205
+      ]
+    },
+    {
+      "name": "Pelvis",
+      "parent": "Root",
+      "pivot": [
+        595,
+        825
+      ]
+    },
+    {
+      "name": "Spine",
+      "parent": "Pelvis",
+      "pivot": [
+        590,
+        675
+      ]
+    },
+    {
+      "name": "Chest",
+      "parent": "Spine",
+      "pivot": [
+        600,
+        555
+      ]
+    },
+    {
+      "name": "Neck",
+      "parent": "Chest",
+      "pivot": [
+        600,
+        505
+      ]
+    },
+    {
+      "name": "Head",
+      "parent": "Neck",
+      "pivot": [
+        590,
+        395
+      ]
+    },
+    {
+      "name": "HairRoot",
+      "parent": "Head",
+      "pivot": [
+        580,
+        300
+      ]
+    },
+    {
+      "name": "HairLeft",
+      "parent": "HairRoot",
+      "pivot": [
+        450,
+        240
+      ]
+    },
+    {
+      "name": "HairRight",
+      "parent": "HairRoot",
+      "pivot": [
+        710,
+        205
+      ]
+    },
+    {
+      "name": "Forelock",
+      "parent": "Head",
+      "pivot": [
+        645,
+        330
+      ]
+    },
+    {
+      "name": "UpperArmL",
+      "parent": "Chest",
+      "pivot": [
+        435,
+        555
+      ]
+    },
+    {
+      "name": "ForearmL",
+      "parent": "UpperArmL",
+      "pivot": [
+        365,
+        660
+      ]
+    },
+    {
+      "name": "HandL",
+      "parent": "ForearmL",
+      "pivot": [
+        315,
+        720
+      ]
+    },
+    {
+      "name": "WristbandL",
+      "parent": "HandL",
+      "pivot": [
+        335,
+        699
+      ]
+    },
+    {
+      "name": "UpperArmR",
+      "parent": "Chest",
+      "pivot": [
+        710,
+        550
+      ]
+    },
+    {
+      "name": "ForearmR",
+      "parent": "UpperArmR",
+      "pivot": [
+        795,
+        630
+      ]
+    },
+    {
+      "name": "HandR",
+      "parent": "ForearmR",
+      "pivot": [
+        897,
+        580
+      ]
+    },
+    {
+      "name": "WristbandR",
+      "parent": "HandR",
+      "pivot": [
+        853,
+        622
+      ]
+    },
+    {
+      "name": "KiOrb",
+      "parent": "HandR",
+      "pivot": [
+        945,
+        520
+      ]
+    },
+    {
+      "name": "ThighL",
+      "parent": "Pelvis",
+      "pivot": [
+        490,
+        850
+      ]
+    },
+    {
+      "name": "CalfL",
+      "parent": "ThighL",
+      "pivot": [
+        470,
+        1005
+      ]
+    },
+    {
+      "name": "FootL",
+      "parent": "CalfL",
+      "pivot": [
+        450,
+        1140
+      ]
+    },
+    {
+      "name": "BootL",
+      "parent": "FootL",
+      "pivot": [
+        450,
+        1165
+      ]
+    },
+    {
+      "name": "ThighR",
+      "parent": "Pelvis",
+      "pivot": [
+        690,
+        850
+      ]
+    },
+    {
+      "name": "CalfR",
+      "parent": "ThighR",
+      "pivot": [
+        730,
+        1005
+      ]
+    },
+    {
+      "name": "FootR",
+      "parent": "CalfR",
+      "pivot": [
+        752,
+        1140
+      ]
+    },
+    {
+      "name": "BootR",
+      "parent": "FootR",
+      "pivot": [
+        750,
+        1165
+      ]
+    },
+    {
+      "name": "Belt",
+      "parent": "Pelvis",
+      "pivot": [
+        615,
+        750
+      ]
+    },
+    {
+      "name": "BeltTail",
+      "parent": "Belt",
+      "pivot": [
+        710,
+        765
+      ]
+    },
+    {
+      "name": "ClothL",
+      "parent": "Pelvis",
+      "pivot": [
+        440,
+        800
+      ]
+    },
+    {
+      "name": "ClothR",
+      "parent": "Pelvis",
+      "pivot": [
+        730,
+        800
+      ]
+    },
+    {
+      "name": "CapeSocket",
+      "parent": "Chest",
+      "pivot": [
+        600,
+        560
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "bone": "KiOrb",
+      "polygon": [
+        [
+          870,
+          395
+        ],
+        [
+          1030,
+          395
+        ],
+        [
+          1040,
+          575
+        ],
+        [
+          940,
+          590
+        ],
+        [
+          870,
+          540
+        ]
+      ],
+      "feather": 8
+    },
+    {
+      "bone": "HandR",
+      "polygon": [
+        [
+          850,
+          495
+        ],
+        [
+          1020,
+          515
+        ],
+        [
+          1025,
+          640
+        ],
+        [
+          910,
+          675
+        ],
+        [
+          845,
+          625
+        ]
+      ],
+      "feather": 12
+    },
+    {
+      "bone": "WristbandR",
+      "polygon": [
+        [
+          800,
+          600
+        ],
+        [
+          870,
+          580
+        ],
+        [
+          910,
+          640
+        ],
+        [
+          850,
+          690
+        ],
+        [
+          790,
+          665
+        ]
+      ],
+      "feather": 8
+    },
+    {
+      "bone": "ForearmR",
+      "polygon": [
+        [
+          760,
+          590
+        ],
+        [
+          820,
+          580
+        ],
+        [
+          870,
+          635
+        ],
+        [
+          850,
+          700
+        ],
+        [
+          760,
+          670
+        ]
+      ],
+      "feather": 16
+    },
+    {
+      "bone": "UpperArmR",
+      "polygon": [
+        [
+          690,
+          500
+        ],
+        [
+          775,
+          510
+        ],
+        [
+          815,
+          575
+        ],
+        [
+          810,
+          660
+        ],
+        [
+          725,
+          675
+        ],
+        [
+          675,
+          590
+        ]
+      ],
+      "feather": 20
+    },
+    {
+      "bone": "HandL",
+      "polygon": [
+        [
+          225,
+          675
+        ],
+        [
+          320,
+          655
+        ],
+        [
+          370,
+          710
+        ],
+        [
+          345,
+          800
+        ],
+        [
+          255,
+          790
+        ],
+        [
+          215,
+          735
+        ]
+      ],
+      "feather": 12
+    },
+    {
+      "bone": "WristbandL",
+      "polygon": [
+        [
+          300,
+          655
+        ],
+        [
+          355,
+          630
+        ],
+        [
+          398,
+          672
+        ],
+        [
+          365,
+          725
+        ],
+        [
+          305,
+          715
+        ]
+      ],
+      "feather": 8
+    },
+    {
+      "bone": "ForearmL",
+      "polygon": [
+        [
+          325,
+          585
+        ],
+        [
+          410,
+          585
+        ],
+        [
+          430,
+          640
+        ],
+        [
+          370,
+          705
+        ],
+        [
+          315,
+          675
+        ]
+      ],
+      "feather": 18
+    },
+    {
+      "bone": "UpperArmL",
+      "polygon": [
+        [
+          395,
+          505
+        ],
+        [
+          475,
+          515
+        ],
+        [
+          470,
+          615
+        ],
+        [
+          415,
+          660
+        ],
+        [
+          350,
+          605
+        ]
+      ],
+      "feather": 18
+    },
+    {
+      "bone": "HairLeft",
+      "polygon": [
+        [
+          180,
+          80
+        ],
+        [
+          480,
+          10
+        ],
+        [
+          555,
+          170
+        ],
+        [
+          455,
+          275
+        ],
+        [
+          220,
+          375
+        ],
+        [
+          180,
+          240
+        ]
+      ],
+      "feather": 25
+    },
+    {
+      "bone": "HairRight",
+      "polygon": [
+        [
+          525,
+          0
+        ],
+        [
+          930,
+          0
+        ],
+        [
+          1000,
+          265
+        ],
+        [
+          800,
+          350
+        ],
+        [
+          650,
+          220
+        ]
+      ],
+      "feather": 22
+    },
+    {
+      "bone": "Forelock",
+      "polygon": [
+        [
+          575,
+          230
+        ],
+        [
+          745,
+          260
+        ],
+        [
+          750,
+          370
+        ],
+        [
+          655,
+          400
+        ],
+        [
+          565,
+          330
+        ]
+      ],
+      "feather": 14
+    },
+    {
+      "bone": "HairRoot",
+      "polygon": [
+        [
+          300,
+          200
+        ],
+        [
+          780,
+          130
+        ],
+        [
+          880,
+          370
+        ],
+        [
+          755,
+          410
+        ],
+        [
+          420,
+          390
+        ],
+        [
+          250,
+          340
+        ]
+      ],
+      "feather": 20
+    },
+    {
+      "bone": "BeltTail",
+      "polygon": [
+        [
+          625,
+          710
+        ],
+        [
+          840,
+          720
+        ],
+        [
+          915,
+          805
+        ],
+        [
+          800,
+          850
+        ],
+        [
+          685,
+          810
+        ]
+      ],
+      "feather": 14
+    },
+    {
+      "bone": "Belt",
+      "polygon": [
+        [
+          410,
+          715
+        ],
+        [
+          735,
+          710
+        ],
+        [
+          775,
+          785
+        ],
+        [
+          670,
+          810
+        ],
+        [
+          430,
+          795
+        ]
+      ],
+      "feather": 12
+    },
+    {
+      "bone": "ClothL",
+      "polygon": [
+        [
+          360,
+          765
+        ],
+        [
+          455,
+          765
+        ],
+        [
+          515,
+          885
+        ],
+        [
+          455,
+          985
+        ],
+        [
+          360,
+          925
+        ]
+      ],
+      "feather": 18
+    },
+    {
+      "bone": "ClothR",
+      "polygon": [
+        [
+          690,
+          780
+        ],
+        [
+          810,
+          785
+        ],
+        [
+          860,
+          930
+        ],
+        [
+          760,
+          975
+        ],
+        [
+          710,
+          880
+        ]
+      ],
+      "feather": 18
+    }
+  ],
+  "attachments": {
+    "WristbandL": "HandL",
+    "WristbandR": "HandR",
+    "KiOrb": "HandR",
+    "BeltTail": "Belt",
+    "BootL": "FootL",
+    "BootR": "FootR",
+    "CapeSocket": "Chest"
+  },
+  "foot_anchors": {
+    "FootL": [
+      450,
+      1140
+    ],
+    "FootR": [
+      752,
+      1140
+    ]
+  },
+  "notes": "One-hero opt-in prototype. Same source texture; no changes to attack logic or effects."
+}

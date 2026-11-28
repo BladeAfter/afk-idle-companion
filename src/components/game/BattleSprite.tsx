@@ -1,4 +1,5 @@
 import type { AnimState, HeroDef } from "@/game/heroes";
+import { ImportedActor } from "./battle/ImportedActor";
 
 /** Battle unit. Uses battleAsset / animation state asset when present; otherwise a clearly marked placeholder. */
 export function BattleSprite({ hero, state = "idle" }: { hero: HeroDef; state?: AnimState }) {
@@ -6,7 +7,7 @@ export function BattleSprite({ hero, state = "idle" }: { hero: HeroDef; state?: 
   return (
     <div className="flex w-16 flex-col items-center gap-1" data-anim-state={state}>
       {src ? (
-        <img src={src} alt={hero.name} className="h-20 w-auto object-contain" />
+        hero.combatRig ? <ImportedActor hero={hero} state={state} /> : <img src={src} alt={hero.name} className="h-20 w-auto object-contain" />
       ) : (
         <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-gold-deep" title="Battle sprite pending">
           <img src={hero.portraitAsset} alt={hero.name} className="h-full w-full scale-[1.6] object-cover object-[50%_35%]" />

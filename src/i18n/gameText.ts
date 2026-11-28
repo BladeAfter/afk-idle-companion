@@ -32,6 +32,7 @@ export function magicName(raw: string, t: GameTranslator): string {
 
 /** Skill ids and combat data remain unchanged; only the displayed name is localized. */
 export function skillName(hero: HeroDef, skill: Skill, t: GameTranslator): string {
+  if (hero.sourceId !== undefined || hero.id.startsWith("clover-")) return skill.name;
   const tower = /^tower-boss-(\d+)$/.exec(hero.id);
   if (tower) return t(`tower_boss.${tower[1]}.${skill.kind}`);
   if (hero.id.startsWith("mon-")) {

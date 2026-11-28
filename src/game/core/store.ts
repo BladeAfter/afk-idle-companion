@@ -1,3 +1,4 @@
+import { migrateRoster } from "@/game/heroes/migrateRoster";
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
@@ -46,7 +47,7 @@ const subs = new Set<() => void>();
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) state = { ...freshGame(), ...s, resonance: normalizeResonance(s.resonance, new Set(ALL_HEROES.map((h) => h.id))), stats: { ...freshGame().stats, ...s.stats }, guild: { ...freshGame().guild, ...s.guild }, missionStats: s.missionStats ?? {} }; } catch { /* ignore */ }
+  try { const parsed = JSON.parse(localStorage.getItem(KEY) ?? "null"); const s = parsed ? migrateRoster(parsed) : null; if (s) state = { ...freshGame(), ...s, resonance: normalizeResonance(s.resonance, new Set(ALL_HEROES.map((h) => h.id))), stats: { ...freshGame().stats, ...s.stats }, guild: { ...freshGame().guild, ...s.guild }, missionStats: s.missionStats ?? {} }; } catch { /* ignore */ }
 }
 function set(patch: Partial<GameState> | ((s: GameState) => Partial<GameState>)) {
   load();
@@ -60,7 +61,7 @@ export function useGame(): GameState {
 }
 export const getGame = () => { load(); return state; };
 /** Replace the whole state (used when a cloud save is loaded). */
-export function replaceGame(next: Partial<GameState>) { load(); state = { ...freshGame(), ...next, resonance: normalizeResonance(next.resonance, new Set(ALL_HEROES.map((h) => h.id))), starAscend: next.starAscend ?? {}, calculatedStats: next.calculatedStats ?? {}, ascensionHistory: next.ascensionHistory ?? [], stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
+export function replaceGame(next: Partial<GameState>) { next = migrateRoster(next); load(); state = { ...freshGame(), ...next, resonance: normalizeResonance(next.resonance, new Set(ALL_HEROES.map((h) => h.id))), starAscend: next.starAscend ?? {}, calculatedStats: next.calculatedStats ?? {}, ascensionHistory: next.ascensionHistory ?? [], stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
 export function setPlayerName(name: string) { set({ playerName: name }); }
 export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 

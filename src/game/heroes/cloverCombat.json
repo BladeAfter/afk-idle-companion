@@ -1,0 +1,6176 @@
+[
+  {
+    "id": "bc-asta",
+    "sourceId": 0,
+    "universe": "black-clover",
+    "name": "Asta",
+    "rarity": "lr",
+    "element": "Anti-Magic",
+    "class": "Warrior",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte do Exterminador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte do Exterminador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-0.png",
+    "summonAsset": "/combat/units/hero-0.png",
+    "showcaseAsset": "/combat/units/hero-0.png",
+    "battleAsset": "/combat/units/hero-0.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-0.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/0.json",
+    "specialId": null
+  },
+  {
+    "id": "bc-yuno",
+    "sourceId": 1,
+    "universe": "black-clover",
+    "name": "Yuno",
+    "rarity": "lr",
+    "element": "Wind",
+    "class": "Mage",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Tornado do Espírito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Tornado do Espírito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-1.png",
+    "summonAsset": "/combat/units/hero-1.png",
+    "showcaseAsset": "/combat/units/hero-1.png",
+    "battleAsset": "/combat/units/hero-1.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-1.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/1.json",
+    "specialId": null
+  },
+  {
+    "id": "bc-noelle",
+    "sourceId": 2,
+    "universe": "black-clover",
+    "name": "Noelle",
+    "rarity": "ssr",
+    "element": "Water",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rugido do Dragão Marinho",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rugido do Dragão Marinho",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-2.png",
+    "summonAsset": "/combat/units/hero-2.png",
+    "showcaseAsset": "/combat/units/hero-2.png",
+    "battleAsset": "/combat/units/hero-2.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-2.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/2.json",
+    "specialId": null
+  },
+  {
+    "id": "bc-yami",
+    "sourceId": 3,
+    "universe": "black-clover",
+    "name": "Yami",
+    "rarity": "ur",
+    "element": "Dark",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Dimensional",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Dimensional",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-3.png",
+    "summonAsset": "/combat/units/hero-3.png",
+    "showcaseAsset": "/combat/units/hero-3.png",
+    "battleAsset": "/combat/units/hero-3.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-3.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/3.json",
+    "specialId": null
+  },
+  {
+    "id": "bc-magna",
+    "sourceId": 4,
+    "universe": "black-clover",
+    "name": "Magna",
+    "rarity": "r",
+    "element": "Fire",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bola de Fogo Explosiva",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bola de Fogo Explosiva",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-4.png",
+    "summonAsset": "/combat/units/hero-4.png",
+    "showcaseAsset": "/combat/units/hero-4.png",
+    "battleAsset": "/combat/units/hero-4.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-4.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/4.json",
+    "specialId": null
+  },
+  {
+    "id": "bc-luck",
+    "sourceId": 5,
+    "universe": "black-clover",
+    "name": "Luck",
+    "rarity": "r",
+    "element": "Lightning",
+    "class": "Assassin",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Botas do Deus do Trovão",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Botas do Deus do Trovão",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-5.png",
+    "summonAsset": "/combat/units/hero-5.png",
+    "showcaseAsset": "/combat/units/hero-5.png",
+    "battleAsset": "/combat/units/hero-5.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-5.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/5.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-6",
+    "sourceId": 6,
+    "universe": "clover-originals",
+    "name": "Kael",
+    "rarity": "n",
+    "element": "Fire",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-6.png",
+    "summonAsset": "/combat/units/hero-6.png",
+    "showcaseAsset": "/combat/units/hero-6.png",
+    "battleAsset": "/combat/units/hero-6.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-6.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/6.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-7",
+    "sourceId": 7,
+    "universe": "clover-originals",
+    "name": "Ignia",
+    "rarity": "n",
+    "element": "Fire",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-7.png",
+    "summonAsset": "/combat/units/hero-7.png",
+    "showcaseAsset": "/combat/units/hero-7.png",
+    "battleAsset": "/combat/units/hero-7.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-7.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/7.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-8",
+    "sourceId": 8,
+    "universe": "clover-originals",
+    "name": "Brann",
+    "rarity": "r",
+    "element": "Fire",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-8.png",
+    "summonAsset": "/combat/units/hero-8.png",
+    "showcaseAsset": "/combat/units/hero-8.png",
+    "battleAsset": "/combat/units/hero-8.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-8.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/8.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-9",
+    "sourceId": 9,
+    "universe": "clover-originals",
+    "name": "Cindra",
+    "rarity": "r",
+    "element": "Fire",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-9.png",
+    "summonAsset": "/combat/units/hero-9.png",
+    "showcaseAsset": "/combat/units/hero-9.png",
+    "battleAsset": "/combat/units/hero-9.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-9.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/9.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-10",
+    "sourceId": 10,
+    "universe": "clover-originals",
+    "name": "Orven",
+    "rarity": "r",
+    "element": "Fire",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-10.png",
+    "summonAsset": "/combat/units/hero-10.png",
+    "showcaseAsset": "/combat/units/hero-10.png",
+    "battleAsset": "/combat/units/hero-10.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-10.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/10.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-11",
+    "sourceId": 11,
+    "universe": "clover-originals",
+    "name": "Solara",
+    "rarity": "ssr",
+    "element": "Fire",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-11.png",
+    "summonAsset": "/combat/units/hero-11.png",
+    "showcaseAsset": "/combat/units/hero-11.png",
+    "battleAsset": "/combat/units/hero-11.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-11.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/11.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-12",
+    "sourceId": 12,
+    "universe": "clover-originals",
+    "name": "Ravel",
+    "rarity": "ssr",
+    "element": "Fire",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-12.png",
+    "summonAsset": "/combat/units/hero-12.png",
+    "showcaseAsset": "/combat/units/hero-12.png",
+    "battleAsset": "/combat/units/hero-12.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-12.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/12.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-13",
+    "sourceId": 13,
+    "universe": "clover-originals",
+    "name": "Ambera",
+    "rarity": "ssr",
+    "element": "Fire",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-13.png",
+    "summonAsset": "/combat/units/hero-13.png",
+    "showcaseAsset": "/combat/units/hero-13.png",
+    "battleAsset": "/combat/units/hero-13.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-13.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/13.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-14",
+    "sourceId": 14,
+    "universe": "clover-originals",
+    "name": "Danteo",
+    "rarity": "ur",
+    "element": "Fire",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-14.png",
+    "summonAsset": "/combat/units/hero-14.png",
+    "showcaseAsset": "/combat/units/hero-14.png",
+    "battleAsset": "/combat/units/hero-14.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-14.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/14.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-15",
+    "sourceId": 15,
+    "universe": "clover-originals",
+    "name": "Seraphina",
+    "rarity": "ur",
+    "element": "Fire",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Fogo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Fogo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-15.png",
+    "summonAsset": "/combat/units/hero-15.png",
+    "showcaseAsset": "/combat/units/hero-15.png",
+    "battleAsset": "/combat/units/hero-15.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-15.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/15.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-16",
+    "sourceId": 16,
+    "universe": "clover-originals",
+    "name": "Nerio",
+    "rarity": "n",
+    "element": "Water",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-16.png",
+    "summonAsset": "/combat/units/hero-16.png",
+    "showcaseAsset": "/combat/units/hero-16.png",
+    "battleAsset": "/combat/units/hero-16.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-16.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/16.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-17",
+    "sourceId": 17,
+    "universe": "clover-originals",
+    "name": "Marielle",
+    "rarity": "n",
+    "element": "Water",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-17.png",
+    "summonAsset": "/combat/units/hero-17.png",
+    "showcaseAsset": "/combat/units/hero-17.png",
+    "battleAsset": "/combat/units/hero-17.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-17.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/17.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-18",
+    "sourceId": 18,
+    "universe": "clover-originals",
+    "name": "Borgan",
+    "rarity": "r",
+    "element": "Water",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-18.png",
+    "summonAsset": "/combat/units/hero-18.png",
+    "showcaseAsset": "/combat/units/hero-18.png",
+    "battleAsset": "/combat/units/hero-18.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-18.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/18.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-19",
+    "sourceId": 19,
+    "universe": "clover-originals",
+    "name": "Talia",
+    "rarity": "r",
+    "element": "Water",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-19.png",
+    "summonAsset": "/combat/units/hero-19.png",
+    "showcaseAsset": "/combat/units/hero-19.png",
+    "battleAsset": "/combat/units/hero-19.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-19.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/19.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-20",
+    "sourceId": 20,
+    "universe": "clover-originals",
+    "name": "Ondren",
+    "rarity": "r",
+    "element": "Water",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-20.png",
+    "summonAsset": "/combat/units/hero-20.png",
+    "showcaseAsset": "/combat/units/hero-20.png",
+    "battleAsset": "/combat/units/hero-20.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-20.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/20.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-21",
+    "sourceId": 21,
+    "universe": "clover-originals",
+    "name": "Coralia",
+    "rarity": "ssr",
+    "element": "Water",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-21.png",
+    "summonAsset": "/combat/units/hero-21.png",
+    "showcaseAsset": "/combat/units/hero-21.png",
+    "battleAsset": "/combat/units/hero-21.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-21.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/21.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-22",
+    "sourceId": 22,
+    "universe": "clover-originals",
+    "name": "Pelian",
+    "rarity": "ssr",
+    "element": "Water",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-22.png",
+    "summonAsset": "/combat/units/hero-22.png",
+    "showcaseAsset": "/combat/units/hero-22.png",
+    "battleAsset": "/combat/units/hero-22.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-22.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/22.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-23",
+    "sourceId": 23,
+    "universe": "clover-originals",
+    "name": "Nymia",
+    "rarity": "ssr",
+    "element": "Water",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-23.png",
+    "summonAsset": "/combat/units/hero-23.png",
+    "showcaseAsset": "/combat/units/hero-23.png",
+    "battleAsset": "/combat/units/hero-23.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-23.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/23.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-24",
+    "sourceId": 24,
+    "universe": "clover-originals",
+    "name": "Torran",
+    "rarity": "ur",
+    "element": "Water",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-24.png",
+    "summonAsset": "/combat/units/hero-24.png",
+    "showcaseAsset": "/combat/units/hero-24.png",
+    "battleAsset": "/combat/units/hero-24.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-24.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/24.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-25",
+    "sourceId": 25,
+    "universe": "clover-originals",
+    "name": "Aqualis",
+    "rarity": "ur",
+    "element": "Water",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Água",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Água",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-25.png",
+    "summonAsset": "/combat/units/hero-25.png",
+    "showcaseAsset": "/combat/units/hero-25.png",
+    "battleAsset": "/combat/units/hero-25.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-25.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/25.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-26",
+    "sourceId": 26,
+    "universe": "clover-originals",
+    "name": "Zephir",
+    "rarity": "n",
+    "element": "Wind",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-26.png",
+    "summonAsset": "/combat/units/hero-26.png",
+    "showcaseAsset": "/combat/units/hero-26.png",
+    "battleAsset": "/combat/units/hero-26.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-26.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/26.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-27",
+    "sourceId": 27,
+    "universe": "clover-originals",
+    "name": "Aelina",
+    "rarity": "n",
+    "element": "Wind",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-27.png",
+    "summonAsset": "/combat/units/hero-27.png",
+    "showcaseAsset": "/combat/units/hero-27.png",
+    "battleAsset": "/combat/units/hero-27.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-27.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/27.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-28",
+    "sourceId": 28,
+    "universe": "clover-originals",
+    "name": "Galdor",
+    "rarity": "r",
+    "element": "Wind",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-28.png",
+    "summonAsset": "/combat/units/hero-28.png",
+    "showcaseAsset": "/combat/units/hero-28.png",
+    "battleAsset": "/combat/units/hero-28.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-28.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/28.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-29",
+    "sourceId": 29,
+    "universe": "clover-originals",
+    "name": "Veyra",
+    "rarity": "r",
+    "element": "Wind",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-29.png",
+    "summonAsset": "/combat/units/hero-29.png",
+    "showcaseAsset": "/combat/units/hero-29.png",
+    "battleAsset": "/combat/units/hero-29.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-29.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/29.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-30",
+    "sourceId": 30,
+    "universe": "clover-originals",
+    "name": "Eolmar",
+    "rarity": "r",
+    "element": "Wind",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-30.png",
+    "summonAsset": "/combat/units/hero-30.png",
+    "showcaseAsset": "/combat/units/hero-30.png",
+    "battleAsset": "/combat/units/hero-30.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-30.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/30.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-31",
+    "sourceId": 31,
+    "universe": "clover-originals",
+    "name": "Sylphia",
+    "rarity": "ssr",
+    "element": "Wind",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-31.png",
+    "summonAsset": "/combat/units/hero-31.png",
+    "showcaseAsset": "/combat/units/hero-31.png",
+    "battleAsset": "/combat/units/hero-31.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-31.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/31.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-32",
+    "sourceId": 32,
+    "universe": "clover-originals",
+    "name": "Arvent",
+    "rarity": "ssr",
+    "element": "Wind",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-32.png",
+    "summonAsset": "/combat/units/hero-32.png",
+    "showcaseAsset": "/combat/units/hero-32.png",
+    "battleAsset": "/combat/units/hero-32.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-32.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/32.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-33",
+    "sourceId": 33,
+    "universe": "clover-originals",
+    "name": "Celina",
+    "rarity": "ssr",
+    "element": "Wind",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-33.png",
+    "summonAsset": "/combat/units/hero-33.png",
+    "showcaseAsset": "/combat/units/hero-33.png",
+    "battleAsset": "/combat/units/hero-33.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-33.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/33.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-34",
+    "sourceId": 34,
+    "universe": "clover-originals",
+    "name": "Tavren",
+    "rarity": "ur",
+    "element": "Wind",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-34.png",
+    "summonAsset": "/combat/units/hero-34.png",
+    "showcaseAsset": "/combat/units/hero-34.png",
+    "battleAsset": "/combat/units/hero-34.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-34.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/34.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-35",
+    "sourceId": 35,
+    "universe": "clover-originals",
+    "name": "Aurelia",
+    "rarity": "ur",
+    "element": "Wind",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Vento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Vento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-35.png",
+    "summonAsset": "/combat/units/hero-35.png",
+    "showcaseAsset": "/combat/units/hero-35.png",
+    "battleAsset": "/combat/units/hero-35.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-35.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/35.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-36",
+    "sourceId": 36,
+    "universe": "clover-originals",
+    "name": "Doran",
+    "rarity": "n",
+    "element": "Earth",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-36.png",
+    "summonAsset": "/combat/units/hero-36.png",
+    "showcaseAsset": "/combat/units/hero-36.png",
+    "battleAsset": "/combat/units/hero-36.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-36.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/36.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-37",
+    "sourceId": 37,
+    "universe": "clover-originals",
+    "name": "Petra",
+    "rarity": "n",
+    "element": "Earth",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-37.png",
+    "summonAsset": "/combat/units/hero-37.png",
+    "showcaseAsset": "/combat/units/hero-37.png",
+    "battleAsset": "/combat/units/hero-37.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-37.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/37.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-38",
+    "sourceId": 38,
+    "universe": "clover-originals",
+    "name": "Granvik",
+    "rarity": "r",
+    "element": "Earth",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-38.png",
+    "summonAsset": "/combat/units/hero-38.png",
+    "showcaseAsset": "/combat/units/hero-38.png",
+    "battleAsset": "/combat/units/hero-38.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-38.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/38.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-39",
+    "sourceId": 39,
+    "universe": "clover-originals",
+    "name": "Sienna",
+    "rarity": "r",
+    "element": "Earth",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-39.png",
+    "summonAsset": "/combat/units/hero-39.png",
+    "showcaseAsset": "/combat/units/hero-39.png",
+    "battleAsset": "/combat/units/hero-39.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-39.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/39.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-40",
+    "sourceId": 40,
+    "universe": "clover-originals",
+    "name": "Rochan",
+    "rarity": "r",
+    "element": "Earth",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-40.png",
+    "summonAsset": "/combat/units/hero-40.png",
+    "showcaseAsset": "/combat/units/hero-40.png",
+    "battleAsset": "/combat/units/hero-40.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-40.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/40.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-41",
+    "sourceId": 41,
+    "universe": "clover-originals",
+    "name": "Terrina",
+    "rarity": "ssr",
+    "element": "Earth",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-41.png",
+    "summonAsset": "/combat/units/hero-41.png",
+    "showcaseAsset": "/combat/units/hero-41.png",
+    "battleAsset": "/combat/units/hero-41.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-41.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/41.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-42",
+    "sourceId": 42,
+    "universe": "clover-originals",
+    "name": "Flint",
+    "rarity": "ssr",
+    "element": "Earth",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-42.png",
+    "summonAsset": "/combat/units/hero-42.png",
+    "showcaseAsset": "/combat/units/hero-42.png",
+    "battleAsset": "/combat/units/hero-42.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-42.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/42.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-43",
+    "sourceId": 43,
+    "universe": "clover-originals",
+    "name": "Adara",
+    "rarity": "ssr",
+    "element": "Earth",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-43.png",
+    "summonAsset": "/combat/units/hero-43.png",
+    "showcaseAsset": "/combat/units/hero-43.png",
+    "battleAsset": "/combat/units/hero-43.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-43.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/43.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-44",
+    "sourceId": 44,
+    "universe": "clover-originals",
+    "name": "Basalt",
+    "rarity": "ur",
+    "element": "Earth",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-44.png",
+    "summonAsset": "/combat/units/hero-44.png",
+    "showcaseAsset": "/combat/units/hero-44.png",
+    "battleAsset": "/combat/units/hero-44.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-44.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/44.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-45",
+    "sourceId": 45,
+    "universe": "clover-originals",
+    "name": "Georia",
+    "rarity": "ur",
+    "element": "Earth",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Terra",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Terra",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-45.png",
+    "summonAsset": "/combat/units/hero-45.png",
+    "showcaseAsset": "/combat/units/hero-45.png",
+    "battleAsset": "/combat/units/hero-45.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-45.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/45.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-46",
+    "sourceId": 46,
+    "universe": "clover-originals",
+    "name": "Raiken",
+    "rarity": "n",
+    "element": "Lightning",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-46.png",
+    "summonAsset": "/combat/units/hero-46.png",
+    "showcaseAsset": "/combat/units/hero-46.png",
+    "battleAsset": "/combat/units/hero-46.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-46.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/46.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-47",
+    "sourceId": 47,
+    "universe": "clover-originals",
+    "name": "Voltara",
+    "rarity": "n",
+    "element": "Lightning",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-47.png",
+    "summonAsset": "/combat/units/hero-47.png",
+    "showcaseAsset": "/combat/units/hero-47.png",
+    "battleAsset": "/combat/units/hero-47.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-47.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/47.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-48",
+    "sourceId": 48,
+    "universe": "clover-originals",
+    "name": "Thorgun",
+    "rarity": "r",
+    "element": "Lightning",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-48.png",
+    "summonAsset": "/combat/units/hero-48.png",
+    "showcaseAsset": "/combat/units/hero-48.png",
+    "battleAsset": "/combat/units/hero-48.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-48.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/48.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-49",
+    "sourceId": 49,
+    "universe": "clover-originals",
+    "name": "Zyra",
+    "rarity": "r",
+    "element": "Lightning",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-49.png",
+    "summonAsset": "/combat/units/hero-49.png",
+    "showcaseAsset": "/combat/units/hero-49.png",
+    "battleAsset": "/combat/units/hero-49.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-49.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/49.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-50",
+    "sourceId": 50,
+    "universe": "clover-originals",
+    "name": "Fulgar",
+    "rarity": "r",
+    "element": "Lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-50.png",
+    "summonAsset": "/combat/units/hero-50.png",
+    "showcaseAsset": "/combat/units/hero-50.png",
+    "battleAsset": "/combat/units/hero-50.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-50.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/50.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-51",
+    "sourceId": 51,
+    "universe": "clover-originals",
+    "name": "Electra",
+    "rarity": "ssr",
+    "element": "Lightning",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-51.png",
+    "summonAsset": "/combat/units/hero-51.png",
+    "showcaseAsset": "/combat/units/hero-51.png",
+    "battleAsset": "/combat/units/hero-51.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-51.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/51.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-52",
+    "sourceId": 52,
+    "universe": "clover-originals",
+    "name": "Veyron",
+    "rarity": "ssr",
+    "element": "Lightning",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-52.png",
+    "summonAsset": "/combat/units/hero-52.png",
+    "showcaseAsset": "/combat/units/hero-52.png",
+    "battleAsset": "/combat/units/hero-52.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-52.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/52.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-53",
+    "sourceId": 53,
+    "universe": "clover-originals",
+    "name": "Lumira",
+    "rarity": "ssr",
+    "element": "Lightning",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-53.png",
+    "summonAsset": "/combat/units/hero-53.png",
+    "showcaseAsset": "/combat/units/hero-53.png",
+    "battleAsset": "/combat/units/hero-53.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-53.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/53.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-54",
+    "sourceId": 54,
+    "universe": "clover-originals",
+    "name": "Storman",
+    "rarity": "ur",
+    "element": "Lightning",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-54.png",
+    "summonAsset": "/combat/units/hero-54.png",
+    "showcaseAsset": "/combat/units/hero-54.png",
+    "battleAsset": "/combat/units/hero-54.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-54.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/54.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-55",
+    "sourceId": 55,
+    "universe": "clover-originals",
+    "name": "Raelia",
+    "rarity": "ur",
+    "element": "Lightning",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-55.png",
+    "summonAsset": "/combat/units/hero-55.png",
+    "showcaseAsset": "/combat/units/hero-55.png",
+    "battleAsset": "/combat/units/hero-55.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-55.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/55.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-56",
+    "sourceId": 56,
+    "universe": "clover-originals",
+    "name": "Iskar",
+    "rarity": "n",
+    "element": "Ice",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-56.png",
+    "summonAsset": "/combat/units/hero-56.png",
+    "showcaseAsset": "/combat/units/hero-56.png",
+    "battleAsset": "/combat/units/hero-56.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-56.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/56.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-57",
+    "sourceId": 57,
+    "universe": "clover-originals",
+    "name": "Nevia",
+    "rarity": "n",
+    "element": "Ice",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-57.png",
+    "summonAsset": "/combat/units/hero-57.png",
+    "showcaseAsset": "/combat/units/hero-57.png",
+    "battleAsset": "/combat/units/hero-57.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-57.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/57.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-58",
+    "sourceId": 58,
+    "universe": "clover-originals",
+    "name": "Frostan",
+    "rarity": "r",
+    "element": "Ice",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-58.png",
+    "summonAsset": "/combat/units/hero-58.png",
+    "showcaseAsset": "/combat/units/hero-58.png",
+    "battleAsset": "/combat/units/hero-58.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-58.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/58.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-59",
+    "sourceId": 59,
+    "universe": "clover-originals",
+    "name": "Cryssa",
+    "rarity": "r",
+    "element": "Ice",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-59.png",
+    "summonAsset": "/combat/units/hero-59.png",
+    "showcaseAsset": "/combat/units/hero-59.png",
+    "battleAsset": "/combat/units/hero-59.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-59.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/59.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-60",
+    "sourceId": 60,
+    "universe": "clover-originals",
+    "name": "Glacien",
+    "rarity": "r",
+    "element": "Ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-60.png",
+    "summonAsset": "/combat/units/hero-60.png",
+    "showcaseAsset": "/combat/units/hero-60.png",
+    "battleAsset": "/combat/units/hero-60.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-60.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/60.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-61",
+    "sourceId": 61,
+    "universe": "clover-originals",
+    "name": "Eirwen",
+    "rarity": "ssr",
+    "element": "Ice",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-61.png",
+    "summonAsset": "/combat/units/hero-61.png",
+    "showcaseAsset": "/combat/units/hero-61.png",
+    "battleAsset": "/combat/units/hero-61.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-61.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/61.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-62",
+    "sourceId": 62,
+    "universe": "clover-originals",
+    "name": "Nivor",
+    "rarity": "ssr",
+    "element": "Ice",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-62.png",
+    "summonAsset": "/combat/units/hero-62.png",
+    "showcaseAsset": "/combat/units/hero-62.png",
+    "battleAsset": "/combat/units/hero-62.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-62.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/62.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-63",
+    "sourceId": 63,
+    "universe": "clover-originals",
+    "name": "Alva",
+    "rarity": "ssr",
+    "element": "Ice",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-63.png",
+    "summonAsset": "/combat/units/hero-63.png",
+    "showcaseAsset": "/combat/units/hero-63.png",
+    "battleAsset": "/combat/units/hero-63.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-63.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/63.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-64",
+    "sourceId": 64,
+    "universe": "clover-originals",
+    "name": "Hailan",
+    "rarity": "ur",
+    "element": "Ice",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-64.png",
+    "summonAsset": "/combat/units/hero-64.png",
+    "showcaseAsset": "/combat/units/hero-64.png",
+    "battleAsset": "/combat/units/hero-64.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-64.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/64.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-65",
+    "sourceId": 65,
+    "universe": "clover-originals",
+    "name": "Ysilra",
+    "rarity": "ur",
+    "element": "Ice",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Gelo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Gelo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-65.png",
+    "summonAsset": "/combat/units/hero-65.png",
+    "showcaseAsset": "/combat/units/hero-65.png",
+    "battleAsset": "/combat/units/hero-65.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-65.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/65.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-66",
+    "sourceId": 66,
+    "universe": "clover-originals",
+    "name": "Lucan",
+    "rarity": "n",
+    "element": "Light",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-66.png",
+    "summonAsset": "/combat/units/hero-66.png",
+    "showcaseAsset": "/combat/units/hero-66.png",
+    "battleAsset": "/combat/units/hero-66.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-66.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/66.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-67",
+    "sourceId": 67,
+    "universe": "clover-originals",
+    "name": "Aurielle",
+    "rarity": "n",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-67.png",
+    "summonAsset": "/combat/units/hero-67.png",
+    "showcaseAsset": "/combat/units/hero-67.png",
+    "battleAsset": "/combat/units/hero-67.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-67.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/67.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-68",
+    "sourceId": 68,
+    "universe": "clover-originals",
+    "name": "Helion",
+    "rarity": "r",
+    "element": "Light",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-68.png",
+    "summonAsset": "/combat/units/hero-68.png",
+    "showcaseAsset": "/combat/units/hero-68.png",
+    "battleAsset": "/combat/units/hero-68.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-68.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/68.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-69",
+    "sourceId": 69,
+    "universe": "clover-originals",
+    "name": "Elara",
+    "rarity": "r",
+    "element": "Light",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-69.png",
+    "summonAsset": "/combat/units/hero-69.png",
+    "showcaseAsset": "/combat/units/hero-69.png",
+    "battleAsset": "/combat/units/hero-69.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-69.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/69.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-70",
+    "sourceId": 70,
+    "universe": "clover-originals",
+    "name": "Dayron",
+    "rarity": "r",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-70.png",
+    "summonAsset": "/combat/units/hero-70.png",
+    "showcaseAsset": "/combat/units/hero-70.png",
+    "battleAsset": "/combat/units/hero-70.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-70.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/70.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-71",
+    "sourceId": 71,
+    "universe": "clover-originals",
+    "name": "Solenna",
+    "rarity": "ssr",
+    "element": "Light",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-71.png",
+    "summonAsset": "/combat/units/hero-71.png",
+    "showcaseAsset": "/combat/units/hero-71.png",
+    "battleAsset": "/combat/units/hero-71.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-71.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/71.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-72",
+    "sourceId": 72,
+    "universe": "clover-originals",
+    "name": "Lior",
+    "rarity": "ssr",
+    "element": "Light",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-72.png",
+    "summonAsset": "/combat/units/hero-72.png",
+    "showcaseAsset": "/combat/units/hero-72.png",
+    "battleAsset": "/combat/units/hero-72.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-72.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/72.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-73",
+    "sourceId": 73,
+    "universe": "clover-originals",
+    "name": "Clariel",
+    "rarity": "ssr",
+    "element": "Light",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-73.png",
+    "summonAsset": "/combat/units/hero-73.png",
+    "showcaseAsset": "/combat/units/hero-73.png",
+    "battleAsset": "/combat/units/hero-73.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-73.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/73.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-74",
+    "sourceId": 74,
+    "universe": "clover-originals",
+    "name": "Phoeran",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-74.png",
+    "summonAsset": "/combat/units/hero-74.png",
+    "showcaseAsset": "/combat/units/hero-74.png",
+    "battleAsset": "/combat/units/hero-74.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-74.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/74.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-75",
+    "sourceId": 75,
+    "universe": "clover-originals",
+    "name": "Luxara",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Luz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Luz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-75.png",
+    "summonAsset": "/combat/units/hero-75.png",
+    "showcaseAsset": "/combat/units/hero-75.png",
+    "battleAsset": "/combat/units/hero-75.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-75.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/75.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-76",
+    "sourceId": 76,
+    "universe": "clover-originals",
+    "name": "Noctis",
+    "rarity": "n",
+    "element": "Dark",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-76.png",
+    "summonAsset": "/combat/units/hero-76.png",
+    "showcaseAsset": "/combat/units/hero-76.png",
+    "battleAsset": "/combat/units/hero-76.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-76.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/76.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-77",
+    "sourceId": 77,
+    "universe": "clover-originals",
+    "name": "Nyxara",
+    "rarity": "n",
+    "element": "Dark",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-77.png",
+    "summonAsset": "/combat/units/hero-77.png",
+    "showcaseAsset": "/combat/units/hero-77.png",
+    "battleAsset": "/combat/units/hero-77.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-77.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/77.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-78",
+    "sourceId": 78,
+    "universe": "clover-originals",
+    "name": "Duskhan",
+    "rarity": "r",
+    "element": "Dark",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-78.png",
+    "summonAsset": "/combat/units/hero-78.png",
+    "showcaseAsset": "/combat/units/hero-78.png",
+    "battleAsset": "/combat/units/hero-78.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-78.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/78.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-79",
+    "sourceId": 79,
+    "universe": "clover-originals",
+    "name": "Umbra",
+    "rarity": "r",
+    "element": "Dark",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-79.png",
+    "summonAsset": "/combat/units/hero-79.png",
+    "showcaseAsset": "/combat/units/hero-79.png",
+    "battleAsset": "/combat/units/hero-79.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-79.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/79.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-80",
+    "sourceId": 80,
+    "universe": "clover-originals",
+    "name": "Morthen",
+    "rarity": "r",
+    "element": "Dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-80.png",
+    "summonAsset": "/combat/units/hero-80.png",
+    "showcaseAsset": "/combat/units/hero-80.png",
+    "battleAsset": "/combat/units/hero-80.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-80.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/80.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-81",
+    "sourceId": 81,
+    "universe": "clover-originals",
+    "name": "Vespera",
+    "rarity": "ssr",
+    "element": "Dark",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-81.png",
+    "summonAsset": "/combat/units/hero-81.png",
+    "showcaseAsset": "/combat/units/hero-81.png",
+    "battleAsset": "/combat/units/hero-81.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-81.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/81.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-82",
+    "sourceId": 82,
+    "universe": "clover-originals",
+    "name": "Ravik",
+    "rarity": "ssr",
+    "element": "Dark",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-82.png",
+    "summonAsset": "/combat/units/hero-82.png",
+    "showcaseAsset": "/combat/units/hero-82.png",
+    "battleAsset": "/combat/units/hero-82.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-82.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/82.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-83",
+    "sourceId": 83,
+    "universe": "clover-originals",
+    "name": "Nerissa",
+    "rarity": "ssr",
+    "element": "Dark",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-83.png",
+    "summonAsset": "/combat/units/hero-83.png",
+    "showcaseAsset": "/combat/units/hero-83.png",
+    "battleAsset": "/combat/units/hero-83.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-83.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/83.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-84",
+    "sourceId": 84,
+    "universe": "clover-originals",
+    "name": "Tenebran",
+    "rarity": "ur",
+    "element": "Dark",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-84.png",
+    "summonAsset": "/combat/units/hero-84.png",
+    "showcaseAsset": "/combat/units/hero-84.png",
+    "battleAsset": "/combat/units/hero-84.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-84.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/84.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-85",
+    "sourceId": 85,
+    "universe": "clover-originals",
+    "name": "Eclipsia",
+    "rarity": "ur",
+    "element": "Dark",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Trevas",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Trevas",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-85.png",
+    "summonAsset": "/combat/units/hero-85.png",
+    "showcaseAsset": "/combat/units/hero-85.png",
+    "battleAsset": "/combat/units/hero-85.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-85.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/85.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-86",
+    "sourceId": 86,
+    "universe": "clover-originals",
+    "name": "Sylvan",
+    "rarity": "n",
+    "element": "Forest",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-86.png",
+    "summonAsset": "/combat/units/hero-86.png",
+    "showcaseAsset": "/combat/units/hero-86.png",
+    "battleAsset": "/combat/units/hero-86.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-86.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/86.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-87",
+    "sourceId": 87,
+    "universe": "clover-originals",
+    "name": "Florielle",
+    "rarity": "n",
+    "element": "Forest",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-87.png",
+    "summonAsset": "/combat/units/hero-87.png",
+    "showcaseAsset": "/combat/units/hero-87.png",
+    "battleAsset": "/combat/units/hero-87.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-87.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/87.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-88",
+    "sourceId": 88,
+    "universe": "clover-originals",
+    "name": "Oakren",
+    "rarity": "r",
+    "element": "Forest",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-88.png",
+    "summonAsset": "/combat/units/hero-88.png",
+    "showcaseAsset": "/combat/units/hero-88.png",
+    "battleAsset": "/combat/units/hero-88.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-88.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/88.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-89",
+    "sourceId": 89,
+    "universe": "clover-originals",
+    "name": "Thalya",
+    "rarity": "r",
+    "element": "Forest",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-89.png",
+    "summonAsset": "/combat/units/hero-89.png",
+    "showcaseAsset": "/combat/units/hero-89.png",
+    "battleAsset": "/combat/units/hero-89.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-89.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/89.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-90",
+    "sourceId": 90,
+    "universe": "clover-originals",
+    "name": "Verdan",
+    "rarity": "r",
+    "element": "Forest",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-90.png",
+    "summonAsset": "/combat/units/hero-90.png",
+    "showcaseAsset": "/combat/units/hero-90.png",
+    "battleAsset": "/combat/units/hero-90.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-90.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/90.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-91",
+    "sourceId": 91,
+    "universe": "clover-originals",
+    "name": "Lysena",
+    "rarity": "ssr",
+    "element": "Forest",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-91.png",
+    "summonAsset": "/combat/units/hero-91.png",
+    "showcaseAsset": "/combat/units/hero-91.png",
+    "battleAsset": "/combat/units/hero-91.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-91.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/91.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-92",
+    "sourceId": 92,
+    "universe": "clover-originals",
+    "name": "Briar",
+    "rarity": "ssr",
+    "element": "Forest",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-92.png",
+    "summonAsset": "/combat/units/hero-92.png",
+    "showcaseAsset": "/combat/units/hero-92.png",
+    "battleAsset": "/combat/units/hero-92.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-92.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/92.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-93",
+    "sourceId": 93,
+    "universe": "clover-originals",
+    "name": "Roselia",
+    "rarity": "ssr",
+    "element": "Forest",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-93.png",
+    "summonAsset": "/combat/units/hero-93.png",
+    "showcaseAsset": "/combat/units/hero-93.png",
+    "battleAsset": "/combat/units/hero-93.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-93.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/93.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-94",
+    "sourceId": 94,
+    "universe": "clover-originals",
+    "name": "Thornan",
+    "rarity": "ur",
+    "element": "Forest",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-94.png",
+    "summonAsset": "/combat/units/hero-94.png",
+    "showcaseAsset": "/combat/units/hero-94.png",
+    "battleAsset": "/combat/units/hero-94.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-94.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/94.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-95",
+    "sourceId": 95,
+    "universe": "clover-originals",
+    "name": "Gaiana",
+    "rarity": "ur",
+    "element": "Forest",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Natureza",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Natureza",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-95.png",
+    "summonAsset": "/combat/units/hero-95.png",
+    "showcaseAsset": "/combat/units/hero-95.png",
+    "battleAsset": "/combat/units/hero-95.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-95.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/95.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-96",
+    "sourceId": 96,
+    "universe": "clover-originals",
+    "name": "Azer",
+    "rarity": "n",
+    "element": "Anti-Magic",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lâmina de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-96.png",
+    "summonAsset": "/combat/units/hero-96.png",
+    "showcaseAsset": "/combat/units/hero-96.png",
+    "battleAsset": "/combat/units/hero-96.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-96.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/96.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-97",
+    "sourceId": 97,
+    "universe": "clover-originals",
+    "name": "Valkira",
+    "rarity": "n",
+    "element": "Anti-Magic",
+    "class": "Mage",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9000,
+    "attack": 850,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Espiral de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-97.png",
+    "summonAsset": "/combat/units/hero-97.png",
+    "showcaseAsset": "/combat/units/hero-97.png",
+    "battleAsset": "/combat/units/hero-97.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-97.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/97.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-98",
+    "sourceId": 98,
+    "universe": "clover-originals",
+    "name": "Bastion",
+    "rarity": "r",
+    "element": "Anti-Magic",
+    "class": "Fighter",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10800,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bastião de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-98.png",
+    "summonAsset": "/combat/units/hero-98.png",
+    "showcaseAsset": "/combat/units/hero-98.png",
+    "battleAsset": "/combat/units/hero-98.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-98.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/98.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-99",
+    "sourceId": 99,
+    "universe": "clover-originals",
+    "name": "Kuroha",
+    "rarity": "r",
+    "element": "Anti-Magic",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 978,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Dança das Adagas de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-99.png",
+    "summonAsset": "/combat/units/hero-99.png",
+    "showcaseAsset": "/combat/units/hero-99.png",
+    "battleAsset": "/combat/units/hero-99.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-99.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/99.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-100",
+    "sourceId": 100,
+    "universe": "clover-originals",
+    "name": "Nullen",
+    "rarity": "r",
+    "element": "Anti-Magic",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 910,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-100.png",
+    "summonAsset": "/combat/units/hero-100.png",
+    "showcaseAsset": "/combat/units/hero-100.png",
+    "battleAsset": "/combat/units/hero-100.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-100.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/100.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-101",
+    "sourceId": 101,
+    "universe": "clover-originals",
+    "name": "Revena",
+    "rarity": "ssr",
+    "element": "Anti-Magic",
+    "class": "Warrior",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lança de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Lança de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-101.png",
+    "summonAsset": "/combat/units/hero-101.png",
+    "showcaseAsset": "/combat/units/hero-101.png",
+    "battleAsset": "/combat/units/hero-101.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-101.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/101.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-102",
+    "sourceId": 102,
+    "universe": "clover-originals",
+    "name": "Silas",
+    "rarity": "ssr",
+    "element": "Anti-Magic",
+    "class": "Fighter",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-102.png",
+    "summonAsset": "/combat/units/hero-102.png",
+    "showcaseAsset": "/combat/units/hero-102.png",
+    "battleAsset": "/combat/units/hero-102.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-102.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/102.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-103",
+    "sourceId": 103,
+    "universe": "clover-originals",
+    "name": "Abyssia",
+    "rarity": "ssr",
+    "element": "Anti-Magic",
+    "class": "Support",
+    "stars": 4,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 969,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Bênção de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-103.png",
+    "summonAsset": "/combat/units/hero-103.png",
+    "showcaseAsset": "/combat/units/hero-103.png",
+    "battleAsset": "/combat/units/hero-103.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-103.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/103.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-104",
+    "sourceId": 104,
+    "universe": "clover-originals",
+    "name": "Zerkan",
+    "rarity": "ur",
+    "element": "Anti-Magic",
+    "class": "Fighter",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1096,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Punho de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Punho de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-104.png",
+    "summonAsset": "/combat/units/hero-104.png",
+    "showcaseAsset": "/combat/units/hero-104.png",
+    "battleAsset": "/combat/units/hero-104.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-104.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/104.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-105",
+    "sourceId": 105,
+    "universe": "clover-originals",
+    "name": "Oblivienne",
+    "rarity": "ur",
+    "element": "Anti-Magic",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Antimagia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento de Antimagia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-105.png",
+    "summonAsset": "/combat/units/hero-105.png",
+    "showcaseAsset": "/combat/units/hero-105.png",
+    "battleAsset": "/combat/units/hero-105.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-105.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/105.json",
+    "specialId": null
+  },
+  {
+    "id": "db-goku",
+    "sourceId": 106,
+    "universe": "dragon-ball",
+    "name": "Goku",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Kamehameha",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Kamehameha",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-106.png",
+    "summonAsset": "/combat/units/hero-106.png",
+    "showcaseAsset": "/combat/units/hero-106.png",
+    "battleAsset": "/combat/units/hero-106.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-106.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/106.json",
+    "specialId": "goku"
+  },
+  {
+    "id": "db-vegeta",
+    "sourceId": 107,
+    "universe": "dragon-ball",
+    "name": "Vegeta",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Final Flash",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Final Flash",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-107.png",
+    "summonAsset": "/combat/units/hero-107.png",
+    "showcaseAsset": "/combat/units/hero-107.png",
+    "battleAsset": "/combat/units/hero-107.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-107.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/107.json",
+    "specialId": "vegeta"
+  },
+  {
+    "id": "db-gohan",
+    "sourceId": 108,
+    "universe": "dragon-ball",
+    "name": "Gohan",
+    "rarity": "sr",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Masenko",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Masenko",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-108.png",
+    "summonAsset": "/combat/units/hero-108.png",
+    "showcaseAsset": "/combat/units/hero-108.png",
+    "battleAsset": "/combat/units/hero-108.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-108.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/108.json",
+    "specialId": "gohan"
+  },
+  {
+    "id": "db-piccolo",
+    "sourceId": 109,
+    "universe": "dragon-ball",
+    "name": "Piccolo",
+    "rarity": "sr",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Makankosappo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Makankosappo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-109.png",
+    "summonAsset": "/combat/units/hero-109.png",
+    "showcaseAsset": "/combat/units/hero-109.png",
+    "battleAsset": "/combat/units/hero-109.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-109.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/109.json",
+    "specialId": "piccolo"
+  },
+  {
+    "id": "db-trunks",
+    "sourceId": 110,
+    "universe": "dragon-ball",
+    "name": "Trunks do Futuro",
+    "rarity": "sr",
+    "element": "Light",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Relâmpago",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Relâmpago",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-110.png",
+    "summonAsset": "/combat/units/hero-110.png",
+    "showcaseAsset": "/combat/units/hero-110.png",
+    "battleAsset": "/combat/units/hero-110.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-110.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/110.json",
+    "specialId": "trunks"
+  },
+  {
+    "id": "db-goten",
+    "sourceId": 111,
+    "universe": "dragon-ball",
+    "name": "Goten",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Kamehameha Juvenil",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Kamehameha Juvenil",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-111.png",
+    "summonAsset": "/combat/units/hero-111.png",
+    "showcaseAsset": "/combat/units/hero-111.png",
+    "battleAsset": "/combat/units/hero-111.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-111.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/111.json",
+    "specialId": "goten"
+  },
+  {
+    "id": "db-kuririn",
+    "sourceId": 112,
+    "universe": "dragon-ball",
+    "name": "Kuririn",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Kienzan",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Kienzan",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-112.png",
+    "summonAsset": "/combat/units/hero-112.png",
+    "showcaseAsset": "/combat/units/hero-112.png",
+    "battleAsset": "/combat/units/hero-112.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-112.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/112.json",
+    "specialId": "kuririn"
+  },
+  {
+    "id": "db-tenshinhan",
+    "sourceId": 113,
+    "universe": "dragon-ball",
+    "name": "Tenshinhan",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Kikoho",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Kikoho",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-113.png",
+    "summonAsset": "/combat/units/hero-113.png",
+    "showcaseAsset": "/combat/units/hero-113.png",
+    "battleAsset": "/combat/units/hero-113.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-113.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/113.json",
+    "specialId": "tenshinhan"
+  },
+  {
+    "id": "db-yamcha",
+    "sourceId": 114,
+    "universe": "dragon-ball",
+    "name": "Yamcha",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rogafufuken",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rogafufuken",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-114.png",
+    "summonAsset": "/combat/units/hero-114.png",
+    "showcaseAsset": "/combat/units/hero-114.png",
+    "battleAsset": "/combat/units/hero-114.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-114.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/114.json",
+    "specialId": "yamcha"
+  },
+  {
+    "id": "db-mestre-kame",
+    "sourceId": 115,
+    "universe": "dragon-ball",
+    "name": "Mestre Kame",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Kamehameha Potência Máxima",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Kamehameha Potência Máxima",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-115.png",
+    "summonAsset": "/combat/units/hero-115.png",
+    "showcaseAsset": "/combat/units/hero-115.png",
+    "battleAsset": "/combat/units/hero-115.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-115.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/115.json",
+    "specialId": "mestre-kame"
+  },
+  {
+    "id": "db-android-18",
+    "sourceId": 116,
+    "universe": "dragon-ball",
+    "name": "Android 18",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Power Blitz",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Power Blitz",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-116.png",
+    "summonAsset": "/combat/units/hero-116.png",
+    "showcaseAsset": "/combat/units/hero-116.png",
+    "battleAsset": "/combat/units/hero-116.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-116.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/116.json",
+    "specialId": "android-18"
+  },
+  {
+    "id": "db-android-17",
+    "sourceId": 117,
+    "universe": "dragon-ball",
+    "name": "Android 17",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Barreira Explosiva",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Barreira Explosiva",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-117.png",
+    "summonAsset": "/combat/units/hero-117.png",
+    "showcaseAsset": "/combat/units/hero-117.png",
+    "battleAsset": "/combat/units/hero-117.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-117.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/117.json",
+    "specialId": "android-17"
+  },
+  {
+    "id": "db-videl",
+    "sourceId": 118,
+    "universe": "dragon-ball",
+    "name": "Videl",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Combo da Águia",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Combo da Águia",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-118.png",
+    "summonAsset": "/combat/units/hero-118.png",
+    "showcaseAsset": "/combat/units/hero-118.png",
+    "battleAsset": "/combat/units/hero-118.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-118.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/118.json",
+    "specialId": "videl"
+  },
+  {
+    "id": "db-pan",
+    "sourceId": 119,
+    "universe": "dragon-ball",
+    "name": "Pan",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão da Donzela",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão da Donzela",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-119.png",
+    "summonAsset": "/combat/units/hero-119.png",
+    "showcaseAsset": "/combat/units/hero-119.png",
+    "battleAsset": "/combat/units/hero-119.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-119.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/119.json",
+    "specialId": "pan"
+  },
+  {
+    "id": "db-majin-boo",
+    "sourceId": 120,
+    "universe": "dragon-ball",
+    "name": "Majin Boo",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Chuva de Ki",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Chuva de Ki",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-120.png",
+    "summonAsset": "/combat/units/hero-120.png",
+    "showcaseAsset": "/combat/units/hero-120.png",
+    "battleAsset": "/combat/units/hero-120.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-120.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/120.json",
+    "specialId": "majin-boo"
+  },
+  {
+    "id": "db-uub",
+    "sourceId": 121,
+    "universe": "dragon-ball",
+    "name": "Uub",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Onda da Reencarnação",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Onda da Reencarnação",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-121.png",
+    "summonAsset": "/combat/units/hero-121.png",
+    "showcaseAsset": "/combat/units/hero-121.png",
+    "battleAsset": "/combat/units/hero-121.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-121.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/121.json",
+    "specialId": "uub"
+  },
+  {
+    "id": "db-chaos",
+    "sourceId": 122,
+    "universe": "dragon-ball",
+    "name": "Chaos",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Telecinese",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Telecinese",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-122.png",
+    "summonAsset": "/combat/units/hero-122.png",
+    "showcaseAsset": "/combat/units/hero-122.png",
+    "battleAsset": "/combat/units/hero-122.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-122.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/122.json",
+    "specialId": "chaos"
+  },
+  {
+    "id": "db-bardock",
+    "sourceId": 123,
+    "universe": "dragon-ball",
+    "name": "Bardock",
+    "rarity": "ur",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Canhão Espiritual",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Canhão Espiritual",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-123.png",
+    "summonAsset": "/combat/units/hero-123.png",
+    "showcaseAsset": "/combat/units/hero-123.png",
+    "battleAsset": "/combat/units/hero-123.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-123.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/123.json",
+    "specialId": "bardock"
+  },
+  {
+    "id": "db-gogeta",
+    "sourceId": 124,
+    "universe": "dragon-ball",
+    "name": "Gogeta",
+    "rarity": "lr",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Stardust Breaker",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Stardust Breaker",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-124.png",
+    "summonAsset": "/combat/units/hero-124.png",
+    "showcaseAsset": "/combat/units/hero-124.png",
+    "battleAsset": "/combat/units/hero-124.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-124.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/124.json",
+    "specialId": "gogeta"
+  },
+  {
+    "id": "db-vegetto",
+    "sourceId": 125,
+    "universe": "dragon-ball",
+    "name": "Vegetto",
+    "rarity": "lr",
+    "element": "Light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 11160,
+    "attack": 1028,
+    "defense": 480,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Attack",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Final Kamehameha",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Final Kamehameha",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-125.png",
+    "summonAsset": "/combat/units/hero-125.png",
+    "showcaseAsset": "/combat/units/hero-125.png",
+    "battleAsset": "/combat/units/hero-125.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-125.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/125.json",
+    "specialId": "vegetto"
+  }
+]

@@ -1,6 +1,7 @@
 import { ElementIcon } from "../ElementIcon";
 import type { HeroDef } from "@/game/heroes";
 import { depthScale, fxColor } from "./arenaLayout";
+import { ImportedActor } from "./ImportedActor";
 
 export type UnitAnim = "idle" | "run" | "attack" | "skill" | "hit" | "death" | "victory";
 
@@ -23,9 +24,9 @@ export function BattleUnit({ hero, name = hero.name, side, x, y, anim, hpPct, mo
       {/* soft shadow under the feet */}
       <div className="absolute bottom-[-3%] left-1/2 h-[9%] w-[70%] -translate-x-1/2 rounded-[50%] bg-panel-strong/55 blur-[3px]" />
       <div className={side === "enemy" && hero.universe !== "monsters" ? "-scale-x-100" : ""}>
-        <div className={cls} style={anim === "idle" ? { animationDelay: `${(x * 37) % 1000}ms` } : undefined}>
+        <div className={hero.combatRig && anim !== "death" ? "" : cls} style={anim === "idle" ? { animationDelay: `${(x * 37) % 1000}ms` } : undefined}>
           {hero.battleAsset
-            ? <img src={hero.battleAsset} alt={name} draggable={false} className="block w-full select-none" />
+            ? hero.combatRig ? <ImportedActor hero={hero} state={anim} /> : <img src={hero.battleAsset} alt={name} draggable={false} className="block w-full select-none" />
             : <div title="Battle sprite pending" className="aspect-[3/5] w-full rounded-t-full border-2 border-dashed border-gold-deep bg-panel/70" />}
         </div>
       </div>

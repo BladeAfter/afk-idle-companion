@@ -1,3 +1,4 @@
+import { rosterId } from "./migrateRoster";
 /** 5v5 formation: slots 0-1 front line, 2-4 back line. */
 export type Formation = (string | null)[];
 export const FRONT_SLOTS = [0, 1];
@@ -16,7 +17,7 @@ const KEY = "idle-rpg:formation:v1";
 export function loadFormation(): Formation {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (Array.isArray(v) && v.length === 5) return v;
+    if (Array.isArray(v) && v.length === 5) return v.map(id => typeof id === "string" ? rosterId(id) : null);
   } catch { /* ignore */ }
   return emptyFormation();
 }

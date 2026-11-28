@@ -1,0 +1,5852 @@
+[
+  {
+    "id": "clover-enemy-0",
+    "universe": "monsters",
+    "name": "Batedor Goblin",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-0.png",
+    "battleAsset": "/combat/units/clover-enemy-0.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-0.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-1",
+    "universe": "monsters",
+    "name": "Lanceiro Goblin",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-1.png",
+    "battleAsset": "/combat/units/clover-enemy-1.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-1.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-2",
+    "universe": "monsters",
+    "name": "Xamã Goblin",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-2.png",
+    "battleAsset": "/combat/units/clover-enemy-2.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-2.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-3",
+    "universe": "monsters",
+    "name": "Lobo da Floresta",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-3.png",
+    "battleAsset": "/combat/units/clover-enemy-3.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-3.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-4",
+    "universe": "monsters",
+    "name": "Javali Chifrudo",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-4.png",
+    "battleAsset": "/combat/units/clover-enemy-4.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-4.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-5",
+    "universe": "monsters",
+    "name": "Cogumelo Venenoso",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-5.png",
+    "battleAsset": "/combat/units/clover-enemy-5.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-5.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-6",
+    "universe": "monsters",
+    "name": "Diabrete de Raiz",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-6.png",
+    "battleAsset": "/combat/units/clover-enemy-6.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-6.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-7",
+    "universe": "monsters",
+    "name": "Ent de Espinhos",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-7.png",
+    "battleAsset": "/combat/units/clover-enemy-7.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-7.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-8",
+    "universe": "monsters",
+    "name": "Besouro de Pedra",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-8.png",
+    "battleAsset": "/combat/units/clover-enemy-8.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-8.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-9",
+    "universe": "monsters",
+    "name": "Slime Esmeralda",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-9.png",
+    "battleAsset": "/combat/units/clover-enemy-9.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-9.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-10",
+    "universe": "monsters",
+    "name": "Bandido das Adagas",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-10.png",
+    "battleAsset": "/combat/units/clover-enemy-10.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-10.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-11",
+    "universe": "monsters",
+    "name": "Arqueiro Bandido",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-11.png",
+    "battleAsset": "/combat/units/clover-enemy-11.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-11.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-12",
+    "universe": "monsters",
+    "name": "Escudeiro Bandido",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-12.png",
+    "battleAsset": "/combat/units/clover-enemy-12.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-12.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-13",
+    "universe": "monsters",
+    "name": "Mago Bandido",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-13.png",
+    "battleAsset": "/combat/units/clover-enemy-13.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-13.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-14",
+    "universe": "monsters",
+    "name": "Chefe dos Bandidos",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-14.png",
+    "battleAsset": "/combat/units/clover-enemy-14.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-14.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-15",
+    "universe": "monsters",
+    "name": "Vassoura Animada",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-15.png",
+    "battleAsset": "/combat/units/clover-enemy-15.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-15.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-16",
+    "universe": "monsters",
+    "name": "Grimório Maldito",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-16.png",
+    "battleAsset": "/combat/units/clover-enemy-16.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-16.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-17",
+    "universe": "monsters",
+    "name": "Armadura Assombrada",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-17.png",
+    "battleAsset": "/combat/units/clover-enemy-17.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-17.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-18",
+    "universe": "monsters",
+    "name": "Gárgula Jovem",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-18.png",
+    "battleAsset": "/combat/units/clover-enemy-18.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-18.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-19",
+    "universe": "monsters",
+    "name": "Morcego Demoníaco",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-19.png",
+    "battleAsset": "/combat/units/clover-enemy-19.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-19.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-20",
+    "universe": "monsters",
+    "name": "Esqueleto Espadachim",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-20.png",
+    "battleAsset": "/combat/units/clover-enemy-20.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-20.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-21",
+    "universe": "monsters",
+    "name": "Esqueleto Arqueiro",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-21.png",
+    "battleAsset": "/combat/units/clover-enemy-21.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-21.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-22",
+    "universe": "monsters",
+    "name": "Cão de Ossos",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-22.png",
+    "battleAsset": "/combat/units/clover-enemy-22.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-22.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-23",
+    "universe": "monsters",
+    "name": "Fantasma Aprendiz",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-23.png",
+    "battleAsset": "/combat/units/clover-enemy-23.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-23.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-24",
+    "universe": "monsters",
+    "name": "Diabrete do Túmulo",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-24.png",
+    "battleAsset": "/combat/units/clover-enemy-24.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-24.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-25",
+    "universe": "monsters",
+    "name": "Lobo Glacial",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-25.png",
+    "battleAsset": "/combat/units/clover-enemy-25.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-25.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-26",
+    "universe": "monsters",
+    "name": "Goblin da Geada",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-26.png",
+    "battleAsset": "/combat/units/clover-enemy-26.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-26.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-27",
+    "universe": "monsters",
+    "name": "Golem de Gelo",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-27.png",
+    "battleAsset": "/combat/units/clover-enemy-27.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-27.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-28",
+    "universe": "monsters",
+    "name": "Harpia da Neve",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-28.png",
+    "battleAsset": "/combat/units/clover-enemy-28.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-28.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-29",
+    "universe": "monsters",
+    "name": "Cavaleiro Glacial",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-29.png",
+    "battleAsset": "/combat/units/clover-enemy-29.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-29.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-30",
+    "universe": "monsters",
+    "name": "Escorpião das Dunas",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-30.png",
+    "battleAsset": "/combat/units/clover-enemy-30.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-30.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-31",
+    "universe": "monsters",
+    "name": "Bandido do Deserto",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-31.png",
+    "battleAsset": "/combat/units/clover-enemy-31.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-31.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-32",
+    "universe": "monsters",
+    "name": "Múmia Feiticeira",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-32.png",
+    "battleAsset": "/combat/units/clover-enemy-32.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-32.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-33",
+    "universe": "monsters",
+    "name": "Golem de Arenito",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-33.png",
+    "battleAsset": "/combat/units/clover-enemy-33.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-33.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-34",
+    "universe": "monsters",
+    "name": "Guerreiro Naja",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-34.png",
+    "battleAsset": "/combat/units/clover-enemy-34.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-34.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-35",
+    "universe": "monsters",
+    "name": "Diabrete de Coral",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-35.png",
+    "battleAsset": "/combat/units/clover-enemy-35.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-35.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-36",
+    "universe": "monsters",
+    "name": "Caranguejo Guardião",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-36.png",
+    "battleAsset": "/combat/units/clover-enemy-36.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-36.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-37",
+    "universe": "monsters",
+    "name": "Soldado Tubarão",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-37.png",
+    "battleAsset": "/combat/units/clover-enemy-37.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-37.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-38",
+    "universe": "monsters",
+    "name": "Elemental da Água",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-38.png",
+    "battleAsset": "/combat/units/clover-enemy-38.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-38.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-39",
+    "universe": "monsters",
+    "name": "Cavaleiro Afogado",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-39.png",
+    "battleAsset": "/combat/units/clover-enemy-39.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-39.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-40",
+    "universe": "monsters",
+    "name": "Slime de Lava",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-40.png",
+    "battleAsset": "/combat/units/clover-enemy-40.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-40.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-41",
+    "universe": "monsters",
+    "name": "Diabrete de Fogo",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-41.png",
+    "battleAsset": "/combat/units/clover-enemy-41.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-41.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-42",
+    "universe": "monsters",
+    "name": "Golem de Magma",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-42.png",
+    "battleAsset": "/combat/units/clover-enemy-42.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-42.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-43",
+    "universe": "monsters",
+    "name": "Cão de Brasas",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-43.png",
+    "battleAsset": "/combat/units/clover-enemy-43.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-43.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-44",
+    "universe": "monsters",
+    "name": "Feiticeiro das Cinzas",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-44.png",
+    "battleAsset": "/combat/units/clover-enemy-44.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-44.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-45",
+    "universe": "monsters",
+    "name": "Espírito do Trovão",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-45.png",
+    "battleAsset": "/combat/units/clover-enemy-45.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-45.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-46",
+    "universe": "monsters",
+    "name": "Falcão da Tempestade",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-46.png",
+    "battleAsset": "/combat/units/clover-enemy-46.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-46.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-47",
+    "universe": "monsters",
+    "name": "Besouro Elétrico",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-47.png",
+    "battleAsset": "/combat/units/clover-enemy-47.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-47.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-48",
+    "universe": "monsters",
+    "name": "Soldado da Tormenta",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-48.png",
+    "battleAsset": "/combat/units/clover-enemy-48.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-48.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-49",
+    "universe": "monsters",
+    "name": "Elemental das Nuvens",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-49.png",
+    "battleAsset": "/combat/units/clover-enemy-49.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-49.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-50",
+    "universe": "monsters",
+    "name": "Duelista Elfo Sombrio",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-50.png",
+    "battleAsset": "/combat/units/clover-enemy-50.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-50.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-51",
+    "universe": "monsters",
+    "name": "Arqueiro Elfo Sombrio",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-51.png",
+    "battleAsset": "/combat/units/clover-enemy-51.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-51.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-52",
+    "universe": "monsters",
+    "name": "Bruxa Elfa Sombria",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-52.png",
+    "battleAsset": "/combat/units/clover-enemy-52.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-52.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-53",
+    "universe": "monsters",
+    "name": "Pantera Sombria",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-53.png",
+    "battleAsset": "/combat/units/clover-enemy-53.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-53.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-54",
+    "universe": "monsters",
+    "name": "Ent Amaldiçoado",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-54.png",
+    "battleAsset": "/combat/units/clover-enemy-54.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-54.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-55",
+    "universe": "monsters",
+    "name": "Cultista Carmesim",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-55.png",
+    "battleAsset": "/combat/units/clover-enemy-55.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-55.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-56",
+    "universe": "monsters",
+    "name": "Bruxo Mascarado",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-56.png",
+    "battleAsset": "/combat/units/clover-enemy-56.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-56.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-57",
+    "universe": "monsters",
+    "name": "Acólito Demoníaco",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-57.png",
+    "battleAsset": "/combat/units/clover-enemy-57.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-57.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-58",
+    "universe": "monsters",
+    "name": "Sentinela Chifruda",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-58.png",
+    "battleAsset": "/combat/units/clover-enemy-58.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-58.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-59",
+    "universe": "monsters",
+    "name": "Verme do Abismo",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-59.png",
+    "battleAsset": "/combat/units/clover-enemy-59.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-59.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-60",
+    "universe": "monsters",
+    "name": "Aranha de Cristal",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-60.png",
+    "battleAsset": "/combat/units/clover-enemy-60.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-60.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-61",
+    "universe": "monsters",
+    "name": "Golem de Ametista",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-61.png",
+    "battleAsset": "/combat/units/clover-enemy-61.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-61.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-62",
+    "universe": "monsters",
+    "name": "Mariposa de Joias",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-62.png",
+    "battleAsset": "/combat/units/clover-enemy-62.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-62.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-63",
+    "universe": "monsters",
+    "name": "Cavaleiro de Cristal",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-63.png",
+    "battleAsset": "/combat/units/clover-enemy-63.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-63.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-64",
+    "universe": "monsters",
+    "name": "Elemental do Prisma",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-64.png",
+    "battleAsset": "/combat/units/clover-enemy-64.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-64.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-65",
+    "universe": "monsters",
+    "name": "Soldado Mecânico",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-65.png",
+    "battleAsset": "/combat/units/clover-enemy-65.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-65.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-66",
+    "universe": "monsters",
+    "name": "Autômato de Latão",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-66.png",
+    "battleAsset": "/combat/units/clover-enemy-66.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-66.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-67",
+    "universe": "monsters",
+    "name": "Cão de Engrenagens",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-67.png",
+    "battleAsset": "/combat/units/clover-enemy-67.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-67.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-68",
+    "universe": "monsters",
+    "name": "Andarilho Rúnico",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-68.png",
+    "battleAsset": "/combat/units/clover-enemy-68.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-68.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-69",
+    "universe": "monsters",
+    "name": "Mago Mecânico",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-69.png",
+    "battleAsset": "/combat/units/clover-enemy-69.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-69.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-70",
+    "universe": "monsters",
+    "name": "Renegado Real",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-70.png",
+    "battleAsset": "/combat/units/clover-enemy-70.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-70.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-71",
+    "universe": "monsters",
+    "name": "Clérigo Corrompido",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-71.png",
+    "battleAsset": "/combat/units/clover-enemy-71.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-71.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-72",
+    "universe": "monsters",
+    "name": "Armadura Dourada",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-72.png",
+    "battleAsset": "/combat/units/clover-enemy-72.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-72.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-73",
+    "universe": "monsters",
+    "name": "Grifo Rebelde",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-73.png",
+    "battleAsset": "/combat/units/clover-enemy-73.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-73.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-74",
+    "universe": "monsters",
+    "name": "Assassino do Palácio",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-74.png",
+    "battleAsset": "/combat/units/clover-enemy-74.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-74.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-75",
+    "universe": "monsters",
+    "name": "Predador Abissal",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-75.png",
+    "battleAsset": "/combat/units/clover-enemy-75.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-75.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-76",
+    "universe": "monsters",
+    "name": "Medusa do Vazio",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-76.png",
+    "battleAsset": "/combat/units/clover-enemy-76.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-76.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-77",
+    "universe": "monsters",
+    "name": "Cavalo do Pesadelo",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-77.png",
+    "battleAsset": "/combat/units/clover-enemy-77.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-77.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-78",
+    "universe": "monsters",
+    "name": "Ceifador Sombrio",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-78.png",
+    "battleAsset": "/combat/units/clover-enemy-78.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-78.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-79",
+    "universe": "monsters",
+    "name": "Demônio da Chama Negra",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-79.png",
+    "battleAsset": "/combat/units/clover-enemy-79.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-79.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-80",
+    "universe": "monsters",
+    "name": "Filhote de Dragão",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-80.png",
+    "battleAsset": "/combat/units/clover-enemy-80.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-80.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-81",
+    "universe": "monsters",
+    "name": "Serpe Alada",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-81.png",
+    "battleAsset": "/combat/units/clover-enemy-81.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-81.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-82",
+    "universe": "monsters",
+    "name": "Soldado Dracônico",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-82.png",
+    "battleAsset": "/combat/units/clover-enemy-82.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-82.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-83",
+    "universe": "monsters",
+    "name": "Xamã Dracônico",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-83.png",
+    "battleAsset": "/combat/units/clover-enemy-83.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-83.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-84",
+    "universe": "monsters",
+    "name": "Tartaruga de Obsidiana",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-84.png",
+    "battleAsset": "/combat/units/clover-enemy-84.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-84.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-85",
+    "universe": "monsters",
+    "name": "Sentinela Celestial",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-85.png",
+    "battleAsset": "/combat/units/clover-enemy-85.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-85.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-86",
+    "universe": "monsters",
+    "name": "Querubim Caído",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-86.png",
+    "battleAsset": "/combat/units/clover-enemy-86.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-86.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-87",
+    "universe": "monsters",
+    "name": "Mago Astral",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-87.png",
+    "battleAsset": "/combat/units/clover-enemy-87.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-87.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-88",
+    "universe": "monsters",
+    "name": "Lobo Lunar",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-88.png",
+    "battleAsset": "/combat/units/clover-enemy-88.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-88.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-89",
+    "universe": "monsters",
+    "name": "Leão Solar",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-89.png",
+    "battleAsset": "/combat/units/clover-enemy-89.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-89.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-90",
+    "universe": "monsters",
+    "name": "Médico da Peste",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-90.png",
+    "battleAsset": "/combat/units/clover-enemy-90.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-90.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-91",
+    "universe": "monsters",
+    "name": "Slime Tóxico",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-91.png",
+    "battleAsset": "/combat/units/clover-enemy-91.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-91.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-92",
+    "universe": "monsters",
+    "name": "Brutamontes Fúngico",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-92.png",
+    "battleAsset": "/combat/units/clover-enemy-92.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-92.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-93",
+    "universe": "monsters",
+    "name": "Harpia Venenosa",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 288,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-93.png",
+    "battleAsset": "/combat/units/clover-enemy-93.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-93.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-94",
+    "universe": "monsters",
+    "name": "Filhote de Hidra",
+    "boss": false,
+    "rarity": "sr",
+    "element": "light",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 304,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Explosão Arcana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Explosão Arcana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-94.png",
+    "battleAsset": "/combat/units/clover-enemy-94.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-94.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-95",
+    "universe": "monsters",
+    "name": "Berserker Infernal",
+    "boss": false,
+    "rarity": "sr",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2600,
+    "attack": 321,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Descarga Rúnica",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Descarga Rúnica",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-95.png",
+    "battleAsset": "/combat/units/clover-enemy-95.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-95.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-96",
+    "universe": "monsters",
+    "name": "Cavaleiro Demoníaco",
+    "boss": false,
+    "rarity": "sr",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 2834,
+    "attack": 338,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Corte Maldito",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Corte Maldito",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-96.png",
+    "battleAsset": "/combat/units/clover-enemy-96.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-96.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-97",
+    "universe": "monsters",
+    "name": "Feiticeiro do Caos",
+    "boss": false,
+    "rarity": "sr",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3068,
+    "attack": 354,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Rajada Selvagem",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Rajada Selvagem",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-97.png",
+    "battleAsset": "/combat/units/clover-enemy-97.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-97.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-98",
+    "universe": "monsters",
+    "name": "Golem do Vazio",
+    "boss": false,
+    "rarity": "sr",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3302,
+    "attack": 255,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Pulso Restaurador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Pulso Restaurador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-98.png",
+    "battleAsset": "/combat/units/clover-enemy-98.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-98.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-enemy-99",
+    "universe": "monsters",
+    "name": "Vigia Ancestral",
+    "boss": false,
+    "rarity": "sr",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 3536,
+    "attack": 272,
+    "defense": 150,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Golpe Esmagador",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Golpe Esmagador",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-enemy-99.png",
+    "battleAsset": "/combat/units/clover-enemy-99.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-enemy-99.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-0",
+    "universe": "monsters",
+    "name": "Rei Goblin",
+    "boss": true,
+    "rarity": "ur",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 7800,
+    "attack": 405,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Cataclismo",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-0.png",
+    "battleAsset": "/combat/units/clover-boss-0.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-0.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-1",
+    "universe": "monsters",
+    "name": "Lobo Alfa Ancestral",
+    "boss": true,
+    "rarity": "ur",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 8450,
+    "attack": 435,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Fúria Ancestral",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-1.png",
+    "battleAsset": "/combat/units/clover-boss-1.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-1.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-2",
+    "universe": "monsters",
+    "name": "Ent Milenar",
+    "boss": true,
+    "rarity": "ur",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9100,
+    "attack": 465,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Ruptura do Mana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-2.png",
+    "battleAsset": "/combat/units/clover-boss-2.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-2.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-3",
+    "universe": "monsters",
+    "name": "Senhor dos Bandidos",
+    "boss": true,
+    "rarity": "ur",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9750,
+    "attack": 495,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Julgamento",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-3.png",
+    "battleAsset": "/combat/units/clover-boss-3.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-3.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-4",
+    "universe": "monsters",
+    "name": "Arqui-Lich",
+    "boss": true,
+    "rarity": "ur",
+    "element": "light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 10400,
+    "attack": 405,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Devastação",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-4.png",
+    "battleAsset": "/combat/units/clover-boss-4.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-4.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-5",
+    "universe": "monsters",
+    "name": "Titã Glacial",
+    "boss": true,
+    "rarity": "ur",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 7800,
+    "attack": 435,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Cataclismo",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-5.png",
+    "battleAsset": "/combat/units/clover-boss-5.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-5.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-6",
+    "universe": "monsters",
+    "name": "Rainha das Harpias",
+    "boss": true,
+    "rarity": "ur",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 8450,
+    "attack": 465,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Fúria Ancestral",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-6.png",
+    "battleAsset": "/combat/units/clover-boss-6.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-6.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-7",
+    "universe": "monsters",
+    "name": "Imperador Escorpião",
+    "boss": true,
+    "rarity": "ur",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9100,
+    "attack": 495,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Ruptura do Mana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-7.png",
+    "battleAsset": "/combat/units/clover-boss-7.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-7.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-8",
+    "universe": "monsters",
+    "name": "Faraó das Dunas",
+    "boss": true,
+    "rarity": "ur",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9750,
+    "attack": 405,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Julgamento",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-8.png",
+    "battleAsset": "/combat/units/clover-boss-8.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-8.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-9",
+    "universe": "monsters",
+    "name": "Serpente do Deserto",
+    "boss": true,
+    "rarity": "ur",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 10400,
+    "attack": 435,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Devastação",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-9.png",
+    "battleAsset": "/combat/units/clover-boss-9.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-9.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-10",
+    "universe": "monsters",
+    "name": "Kraken Abissal",
+    "boss": true,
+    "rarity": "ur",
+    "element": "light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 7800,
+    "attack": 465,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Cataclismo",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-10.png",
+    "battleAsset": "/combat/units/clover-boss-10.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-10.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-11",
+    "universe": "monsters",
+    "name": "Rei dos Tubarões",
+    "boss": true,
+    "rarity": "ur",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 8450,
+    "attack": 495,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Fúria Ancestral",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-11.png",
+    "battleAsset": "/combat/units/clover-boss-11.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-11.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-12",
+    "universe": "monsters",
+    "name": "Leviatã das Marés",
+    "boss": true,
+    "rarity": "ur",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9100,
+    "attack": 405,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Ruptura do Mana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-12.png",
+    "battleAsset": "/combat/units/clover-boss-12.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-12.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-13",
+    "universe": "monsters",
+    "name": "Colosso de Magma",
+    "boss": true,
+    "rarity": "ur",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9750,
+    "attack": 435,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Julgamento",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-13.png",
+    "battleAsset": "/combat/units/clover-boss-13.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-13.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-14",
+    "universe": "monsters",
+    "name": "Fênix das Cinzas",
+    "boss": true,
+    "rarity": "ur",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 10400,
+    "attack": 465,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Devastação",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-14.png",
+    "battleAsset": "/combat/units/clover-boss-14.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-14.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-15",
+    "universe": "monsters",
+    "name": "Dragão da Tempestade",
+    "boss": true,
+    "rarity": "ur",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 7800,
+    "attack": 495,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Cataclismo",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-15.png",
+    "battleAsset": "/combat/units/clover-boss-15.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-15.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-16",
+    "universe": "monsters",
+    "name": "Rei dos Elfos Sombrios",
+    "boss": true,
+    "rarity": "ur",
+    "element": "light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 8450,
+    "attack": 405,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Fúria Ancestral",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-16.png",
+    "battleAsset": "/combat/units/clover-boss-16.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-16.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-17",
+    "universe": "monsters",
+    "name": "Aranha Rainha de Cristal",
+    "boss": true,
+    "rarity": "ur",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9100,
+    "attack": 435,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Ruptura do Mana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-17.png",
+    "battleAsset": "/combat/units/clover-boss-17.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-17.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-18",
+    "universe": "monsters",
+    "name": "Imperador Autômato",
+    "boss": true,
+    "rarity": "ur",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9750,
+    "attack": 465,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Julgamento",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-18.png",
+    "battleAsset": "/combat/units/clover-boss-18.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-18.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-19",
+    "universe": "monsters",
+    "name": "Grifo Dourado",
+    "boss": true,
+    "rarity": "ur",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 10400,
+    "attack": 495,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Devastação",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-19.png",
+    "battleAsset": "/combat/units/clover-boss-19.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-19.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-20",
+    "universe": "monsters",
+    "name": "Ceifador do Eclipse",
+    "boss": true,
+    "rarity": "ur",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 7800,
+    "attack": 405,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Cataclismo",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-20.png",
+    "battleAsset": "/combat/units/clover-boss-20.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-20.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-21",
+    "universe": "monsters",
+    "name": "Dragão de Obsidiana",
+    "boss": true,
+    "rarity": "ur",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 8450,
+    "attack": 435,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Fúria Ancestral",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-21.png",
+    "battleAsset": "/combat/units/clover-boss-21.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-21.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-22",
+    "universe": "monsters",
+    "name": "Hidra Venenosa",
+    "boss": true,
+    "rarity": "ur",
+    "element": "light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9100,
+    "attack": 465,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Ruptura do Mana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-22.png",
+    "battleAsset": "/combat/units/clover-boss-22.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-22.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-23",
+    "universe": "monsters",
+    "name": "Anjo Caído",
+    "boss": true,
+    "rarity": "ur",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9750,
+    "attack": 495,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Julgamento",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-23.png",
+    "battleAsset": "/combat/units/clover-boss-23.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-23.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-24",
+    "universe": "monsters",
+    "name": "Leão Solar Ancestral",
+    "boss": true,
+    "rarity": "ur",
+    "element": "fire",
+    "class": "Warrior",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 10400,
+    "attack": 405,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Devastação",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-24.png",
+    "battleAsset": "/combat/units/clover-boss-24.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-24.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-25",
+    "universe": "monsters",
+    "name": "Arquidemônio das Chamas",
+    "boss": true,
+    "rarity": "ur",
+    "element": "ice",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 7800,
+    "attack": 435,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Cataclismo",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Cataclismo",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-25.png",
+    "battleAsset": "/combat/units/clover-boss-25.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-25.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-26",
+    "universe": "monsters",
+    "name": "Titã do Vazio",
+    "boss": true,
+    "rarity": "ur",
+    "element": "nature",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 8450,
+    "attack": 465,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Fúria Ancestral",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Fúria Ancestral",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-26.png",
+    "battleAsset": "/combat/units/clover-boss-26.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-26.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-27",
+    "universe": "monsters",
+    "name": "Serpente Cósmica",
+    "boss": true,
+    "rarity": "ur",
+    "element": "lightning",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9100,
+    "attack": 495,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Ruptura do Mana",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Ruptura do Mana",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-27.png",
+    "battleAsset": "/combat/units/clover-boss-27.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-27.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-28",
+    "universe": "monsters",
+    "name": "Rei do Caos",
+    "boss": true,
+    "rarity": "ur",
+    "element": "light",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 9750,
+    "attack": 405,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Julgamento",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Julgamento",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-28.png",
+    "battleAsset": "/combat/units/clover-boss-28.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-28.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  },
+  {
+    "id": "clover-boss-29",
+    "universe": "monsters",
+    "name": "Guardião do Último Grimório",
+    "boss": true,
+    "rarity": "ur",
+    "element": "dark",
+    "class": "Mage",
+    "stars": 5,
+    "level": 1,
+    "maxHp": 10400,
+    "attack": 435,
+    "defense": 220,
+    "speed": 100,
+    "skills": [
+      {
+        "name": "Devastação",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "skill",
+        "description": ""
+      },
+      {
+        "name": "Devastação",
+        "kind": "ultimate",
+        "description": ""
+      }
+    ],
+    "portraitAsset": "/combat/units/clover-boss-29.png",
+    "battleAsset": "/combat/units/clover-boss-29.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/clover-boss-29.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    }
+  }
+]

@@ -16,7 +16,7 @@ describe("formation", () => {
   it("removes a hero", () => {
     expect(removeHero(placeHero(emptyFormation(), 1, "bc-yuno"), 1)[1]).toBeNull();
   });
-  it("registers 20 Black Clover heroes", () => {
-    expect(ALL_HEROES.filter((h) => h.universe === "black-clover").length).toBe(20);
+  it("registers the six imported Black Clover heroes", () => {
+    expect(ALL_HEROES.filter((h) => h.universe === "black-clover").length).toBe(6);
   });
 });

@@ -1,0 +1,471 @@
+{
+  "version": 2,
+  "key": "48:base",
+  "hero_id": 48,
+  "hero": "Thorgun",
+  "skin": "base",
+  "texture": "res://assets/roster/heroes-02.png",
+  "image_size": [
+    252.2,
+    249.4
+  ],
+  "grid_cells": 24,
+  "transition_seconds": 0.24,
+  "bones": [
+    {
+      "name": "Root",
+      "parent": "",
+      "pivot": [
+        128.622,
+        238.177
+      ]
+    },
+    {
+      "name": "Pelvis",
+      "parent": "Root",
+      "pivot": [
+        128.622,
+        164.604
+      ]
+    },
+    {
+      "name": "Spine",
+      "parent": "Pelvis",
+      "pivot": [
+        128.622,
+        134.676
+      ]
+    },
+    {
+      "name": "Chest",
+      "parent": "Spine",
+      "pivot": [
+        128.622,
+        118.465
+      ]
+    },
+    {
+      "name": "Neck",
+      "parent": "Chest",
+      "pivot": [
+        128.622,
+        104.748
+      ]
+    },
+    {
+      "name": "Head",
+      "parent": "Neck",
+      "pivot": [
+        128.622,
+        62.35
+      ]
+    },
+    {
+      "name": "HairRoot",
+      "parent": "Head",
+      "pivot": [
+        128.622,
+        29.928
+      ]
+    },
+    {
+      "name": "HairLeft",
+      "parent": "HairRoot",
+      "pivot": [
+        93.314,
+        32.422
+      ],
+      "secondary": {
+        "period": 4.5,
+        "lag": 0.8,
+        "swing": 0.009
+      }
+    },
+    {
+      "name": "HairRight",
+      "parent": "HairRoot",
+      "pivot": [
+        158.886,
+        32.422
+      ],
+      "secondary": {
+        "period": 4.5,
+        "lag": 1.4,
+        "swing": 0.009
+      }
+    },
+    {
+      "name": "UpperArmL",
+      "parent": "Chest",
+      "pivot": [
+        85.748,
+        109.736
+      ]
+    },
+    {
+      "name": "ForearmL",
+      "parent": "UpperArmL",
+      "pivot": [
+        70.616,
+        149.64
+      ]
+    },
+    {
+      "name": "HandL",
+      "parent": "ForearmL",
+      "pivot": [
+        78.182,
+        174.58
+      ]
+    },
+    {
+      "name": "WristbandL",
+      "parent": "HandL",
+      "pivot": [
+        78.182,
+        174.58
+      ]
+    },
+    {
+      "name": "ThighL",
+      "parent": "Pelvis",
+      "pivot": [
+        109.707,
+        175.827
+      ]
+    },
+    {
+      "name": "CalfL",
+      "parent": "ThighL",
+      "pivot": [
+        103.402,
+        201.391
+      ]
+    },
+    {
+      "name": "FootL",
+      "parent": "CalfL",
+      "pivot": [
+        95.836,
+        226.954
+      ]
+    },
+    {
+      "name": "BootL",
+      "parent": "FootL",
+      "pivot": [
+        95.836,
+        234.436
+      ]
+    },
+    {
+      "name": "UpperArmR",
+      "parent": "Chest",
+      "pivot": [
+        163.93,
+        109.736
+      ]
+    },
+    {
+      "name": "ForearmR",
+      "parent": "UpperArmR",
+      "pivot": [
+        168.974,
+        134.676
+      ]
+    },
+    {
+      "name": "HandR",
+      "parent": "ForearmR",
+      "pivot": [
+        186.628,
+        142.158
+      ]
+    },
+    {
+      "name": "WristbandR",
+      "parent": "HandR",
+      "pivot": [
+        186.628,
+        142.158
+      ]
+    },
+    {
+      "name": "ThighR",
+      "parent": "Pelvis",
+      "pivot": [
+        147.537,
+        175.827
+      ]
+    },
+    {
+      "name": "CalfR",
+      "parent": "ThighR",
+      "pivot": [
+        166.452,
+        201.391
+      ]
+    },
+    {
+      "name": "FootR",
+      "parent": "CalfR",
+      "pivot": [
+        174.018,
+        226.954
+      ]
+    },
+    {
+      "name": "BootR",
+      "parent": "FootR",
+      "pivot": [
+        174.018,
+        234.436
+      ]
+    },
+    {
+      "name": "Belt",
+      "parent": "Pelvis",
+      "pivot": [
+        128.622,
+        155.875
+      ]
+    },
+    {
+      "name": "BeltTail",
+      "parent": "Belt",
+      "pivot": [
+        148.798,
+        164.604
+      ],
+      "secondary": {
+        "period": 4.5,
+        "lag": 0.7,
+        "swing": 0.014
+      }
+    },
+    {
+      "name": "ClothL",
+      "parent": "Pelvis",
+      "pivot": [
+        103.402,
+        174.58
+      ],
+      "secondary": {
+        "period": 4.5,
+        "lag": 0.9,
+        "swing": 0.005
+      }
+    },
+    {
+      "name": "ClothR",
+      "parent": "Pelvis",
+      "pivot": [
+        153.842,
+        174.58
+      ],
+      "secondary": {
+        "period": 4.5,
+        "lag": 0.9,
+        "swing": 0.005
+      }
+    },
+    {
+      "name": "CapeL",
+      "parent": "Chest",
+      "pivot": [
+        78.182,
+        122.206
+      ],
+      "secondary": {
+        "period": 4.5,
+        "lag": 1.2,
+        "swing": 0.01
+      }
+    },
+    {
+      "name": "Shield",
+      "parent": "HandR",
+      "pivot": [
+        186.628,
+        142.158
+      ]
+    }
+  ],
+  "regions": [],
+  "weight_mode": "landmarks",
+  "face_rect": [
+    94.57499999999999,
+    43.644999999999996,
+    71.877,
+    56.114999999999995
+  ],
+  "rigid_capsules": [
+    {
+      "bone": "HairLeft",
+      "a": [
+        93.314,
+        17.458
+      ],
+      "b": [
+        93.314,
+        39.904
+      ],
+      "radius": 13.871
+    },
+    {
+      "bone": "HairRight",
+      "a": [
+        158.886,
+        17.458
+      ],
+      "b": [
+        158.886,
+        39.904
+      ],
+      "radius": 13.871
+    },
+    {
+      "bone": "CapeL",
+      "a": [
+        83.226,
+        159.616
+      ],
+      "b": [
+        63.05,
+        202.014
+      ],
+      "radius": 13.871
+    },
+    {
+      "bone": "Shield",
+      "a": [
+        184.106,
+        117.218
+      ],
+      "b": [
+        186.628,
+        207.002
+      ],
+      "radius": 40.352
+    }
+  ],
+  "limb_capsules": [
+    {
+      "bone": "HandL",
+      "a": [
+        78.182,
+        174.58
+      ],
+      "b": [
+        78.182,
+        174.58
+      ],
+      "radius": 13.871
+    },
+    {
+      "bone": "ForearmL",
+      "a": [
+        70.616,
+        149.64
+      ],
+      "b": [
+        78.182,
+        174.58
+      ],
+      "radius": 13.871
+    },
+    {
+      "bone": "UpperArmL",
+      "a": [
+        85.748,
+        109.736
+      ],
+      "b": [
+        70.616,
+        149.64
+      ],
+      "radius": 15.636
+    },
+    {
+      "bone": "HandR",
+      "a": [
+        186.628,
+        142.158
+      ],
+      "b": [
+        186.628,
+        142.158
+      ],
+      "radius": 13.871
+    },
+    {
+      "bone": "ForearmR",
+      "a": [
+        168.974,
+        134.676
+      ],
+      "b": [
+        186.628,
+        142.158
+      ],
+      "radius": 13.871
+    },
+    {
+      "bone": "UpperArmR",
+      "a": [
+        163.93,
+        109.736
+      ],
+      "b": [
+        168.974,
+        134.676
+      ],
+      "radius": 15.636
+    },
+    {
+      "bone": "ClothL",
+      "a": [
+        103.402,
+        178.321
+      ],
+      "b": [
+        95.836,
+        207.002
+      ],
+      "radius": 11.349
+    },
+    {
+      "bone": "ClothR",
+      "a": [
+        153.842,
+        178.321
+      ],
+      "b": [
+        161.408,
+        207.002
+      ],
+      "radius": 11.349
+    }
+  ],
+  "body_bands": [
+    104.748,
+    137.17000000000002,
+    152.134,
+    164.604
+  ],
+  "split_x": 128.62199999999999,
+  "foot_anchors": {
+    "FootL": [
+      95.836,
+      226.954
+    ],
+    "FootR": [
+      174.018,
+      226.954
+    ]
+  },
+  "pose_family": "shield",
+  "motion_scale": 0.1988835725677831,
+  "breath_gain": 3.0,
+  "sway_gain": 1.3
+}
