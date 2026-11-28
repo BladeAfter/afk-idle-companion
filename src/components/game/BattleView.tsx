@@ -1,3 +1,4 @@
+import { dragonBallPresentation } from "@/game/combat/dragonBallPresentation";
 import { ElementChart, ElementIcon } from "./ElementIcon";
 import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -9,6 +10,8 @@ import type { WorldAmbience } from "@/game/core/ambience";
 const SCENES = Object.entries(import.meta.glob("/src/assets/battle/scenes/*.webp", { eager: true, import: "default" }) as Record<string, string>).sort(([a], [b]) => a.localeCompare(b)).map(([, u]) => u);
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
 import { ImportedSpecial, type ImportedCast } from "./battle/ImportedSpecial";
+import { PhaserSpecials, type PhaserCast, type PhaserUnit } from "./battle/PhaserSpecials";
+import { depthScale } from "./battle/arenaLayout";
 import { useI18n } from "@/i18n";
 import { heroName, skillName } from "@/i18n/gameText";
 import { elementFx, fxColor, isMelee, slashFx, slotPos } from "./battle/arenaLayout";
@@ -31,6 +34,11 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const byId = useMemo(() => new Map(result.units.map((u) => [u.uid, u])), [result]);
   const summary = useMemo(() => summarizeBattle(result), [result]);
 
+  const hasDragonBall=useMemo(()=>result.units.some(u=>!!u.hero.specialId),[result]);
+  const phaserUnits=useMemo<PhaserUnit[]>(()=>result.units.map(u=>({id:u.hero.id+":"+u.side,asset:u.hero.battleAsset??u.hero.portraitAsset,width:10.5*depthScale(slotPos(u.side,u.slot).y),flip:u.side==="enemy"&&u.hero.universe!=="monsters"})),[result]);
+  const [phaserReady,setPhaserReady]=useState(!hasDragonBall);
+  const onPhaserReady=useCallback(()=>setPhaserReady(true),[]);
+  const [phaserCast,setPhaserCast]=useState<PhaserCast|null>(null);
   const [idx, setIdx] = useState(-1); // -1 = intro
   const [importedCast,setImportedCast]=useState<ImportedCast|null>(null);
   const [speed, setSpeed] = useState(1);
@@ -55,7 +63,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const where = (u: Unit) => pos[u.uid] ?? home(u);
 
   // intro
-  useEffect(() => { later(1200, () => { setBanner(null); setIdx(0); }); }, [later]);
+  useEffect(() => { if(phaserReady)later(1200, () => { setBanner(null); setIdx(0); }); }, [later,phaserReady]);
 
   // countdown clock
   useEffect(() => {
@@ -77,13 +85,20 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     if (idx >= result.events.length) { finish(); return; }
     const e: BattleEvent = result.events[idx]!;
     const a = byId.get(e.attacker)!, t = byId.get(e.target)!;
-    const D = (e.kind === "ultimate" ? 1300 : 820) / speed;
+    const sequence=result.events.slice(0,idx).filter(event=>event.attacker===a.uid&&event.kind!=="attack").length;
+    const presentation=e.kind!=="attack"&&a.hero.specialId?dragonBallPresentation(a.hero.specialId,sequence):null;
+    const D = (presentation?.duration ?? (e.kind === "ultimate" ? 1300 : 820)) / speed;
     const color = fxColor(a.hero.element);
     const tp = where(t), ap = where(a);
-    if(e.kind!=="attack" && a.hero.sourceId!==undefined){
+    const dragonSpecial=e.kind!=="attack"&&!!a.hero.specialId;
+    if(dragonSpecial){
+      const variant=presentation?.variant??"default";
+      setPhaserCast({id:idx,special:a.hero.specialId!,variant,casterId:a.hero.id+":"+a.side,targetId:t.hero.id+":"+t.side,x:ap.x,y:ap.y,tx:tp.x,ty:tp.y,duration:D});
+      setImportedCast(null);
+    } else if(e.kind!=="attack" && a.hero.sourceId!==undefined){
       setImportedCast({id:idx,special:a.hero.specialId??a.hero.id.replace("bc-",""),x:ap.x,y:ap.y,tx:tp.x,ty:tp.y,duration:D});
     }
-    const melee = isMelee(a.hero);
+    const melee = isMelee(a.hero) && !dragonSpecial;
     const dir = a.side === "ally" ? -1 : 1;
 
     if (e.kind === "ultimate") {
@@ -96,9 +111,11 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
       later(D * 0.32, () => setAnim((s) => ({ ...s, [a.uid]: e.kind === "attack" ? "attack" : "skill" })));
     } else {
       setAnim((s) => ({ ...s, [a.uid]: e.kind === "attack" ? "attack" : "skill" }));
+      if(!dragonSpecial){
       const id = uid.current++;
       setFx((f) => [...f, { id, kind: "bolt", x: ap.x - dir * 4, y: ap.y - 14, tx: tp.x, ty: tp.y - 12, color, big: e.kind !== "attack", img: elementFx(a.hero.element) }]);
       later(D * 0.5, () => setFx((f) => f.filter((x) => x.id !== id)));
+      }
     }
 
     later(D * 0.45, () => {
@@ -126,7 +143,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     timers.current.forEach(clearTimeout); timers.current = [];
     const m = new Map(result.units.map((u) => [u.uid, u.hp]));
     for (const e of result.events) m.set(e.target, e.targetHp);
-    setHp(m); setPos({}); setFx([]); setDmg([]); setBanner(null);
+    setHp(m); setPos({}); setFx([]); setDmg([]); setBanner(null); setPhaserCast(null);
     setAnim(Object.fromEntries(result.units.map((u) => [u.uid, (m.get(u.uid) ?? 0) <= 0 ? "death" : "idle"])) as Record<string, UnitAnim>);
     setIdx(result.events.length);
     setTimeout(finish, 50);
@@ -137,7 +154,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
       <img src={arenaUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
       <main className="reference-stage">
-        <section className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
+        <section data-phaser-battle className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
         {/* Arena */}
         <img src={arenaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
         {setup.ambience && <div className={`battle-ambience is-${setup.ambience.kind}`} aria-hidden><span className="battle-ambience-light" /></div>}
@@ -150,6 +167,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
 
         {/* Units */}
         <ImportedSpecial cast={importedCast}/>
+        {hasDragonBall&&<PhaserSpecials units={phaserUnits} cast={phaserCast} paused={paused} onReady={onPhaserReady}/>}
         {result.units.map((u) => {
           const p = where(u);
           return <BattleUnit key={u.uid} hero={u.hero} name={heroName(u.hero, tr)} side={u.side} x={p.x} y={p.y} anim={anim[u.uid] ?? "idle"} moving={!!pos[u.uid]} hpPct={((hp.get(u.uid) ?? 0) / u.maxHp) * 100} />;
