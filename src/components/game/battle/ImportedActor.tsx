@@ -50,8 +50,27 @@ const vertex = `attribute vec2 p; attribute vec2 uv; varying vec2 v; void main()
 const fragment = `precision mediump float; varying vec2 v; uniform sampler2D tex; void main(){gl_FragColor=texture2D(tex,v);}`;
 
 /** Original texture + independently articulated joints. One indexed draw, 30 Hz, no CSS bobbing. */
-export function ImportedActor({ hero, state = "idle" }: { hero: HeroDef; state?: string }) {
+export function ImportedActor({
+  hero,
+  state = "idle",
+  autoTransform = false,
+}: {
+  hero: HeroDef;
+  state?: string;
+  autoTransform?: boolean;
+}) {
   const [form, setForm] = useState(false);
+  const [powering, setPowering] = useState(false);
+  useEffect(() => {
+    if (!autoTransform || (hero.sourceId !== 106 && hero.sourceId !== 107)) return;
+    setPowering(true);
+    const transform = setTimeout(() => setForm(true), 650);
+    const finish = setTimeout(() => setPowering(false), 1100);
+    return () => {
+      clearTimeout(transform);
+      clearTimeout(finish);
+    };
+  }, [hero.sourceId, autoTransform]);
   useEffect(() => {
     if (
       (hero.sourceId === 106 || hero.sourceId === 107) &&
@@ -299,8 +318,11 @@ export function ImportedActor({ hero, state = "idle" }: { hero: HeroDef; state?:
     };
   }, [asset, profileUrl, hero.sourceId]);
   return (
-    <span style={{ position: "relative", display: "block", aspectRatio: "1", width: "100%" }}>
-      {form && state !== "death" && <SaiyanAura form="ssj" />}
+    <span
+      data-saiyan-form={form ? "ssj" : powering ? "charging" : "base"}
+      style={{ position: "relative", display: "block", aspectRatio: "1", width: "100%" }}
+    >
+      {(form || powering) && state !== "death" && <SaiyanAura form="ssj" />}
       <img
         src={asset ?? hero.portraitAsset}
         alt={hero.name}

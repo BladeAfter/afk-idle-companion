@@ -12,7 +12,7 @@ function Preview() {
           const hero = ALL_HEROES.find((h) => h.sourceId === id)!;
           return (
             <div key={id} style={{ position: "relative", minWidth: 0 }}>
-              <ImportedActor hero={hero} state={attack ? "skill" : "idle"} />
+              <ImportedActor hero={hero} state={attack ? "skill" : "idle"} autoTransform />
               <p style={{ textAlign: "center" }}>{hero.name}</p>
             </div>
           );

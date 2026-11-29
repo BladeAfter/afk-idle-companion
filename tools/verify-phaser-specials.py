@@ -12,6 +12,10 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:5195/phaser-preview.html')
     cast=page.get_by_role('button',name='Cast',exact=True)
     expect(cast).to_be_enabled(timeout=30000)
+    page.evaluate("""() => {
+      const factory=Phaser.GameObjects.GameObjectFactory.prototype;
+      for(const name of ['graphics','circle','ellipse','triangle','rectangle'])factory[name]=function(){throw new Error('Procedural attack shape: '+name)};
+    }""")
     options=page.get_by_label('hero').locator('option').evaluate_all('(els)=>els.map(el=>el.value)')
     layer=page.locator('[data-phaser-specials]')
     tested=[]
@@ -35,5 +39,5 @@ with sync_playwright() as pw:
     expect(layer).to_have_attribute('data-state','cancelled')
     assert page.locator('[data-combat-body]').evaluate_all('(els)=>els.every(el=>el.style.visibility!=="hidden")')
     assert not errors,errors
-    print(json.dumps({'engine':page.evaluate('Phaser.VERSION'),'passed':tested,'cancel_restore':True,'errors':errors},indent=2))
+    print(json.dumps({'engine':page.evaluate('Phaser.VERSION'),'passed':tested,'cancel_restore':True,'procedural_shapes_blocked':True,'errors':errors},indent=2))
     browser.close()

@@ -1,4 +1,6 @@
 const messages: Record<string, string> = {
+  "battle.special.genki_dama": "Genki Dama",
+  "battle.special.cookie": "Конфетный луч",
  "lang.title": "Язык",
  "lang.auto": "Автоматически",
  "profile.title": "Профиль",

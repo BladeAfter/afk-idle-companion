@@ -138,103 +138,72 @@ func _exit_tree() -> void:
 		_restore()
 		finished.emit(true)
 
-func _orb(point: Vector2, radius: float, color: Color, fade := 1.0) -> void:
-	for i in range(13,-1,-1):
-		var ratio := float(i)/13.0
-		var r := radius*lerpf(.16,1.7,ratio)
-		var tint := color.lerp(Color.WHITE,pow(1-ratio,2.0))
-		draw_circle(point,maxf(1,r),Color(tint,(.10+(1-ratio)*.32)*fade))
-	draw_circle(point,radius*.20,Color(1,1,1,.95*fade))
-	draw_arc(point,radius*1.16,0,TAU,40,Color(color,.75*fade),2.0,true)
+static var painted_textures: Dictionary = {}
+
+func _paint(path: String, columns: int, rows: int, row: int, frame: int, point: Vector2, size: Vector2, rotation_angle := 0.0, alpha := 1.0) -> void:
+	if not painted_textures.has(path):
+		var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+		painted_textures[path] = ImageTexture.create_from_image(image)
+	var texture: Texture2D = painted_textures[path]
+	var cell := texture.get_size() / Vector2(columns,rows)
+	var region := Rect2(Vector2(frame % columns,row)*cell,cell)
+	draw_set_transform(point,rotation_angle)
+	draw_texture_rect_region(texture,Rect2(-size*.5,size),region,Color(1,1,1,clampf(alpha,0,1)))
+	draw_set_transform(Vector2.ZERO)
+
+func _element_row() -> int:
+	var tint := Color("#%06x" % int(config.color))
+	if tint.r>.75 and tint.g>.5: return 5
+	if tint.g>tint.r*1.2 and tint.g>tint.b*1.1: return 1
+	if tint.r>tint.g*1.2 and tint.b>tint.g*1.2: return 0
+	if tint.r>tint.b*1.2: return 4
+	if tint.b>tint.r*1.1: return 2
+	return 3
+
+func _paint_element(point: Vector2, size: float, alpha := 1.0) -> void:
+	_paint("res://assets/combat/elements-atlas.png",4,6,_element_row(),int(age*16)%4,point,Vector2.ONE*size,0,alpha)
+
+func _paint_family(row: int, point: Vector2, size: float, rotation_angle := 0.0, alpha := 1.0) -> void:
+	_paint("res://assets/combat/skill-families.png",4,5,row,int(age*16)%4,point,Vector2.ONE*size,rotation_angle,alpha)
 
 func _draw() -> void:
-	if config.is_empty() or completed: return
-	if config.type=="genki": return # Textured sprite animation owns the entire Genki Dama presentation.
-	var color := Color("#%06x" % int(config.color))
-	var accent := Color("#%06x" % int(config.accent))
+	if config.is_empty() or completed or config.type=="genki": return
 	var t := age-charge
-	var direction := (destination-source).normalized()
-	var normal := direction.orthogonal()
-	if age < charge:
-		var p := clampf(age/charge,0,1)
-		var point := source + Vector2(0,-155) if config.type == "genki" else source
-		var radius := lerpf(12,88,p) if config.type == "genki" else lerpf(7,32,p)
-		_orb(point,radius,color)
-		for i in range(14):
-			var angle := float(i)/14.0*TAU+age*1.4
-			var outer := point+Vector2.from_angle(angle)*(radius+22+(1-p)*75)
-			draw_line(outer,point+Vector2.from_angle(angle)*(radius+5),Color(color,0.7),2,true)
+	if age<charge:
+		_paint_element(source,lerpf(18,68,clampf(age/charge,0,1)))
 		return
-	var fade := 1.0-clampf((age-duration+0.3)/0.3,0,1)
+	var fade := 1.0-clampf((age-duration+.3)/.3,0,1)
 	match str(config.type):
 		"beam","spiral","cookie":
-			var reach := clampf(t/0.18,0,1)
-			var end := source.lerp(destination,reach)
-			var width := float(config.get("width",25)) * fade
-			if config.type == "cookie": width = 8.0*fade
-			if t <= attack:
-				draw_line(source,end,Color(color,0.12*fade),width*2.8,true)
-				draw_line(source,end,Color(color,0.85*fade),width,true)
-				draw_line(source,end,Color(accent,fade),maxf(1,width*.32),true)
-				_orb(end,maxf(4,width*.6),color,fade)
-				_orb(source,maxf(4,width*.55),color,fade)
-				if config.type=="beam":
-					for band in range(2):
-						var flow:=PackedVector2Array()
-						for i in range(33):
-							var along:=float(i)/32.0*source.distance_to(end)
-							flow.append(source+direction*along+normal*sin(along*.04-age*22+band*PI)*width*.3)
-						draw_polyline(flow,Color(accent,.45*fade),1.5,true)
-				if config.type in ["spiral","cookie"]:
-					var points := PackedVector2Array()
-					for i in range(61):
-						var along := float(i)/60.0*source.distance_to(end)
-						points.append(source+direction*along+normal*sin(along*.06-age*24)*(width*.65+7))
-					draw_polyline(points,accent,3,true)
-		"genki","orb","disc":
-			var start := source+Vector2(0,-155) if config.type == "genki" else source
-			var p := clampf(t/(attack*.75),0,1)
-			var point := start.lerp(destination,p*p)
-			var radius := 88.0 if config.type=="genki" else 29.0
-			if t<attack*.75+0.1:
-				if config.type=="disc":
-					draw_set_transform(point,0,Vector2(1,0.22))
-					_orb(Vector2.ZERO,45,color,fade)
-					draw_set_transform(Vector2.ZERO)
-				else: _orb(point,radius,color,fade)
+			if t<=attack:
+				var end := source.lerp(destination,clampf(t/.18,0,1))
+				var length := source.distance_to(end)
+				var center := (source+end)*.5
+				var angle := (end-source).angle()
+				var blue: bool = str(config.id) in ["goku","goten","mestre-kame","vegetto"]
+				var sheet := "res://assets/dragon-ball/vfx/kamehameha-beam-v2.png" if blue else "res://assets/combat/beam-families.png"
+				var index := int(age*20)%8 if blue else int(age*20)%4
+				var row := int(index/4) if blue else (1 if config.type=="cookie" or config.id=="piccolo" else 0)
+				_paint(sheet,4,2 if blue else 4,row,index%4,center,Vector2(length/.93,maxf(70,float(config.get("width",25))*2.4)),angle,fade)
+		"orb","disc":
+			var progress := clampf(t/(attack*.75),0,1)
+			var point := source.lerp(destination,progress*progress)
+			if t<attack*.75+.1:
+				if config.type=="disc": _paint_family(0,point,100,0,fade)
+				else: _paint_element(point,75,fade)
 		"barrage","rain","rainbow":
 			var count := int(config.get("hits",5))
-			var rainbow := [Color("ff72be"),Color("ffd65a"),Color("71ffae"),Color("79cfff"),Color("c68aff")]
 			for i in range(count):
-				var p := (t-float(i)*.065)/.35
-				if p<0 or p>1: continue
+				var progress := (t-float(i)*.065)/.35
+				if progress<0 or progress>1: continue
 				var start := destination+Vector2(-130+i*35,-300) if config.type=="rain" else source+Vector2(0,(i-count*.5)*8)
-				var point := start.lerp(destination,p)
-				_orb(point,15,rainbow[i%5] if config.type=="rainbow" else color)
+				_paint_element(start.lerp(destination,progress),55,fade)
 		"combo","sword":
-			if t<attack:
-				var flip := 1.0 if int(t/.10)%2==0 else -1.0
-				draw_line(destination+Vector2(-65,-50*flip),destination+Vector2(65,50*flip),color,9 if config.type=="sword" else 5,true)
-				draw_line(destination+Vector2(-65,-50*flip),destination+Vector2(65,50*flip),Color.WHITE,2,true)
-		"triangle":
-			var radius := 95.0-35.0*fmod(t,.15)/.15
-			var points := PackedVector2Array([destination+Vector2(0,-radius),destination+Vector2(radius*.9,radius*.6),destination+Vector2(-radius*.9,radius*.6),destination+Vector2(0,-radius)])
-			draw_polyline(points,Color(color,fade),5,true)
-		"shield":
-			var radius := lerpf(45,380,clampf(t/attack,0,1))
-			draw_circle(source,radius,Color(color,.06*fade))
-			draw_arc(source,radius,0,TAU,80,Color(color,fade),4,true)
-		"bind":
-			for i in range(3):
-				draw_set_transform(destination+Vector2(0,(i-1)*35),0,Vector2(1,.25))
-				draw_arc(Vector2.ZERO,75,0,TAU,40,Color(color,fade),5,true)
-				draw_set_transform(Vector2.ZERO)
+			if t<attack: _paint_family(1,destination,190,.65 if int(t/.1)%2 else -.65,fade)
+		"triangle": _paint_family(4,destination,210,0,fade)
+		"shield": _paint_family(2,source,lerpf(110,760,clampf(t/attack,0,1)),0,fade*.7)
+		"bind": _paint_family(3,destination,230,0,fade)
 	for contact in hit_times:
 		var since := age-contact
 		if since<0 or since>.4: continue
-		for point in destinations:
-			var radius := 12+since*180
-			draw_arc(point,radius,0,TAU,36,Color(color,(1-since/.4)*fade),4,true)
-			for i in range(10):
-				var ray := Vector2.from_angle(float(i)/10*TAU)
-				draw_line(point+ray*radius*.55,point+ray*radius,Color(accent,1-since/.4),2,true)
+		for point in destinations: _paint_element(point,100+since*160,(1-since/.4)*fade)

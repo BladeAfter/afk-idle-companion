@@ -12,13 +12,13 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.goto('http://127.0.0.1:5195/combat-preview.html')
         page.wait_for_function("document.querySelectorAll('canvas[data-renderer=webgl]').length===10")
-        page.get_by_role('button').click()
+        page.wait_for_function("document.querySelectorAll('[data-saiyan-form=ssj]').length===2")
         page.wait_for_function("Array.from(document.images).filter(i=>i.src.includes('/form-')).length===2 && Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
         page.wait_for_timeout(500)
         assert page.locator('canvas[data-renderer=webgl]').count()==10
         assert page.locator('canvas').count()==12
         assert not errors,errors
-        reports.append({'width':width,'height':height,'articulated_actors':10,'auras':2,'errors':errors})
+        reports.append({'width':width,'height':height,'articulated_actors':10,'auras':2,'automatic_transformation':True,'errors':errors})
         page.close()
     browser.close()
     print(json.dumps(reports,indent=2))

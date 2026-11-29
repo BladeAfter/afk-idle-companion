@@ -2,8 +2,21 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALL_HEROES } from "@/game/heroes";
 import definitions from "./dragon-ball-specials.json";
-import { dragonBallPresentation } from "./dragonBallPresentation";
+import { dragonBallPresentation, dragonBallDisplayName } from "./dragonBallPresentation";
 describe("original Dragon Ball Phaser specials", () => {
+  it("names the executed variant instead of the base hero skill", () => {
+    const t = (key: string) =>
+      (
+        ({
+          "battle.special.genki_dama": "Genki Dama",
+          "battle.special.cookie": "Candy Beam",
+        }) as Record<string, string>
+      )[key]!;
+    expect(dragonBallDisplayName("goku", 0, t)).toBe("Kamehameha");
+    expect(dragonBallDisplayName("goku", 1, t)).toBe("Genki Dama");
+    expect(dragonBallDisplayName("majin-boo", 0, t)).toBe("Candy Beam");
+    expect(dragonBallDisplayName("majin-boo", 1, t)).toBe("Chuva de Ki");
+  });
   it("registers the exact twenty original definitions and their original timings", () => {
     expect(definitions).toEqual(
       JSON.parse(readFileSync("public/combat/assets/dragon-ball/specials.json", "utf8")),

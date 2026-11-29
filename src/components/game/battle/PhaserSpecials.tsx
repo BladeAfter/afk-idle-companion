@@ -31,7 +31,7 @@ function loadModule() {
     modulePromise = new Promise<Module>((resolve, reject) => {
       const script = document.createElement("script");
       script.type = "module";
-      script.src = "/combat/phaser/battle-runtime.mjs";
+      script.src = "/combat/phaser/battle-runtime.mjs?v=sprite-kame-ssj-2";
       script.onload = () =>
         resolve((window as unknown as { CloverDragonBallRuntime: Module }).CloverDragonBallRuntime);
       script.onerror = () => reject(new Error("Dragon Ball module failed to load"));

@@ -26,7 +26,7 @@ export function BattleUnit({ hero, name = hero.name, side, x, y, anim, hpPct, mo
       <div data-combat-body={hero.id + ":" + side} className={side === "enemy" && hero.universe !== "monsters" ? "-scale-x-100" : ""}>
         <div className={hero.combatRig && anim !== "death" ? "" : cls} style={anim === "idle" ? { animationDelay: `${(x * 37) % 1000}ms` } : undefined}>
           {hero.battleAsset
-            ? hero.combatRig ? <ImportedActor hero={hero} state={anim} /> : <img src={hero.battleAsset} alt={name} draggable={false} className="block w-full select-none" />
+            ? hero.combatRig ? <ImportedActor hero={hero} state={anim} autoTransform /> : <img src={hero.battleAsset} alt={name} draggable={false} className="block w-full select-none" />
             : <div title="Battle sprite pending" className="aspect-[3/5] w-full rounded-t-full border-2 border-dashed border-gold-deep bg-panel/70" />}
         </div>
       </div>

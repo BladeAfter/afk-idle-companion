@@ -1,7 +1,80 @@
 import { DragonBallSpecials, dragonBallDefinition } from "./dragon-ball-specials.mjs";
+import { PaintedDragonBallSpecials, preloadPainted, createPainted } from "./painted-specials.mjs";
 
-class SpriteDragonBallSpecials extends DragonBallSpecials {
+class SpriteDragonBallSpecials extends PaintedDragonBallSpecials {
+  _isKame(ctx) {
+    return (
+      ["goku", "goten", "mestre-kame", "vegetto"].includes(ctx.skill.id) &&
+      ["beam", "spiral"].includes(ctx.skill.type)
+    );
+  }
+  _beam(ctx) {
+    if (!this._isKame(ctx)) return super._beam(ctx);
+    ctx.chargeOrb?.setVisible(false);
+    const { source: s, destination: d, skill } = ctx;
+    const distance = Math.hypot(d.x - s.x, d.y - s.y),
+      angle = Math.atan2(d.y - s.y, d.x - s.x);
+    const key = "kame-live-" + (this.beamSerial = (this.beamSerial ?? 0) + 1);
+    const texture = this.scene.textures.createCanvas(key, 444, 444),
+      paint = texture.getContext();
+    const beam = this.scene.add.image(s.x, s.y, key).setOrigin(0.5, 0.5).setRotation(angle);
+    beam.setDepth(1000);
+    ctx.root.once("destroy", () => {
+      beam.destroy();
+      this.scene.textures.remove(key);
+    });
+    const thickness = Math.max(75, ctx.caster.displayHeight * 0.55);
+    ctx.drawers.push(() => {
+      const t = ctx.elapsed - skill.charge,
+        reach = Math.min(1, Math.max(0.01, t / 180)),
+        fade = 1 - Math.max(0, (t - skill.attack + 200) / 200);
+      const frame = Math.max(0, Math.floor(t / 50)) % 8;
+      paint.clearRect(0, 0, 444, 444);
+      paint.drawImage(
+        this.scene.textures.get("kame-frame-" + frame).getSourceImage(),
+        0,
+        0,
+        444,
+        444,
+      );
+      texture.refresh();
+      beam
+        .setOrigin(0.5, 0.5)
+        .setDisplaySize((distance / 0.925) * reach, thickness)
+        .setPosition(
+          s.x + Math.cos(angle) * beam.displayWidth * 0.5,
+          s.y + Math.sin(angle) * beam.displayWidth * 0.5,
+        )
+        .setAlpha(Math.max(0, fade));
+      if (t > skill.attack) beam.setVisible(false);
+    });
+    ctx.at(180, () => ctx.hit());
+  }
+  _burst(ctx, x, y, color, radius) {
+    if (!this._isKame(ctx)) return super._burst(ctx, x, y, color, radius);
+    const impact = this.scene.add
+      .sprite(x, y, "genki-impact")
+      .setDisplaySize(Math.max(130, radius * 2), Math.max(130, radius * 2))
+      .play("genki-impact");
+    ctx.root.add(impact);
+  }
   _charge(ctx) {
+    if (this._isKame(ctx)) {
+      if (ctx.skill.id === "goku") ctx.source.y = ctx.caster.y - ctx.caster.displayHeight * 0.58;
+      const orb = this.scene.add
+        .sprite(ctx.source.x, ctx.source.y, "genki-orb")
+        .setDisplaySize(12, 12)
+        .play("genki-orb");
+      ctx.root.add(orb);
+      ctx.chargeOrb = orb;
+      ctx.tween(orb, {
+        displayWidth: 58,
+        displayHeight: 58,
+        duration: ctx.skill.charge,
+        ease: "Sine.easeOut",
+      });
+      return;
+    }
     if (ctx.skill.type !== "genki") return super._charge(ctx);
     const orb = this.scene.add
       .sprite(ctx.source.x, Math.max(95, ctx.source.y - 155), "genki-orb")
@@ -89,6 +162,7 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         super("ImportedDragonBall");
       }
       preload() {
+        preloadPainted(this);
         for (const u of units) {
           this.load.image(u.id, u.asset);
           if (u.id.startsWith("db-goku:") || u.id.startsWith("db-vegeta:"))
@@ -109,12 +183,37 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
           frameWidth: 443,
           frameHeight: 443,
         });
+        for (let i = 0; i < 8; i++)
+          this.load.image("kame-frame-" + i, base + "vfx/kamehameha/frame-" + i + ".png");
+        this.load.image("aura-ssj", base + "vfx/aura-ssj.png");
         this.load.on("loaderror", (file) =>
           callbacks.onError?.(new Error("Combat asset: " + file.key)),
         );
       }
       create() {
         scene = this;
+        createPainted(this);
+        for (const key of ["aura-ssj"]) {
+          const texture = this.textures.get(key),
+            image = texture.getSourceImage(),
+            w = image.width / 4,
+            h = image.height / 2;
+          for (let i = 0; i < 8; i++) texture.add(i, 0, (i % 4) * w, Math.floor(i / 4) * h, w, h);
+          this.anims.create({
+            key,
+            frames: Array.from({ length: 8 }, (_, frame) => ({ key, frame })),
+            frameRate: key === "kame-beam" ? 20 : 16,
+            repeat: -1,
+          });
+        }
+        this.auraActors = [];
+        this.events.on("update", () => {
+          for (const { actor, aura } of this.auraActors) {
+            aura
+              .setPosition(actor.x, actor.y - actor.displayHeight * 0.055)
+              .setVisible(actor.active && actor.texture.key !== "db-cookie");
+          }
+        });
         this.fx = new SpriteDragonBallSpecials(this, {
           reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
           poseKeys: { kamehameha: "db-kame", genki: "db-genki" },
@@ -164,6 +263,8 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
     active?.cancel();
     active = null;
     scene?.children.removeAll(true);
+    if (scene) scene.auraActors = [];
+    scene?.activePaints?.clear();
     restore();
   };
   return {
@@ -182,12 +283,24 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         const formed =
           scene.textures.exists(u.id + ":ssj") &&
           (u.id === cast.casterId || body(u.id)?.querySelector("img")?.src.includes("/form-"));
-        return scene.add
+        const image = scene.add
           .image((x * w) / 100, (y * h) / 100, u.id + (formed ? ":ssj" : ""))
           .setOrigin(0.5, 1)
           .setDisplaySize((w * u.width) / 100, (w * u.width) / 100)
           .setFlipX(u.flip)
           .setDepth(10);
+        if (formed) {
+          const size = ((w * u.width) / 100) * 1.58;
+          const aura = scene.add
+            .sprite(image.x, image.y, "aura-ssj", 0)
+            .setOrigin(0.5, 0.928)
+            .setDisplaySize(size, size)
+            .setAlpha(0.78)
+            .setDepth(9)
+            .play("aura-ssj");
+          scene.auraActors.push({ actor: image, aura });
+        }
+        return image;
       };
       const caster = actor(casterUnit, cast.x, cast.y),
         target = actor(targetUnit, cast.tx, cast.ty);
@@ -202,6 +315,12 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
       parent.dataset.engine = "phaser-4";
       parent.dataset.state = "casting";
       parent.dataset.hits = "0";
+      parent.dataset.auraCount = String(scene.auraActors.length);
+      parent.dataset.beamRenderer =
+        ["goku", "goten", "mestre-kame", "vegetto"].includes(cast.special) &&
+        cast.variant !== "genki-dama"
+          ? "sprite-atlas"
+          : "original";
       active = scene.fx.cast(cast.special, {
         caster,
         target,
@@ -222,6 +341,9 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
           restore();
           caster.destroy();
           target.destroy();
+          for (const item of scene.auraActors) item.aura.destroy();
+          scene.auraActors = [];
+          scene.activePaints.clear();
           active = null;
           callbacks.onComplete?.(cast.id);
         },
