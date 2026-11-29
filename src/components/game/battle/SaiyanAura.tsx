@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 const cache = new Map<string, HTMLImageElement>();
 /** Eight authored flame frames, not procedural outlines. Feet remain anchored. */
-export function SaiyanAura({ form }: { form: string }) {
+export function SaiyanAura({ form, grounded = false }: { form: string; grounded?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const node = canvas.current,
@@ -46,7 +46,7 @@ export function SaiyanAura({ form }: { form: string }) {
         width: "158%",
         height: "158%",
         left: "-29%",
-        bottom: "-8%",
+        bottom: grounded ? "-11.4%" : "-8%",
         pointerEvents: "none",
       }}
     />

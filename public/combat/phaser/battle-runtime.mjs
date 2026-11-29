@@ -1,5 +1,6 @@
 import { DragonBallSpecials, dragonBallDefinition } from "./dragon-ball-specials.mjs";
 import { PaintedDragonBallSpecials, preloadPainted, createPainted } from "./painted-specials.mjs";
+import { createGroundedActor } from "./grounded-actor.mjs";
 
 class SpriteDragonBallSpecials extends PaintedDragonBallSpecials {
   _isKame(ctx) {
@@ -151,6 +152,13 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
       hidden.set(node, node.style.visibility);
       node.style.visibility = "hidden";
     }
+    const shadow = Array.from(root.querySelectorAll("[data-combat-shadow]")).find(
+      (el) => el.dataset.combatShadow === id,
+    );
+    if (shadow && !hidden.has(shadow)) {
+      hidden.set(shadow, shadow.style.visibility);
+      shadow.style.visibility = "hidden";
+    }
   };
   const restore = () => {
     for (const [node, value] of hidden) node.style.visibility = value;
@@ -162,6 +170,7 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         super("ImportedDragonBall");
       }
       preload() {
+        this.load.json("sprite-grounding", "/combat/assets/rigs/sprite-grounding.json");
         preloadPainted(this);
         for (const u of units) {
           this.load.image(u.id, u.asset);
@@ -211,6 +220,7 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
           for (const { actor, aura } of this.auraActors) {
             aura
               .setPosition(actor.x, actor.y - actor.displayHeight * 0.055)
+              .setDepth(actor.depth - 1)
               .setVisible(actor.active && actor.texture.key !== "db-cookie");
           }
         });
@@ -283,14 +293,23 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         const formed =
           scene.textures.exists(u.id + ":ssj") &&
           (u.id === cast.casterId || body(u.id)?.querySelector("img")?.src.includes("/form-"));
-        const image = scene.add
-          .image((x * w) / 100, (y * h) / 100, u.id + (formed ? ":ssj" : ""))
-          .setOrigin(0.5, 1)
-          .setDisplaySize((w * u.width) / 100, (w * u.width) / 100)
-          .setFlipX(u.flip)
-          .setDepth(10);
+        const dom = body(u.id),
+          rect = dom?.closest("[data-combat-unit]")?.getBoundingClientRect();
+        const height = rect?.height
+          ? (rect.height * w) / parent.getBoundingClientRect().width
+          : (w * u.width) / 100;
+        const image = createGroundedActor(scene, {
+          id: u.id,
+          key: u.id + (formed ? ":ssj" : ""),
+          x: (x * w) / 100,
+          y: (y * h) / 100,
+          height,
+          flip: u.flip,
+          footprints: scene.cache.json.get("sprite-grounding"),
+          body: dom,
+        });
         if (formed) {
-          const size = ((w * u.width) / 100) * 1.58;
+          const size = image.displayHeight * 1.58;
           const aura = scene.add
             .sprite(image.x, image.y, "aura-ssj", 0)
             .setOrigin(0.5, 0.928)

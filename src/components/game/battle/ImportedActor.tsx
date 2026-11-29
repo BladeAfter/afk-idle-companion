@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { HeroDef } from "@/game/heroes";
 import { SaiyanAura } from "./SaiyanAura";
+import { GroundedArt } from "./GroundedArt";
+import { spriteFootprint } from "./spriteFootprint";
 
 type Bone = {
   name: string;
@@ -54,10 +56,12 @@ export function ImportedActor({
   hero,
   state = "idle",
   autoTransform = false,
+  grounded = false,
 }: {
   hero: HeroDef;
   state?: string;
   autoTransform?: boolean;
+  grounded?: boolean;
 }) {
   const [form, setForm] = useState(false);
   const [powering, setPowering] = useState(false);
@@ -317,12 +321,19 @@ export function ImportedActor({
       release();
     };
   }, [asset, profileUrl, hero.sourceId]);
-  return (
+  const art = (
     <span
       data-saiyan-form={form ? "ssj" : powering ? "charging" : "base"}
-      style={{ position: "relative", display: "block", aspectRatio: "1", width: "100%" }}
+      style={{
+        position: "relative",
+        display: "block",
+        aspectRatio: grounded
+          ? `${spriteFootprint(asset).width}/${spriteFootprint(asset).height}`
+          : "1",
+        width: "100%",
+      }}
     >
-      {(form || powering) && state !== "death" && <SaiyanAura form="ssj" />}
+      {!grounded && (form || powering) && state !== "death" && <SaiyanAura form="ssj" />}
       <img
         src={asset ?? hero.portraitAsset}
         alt={hero.name}
@@ -340,5 +351,17 @@ export function ImportedActor({
         style={{ position: "relative", display: "block", height: "100%", width: "100%" }}
       />
     </span>
+  );
+  return grounded ? (
+    <GroundedArt
+      asset={asset ?? hero.portraitAsset}
+      aura={
+        (form || powering) && state !== "death" ? <SaiyanAura form="ssj" grounded /> : undefined
+      }
+    >
+      {art}
+    </GroundedArt>
+  ) : (
+    art
   );
 }

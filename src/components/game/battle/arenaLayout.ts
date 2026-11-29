@@ -1,13 +1,19 @@
 import type { HeroDef } from "@/game/heroes";
 
 /** Slot positions in % of the arena (feet point). Slots 0-1 front line, 2-4 back line. Enemies mirror on X. */
-const ALLY_SLOTS: [number, number][] = [[40, 52], [38, 80], [23, 40], [21, 62], [24, 86]];
+const ALLY_SLOTS: [number, number][] = [
+  [39, 64],
+  [39, 82],
+  [25, 55],
+  [25, 73],
+  [25, 91],
+];
 export function slotPos(side: "ally" | "enemy", slot: number) {
-  const [x, y] = ALLY_SLOTS[slot] ?? [20, 70];
+  const [x, y] = ALLY_SLOTS[slot] ?? ALLY_SLOTS[2]!;
   return { x: side === "ally" ? x : 100 - x, y };
 }
 /** Perspective: units further back (smaller y) are drawn smaller. */
-export const depthScale = (y: number) => 0.78 + ((y - 50) / 40) * 0.32;
+export const depthScale = (y: number) => 0.88 + ((Math.max(55, Math.min(91, y)) - 55) / 36) * 0.2;
 
 export const isMelee = (h: HeroDef) => h.class === "Warrior" || h.class === "Fighter" || h.class === "Assassin" || h.class === "Tank";
 

@@ -1,0 +1,3992 @@
+{
+  "clover-boss-0.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.020151,
+      0.020151,
+      1.0,
+      0.95466
+    ],
+    "foot": [
+      0.534005,
+      0.952141
+    ],
+    "flying": false
+  },
+  "clover-boss-1.png": {
+    "width": 396,
+    "height": 397,
+    "bounds": [
+      0.0,
+      0.017632,
+      0.994949,
+      0.947103
+    ],
+    "foot": [
+      0.497475,
+      0.937028
+    ],
+    "flying": false
+  },
+  "clover-boss-10.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.035264,
+      0.02267,
+      0.984887,
+      0.934509
+    ],
+    "foot": [
+      0.510076,
+      0.93199
+    ],
+    "flying": false
+  },
+  "clover-boss-11.png": {
+    "width": 396,
+    "height": 397,
+    "bounds": [
+      0.040404,
+      0.02267,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.325758,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-boss-12.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.0,
+      0.02267,
+      0.97733,
+      1.0
+    ],
+    "foot": [
+      0.488665,
+      0.939547
+    ],
+    "flying": false
+  },
+  "clover-boss-13.png": {
+    "width": 396,
+    "height": 397,
+    "bounds": [
+      0.030303,
+      0.025189,
+      0.954545,
+      1.0
+    ],
+    "foot": [
+      0.638889,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-boss-14.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.02267,
+      0.020151,
+      0.994962,
+      0.937028
+    ],
+    "foot": [
+      0.508816,
+      0.934509
+    ],
+    "flying": true
+  },
+  "clover-boss-15.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.020151,
+      0.010101,
+      0.987406,
+      0.921717
+    ],
+    "foot": [
+      0.503778,
+      0.919192
+    ],
+    "flying": true
+  },
+  "clover-boss-16.png": {
+    "width": 396,
+    "height": 396,
+    "bounds": [
+      0.030303,
+      0.0,
+      0.967172,
+      0.924242
+    ],
+    "foot": [
+      0.498737,
+      0.921717
+    ],
+    "flying": false
+  },
+  "clover-boss-17.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.002519,
+      0.0,
+      0.962217,
+      0.921717
+    ],
+    "foot": [
+      0.447103,
+      0.916667
+    ],
+    "flying": false
+  },
+  "clover-boss-18.png": {
+    "width": 396,
+    "height": 396,
+    "bounds": [
+      0.015152,
+      0.0,
+      1.0,
+      0.921717
+    ],
+    "foot": [
+      0.507576,
+      0.919192
+    ],
+    "flying": false
+  },
+  "clover-boss-19.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.0,
+      0.0,
+      0.994962,
+      0.924242
+    ],
+    "foot": [
+      0.497481,
+      0.921717
+    ],
+    "flying": true
+  },
+  "clover-boss-2.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.052897,
+      0.015113,
+      1.0,
+      0.95466
+    ],
+    "foot": [
+      0.526448,
+      0.952141
+    ],
+    "flying": false
+  },
+  "clover-boss-20.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.020151,
+      0.017632,
+      0.984887,
+      0.937028
+    ],
+    "foot": [
+      0.502519,
+      0.934509
+    ],
+    "flying": true
+  },
+  "clover-boss-21.png": {
+    "width": 396,
+    "height": 397,
+    "bounds": [
+      0.042929,
+      0.035264,
+      1.0,
+      0.939547
+    ],
+    "foot": [
+      0.521465,
+      0.937028
+    ],
+    "flying": false
+  },
+  "clover-boss-22.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.0,
+      0.012594,
+      1.0,
+      0.937028
+    ],
+    "foot": [
+      0.5,
+      0.934509
+    ],
+    "flying": false
+  },
+  "clover-boss-23.png": {
+    "width": 396,
+    "height": 397,
+    "bounds": [
+      0.0,
+      0.010076,
+      0.972222,
+      1.0
+    ],
+    "foot": [
+      0.486111,
+      1.0
+    ],
+    "flying": true
+  },
+  "clover-boss-24.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.04534,
+      0.012594,
+      0.982368,
+      1.0
+    ],
+    "foot": [
+      0.755668,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-boss-25.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.02267,
+      0.030303,
+      1.0,
+      0.936869
+    ],
+    "foot": [
+      0.513854,
+      0.934343
+    ],
+    "flying": false
+  },
+  "clover-boss-26.png": {
+    "width": 396,
+    "height": 396,
+    "bounds": [
+      0.0,
+      0.012626,
+      1.0,
+      0.941919
+    ],
+    "foot": [
+      0.5,
+      0.936869
+    ],
+    "flying": false
+  },
+  "clover-boss-27.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.0,
+      0.017677,
+      0.93199,
+      0.926768
+    ],
+    "foot": [
+      0.465995,
+      0.924242
+    ],
+    "flying": true
+  },
+  "clover-boss-28.png": {
+    "width": 396,
+    "height": 396,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      0.939394
+    ],
+    "foot": [
+      0.5,
+      0.936869
+    ],
+    "flying": false
+  },
+  "clover-boss-29.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.0,
+      0.0,
+      0.987406,
+      0.941919
+    ],
+    "foot": [
+      0.510076,
+      0.939394
+    ],
+    "flying": false
+  },
+  "clover-boss-3.png": {
+    "width": 396,
+    "height": 397,
+    "bounds": [
+      0.0,
+      0.02267,
+      0.972222,
+      0.95466
+    ],
+    "foot": [
+      0.486111,
+      0.949622
+    ],
+    "flying": false
+  },
+  "clover-boss-4.png": {
+    "width": 397,
+    "height": 397,
+    "bounds": [
+      0.030227,
+      0.02267,
+      0.987406,
+      0.957179
+    ],
+    "foot": [
+      0.508816,
+      0.952141
+    ],
+    "flying": true
+  },
+  "clover-boss-5.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.010076,
+      0.010101,
+      1.0,
+      0.949495
+    ],
+    "foot": [
+      0.505038,
+      0.94697
+    ],
+    "flying": false
+  },
+  "clover-boss-6.png": {
+    "width": 396,
+    "height": 396,
+    "bounds": [
+      0.0,
+      0.027778,
+      1.0,
+      0.939394
+    ],
+    "foot": [
+      0.5,
+      0.936869
+    ],
+    "flying": true
+  },
+  "clover-boss-7.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.0,
+      0.010101,
+      0.992443,
+      0.936869
+    ],
+    "foot": [
+      0.600756,
+      0.934343
+    ],
+    "flying": false
+  },
+  "clover-boss-8.png": {
+    "width": 396,
+    "height": 396,
+    "bounds": [
+      0.007576,
+      0.017677,
+      0.982323,
+      0.95202
+    ],
+    "foot": [
+      0.494949,
+      0.949495
+    ],
+    "flying": false
+  },
+  "clover-boss-9.png": {
+    "width": 397,
+    "height": 396,
+    "bounds": [
+      0.002519,
+      0.010101,
+      0.984887,
+      0.949495
+    ],
+    "foot": [
+      0.493703,
+      0.94697
+    ],
+    "flying": false
+  },
+  "clover-enemy-0.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.043651,
+      0.036145,
+      1.0,
+      0.931727
+    ],
+    "foot": [
+      0.573413,
+      0.927711
+    ],
+    "flying": false
+  },
+  "clover-enemy-1.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.02381,
+      0.032129,
+      0.952381,
+      0.939759
+    ],
+    "foot": [
+      0.515873,
+      0.931727
+    ],
+    "flying": false
+  },
+  "clover-enemy-10.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.055556,
+      0.044177,
+      0.940476,
+      0.955823
+    ],
+    "foot": [
+      0.498016,
+      0.951807
+    ],
+    "flying": false
+  },
+  "clover-enemy-11.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.055556,
+      0.036145,
+      1.0,
+      0.959839
+    ],
+    "foot": [
+      0.503968,
+      0.951807
+    ],
+    "flying": false
+  },
+  "clover-enemy-12.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.048193,
+      0.924901,
+      0.967871
+    ],
+    "foot": [
+      0.462451,
+      0.959839
+    ],
+    "flying": false
+  },
+  "clover-enemy-13.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.015873,
+      0.016064,
+      1.0,
+      0.959839
+    ],
+    "foot": [
+      0.480159,
+      0.955823
+    ],
+    "flying": false
+  },
+  "clover-enemy-14.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.004016,
+      0.980159,
+      0.951807
+    ],
+    "foot": [
+      0.490079,
+      0.947791
+    ],
+    "flying": false
+  },
+  "clover-enemy-15.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.06746,
+      0.004,
+      0.968254,
+      0.952
+    ],
+    "foot": [
+      0.517857,
+      0.948
+    ],
+    "flying": true
+  },
+  "clover-enemy-16.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.071429,
+      0.052,
+      1.0,
+      0.936
+    ],
+    "foot": [
+      0.535714,
+      0.932
+    ],
+    "flying": true
+  },
+  "clover-enemy-17.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.024,
+      1.0,
+      0.96
+    ],
+    "foot": [
+      0.5,
+      0.956
+    ],
+    "flying": false
+  },
+  "clover-enemy-18.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.072,
+      1.0,
+      0.94
+    ],
+    "foot": [
+      0.511905,
+      0.932
+    ],
+    "flying": false
+  },
+  "clover-enemy-19.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.06,
+      0.984127,
+      0.94
+    ],
+    "foot": [
+      0.492063,
+      0.932
+    ],
+    "flying": true
+  },
+  "clover-enemy-2.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      0.960474,
+      0.947791
+    ],
+    "foot": [
+      0.529644,
+      0.943775
+    ],
+    "flying": false
+  },
+  "clover-enemy-20.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.02381,
+      0.024096,
+      1.0,
+      0.947791
+    ],
+    "foot": [
+      0.561508,
+      0.943775
+    ],
+    "flying": false
+  },
+  "clover-enemy-21.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.028112,
+      1.0,
+      0.943775
+    ],
+    "foot": [
+      0.525794,
+      0.939759
+    ],
+    "flying": false
+  },
+  "clover-enemy-22.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.120482,
+      0.976285,
+      0.947791
+    ],
+    "foot": [
+      0.498024,
+      0.943775
+    ],
+    "flying": false
+  },
+  "clover-enemy-23.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.035714,
+      0.008032,
+      0.952381,
+      0.955823
+    ],
+    "foot": [
+      0.494048,
+      0.951807
+    ],
+    "flying": true
+  },
+  "clover-enemy-24.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.035714,
+      0.028112,
+      0.90873,
+      0.943775
+    ],
+    "foot": [
+      0.472222,
+      0.939759
+    ],
+    "flying": false
+  },
+  "clover-enemy-25.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.019841,
+      0.048193,
+      0.980159,
+      0.951807
+    ],
+    "foot": [
+      0.5,
+      0.947791
+    ],
+    "flying": false
+  },
+  "clover-enemy-26.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.047619,
+      0.052209,
+      0.900794,
+      0.959839
+    ],
+    "foot": [
+      0.5,
+      0.947791
+    ],
+    "flying": false
+  },
+  "clover-enemy-27.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.007905,
+      0.02008,
+      0.948617,
+      0.963855
+    ],
+    "foot": [
+      0.478261,
+      0.959839
+    ],
+    "flying": false
+  },
+  "clover-enemy-28.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.027778,
+      0.02008,
+      0.960317,
+      0.975904
+    ],
+    "foot": [
+      0.494048,
+      0.951807
+    ],
+    "flying": true
+  },
+  "clover-enemy-29.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.015873,
+      0.012048,
+      0.972222,
+      0.959839
+    ],
+    "foot": [
+      0.505952,
+      0.955823
+    ],
+    "flying": false
+  },
+  "clover-enemy-3.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.02381,
+      0.096386,
+      0.97619,
+      0.939759
+    ],
+    "foot": [
+      0.5,
+      0.931727
+    ],
+    "flying": false
+  },
+  "clover-enemy-30.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.027778,
+      0.036,
+      0.968254,
+      0.952
+    ],
+    "foot": [
+      0.563492,
+      0.948
+    ],
+    "flying": false
+  },
+  "clover-enemy-31.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.031746,
+      0.04,
+      0.968254,
+      0.964
+    ],
+    "foot": [
+      0.511905,
+      0.96
+    ],
+    "flying": false
+  },
+  "clover-enemy-32.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.027668,
+      0.012,
+      0.968379,
+      0.964
+    ],
+    "foot": [
+      0.519763,
+      0.96
+    ],
+    "flying": false
+  },
+  "clover-enemy-33.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.02381,
+      0.04,
+      0.960317,
+      0.964
+    ],
+    "foot": [
+      0.492063,
+      0.96
+    ],
+    "flying": false
+  },
+  "clover-enemy-34.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.011905,
+      0.036,
+      0.97619,
+      0.964
+    ],
+    "foot": [
+      0.565476,
+      0.96
+    ],
+    "flying": false
+  },
+  "clover-enemy-35.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.015873,
+      0.016064,
+      0.896825,
+      0.959839
+    ],
+    "foot": [
+      0.535714,
+      0.947791
+    ],
+    "flying": false
+  },
+  "clover-enemy-36.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.02381,
+      0.028112,
+      0.972222,
+      1.0
+    ],
+    "foot": [
+      0.454365,
+      0.907631
+    ],
+    "flying": false
+  },
+  "clover-enemy-37.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.003953,
+      0.040161,
+      0.952569,
+      0.939759
+    ],
+    "foot": [
+      0.509881,
+      0.935743
+    ],
+    "flying": false
+  },
+  "clover-enemy-38.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.011905,
+      0.0,
+      0.952381,
+      0.951807
+    ],
+    "foot": [
+      0.482143,
+      0.947791
+    ],
+    "flying": true
+  },
+  "clover-enemy-39.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.027778,
+      0.008032,
+      0.97619,
+      0.951807
+    ],
+    "foot": [
+      0.547619,
+      0.943775
+    ],
+    "flying": false
+  },
+  "clover-enemy-4.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.011905,
+      0.02008,
+      0.980159,
+      0.939759
+    ],
+    "foot": [
+      0.472222,
+      0.935743
+    ],
+    "flying": false
+  },
+  "clover-enemy-40.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.027778,
+      0.044,
+      0.968254,
+      1.0
+    ],
+    "foot": [
+      0.561508,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-41.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.015873,
+      0.0,
+      0.972222,
+      1.0
+    ],
+    "foot": [
+      0.468254,
+      0.892
+    ],
+    "flying": false
+  },
+  "clover-enemy-42.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.003953,
+      0.024,
+      0.980237,
+      0.9
+    ],
+    "foot": [
+      0.492095,
+      0.896
+    ],
+    "flying": false
+  },
+  "clover-enemy-43.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.019841,
+      0.0,
+      0.972222,
+      1.0
+    ],
+    "foot": [
+      0.626984,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-44.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.011905,
+      0.0,
+      0.97619,
+      1.0
+    ],
+    "foot": [
+      0.519841,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-45.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.043651,
+      0.0,
+      0.972222,
+      0.911647
+    ],
+    "foot": [
+      0.507937,
+      0.907631
+    ],
+    "flying": true
+  },
+  "clover-enemy-46.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.019841,
+      0.0,
+      1.0,
+      0.911647
+    ],
+    "foot": [
+      0.509921,
+      0.88755
+    ],
+    "flying": true
+  },
+  "clover-enemy-47.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.088353,
+      0.972332,
+      0.911647
+    ],
+    "foot": [
+      0.539526,
+      0.907631
+    ],
+    "flying": false
+  },
+  "clover-enemy-48.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.02381,
+      0.0,
+      0.97619,
+      0.911647
+    ],
+    "foot": [
+      0.503968,
+      0.907631
+    ],
+    "flying": false
+  },
+  "clover-enemy-49.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.031746,
+      0.0,
+      0.960317,
+      0.903614
+    ],
+    "foot": [
+      0.496032,
+      0.899598
+    ],
+    "flying": true
+  },
+  "clover-enemy-5.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.043651,
+      0.08,
+      0.992063,
+      0.94
+    ],
+    "foot": [
+      0.539683,
+      0.936
+    ],
+    "flying": false
+  },
+  "clover-enemy-50.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.01581,
+      0.0,
+      0.98419,
+      0.97992
+    ],
+    "foot": [
+      0.480237,
+      0.975904
+    ],
+    "flying": false
+  },
+  "clover-enemy-51.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.003968,
+      0.008032,
+      0.956349,
+      0.975904
+    ],
+    "foot": [
+      0.456349,
+      0.971888
+    ],
+    "flying": false
+  },
+  "clover-enemy-52.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      0.936759,
+      0.975904
+    ],
+    "foot": [
+      0.468379,
+      0.971888
+    ],
+    "flying": false
+  },
+  "clover-enemy-53.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.02381,
+      0.2249,
+      0.952381,
+      0.955823
+    ],
+    "foot": [
+      0.367063,
+      0.951807
+    ],
+    "flying": false
+  },
+  "clover-enemy-54.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.007905,
+      0.012048,
+      0.972332,
+      0.967871
+    ],
+    "foot": [
+      0.490119,
+      0.959839
+    ],
+    "flying": false
+  },
+  "clover-enemy-55.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.043478,
+      0.024096,
+      0.980237,
+      0.975904
+    ],
+    "foot": [
+      0.511858,
+      0.971888
+    ],
+    "flying": false
+  },
+  "clover-enemy-56.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.027778,
+      0.012048,
+      0.952381,
+      0.97992
+    ],
+    "foot": [
+      0.513889,
+      0.975904
+    ],
+    "flying": false
+  },
+  "clover-enemy-57.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.063241,
+      0.016064,
+      1.0,
+      0.97992
+    ],
+    "foot": [
+      0.531621,
+      0.975904
+    ],
+    "flying": false
+  },
+  "clover-enemy-58.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.016064,
+      0.936508,
+      0.975904
+    ],
+    "foot": [
+      0.505952,
+      0.967871
+    ],
+    "flying": false
+  },
+  "clover-enemy-59.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.023715,
+      0.02008,
+      0.968379,
+      0.975904
+    ],
+    "foot": [
+      0.496047,
+      0.967871
+    ],
+    "flying": false
+  },
+  "clover-enemy-6.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.063492,
+      0.044,
+      1.0,
+      0.944
+    ],
+    "foot": [
+      0.501984,
+      0.94
+    ],
+    "flying": false
+  },
+  "clover-enemy-60.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.035573,
+      0.024,
+      0.948617,
+      1.0
+    ],
+    "foot": [
+      0.422925,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-61.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.02381,
+      0.02,
+      0.97619,
+      1.0
+    ],
+    "foot": [
+      0.585317,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-62.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.01581,
+      0.036,
+      1.0,
+      0.868
+    ],
+    "foot": [
+      0.507905,
+      0.86
+    ],
+    "flying": true
+  },
+  "clover-enemy-63.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.02,
+      0.948413,
+      1.0
+    ],
+    "foot": [
+      0.630952,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-64.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.007905,
+      0.016,
+      0.960474,
+      1.0
+    ],
+    "foot": [
+      0.48419,
+      1.0
+    ],
+    "flying": true
+  },
+  "clover-enemy-65.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.019763,
+      0.0,
+      0.905138,
+      1.0
+    ],
+    "foot": [
+      0.466403,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-66.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.015873,
+      0.0,
+      0.928571,
+      1.0
+    ],
+    "foot": [
+      0.494048,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-67.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.007905,
+      0.080321,
+      0.960474,
+      1.0
+    ],
+    "foot": [
+      0.486166,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-68.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.019841,
+      0.0,
+      0.948413,
+      1.0
+    ],
+    "foot": [
+      0.490079,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-69.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.023715,
+      0.0,
+      0.948617,
+      1.0
+    ],
+    "foot": [
+      0.407115,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-7.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.028,
+      0.964427,
+      0.948
+    ],
+    "foot": [
+      0.462451,
+      0.944
+    ],
+    "flying": false
+  },
+  "clover-enemy-70.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.023715,
+      0.0,
+      0.98419,
+      0.879518
+    ],
+    "foot": [
+      0.529644,
+      0.875502
+    ],
+    "flying": false
+  },
+  "clover-enemy-71.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.039683,
+      0.0,
+      1.0,
+      0.875502
+    ],
+    "foot": [
+      0.498016,
+      0.871486
+    ],
+    "flying": false
+  },
+  "clover-enemy-72.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      0.875502
+    ],
+    "foot": [
+      0.5,
+      0.871486
+    ],
+    "flying": false
+  },
+  "clover-enemy-73.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      0.972222,
+      0.879518
+    ],
+    "foot": [
+      0.329365,
+      0.875502
+    ],
+    "flying": false
+  },
+  "clover-enemy-74.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.019763,
+      0.0,
+      0.972332,
+      0.879518
+    ],
+    "foot": [
+      0.486166,
+      0.875502
+    ],
+    "flying": false
+  },
+  "clover-enemy-75.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.036145,
+      0.019841,
+      0.967871,
+      0.97619
+    ],
+    "foot": [
+      0.495984,
+      0.968254
+    ],
+    "flying": false
+  },
+  "clover-enemy-76.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.052,
+      0.02381,
+      0.936,
+      0.968254
+    ],
+    "foot": [
+      0.494,
+      0.964286
+    ],
+    "flying": true
+  },
+  "clover-enemy-77.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.064257,
+      0.027778,
+      0.959839,
+      0.97619
+    ],
+    "foot": [
+      0.518072,
+      0.972222
+    ],
+    "flying": false
+  },
+  "clover-enemy-78.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.02,
+      0.055556,
+      0.972,
+      0.968254
+    ],
+    "foot": [
+      0.52,
+      0.960317
+    ],
+    "flying": false
+  },
+  "clover-enemy-79.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.064257,
+      0.011905,
+      0.947791,
+      0.97619
+    ],
+    "foot": [
+      0.502008,
+      0.972222
+    ],
+    "flying": false
+  },
+  "clover-enemy-8.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.011905,
+      0.144,
+      0.920635,
+      0.928
+    ],
+    "foot": [
+      0.505952,
+      0.924
+    ],
+    "flying": false
+  },
+  "clover-enemy-80.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.02008,
+      0.063492,
+      0.987952,
+      1.0
+    ],
+    "foot": [
+      0.449799,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-81.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.028,
+      0.007937,
+      0.972,
+      1.0
+    ],
+    "foot": [
+      0.5,
+      1.0
+    ],
+    "flying": true
+  },
+  "clover-enemy-82.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.040161,
+      0.0,
+      0.967871,
+      1.0
+    ],
+    "foot": [
+      0.506024,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-83.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.008,
+      0.019841,
+      0.944,
+      1.0
+    ],
+    "foot": [
+      0.398,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-84.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.004016,
+      0.027778,
+      0.983936,
+      1.0
+    ],
+    "foot": [
+      0.48996,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-85.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.040161,
+      0.0,
+      0.995984,
+      1.0
+    ],
+    "foot": [
+      0.449799,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-86.png": {
+    "width": 250,
+    "height": 253,
+    "bounds": [
+      0.024,
+      0.0,
+      0.984,
+      1.0
+    ],
+    "foot": [
+      0.504,
+      1.0
+    ],
+    "flying": true
+  },
+  "clover-enemy-87.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.012048,
+      0.0,
+      0.963855,
+      1.0
+    ],
+    "foot": [
+      0.481928,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-88.png": {
+    "width": 250,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      0.96,
+      1.0
+    ],
+    "foot": [
+      0.398,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-89.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.008032,
+      0.0,
+      0.987952,
+      1.0
+    ],
+    "foot": [
+      0.417671,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-9.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.015873,
+      0.204,
+      0.984127,
+      0.924
+    ],
+    "foot": [
+      0.5,
+      0.92
+    ],
+    "flying": false
+  },
+  "clover-enemy-90.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.02008,
+      0.0,
+      0.967871,
+      1.0
+    ],
+    "foot": [
+      0.512048,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-91.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.04,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.506,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-92.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      0.951807,
+      1.0
+    ],
+    "foot": [
+      0.451807,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-93.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.012,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.506,
+      1.0
+    ],
+    "flying": true
+  },
+  "clover-enemy-94.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      0.991968,
+      1.0
+    ],
+    "foot": [
+      0.463855,
+      1.0
+    ],
+    "flying": false
+  },
+  "clover-enemy-95.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.016064,
+      0.0,
+      0.963855,
+      0.777778
+    ],
+    "foot": [
+      0.532129,
+      0.777778
+    ],
+    "flying": false
+  },
+  "clover-enemy-96.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.012,
+      0.0,
+      0.98,
+      0.77381
+    ],
+    "foot": [
+      0.49,
+      0.77381
+    ],
+    "flying": false
+  },
+  "clover-enemy-97.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.02008,
+      0.0,
+      1.0,
+      0.781746
+    ],
+    "foot": [
+      0.497992,
+      0.777778
+    ],
+    "flying": false
+  },
+  "clover-enemy-98.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      0.96,
+      0.77381
+    ],
+    "foot": [
+      0.48,
+      0.77381
+    ],
+    "flying": false
+  },
+  "clover-enemy-99.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.028112,
+      0.0,
+      0.975904,
+      0.805556
+    ],
+    "foot": [
+      0.550201,
+      0.797619
+    ],
+    "flying": false
+  },
+  "form-106-blue.png": {
+    "width": 724,
+    "height": 724,
+    "bounds": [
+      0.209945,
+      0.017956,
+      0.809392,
+      0.979282
+    ],
+    "foot": [
+      0.470994,
+      0.977901
+    ],
+    "flying": false
+  },
+  "form-106-ssj.png": {
+    "width": 724,
+    "height": 724,
+    "bounds": [
+      0.216851,
+      0.012431,
+      0.794199,
+      0.962707
+    ],
+    "foot": [
+      0.466851,
+      0.961326
+    ],
+    "flying": false
+  },
+  "form-106-ultra.png": {
+    "width": 724,
+    "height": 724,
+    "bounds": [
+      0.219613,
+      0.015193,
+      0.816298,
+      0.975138
+    ],
+    "foot": [
+      0.475138,
+      0.975138
+    ],
+    "flying": false
+  },
+  "form-107-blue.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.251994,
+      0.008772,
+      0.69697,
+      0.982456
+    ],
+    "foot": [
+      0.509569,
+      0.975279
+    ],
+    "flying": false
+  },
+  "form-107-ssj.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.251196,
+      0.000797,
+      0.69697,
+      0.982456
+    ],
+    "foot": [
+      0.509569,
+      0.975279
+    ],
+    "flying": false
+  },
+  "goku-ssj-genki.png": {
+    "width": 724,
+    "height": 724,
+    "bounds": [
+      0.234807,
+      0.01105,
+      0.832873,
+      0.962707
+    ],
+    "foot": [
+      0.538674,
+      0.961326
+    ],
+    "flying": false
+  },
+  "goku-ssj-kame.png": {
+    "width": 724,
+    "height": 724,
+    "bounds": [
+      0.081492,
+      0.013812,
+      0.882597,
+      0.962707
+    ],
+    "foot": [
+      0.482044,
+      0.95442
+    ],
+    "flying": false
+  },
+  "hero-0.png": {
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      0.013672,
+      0.007812,
+      0.890625,
+      1.0
+    ],
+    "foot": [
+      0.432617,
+      0.996094
+    ],
+    "flying": false
+  },
+  "hero-1.png": {
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      0.017578,
+      0.0,
+      0.955078,
+      1.0
+    ],
+    "foot": [
+      0.478516,
+      1.0
+    ],
+    "flying": false
+  },
+  "hero-10.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.031746,
+      0.967871,
+      0.968254
+    ],
+    "foot": [
+      0.51004,
+      0.964286
+    ],
+    "flying": false
+  },
+  "hero-100.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.507937,
+      0.98
+    ],
+    "flying": false
+  },
+  "hero-101.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.011905,
+      0.0,
+      0.988095,
+      1.0
+    ],
+    "foot": [
+      0.521825,
+      0.97992
+    ],
+    "flying": false
+  },
+  "hero-102.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.015873,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.501984,
+      0.97992
+    ],
+    "flying": false
+  },
+  "hero-103.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      0.996047,
+      1.0
+    ],
+    "foot": [
+      0.486166,
+      0.97992
+    ],
+    "flying": false
+  },
+  "hero-104.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.047619,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.511905,
+      0.97992
+    ],
+    "flying": false
+  },
+  "hero-105.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      0.996032,
+      1.0
+    ],
+    "foot": [
+      0.555556,
+      0.97992
+    ],
+    "flying": false
+  },
+  "hero-106.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.196172,
+      0.014354,
+      0.793461,
+      0.977671
+    ],
+    "foot": [
+      0.450957,
+      0.976874
+    ],
+    "flying": false
+  },
+  "hero-107.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.252791,
+      0.004785,
+      0.695375,
+      0.981659
+    ],
+    "foot": [
+      0.509968,
+      0.975279
+    ],
+    "flying": false
+  },
+  "hero-108.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.242424,
+      0.009569,
+      0.758373,
+      0.991228
+    ],
+    "foot": [
+      0.500797,
+      0.984848
+    ],
+    "flying": false
+  },
+  "hero-109.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.111643,
+      0.021531,
+      0.771132,
+      0.978469
+    ],
+    "foot": [
+      0.514354,
+      0.974482
+    ],
+    "flying": false
+  },
+  "hero-11.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.024096,
+      0.011858,
+      1.0,
+      0.976285
+    ],
+    "foot": [
+      0.558233,
+      0.968379
+    ],
+    "flying": false
+  },
+  "hero-110.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.220893,
+      0.00319,
+      0.732057,
+      0.996013
+    ],
+    "foot": [
+      0.472089,
+      0.984848
+    ],
+    "flying": false
+  },
+  "hero-111.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.182616,
+      0.007974,
+      0.793461,
+      0.989633
+    ],
+    "foot": [
+      0.495215,
+      0.984848
+    ],
+    "flying": false
+  },
+  "hero-112.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.267943,
+      0.035885,
+      0.73126,
+      0.966507
+    ],
+    "foot": [
+      0.486045,
+      0.96571
+    ],
+    "flying": false
+  },
+  "hero-113.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.141946,
+      0.018341,
+      0.863636,
+      0.967305
+    ],
+    "foot": [
+      0.480064,
+      0.966507
+    ],
+    "flying": false
+  },
+  "hero-114.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.177831,
+      0.021531,
+      0.803828,
+      0.983254
+    ],
+    "foot": [
+      0.504785,
+      0.982456
+    ],
+    "flying": false
+  },
+  "hero-115.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.153907,
+      0.073365,
+      0.820574,
+      0.940989
+    ],
+    "foot": [
+      0.478868,
+      0.940191
+    ],
+    "flying": false
+  },
+  "hero-116.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.223285,
+      0.00319,
+      0.727273,
+      0.983254
+    ],
+    "foot": [
+      0.507177,
+      0.976874
+    ],
+    "flying": false
+  },
+  "hero-117.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.243222,
+      0.005582,
+      0.695375,
+      0.989633
+    ],
+    "foot": [
+      0.517145,
+      0.984848
+    ],
+    "flying": false
+  },
+  "hero-118.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.157097,
+      0.0,
+      0.808612,
+      0.99362
+    ],
+    "foot": [
+      0.5,
+      0.976077
+    ],
+    "flying": false
+  },
+  "hero-119.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.19697,
+      0.013557,
+      0.721691,
+      0.988038
+    ],
+    "foot": [
+      0.511962,
+      0.984848
+    ],
+    "flying": false
+  },
+  "hero-12.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.023715,
+      0.959839,
+      0.972332
+    ],
+    "foot": [
+      0.473896,
+      0.964427
+    ],
+    "flying": false
+  },
+  "hero-120.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.041467,
+      0.004785,
+      0.864434,
+      0.976077
+    ],
+    "foot": [
+      0.519537,
+      0.974482
+    ],
+    "flying": false
+  },
+  "hero-121.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.189793,
+      0.007177,
+      0.783094,
+      0.979266
+    ],
+    "foot": [
+      0.484848,
+      0.978469
+    ],
+    "flying": false
+  },
+  "hero-122.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.133174,
+      0.013557,
+      0.861244,
+      0.988038
+    ],
+    "foot": [
+      0.470096,
+      0.984848
+    ],
+    "flying": false
+  },
+  "hero-123.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.199362,
+      0.001595,
+      0.790271,
+      0.989633
+    ],
+    "foot": [
+      0.509171,
+      0.984848
+    ],
+    "flying": false
+  },
+  "hero-124.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.194577,
+      0.005582,
+      0.717703,
+      0.983254
+    ],
+    "foot": [
+      0.519139,
+      0.980861
+    ],
+    "flying": false
+  },
+  "hero-125.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.26874,
+      0.005582,
+      0.732057,
+      0.990431
+    ],
+    "foot": [
+      0.504785,
+      0.984848
+    ],
+    "flying": false
+  },
+  "hero-13.png": {
+    "width": 250,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.01581,
+      0.94,
+      0.972332
+    ],
+    "foot": [
+      0.494,
+      0.968379
+    ],
+    "flying": false
+  },
+  "hero-14.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.028112,
+      0.003953,
+      1.0,
+      0.968379
+    ],
+    "foot": [
+      0.508032,
+      0.960474
+    ],
+    "flying": false
+  },
+  "hero-15.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.003953,
+      0.987952,
+      0.972332
+    ],
+    "foot": [
+      0.53012,
+      0.968379
+    ],
+    "flying": false
+  },
+  "hero-16.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.076305,
+      0.019841,
+      0.975904,
+      0.964286
+    ],
+    "foot": [
+      0.421687,
+      0.956349
+    ],
+    "flying": false
+  },
+  "hero-17.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.052209,
+      0.027778,
+      1.0,
+      0.964286
+    ],
+    "foot": [
+      0.473896,
+      0.960317
+    ],
+    "flying": false
+  },
+  "hero-18.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.035714,
+      1.0,
+      0.968254
+    ],
+    "foot": [
+      0.532,
+      0.944444
+    ],
+    "flying": false
+  },
+  "hero-19.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.031746,
+      0.967871,
+      0.968254
+    ],
+    "foot": [
+      0.536145,
+      0.960317
+    ],
+    "flying": false
+  },
+  "hero-2.png": {
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      0.023438,
+      0.072266,
+      0.96875,
+      0.988281
+    ],
+    "foot": [
+      0.499023,
+      0.986328
+    ],
+    "flying": false
+  },
+  "hero-20.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.004016,
+      0.027778,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.524096,
+      0.960317
+    ],
+    "flying": false
+  },
+  "hero-21.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.02008,
+      0.007905,
+      1.0,
+      0.968379
+    ],
+    "foot": [
+      0.562249,
+      0.960474
+    ],
+    "flying": false
+  },
+  "hero-22.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.023715,
+      0.959839,
+      0.968379
+    ],
+    "foot": [
+      0.46988,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-23.png": {
+    "width": 250,
+    "height": 253,
+    "bounds": [
+      0.008,
+      0.01581,
+      0.94,
+      0.964427
+    ],
+    "foot": [
+      0.496,
+      0.956522
+    ],
+    "flying": false
+  },
+  "hero-24.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.024096,
+      0.003953,
+      1.0,
+      0.960474
+    ],
+    "foot": [
+      0.518072,
+      0.944664
+    ],
+    "flying": false
+  },
+  "hero-25.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      0.987952,
+      0.964427
+    ],
+    "foot": [
+      0.522088,
+      0.960474
+    ],
+    "flying": false
+  },
+  "hero-26.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.044177,
+      0.003968,
+      0.987952,
+      0.960317
+    ],
+    "foot": [
+      0.427711,
+      0.956349
+    ],
+    "flying": false
+  },
+  "hero-27.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.040161,
+      0.007937,
+      1.0,
+      0.960317
+    ],
+    "foot": [
+      0.461847,
+      0.956349
+    ],
+    "flying": false
+  },
+  "hero-28.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.019841,
+      1.0,
+      0.960317
+    ],
+    "foot": [
+      0.532,
+      0.948413
+    ],
+    "flying": false
+  },
+  "hero-29.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.003968,
+      0.959839,
+      0.960317
+    ],
+    "foot": [
+      0.526104,
+      0.952381
+    ],
+    "flying": false
+  },
+  "hero-3.png": {
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      0.015625,
+      0.0,
+      0.873047,
+      0.998047
+    ],
+    "foot": [
+      0.599609,
+      0.986328
+    ],
+    "flying": false
+  },
+  "hero-30.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.004016,
+      0.007937,
+      0.991968,
+      0.960317
+    ],
+    "foot": [
+      0.536145,
+      0.956349
+    ],
+    "flying": false
+  },
+  "hero-31.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.051587,
+      0.024096,
+      1.0,
+      0.991968
+    ],
+    "foot": [
+      0.517857,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-32.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.028112,
+      0.845238,
+      0.991968
+    ],
+    "foot": [
+      0.488095,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-33.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.086957,
+      0.024096,
+      0.948617,
+      0.991968
+    ],
+    "foot": [
+      0.460474,
+      0.983936
+    ],
+    "flying": false
+  },
+  "hero-34.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.083333,
+      0.02008,
+      0.892857,
+      0.987952
+    ],
+    "foot": [
+      0.515873,
+      0.97992
+    ],
+    "flying": false
+  },
+  "hero-35.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.007937,
+      0.016064,
+      1.0,
+      0.991968
+    ],
+    "foot": [
+      0.555556,
+      0.983936
+    ],
+    "flying": false
+  },
+  "hero-36.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.059524,
+      0.016,
+      0.956349,
+      0.976
+    ],
+    "foot": [
+      0.492063,
+      0.972
+    ],
+    "flying": false
+  },
+  "hero-37.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.079365,
+      0.028,
+      1.0,
+      0.976
+    ],
+    "foot": [
+      0.503968,
+      0.972
+    ],
+    "flying": false
+  },
+  "hero-38.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.028,
+      0.956522,
+      0.976
+    ],
+    "foot": [
+      0.533597,
+      0.972
+    ],
+    "flying": false
+  },
+  "hero-39.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.06746,
+      0.016,
+      0.904762,
+      1.0
+    ],
+    "foot": [
+      0.505952,
+      0.972
+    ],
+    "flying": false
+  },
+  "hero-4.png": {
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      0.027344,
+      0.0,
+      0.886719,
+      0.996094
+    ],
+    "foot": [
+      0.520508,
+      0.988281
+    ],
+    "flying": false
+  },
+  "hero-40.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.031746,
+      0.04,
+      0.97619,
+      1.0
+    ],
+    "foot": [
+      0.509921,
+      0.972
+    ],
+    "flying": false
+  },
+  "hero-41.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.039683,
+      0.02008,
+      1.0,
+      0.995984
+    ],
+    "foot": [
+      0.509921,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-42.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.016064,
+      0.900794,
+      0.991968
+    ],
+    "foot": [
+      0.490079,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-43.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.023715,
+      0.016064,
+      1.0,
+      0.991968
+    ],
+    "foot": [
+      0.498024,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-44.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      0.991968
+    ],
+    "foot": [
+      0.515873,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-45.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.535714,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-46.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.083333,
+      0.016,
+      0.944444,
+      1.0
+    ],
+    "foot": [
+      0.486111,
+      0.976
+    ],
+    "flying": false
+  },
+  "hero-47.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.043651,
+      0.024,
+      1.0,
+      0.984
+    ],
+    "foot": [
+      0.498016,
+      0.976
+    ],
+    "flying": false
+  },
+  "hero-48.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.024,
+      0.948617,
+      0.984
+    ],
+    "foot": [
+      0.533597,
+      0.976
+    ],
+    "flying": false
+  },
+  "hero-49.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.047619,
+      0.016,
+      0.912698,
+      0.984
+    ],
+    "foot": [
+      0.509921,
+      0.98
+    ],
+    "flying": false
+  },
+  "hero-5.png": {
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      0.03125,
+      0.0,
+      0.955078,
+      0.988281
+    ],
+    "foot": [
+      0.514648,
+      0.978516
+    ],
+    "flying": false
+  },
+  "hero-50.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.035714,
+      0.024,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.505952,
+      0.98
+    ],
+    "flying": false
+  },
+  "hero-51.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.035714,
+      0.008032,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.488095,
+      0.975904
+    ],
+    "flying": false
+  },
+  "hero-52.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.012048,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.482143,
+      0.975904
+    ],
+    "flying": false
+  },
+  "hero-53.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.024096,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.507905,
+      0.971888
+    ],
+    "flying": false
+  },
+  "hero-54.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.012048,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.513889,
+      0.971888
+    ],
+    "flying": false
+  },
+  "hero-55.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.553571,
+      0.971888
+    ],
+    "flying": false
+  },
+  "hero-56.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.140562,
+      0.0,
+      0.959839,
+      1.0
+    ],
+    "foot": [
+      0.508032,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-57.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.100402,
+      0.0,
+      0.88755,
+      1.0
+    ],
+    "foot": [
+      0.554217,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-58.png": {
+    "width": 250,
+    "height": 253,
+    "bounds": [
+      0.004,
+      0.0,
+      0.988,
+      1.0
+    ],
+    "foot": [
+      0.546,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-59.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.526104,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-6.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.100402,
+      0.027778,
+      0.975904,
+      0.968254
+    ],
+    "foot": [
+      0.417671,
+      0.964286
+    ],
+    "flying": false
+  },
+  "hero-60.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.550201,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-61.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.076305,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.506024,
+      0.936508
+    ],
+    "flying": false
+  },
+  "hero-62.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.512048,
+      0.936508
+    ],
+    "flying": false
+  },
+  "hero-63.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      0.984,
+      1.0
+    ],
+    "foot": [
+      0.542,
+      0.93254
+    ],
+    "flying": false
+  },
+  "hero-64.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.032129,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.516064,
+      0.940476
+    ],
+    "flying": false
+  },
+  "hero-65.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.536145,
+      0.936508
+    ],
+    "flying": false
+  },
+  "hero-66.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.128514,
+      0.0,
+      0.959839,
+      1.0
+    ],
+    "foot": [
+      0.359438,
+      0.988142
+    ],
+    "flying": false
+  },
+  "hero-67.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.064257,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.534137,
+      0.988142
+    ],
+    "flying": false
+  },
+  "hero-68.png": {
+    "width": 250,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.54,
+      0.932806
+    ],
+    "flying": false
+  },
+  "hero-69.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.447791,
+      0.98419
+    ],
+    "flying": false
+  },
+  "hero-7.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.100402,
+      0.031746,
+      1.0,
+      0.968254
+    ],
+    "foot": [
+      0.471888,
+      0.964286
+    ],
+    "flying": false
+  },
+  "hero-70.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.5,
+      0.988142
+    ],
+    "flying": false
+  },
+  "hero-71.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.036145,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.540161,
+      0.992063
+    ],
+    "flying": false
+  },
+  "hero-72.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.532129,
+      0.912698
+    ],
+    "flying": false
+  },
+  "hero-73.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.5,
+      0.992063
+    ],
+    "flying": false
+  },
+  "hero-74.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.423695,
+      0.992063
+    ],
+    "flying": false
+  },
+  "hero-75.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.411647,
+      0.992063
+    ],
+    "flying": false
+  },
+  "hero-76.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.096386,
+      0.0,
+      0.959839,
+      0.960474
+    ],
+    "foot": [
+      0.52008,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-77.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.092369,
+      0.0,
+      1.0,
+      0.972332
+    ],
+    "foot": [
+      0.568273,
+      0.944664
+    ],
+    "flying": false
+  },
+  "hero-78.png": {
+    "width": 250,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.538,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-79.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      0.972332
+    ],
+    "foot": [
+      0.540161,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-8.png": {
+    "width": 250,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.039683,
+      0.92,
+      0.968254
+    ],
+    "foot": [
+      0.53,
+      0.952381
+    ],
+    "flying": false
+  },
+  "hero-80.png": {
+    "width": 249,
+    "height": 253,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.540161,
+      0.952569
+    ],
+    "flying": false
+  },
+  "hero-81.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.035714,
+      0.0,
+      0.984127,
+      1.0
+    ],
+    "foot": [
+      0.486111,
+      0.991968
+    ],
+    "flying": false
+  },
+  "hero-82.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.055556,
+      0.0,
+      0.924603,
+      1.0
+    ],
+    "foot": [
+      0.517857,
+      0.991968
+    ],
+    "flying": false
+  },
+  "hero-83.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.055336,
+      0.0,
+      0.996047,
+      1.0
+    ],
+    "foot": [
+      0.505929,
+      0.991968
+    ],
+    "flying": false
+  },
+  "hero-84.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.095238,
+      0.004016,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.509921,
+      0.991968
+    ],
+    "flying": false
+  },
+  "hero-85.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      0.968254,
+      1.0
+    ],
+    "foot": [
+      0.537698,
+      0.991968
+    ],
+    "flying": false
+  },
+  "hero-86.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.02381,
+      0.02,
+      0.90873,
+      1.0
+    ],
+    "foot": [
+      0.444444,
+      0.976
+    ],
+    "flying": false
+  },
+  "hero-87.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.035714,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.484127,
+      0.976
+    ],
+    "flying": false
+  },
+  "hero-88.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.509881,
+      0.976
+    ],
+    "flying": false
+  },
+  "hero-89.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.571429,
+      0.976
+    ],
+    "flying": false
+  },
+  "hero-9.png": {
+    "width": 249,
+    "height": 252,
+    "bounds": [
+      0.0,
+      0.035714,
+      0.951807,
+      0.968254
+    ],
+    "foot": [
+      0.528112,
+      0.964286
+    ],
+    "flying": false
+  },
+  "hero-90.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.505952,
+      0.976
+    ],
+    "flying": false
+  },
+  "hero-91.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.027778,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.505952,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-92.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.515873,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-93.png": {
+    "width": 253,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.496047,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-94.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.517857,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-95.png": {
+    "width": 252,
+    "height": 249,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.531746,
+      0.987952
+    ],
+    "flying": false
+  },
+  "hero-96.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.02381,
+      0.0,
+      0.93254,
+      1.0
+    ],
+    "foot": [
+      0.454365,
+      0.98
+    ],
+    "flying": false
+  },
+  "hero-97.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.031746,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.472222,
+      0.98
+    ],
+    "flying": false
+  },
+  "hero-98.png": {
+    "width": 253,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.533597,
+      0.98
+    ],
+    "flying": false
+  },
+  "hero-99.png": {
+    "width": 252,
+    "height": 250,
+    "bounds": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "foot": [
+      0.581349,
+      0.98
+    ],
+    "flying": false
+  },
+  "goku-kamehameha-pose.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.070973,
+      0.014354,
+      0.885167,
+      0.982456
+    ],
+    "foot": [
+      0.47807,
+      0.976077
+    ],
+    "flying": false
+  },
+  "goku-genki-dama-pose.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.202552,
+      0.014354,
+      0.789474,
+      0.984848
+    ],
+    "foot": [
+      0.5,
+      0.984051
+    ],
+    "flying": false
+  },
+  "majin-boo-cookie.png": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      0.139553,
+      0.162679,
+      0.87799,
+      0.817384
+    ],
+    "foot": [
+      0.508373,
+      0.816587
+    ],
+    "flying": false
+  }
+}

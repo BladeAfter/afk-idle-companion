@@ -3,6 +3,7 @@ extends Node2D
 const RigProfiles = preload("res://scripts/visuals/skeletal_rig_profiles.gd")
 const PremiumRig = preload("res://scripts/visuals/premium_skeleton_rig.gd")
 const SaiyanForm = preload("res://scripts/visuals/saiyan_transformation.gd")
+const Grounding = preload("res://scripts/visuals/sprite_grounding.gd")
 var transformation: Node2D
 var skeletal_prototype_enabled := not "--no-skeletons" in OS.get_cmdline_user_args()
 var skeletal_rig: Node2D
@@ -70,7 +71,8 @@ func _bar(pos: Vector2, color: Color, thickness: float) -> ProgressBar:
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.20))
-	draw_circle(Vector2.ZERO, (65.0 if cookie_turns > 0 else height) * 0.23, Color(0.04, 0.05, 0.07, 0.42))
+	var floating: bool=bool(get_meta("ground_flying",false))
+	draw_circle(Vector2.ZERO, (65.0 if cookie_turns > 0 else height) * (0.18 if floating else 0.23), Color(0.04, 0.05, 0.07, 0.22 if floating else 0.42))
 	draw_set_transform(Vector2.ZERO)
 
 func _process(delta: float) -> void:
@@ -83,6 +85,7 @@ func _process(delta: float) -> void:
 		mana.value = energy
 	_update_skeletal_presentation(delta)
 	if is_instance_valid(transformation): transformation.advance(delta)
+	Grounding.apply(self)
 
 func request_transformation(form: String) -> bool:
 	if not SaiyanForm.supports(hero_id): return false
