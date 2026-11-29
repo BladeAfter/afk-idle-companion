@@ -19,10 +19,25 @@ describe("Telegram fullscreen", () => {
   beforeEach(() => {
     vi.resetModules();
     Object.defineProperty(window, "Telegram", { configurable: true, value: undefined });
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("unlocks orientation for an explicitly requested portrait battle", async () => {
+    window.history.replaceState({}, "", "/campaign?battleLayout=portrait");
+    const lock = vi.fn(),
+      unlock = vi.fn();
+    Object.defineProperty(screen, "orientation", { configurable: true, value: { lock, unlock } });
+    const { requestLandscape } = await import("./orientation");
+    await requestLandscape();
+    expect(lock).not.toHaveBeenCalled();
+    expect(unlock).toHaveBeenCalled();
+    window.history.replaceState({}, "", "/");
   });
 
   it("tenta novamente pelo toque quando a chamada automática é rejeitada", async () => {
-    const requestFullscreen = vi.fn(() => { throw new Error("user gesture required"); });
+    const requestFullscreen = vi.fn(() => {
+      throw new Error("user gesture required");
+    });
     installTelegram(requestFullscreen);
     const { enterFullscreen } = await import("./orientation");
 

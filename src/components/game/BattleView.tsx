@@ -1,3 +1,5 @@
+import { battleLayout } from "@/lib/battleLayout";
+import "./battle/portrait-battle.css";
 import { CombatSpriteEffects, type CombatSpriteFx } from "./battle/CombatSpriteEffects";
 import { dragonBallPresentation, dragonBallDisplayName } from "@/game/combat/dragonBallPresentation";
 import { ElementChart, ElementIcon } from "./ElementIcon";
@@ -27,6 +29,7 @@ const AURA_SOCKETS: [number, number][] = [[50, 18.5], [75.9, 31.7], [74.7, 54.2]
 
 export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEnd: (win: boolean, summary: BattleSummary) => void; overlay?: ReactNode }) {
   const { t: tr, n } = useI18n();
+  const layout=battleLayout();
   const arenaUrl = setup.sceneUrl ?? (setup.scene ? SCENES[sceneIndex(setup.scene)] ?? arenaDefault.url : arenaDefault.url);
   const result = useMemo(() => setup.result ?? simulate(
     setup.allies.map((h, i) => makeUnit(h, "ally", i, 1)),
@@ -35,7 +38,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const summary = useMemo(() => summarizeBattle(result), [result]);
 
   const hasDragonBall=useMemo(()=>result.units.some(u=>!!u.hero.specialId),[result]);
-  const phaserUnits=useMemo<PhaserUnit[]>(()=>result.units.map(u=>({id:u.hero.id+":"+u.side,asset:u.hero.battleAsset??u.hero.portraitAsset,width:10.5*depthScale(slotPos(u.side,u.slot).y),flip:u.side==="enemy"&&u.hero.universe!=="monsters"})),[result]);
+  const phaserUnits=useMemo<PhaserUnit[]>(()=>result.units.map(u=>({id:u.hero.id+":"+u.side,asset:u.hero.battleAsset??u.hero.portraitAsset,width:10.5*depthScale(slotPos(u.side,u.slot,layout).y),flip:u.side==="enemy"&&u.hero.universe!=="monsters"})),[result,layout]);
   const [phaserReady,setPhaserReady]=useState(!hasDragonBall);
   const onPhaserReady=useCallback(()=>setPhaserReady(true),[]);
   const [phaserCast,setPhaserCast]=useState<PhaserCast|null>(null);
@@ -58,7 +61,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const later = useCallback((ms: number, f: () => void) => { timers.current.push(setTimeout(f, ms)); }, []);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const home = (u: Unit) => slotPos(u.side, u.slot);
+  const home = (u: Unit) => slotPos(u.side, u.slot,layout);
   const where = (u: Unit) => pos[u.uid] ?? home(u);
 
   // intro
@@ -150,7 +153,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
       <img src={arenaUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-      <main className="reference-stage">
+      <main className="reference-stage" data-battle-layout={layout}>
         <section data-phaser-battle className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
         {/* Arena */}
         <img src={arenaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />

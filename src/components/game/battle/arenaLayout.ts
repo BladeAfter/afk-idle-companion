@@ -8,9 +8,10 @@ const ALLY_SLOTS: [number, number][] = [
   [25, 73],
   [25, 91],
 ];
-export function slotPos(side: "ally" | "enemy", slot: number) {
+export function slotPos(side: "ally" | "enemy", slot: number, layout:"landscape"|"portrait"="landscape") {
   const [x, y] = ALLY_SLOTS[slot] ?? ALLY_SLOTS[2]!;
-  return { x: side === "ally" ? x : 100 - x, y };
+  const column=layout==='portrait'?(slot<2?35:18):x;
+  return { x: side === "ally" ? column : 100 - column, y };
 }
 /** Perspective: units further back (smaller y) are drawn smaller. */
 export const depthScale = (y: number) => 0.88 + ((Math.max(55, Math.min(91, y)) - 55) / 36) * 0.2;

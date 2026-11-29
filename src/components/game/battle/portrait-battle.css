@@ -1,0 +1,91 @@
+/* Opt-in portrait experiment: same arena, controls, actors, simulation and effects. */
+.reference-stage[data-battle-layout="portrait"] {
+  --battle-unit-scale: 0.52;
+  width: min(var(--app-width, 100vw), calc(var(--app-height, 100dvh) * 9 / 16));
+  height: var(--app-height, 100dvh);
+  max-height: var(--app-height, 100dvh);
+  aspect-ratio: auto;
+}
+[data-battle-layout="portrait"] .battle-unit-hp {
+  gap: 0.6cqw;
+}
+[data-battle-layout="portrait"] .battle-unit-hp b {
+  font-size: 2.2cqw;
+}
+[data-battle-layout="portrait"] .battle-unit-hp img {
+  width: 2.6cqw;
+  height: 2.6cqw;
+}
+[data-battle-layout="portrait"] .battle-unit-hp > span {
+  height: 1.5cqw;
+}
+[data-battle-layout="portrait"] .battle-hud-menu {
+  min-width: 44px;
+  min-height: 44px;
+  left: 4%;
+  top: 2%;
+  width: 10cqw;
+  height: 10cqw;
+  gap: 1cqw;
+}
+[data-battle-layout="portrait"] .battle-hud-menu span {
+  width: 4.4cqw;
+  height: 0.7cqw;
+}
+[data-battle-layout="portrait"] .battle-hud-title {
+  top: 2.2%;
+  max-width: 58%;
+  text-align: center;
+}
+[data-battle-layout="portrait"] .battle-hud-title strong {
+  font-size: 3.4cqw;
+}
+[data-battle-layout="portrait"] .battle-hud-title small {
+  font-size: 2.5cqw;
+}
+[data-battle-layout="portrait"] .battle-hud-title b {
+  font-size: 3.4cqw;
+}
+[data-battle-layout="portrait"] .battle-hud-speed {
+  min-height: 44px;
+  right: 4%;
+  top: 2%;
+  height: 10cqw;
+  padding: 0 2.5cqw;
+  font-size: 3.5cqw;
+}
+[data-battle-layout="portrait"] .battle-hud-speed i {
+  width: 6cqw;
+  height: 6cqw;
+}
+[data-battle-layout="portrait"] .battle-hud-emblem {
+  top: auto;
+  bottom: 0.5%;
+  width: 13cqw;
+  min-width: 44px;
+  aspect-ratio: 0.765;
+  padding: 0;
+  pointer-events: auto;
+}
+[data-battle-layout="portrait"] .battle-hud-emblem span {
+  width: 21%;
+  height: auto;
+}
+[data-battle-layout="portrait"] .battle-hud-top,
+[data-battle-layout="portrait"] .battle-hud-bottom {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+[data-battle-layout="portrait"] .battle-hud-top button {
+  pointer-events: auto;
+}
+[data-battle-layout="portrait"] .battle-damage-number {
+  font-size: 4cqw !important;
+}
+[data-battle-layout="portrait"] .battle-damage-number.is-crit {
+  font-size: 5cqw !important;
+}

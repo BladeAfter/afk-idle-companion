@@ -1,4 +1,5 @@
 /** Central landscape-orientation handling for Telegram Mini App and mobile browsers. */
+import {battleLayout} from './battleLayout';
 type TgOrientation = {
   isVersionAtLeast?: (v: string) => boolean;
   expand?: () => void;
@@ -20,7 +21,7 @@ const supportsTelegramFullscreen = (tg: TgOrientation) =>
 export async function requestLandscape(userInitiated = false): Promise<void> {
   const tg = tgApp();
   enterFullscreen(userInitiated);
-  if (window.location.pathname === "/") return; // Home is the vertical menu: fullscreen yes, landscape lock no
+  if (window.location.pathname === "/" || battleLayout()==='portrait') {releaseOrientation();return;}
   const v8 = tg?.isVersionAtLeast?.("8.0") ?? false;
   if (!tg && userInitiated) {
     try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); } catch { /* browser refused */ }

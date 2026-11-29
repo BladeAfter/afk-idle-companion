@@ -51,7 +51,7 @@ export function BattleUnit({
         pointerEvents: "none",
         left: `${x}%`,
         top: `${y}%`,
-        height: `${size}%`,
+        height: `calc(${size}% * var(--battle-unit-scale, 1))`,
         width: "auto",
         aspectRatio: "1",
         transform: "translate(-50%,-100%)",
