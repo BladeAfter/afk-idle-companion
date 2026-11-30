@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resourceBalance } from "@/lib/resourceFormat";
 import { useI18n } from "@/i18n";
@@ -30,7 +29,6 @@ export function ResourceCard({ resource, value, onClick }: {
       aria-label={`${label}: ${formatted}`} title={label} data-resource={resource}>
       <img src={resource === "gold" ? goldFrame.url : diamondFrame.url} alt="" aria-hidden className="hud-resource-frame" />
       <span className={`hud-resource-value${received ? " is-received" : ""}`} aria-live="polite" aria-atomic="true">{formatted}</span>
-      <span className="hud-resource-add" aria-hidden><Plus /></span>
     </Button>
   );
 }
