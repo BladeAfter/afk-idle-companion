@@ -16,7 +16,7 @@ export function ProgressScreen() {
   const completedStages = Math.max(0, g.stage - 1);
 
   return (
-    <ScreenShell title="Progresso" right={<Link to="/campaign" className="bg-gold-gradient rounded-full px-3 py-1 font-display text-xs font-bold text-panel-strong">Campanha</Link>}>
+    <ScreenShell title="Progresso" resources={false} right={<Link to="/campaign" className="bg-gold-gradient rounded-full px-3 py-1 font-display text-xs font-bold text-panel-strong">Campanha</Link>}>
       <section className="game-frame relative overflow-hidden rounded-2xl p-4 text-center">
         <div className="absolute inset-0 bg-gradient-to-b from-gold/10 to-transparent" />
         <div className="relative">
