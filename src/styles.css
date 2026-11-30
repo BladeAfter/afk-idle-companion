@@ -74,6 +74,11 @@
 
 :root {
   --radius: 0.625rem;
+  --hud-resource-surface: oklch(0.22 0.038 258 / 92%);
+  --hud-resource-border: oklch(0.58 0.025 250 / 75%);
+  --hud-resource-text: oklch(0.98 0.005 250);
+  --hud-resource-action: oklch(0.34 0.035 250);
+  --hud-resource-hover: oklch(0.29 0.04 258 / 96%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
@@ -3055,6 +3060,24 @@
 .hud2-profile .hud2-avatar { z-index:2; left:6.5%; top:17%; width:22%; }
 .hud2-profile .hud2-avatar { left:7.8%; top:18.5%; width:23.2%; }
 .hud2-profile .hud2-avatar { left:6.4%; top:17%; width:22.6%; }
+
+/* Compact resource cards: same grid/position as the previous illustrated HUD. */
+.hud2 .hud-resource {
+  width:100%; min-width:0; height:36px; padding:0 4px 0 0;
+  display:grid; grid-template-columns:24px minmax(0,1fr) 18px; gap:3px;
+  align-items:center; border:1px solid var(--hud-resource-border);
+  border-radius:6px; background:var(--hud-resource-surface);
+  color:var(--hud-resource-text); box-shadow:none; overflow:visible;
+  transition:background 180ms ease;
+}
+.hud2 .hud-resource:hover { background:var(--hud-resource-hover); }
+.hud-resource-icon { width:28px; height:30px; max-width:none; object-fit:contain; justify-self:end; pointer-events:none; }
+.hud-resource-value { min-width:0; font:800 11px/1 var(--font-ui); font-variant-numeric:tabular-nums; text-align:center; white-space:nowrap; letter-spacing:0; }
+.hud-resource-add { display:grid; place-items:center; width:18px; height:22px; border-radius:3px; background:var(--hud-resource-action); }
+.hud-resource-add svg { width:12px; height:12px; }
+.hud-resource-value.is-received { animation:hud-resource-received 550ms ease-out; }
+@keyframes hud-resource-received { 0%,100% { transform:translateY(0); } 35% { transform:translateY(-2px); } }
+@media (prefers-reduced-motion:reduce) { .hud-resource-value.is-received { animation:none; } }
 
 /* Fortuna */
 .ftn { position: absolute; inset: 9% 2% 4%; display: grid; grid-template-columns: 24% 1fr 26%; gap: 2%; align-items: center; color: var(--foreground); }
