@@ -29,6 +29,8 @@ export interface GameState {
   gearInv: Record<string, number>; gearOn: Record<string, GearOn>;
   resonance: ResonanceState;
   fortuneSpins: number;
+  /** Hero chosen for the profile banner/avatar; empty = strongest team hero. */
+  profileHeroId: string;
 }
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -38,7 +40,7 @@ export const freshGame = (): GameState => ({
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 },
-  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0,
+  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "",
 });
 
 let state: GameState = freshGame();
@@ -63,6 +65,8 @@ export const getGame = () => { load(); return state; };
 /** Replace the whole state (used when a cloud save is loaded). */
 export function replaceGame(next: Partial<GameState>) { next = migrateRoster(next); load(); state = { ...freshGame(), ...next, resonance: normalizeResonance(next.resonance, new Set(ALL_HEROES.map((h) => h.id))), starAscend: next.starAscend ?? {}, calculatedStats: next.calculatedStats ?? {}, ascensionHistory: next.ascensionHistory ?? [], stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
 export function setPlayerName(name: string) { set({ playerName: name }); }
+/** Cosmetic only: picks which owned hero decorates the profile banner and avatar. */
+export function setProfileHero(id: string) { if (heroById(id)) set({ profileHeroId: heroById(id)!.id }); }
 export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 
 export const heroLevel = (id: string) => getGame().heroLevels[id] ?? 1;
