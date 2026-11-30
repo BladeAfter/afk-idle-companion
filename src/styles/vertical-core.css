@@ -1,0 +1,180 @@
+/* ===== 100% Vertical Game Core (Portrait on Phone & Centered 9:16 Stage on Wide Screens) ===== */
+.reference-viewport {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: var(--app-width, 100vw);
+  height: var(--app-height, 100dvh);
+  --frame-top: max(var(--safe-top, 0px), var(--tg-content-top, 0px));
+  --frame-right: max(var(--safe-right, 0px), var(--tg-content-right, 0px));
+  --frame-bottom: max(var(--safe-bottom, 0px), var(--tg-content-bottom, 0px));
+  --frame-left: max(var(--safe-left, 0px), var(--tg-content-left, 0px));
+  --telegram-top: 0px;
+  --stage-top: max(var(--frame-top), var(--telegram-top));
+  padding: var(--stage-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
+  box-sizing: border-box;
+}
+html[data-telegram="true"][data-fullscreen="false"][data-content-insets="false"] .reference-viewport {
+  --telegram-top: 88px;
+}
+.reference-viewport > img:first-child { display: block; }
+
+/* Every screen stage is strictly vertical: full-bleed on phones, centered 9:16 vertical frame on desktop. */
+.reference-stage,
+.reference-stage.arn,
+.reference-stage.portrait-fill,
+.reference-stage:is(.heroes-portrait-stage, .formation-portrait-stage, .summon-portrait-stage, .battle-portrait-stage, .campaign-portrait-stage, .hero-details-stage) {
+  width: min(
+    calc(var(--app-width, 100vw) - var(--frame-left) - var(--frame-right)),
+    calc((var(--app-height, 100dvh) - var(--stage-top) - var(--frame-bottom)) * 9 / 16)
+  ) !important;
+  height: calc(var(--app-height, 100dvh) - var(--stage-top) - var(--frame-bottom)) !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  container-type: inline-size;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.portrait-stage {
+  width: min(
+    calc(var(--app-width, 100vw) - var(--frame-left) - var(--frame-right)),
+    calc((var(--app-height, 100dvh) - var(--stage-top) - var(--frame-bottom)) * 955 / 1647)
+  );
+  height: auto;
+  max-height: calc(var(--app-height, 100dvh) - var(--stage-top) - var(--frame-bottom));
+  aspect-ratio: 955 / 1647;
+  container-type: inline-size;
+}
+
+/* Never ask the player to rotate horizontally. */
+.rotate-overlay { display: none !important; }
+.fullscreen-request { bottom: max(12px, var(--frame-bottom, 0px)); top: auto; }
+
+/* Override legacy portrait-only 6% header cap from styles.css so 2-row vertical headers never clip */
+.reference-stage > header {
+  height: auto !important;
+  top: auto !important;
+}
+
+/* Default LandscapeStage / ScreenShell header & panel (ProgressScreen, etc.) */
+.reference-stage > header:not(.arn-header):not(.tw-top):not(.ftn2-top):not(.temple-top):not(.mk2-header):not(.ars-top) {
+  inset: 2cqw 3cqw auto !important;
+  height: auto !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.8cqw 2cqw;
+}
+.reference-stage > header:not(.arn-header):not(.tw-top):not(.ftn2-top):not(.temple-top):not(.mk2-header):not(.ars-top) > div:nth-child(2) {
+  position: static !important;
+  left: auto !important;
+  translate: none !important;
+  transform: none !important;
+  height: auto !important;
+  width: 100%;
+  justify-content: center;
+  gap: 1.6cqw !important;
+}
+.reference-stage > header:not(.arn-header):not(.tw-top):not(.ftn2-top):not(.temple-top):not(.mk2-header):not(.ars-top) h1 {
+  font-size: 4.8cqw !important;
+}
+.reference-stage > header:not(.arn-header):not(.tw-top):not(.ftn2-top):not(.temple-top):not(.mk2-header):not(.ars-top) a.reference-circle-button {
+  width: 10.5cqw !important;
+  height: 10.5cqw !important;
+  font-size: 6.5cqw !important;
+}
+.reference-stage > header:not(.arn-header):not(.tw-top):not(.ftn2-top):not(.temple-top):not(.mk2-header):not(.ars-top) .reference-resource {
+  min-width: 18cqw !important;
+  height: 7.5cqw !important;
+  padding: 0 2.2cqw !important;
+  font-size: 3cqw !important;
+  gap: 1cqw !important;
+}
+.reference-stage > header:not(.arn-header):not(.tw-top):not(.ftn2-top):not(.temple-top):not(.mk2-header):not(.ars-top) .reference-resource > * {
+  width: 4.5cqw !important;
+  height: 4.5cqw !important;
+}
+.reference-stage:not(.heroes-portrait-stage):not(.hero-details-stage) > .reference-panel {
+  inset: 23.5cqw 3cqw 3cqw !important;
+  width: auto !important;
+  padding: 3.5cqw !important;
+  border-radius: 4cqw !important;
+}
+.reference-stage > .absolute.right-\[2\%\].top-\[11\%\] {
+  top: 3.2cqw !important;
+  right: 3cqw !important;
+}
+
+/* Global Modals stay cleanly sized inside vertical frames */
+.reference-panel.max-w-2xl {
+  max-width: min(94vw, 430px);
+  padding: 16px !important;
+  border-radius: 18px;
+}
+
+/* Pre-battle Formation Modal (vertical cqw) */
+.bf-backdrop {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 2.2cqw;
+  padding: 3cqw;
+  overflow: hidden;
+}
+.bf-panel { width: 100%; max-height: 100%; overflow-y: auto; border-radius: 4cqw; }
+.bf-title { height: 11cqw; border-radius: 4cqw 4cqw 0 0; font-size: 4.5cqw; }
+.bf-close { right: -1cqw; top: -1cqw; width: 10.5cqw; height: 10.5cqw; font-size: 6.5cqw; }
+.bf-content { padding: 12.5cqw 2.5cqw 2.5cqw; }
+.bf-toolbar { min-height: 10cqw; gap: 2cqw; padding: 1.5cqw 1.5cqw 0; }
+.bf-power { height: 10cqw; padding-left: 2cqw; font-size: 3.8cqw; }
+.bf-power img { width: 6.2cqw; height: 6.2cqw; }
+.bf-presets { min-height: 10cqw; padding: 1cqw 2.5cqw; font-size: 2.8cqw; }
+.bf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2cqw; padding: 2cqw; }
+.bf-line p { margin-bottom: 1cqw; font-size: 3cqw; }
+.bf-slots { justify-content: center; gap: 1.4cqw; }
+.bf-slot { width: 12cqw; border-radius: 2cqw; }
+.bf-fight { grid-column: 1 / 3; width: 100%; height: 11cqw; margin: 0; border-radius: 2.2cqw; }
+.bf-fight img { width: 8cqw; height: 8cqw; }
+.bf-bonus { min-height: 0; margin-top: 2cqw; gap: 2cqw; padding: 2cqw; }
+.bf-aura { width: 13cqw; }
+.bf-bonus-copy > p { font-size: 3cqw; }
+.bf-bonus-copy > div { gap: 1cqw; margin-top: 1cqw; }
+.bf-bonus-copy > div span, .bf-bonus-copy strong { font-size: 2.7cqw; }
+.bf-bonus-copy small { margin-top: 1cqw; font-size: 2.5cqw; }
+.bf-roster {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-content: start;
+  gap: 1.8cqw;
+  padding: 2.2cqw;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 3cqw;
+}
+.bf-card { width: 100%; min-width: 0; border-radius: 2cqw; }
+.bf-el { left: 1cqw !important; top: 1cqw !important; transform: none !important; width: 4cqw !important; height: 4cqw !important; }
+.bf-slot b, .bf-card b { right: 0.6cqw; font-size: 2.6cqw; }
+.bf-stars { font-size: 1.9cqw; }
+
+/* Battle (100% vertical arena, pause, element chart, victory) */
+.battle-portrait-stage[data-battle-layout="portrait"] { display: block !important; padding: 0 !important; }
+.battle-portrait-stage[data-battle-layout="portrait"] .battle-arena-view { position: absolute !important; inset: 0 !important; }
+.battle-portrait-stage[data-battle-layout="portrait"] .battle-event-banner { left: 50% !important; transform: translateX(-50%) !important; }
+.battle-portrait-stage .battle-pause-menu { position: absolute; gap: 3cqw; }
+.battle-portrait-stage .battle-pause-menu p { font-size: 8.5cqw; }
+.battle-portrait-stage .battle-pause-menu button { min-width: 46cqw; min-height: 11.5cqw; padding: 2.5cqw; font-size: 4.4cqw; border-radius: 2.2cqw; }
+.battle-portrait-stage .element-chart { width: 92%; padding: 4cqw; border-radius: 4cqw; }
+.battle-portrait-stage .element-chart h2 { font-size: 5cqw; }
+.battle-portrait-stage .element-chart-close { right: -1.5cqw; top: -1.5cqw; width: 10cqw; height: 10cqw; font-size: 6cqw; }
+.battle-portrait-stage .element-chart-node { width: 11cqw; font-size: 2.5cqw; }
+.battle-portrait-stage .element-chart-node img { width: 9.5cqw; height: 9.5cqw; }
+.battle-portrait-stage .element-chart p { font-size: 3cqw; }
+.battle-portrait-stage .battle-event-banner { max-width: 94%; font-size: 7cqw !important; white-space: normal; text-align: center; }
+.battle-portrait-stage .battle-elem-tag { font-size: 2.1cqw; }
+.battle-portrait-stage .victory-band { width: 94%; padding-top: 16cqw; }
+.battle-portrait-stage .victory-title-text { font-size: 10cqw; }
+.battle-portrait-stage .victory-tile { width: 15cqw; }
+.battle-portrait-stage .victory-tile b { right: 0.8cqw; bottom: 0.5cqw; font-size: 3.4cqw; }
+.battle-portrait-stage .victory-damage { margin-top: 3.5cqw; font-size: 3.2cqw; }
+.battle-portrait-stage .victory-ok { width: 38cqw; min-height: 11.5cqw; margin-top: 5cqw; font-size: 4.4cqw; border-radius: 2.5cqw; }

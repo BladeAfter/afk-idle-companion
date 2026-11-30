@@ -60,14 +60,14 @@
 - [x] Templo: Ascensão da image-163 integrada ao Despertar existente, com seleção de herói, custos reais, confirmação, estrelas/atributos atualizados e animação
 - [x] Vitória: um único título e fundo da cena de batalha
 
-- [ ] Responsividade mobile: substituir o palco horizontal reduzido por layouts verticais reais em todo o jogo
+- [x] Responsividade mobile: substituir o palco horizontal reduzido por layouts verticais reais em todo o jogo
 - [x] Campanha vertical: reorganizar cenário, recompensas, ações e fases sem distorcer artes ou botões
 - [x] Campanha: botão Obter sem sobreposição e cadeados em todas as fases bloqueadas (image-118/119/120)
 - [x] Validar visualmente Home, Campanha, Heróis, Detalhes, Formação e Batalha em 320×568, 360×800, 393×873, 412×915, 430×932 e tablet
 - [x] Adaptar viewport, áreas seguras e eventos do Telegram sem alterar economia, dados ou regras de combate; simulação Android validada
 - [x] Adaptar Lista de Heróis, Detalhes, Formação, Invocação e Batalha ao formato vertical, preservando artes, proporções e regras
 - [ ] Conferir Campanha dentro do Telegram real em celular — bloqueado: este ambiente não possui o aplicativo Telegram nem um aparelho físico; viewport e áreas seguras foram simulados no Chromium
-- [x] Jogo todo horizontal (Home incluída), aviso de girar o celular e tela cheia no Telegram
+- [x] Jogo todo horizontal (Home incluída), aviso de girar o celular e tela cheia no Telegram *(substituído pelo pedido de jogo 100% vertical)*
 - [x] Android/Telegram: corrigir tentativa de fullscreen após falha automática, oferecer ação por toque e preencher toda a área útil sem a faixa escura extra; fluxo validado em Chromium simulado (image-167)
 - [ ] Confirmar fullscreen e áreas seguras no Telegram Android real — bloqueado: este ambiente não possui o aplicativo nem um aparelho físico
 - [x] Investigar e remover a notificação exibida nas capturas image-168/image-169 durante a correção de fullscreen (selo Lovable oculto; barra do Android é controlada pelo sistema)
@@ -131,3 +131,4 @@
 - [x] Convites: moldura premium com dragões, cards com baús, estatísticas e botões Histórico/Convite/Recompensas fiéis à referência
 - [x] Convites: reduzir e acomodar título, cards, estatísticas, botões e avisos dentro da moldura (image-225/image-226/image-227); conferido em 827×610, 1280×720 e 915×412
 - [ ] Pagamento das comissões 3%/2%/1% — aguardando a base de cálculo
+- [x] Jogo 100% vertical em todas as telas, abas, batalhas e modais (sem aviso de girar o celular)

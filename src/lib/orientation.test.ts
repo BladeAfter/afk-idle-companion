@@ -22,15 +22,15 @@ describe("Telegram fullscreen", () => {
     window.history.replaceState({}, "", "/");
   });
 
-  it("unlocks orientation for an explicitly requested portrait battle", async () => {
-    window.history.replaceState({}, "", "/campaign?battleLayout=portrait");
+  it("solicita travamento em modo retrato em qualquer tela do jogo", async () => {
+    window.history.replaceState({}, "", "/campaign");
     const lock = vi.fn(),
       unlock = vi.fn();
     Object.defineProperty(screen, "orientation", { configurable: true, value: { lock, unlock } });
-    const { requestLandscape } = await import("./orientation");
-    await requestLandscape();
-    expect(lock).not.toHaveBeenCalled();
-    expect(unlock).toHaveBeenCalled();
+    const { requestPortrait } = await import("./orientation");
+    await requestPortrait();
+    expect(lock).toHaveBeenCalledWith("portrait");
+    expect(unlock).not.toHaveBeenCalled();
     window.history.replaceState({}, "", "/");
   });
 

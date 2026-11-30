@@ -153,7 +153,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
       <img src={arenaUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-      <main className="reference-stage" data-battle-layout={layout}>
+      <main className="reference-stage battle-portrait-stage" data-battle-layout={layout}>
         <section data-phaser-battle className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
         {/* Arena */}
         <img src={arenaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />

@@ -15,6 +15,10 @@ import { useEffect, type ReactNode } from "react";
 import { initLocale, useI18n } from "@/i18n";
 
 import appCss from "../styles.css?url";
+import verticalCoreCss from "../styles/vertical-core.css?url";
+import verticalCampaignHeroesCss from "../styles/vertical-campaign-heroes.css?url";
+import verticalModesACss from "../styles/vertical-modes-a.css?url";
+import verticalModesBCss from "../styles/vertical-modes-b.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { startCloudSync } from "../game/core/cloud";
 
@@ -96,6 +100,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "stylesheet", href: verticalCoreCss },
+      { rel: "stylesheet", href: verticalCampaignHeroesCss },
+      { rel: "stylesheet", href: verticalModesACss },
+      { rel: "stylesheet", href: verticalModesBCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" },

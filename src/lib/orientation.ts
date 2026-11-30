@@ -1,5 +1,4 @@
-/** Central landscape-orientation handling for Telegram Mini App and mobile browsers. */
-import {battleLayout} from './battleLayout';
+/** Central portrait-orientation handling for Telegram Mini App and mobile browsers. */
 type TgOrientation = {
   isVersionAtLeast?: (v: string) => boolean;
   expand?: () => void;
@@ -13,25 +12,24 @@ type TgOrientation = {
 };
 
 const tgApp = () => (window as unknown as { Telegram?: { WebApp?: TgOrientation } }).Telegram?.WebApp;
-const isLandscape = () => window.matchMedia("(orientation: landscape)").matches;
+const isPortrait = () => window.matchMedia("(orientation: portrait)").matches;
 const supportsTelegramFullscreen = (tg: TgOrientation) =>
   typeof tg.requestFullscreen === "function" && (tg.isVersionAtLeast?.("8.0") ?? true);
 
-/** Asks the platform for fullscreen + landscape. Safe to call repeatedly; silently ignores unsupported APIs. */
-export async function requestLandscape(userInitiated = false): Promise<void> {
+/** Asks the platform for fullscreen + portrait. Safe to call repeatedly; silently ignores unsupported APIs. */
+export async function requestPortrait(userInitiated = false): Promise<void> {
   const tg = tgApp();
   enterFullscreen(userInitiated);
-  if (window.location.pathname === "/" || battleLayout()==='portrait') {releaseOrientation();return;}
   const v8 = tg?.isVersionAtLeast?.("8.0") ?? false;
   if (!tg && userInitiated) {
     try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); } catch { /* browser refused */ }
   }
   try {
     const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-    await o.lock?.("landscape");
-  } catch { /* browser/Telegram refused: the rotate overlay guides the player */ }
-  // Telegram can only lock the *current* orientation, so lock once we are horizontal.
-  try { if (v8 && isLandscape()) tg?.lockOrientation?.(); } catch { /* unsupported */ }
+    await o.lock?.("portrait");
+  } catch { /* browser/Telegram refused: the vertical stage still renders upright */ }
+  // Telegram locks the current orientation, so lock once upright.
+  try { if (v8 && isPortrait()) tg?.lockOrientation?.(); } catch { /* unsupported */ }
 }
 
 let fsAsked = false;
@@ -54,21 +52,21 @@ export function enterFullscreen(userInitiated = false): void {
 }
 
 export function startOrientationSync(): () => void {
-  const onChange = () => { if (isLandscape()) void requestLandscape(); };
-  const mq = window.matchMedia("(orientation: landscape)");
+  const onChange = () => { if (isPortrait()) void requestPortrait(); };
+  const mq = window.matchMedia("(orientation: portrait)");
   mq.addEventListener("change", onChange);
   let n = 0;
   const hook = setInterval(() => {
     if (tgApp() || ++n > 20) {
       clearInterval(hook);
       enterFullscreen();
-      void requestLandscape();
+      void requestPortrait();
     }
   }, 100);
   return () => { clearInterval(hook); mq.removeEventListener("change", onChange); };
 }
 
-/** Home is vertical: free the orientation so the phone can stand upright. */
+/** Releases any platform orientation lock when needed. */
 export function releaseOrientation(): void {
   try { const tg = tgApp(); if (tg?.isVersionAtLeast?.("8.0")) tg.unlockOrientation?.(); } catch { /* unsupported */ }
   try { (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.(); } catch { /* unsupported */ }

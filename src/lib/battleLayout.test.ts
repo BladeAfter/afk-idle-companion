@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { battleLayout } from "./battleLayout";
 import { slotPos } from "@/components/game/battle/arenaLayout";
-describe("opt-in vertical battle experiment", () => {
-  it("retains horizontal battles unless explicitly requested", () => {
-    expect(battleLayout("")).toBe("landscape");
+describe("vertical battle layout", () => {
+  it("uses vertical portrait battles across the game", () => {
+    expect(battleLayout("")).toBe("portrait");
     expect(battleLayout("?battleLayout=portrait")).toBe("portrait");
-    expect(battleLayout("?battleLayout=invalid")).toBe("landscape");
+    expect(battleLayout("?battleLayout=landscape")).toBe("portrait");
   });
   it("mirrors the same two front and three back slots inside a narrow viewport", () => {
     for (let i = 0; i < 5; i++) {
