@@ -102,7 +102,7 @@
 - [ ] Fortuna 100% fiel à image-151: roleta monumental giratória (8–10 segmentos) com moldura dourada e portal violeta, menu esquerdo (Roleta da Fortuna, Baú da Sorte, Troca de Pontos, Ranking), painel direito (Prêmio Principal = Herói SSR Aleatório, Recompensas Extras com marcos 10/30/50/100, Tempo do Evento), botões Girar 1x e Girar 10x com custo real, probabilidades e custos configuráveis no servidor, sorteio e entrega no servidor, sem ovos e sem dragões como recompensa
 - [ ] Templo Sagrado fiel à image-152: cenário monumental dourado/roxo, menu com Ascensão, Transcendência, Ressonância, Redefinir e Herança, herói central, prévia real, materiais existentes e operações validadas no servidor; sem Invocação, sem duplicar Despertar e sem inventar custos/bônus
 - [x] Templo: Ressonância gratuita com equipe de referência, prévia real, seleção de heróis, persistência atômica e atributos temporários aplicados às batalhas
-- [x] Cards de moedas da Home compactos, com ícones 3D de IA, borda metálica fina, saldos legíveis e atualização suave, sem alterar economia ou posição da HUD
+- [x] Cards de moedas da Home com molduras ornamentadas de ouro/prata e ícones de IA fiéis à image-230, saldos legíveis e atualização suave, sem alterar economia ou posição da HUD
 - [x] Centralizar nome/Lv/VIP dentro da moldura do perfil
 - [x] Fortuna: custos/chances aprovados preservados na nova apresentação
 - [x] Centralizar avatar na moldura do perfil

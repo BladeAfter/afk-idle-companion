@@ -3,8 +3,8 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resourceBalance } from "@/lib/resourceFormat";
 import { useI18n } from "@/i18n";
-import goldIcon from "@/assets/hud/gold-clean.webp.asset.json";
-import diamondIcon from "@/assets/hud/diamond-clean.webp.asset.json";
+import goldFrame from "@/assets/hud/gold-reference.webp.asset.json";
+import diamondFrame from "@/assets/hud/diamond-reference.webp.asset.json";
 
 /** Artwork is decorative; balances and actions remain live DOM controls. */
 export function ResourceCard({ resource, value, onClick }: {
@@ -28,7 +28,7 @@ export function ResourceCard({ resource, value, onClick }: {
   return (
     <Button variant="ghost" className="hud-resource" onClick={onClick}
       aria-label={`${label}: ${formatted}`} title={label} data-resource={resource}>
-      <img src={resource === "gold" ? goldIcon.url : diamondIcon.url} alt="" aria-hidden className="hud-resource-icon" />
+      <img src={resource === "gold" ? goldFrame.url : diamondFrame.url} alt="" aria-hidden className="hud-resource-frame" />
       <span className={`hud-resource-value${received ? " is-received" : ""}`} aria-live="polite" aria-atomic="true">{formatted}</span>
       <span className="hud-resource-add" aria-hidden><Plus /></span>
     </Button>
