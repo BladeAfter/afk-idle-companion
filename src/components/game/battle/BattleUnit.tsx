@@ -113,7 +113,7 @@ export function BattleUnit({
                   draggable={false}
                   onError={(e) => {
                     const img = e.currentTarget;
-                    if (img.dataset["fallback"]) return;
+                    if (img.dataset["fallback"]) { img.style.visibility = "hidden"; return; }
                     img.dataset["fallback"] = "1";
                     img.src = hero.portraitAsset;
                   }}

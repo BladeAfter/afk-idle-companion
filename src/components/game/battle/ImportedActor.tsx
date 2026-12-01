@@ -340,10 +340,18 @@ export function ImportedActor({
         aria-label={hero.name}
         onError={(e) => {
           // Missing transformation art falls back to the hero's own idle sprite, never a broken box.
-          const img = e.currentTarget, idle = hero.battleAsset ?? hero.portraitAsset;
-          if (img.dataset["fallback"] === idle) return;
-          img.dataset["fallback"] = idle;
-          img.src = idle;
+          // Chain: transformation → idle battle sprite → card portrait → hidden (never the browser's broken box).
+          const img = e.currentTarget;
+          const chain = [hero.battleAsset, hero.portraitAsset].filter((u): u is string => !!u && !img.src.endsWith(u));
+          const tried = Number(img.dataset["fallback"] ?? 0);
+          const next = chain[tried];
+          if (next) { img.dataset["fallback"] = String(tried + 1); img.src = next; }
+          else if (!img.dataset["retried"] && hero.battleAsset) {
+            // Flaky mobile networks: one delayed fresh retry before giving up.
+            img.dataset["retried"] = "1";
+            const retry = `${hero.battleAsset}?retry=1`;
+            setTimeout(() => { if (img.isConnected) img.src = retry; }, 900);
+          } else img.style.visibility = "hidden";
         }}
         style={{
           position: "absolute",
