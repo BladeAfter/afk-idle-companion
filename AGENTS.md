@@ -54,3 +54,4 @@ use the editor.
 - Battle sprites are preloaded (components/game/battle/preloadBattleAssets.ts) and the intro waits for them; every battle <img> falls back to the hero's idle/portrait art on error — Telegram WebViews showed blank boxes otherwise.
 - Telegram safe insets add up (frame = safeAreaInset + contentSafeAreaInset) in vertical-core.css; content insets are measured inside the device safe area.
 - lib/imageGuard.ts (installed in __root) retries a failed <img> once then hides it app-wide; components with their own onError fallback run first. Battle/hero PNGs in public/combat/units are kept ≤640px (rigs use normalized image_size) so Android WebViews can decode them.
+- Initial loading: components/game/LoadingScreen.tsx (mounted in __root) starts cloud sync and preloads fonts, team battle art/rigs and home art; its % counts only finished tasks and it opens the game only after them — keeps loading honest, art layered separately from live progress.
