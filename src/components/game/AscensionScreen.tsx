@@ -20,7 +20,7 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
   const requestId = useRef<string | null>(null);
   const cloudAscend = useServerFn(ascendHeroStarsCloud);
   const hero = useMemo(() => base ? scaledHero(base) : null, [base, g]);
-  if (!base || !hero) return <LandscapeStage scene="summon" title="Ascensão" back><div className="reference-panel absolute inset-[20%] grid place-items-center"><p>Herói não encontrado.</p><Link to="/heroes" className="reference-button mt-4">Ver coleção</Link></div></LandscapeStage>;
+  if (!base || !hero) return <LandscapeStage scene="summonPortrait" title="Ascensão" back><div className="reference-panel absolute inset-[20%] grid place-items-center"><p>Herói não encontrado.</p><Link to="/heroes" className="reference-button mt-4">Ver coleção</Link></div></LandscapeStage>;
 
   const stars = currentStars(base.stars, g.starAscend[base.id]);
   const tier = starTier(stars);

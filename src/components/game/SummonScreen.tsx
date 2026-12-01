@@ -7,7 +7,7 @@ import { compact } from "@/lib/format";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 import ringOuter from "@/assets/landscape/summon-ring-outer.png.asset.json";
 import ringInner from "@/assets/landscape/summon-ring-inner.png.asset.json";
-import singleAltar from "@/assets/landscape/summon-single-altar.webp.asset.json";
+import summonPortrait from "@/assets/landscape/summon-portrait.webp.asset.json";
 import { HeroCard } from "./HeroCard";
 import { LandscapeStage } from "./LandscapeStage";
 import { useI18n } from "@/i18n";
@@ -89,7 +89,7 @@ export function SummonScreen() {
   };
 
   return (
-    <LandscapeStage scene="summon" portraitScene="summonPortrait" resources={false} label={t("summon.title")} portrait stageClassName="summon-portrait-stage">
+    <LandscapeStage scene="summonPortrait" portraitScene="summonPortrait" resources={false} label={t("summon.title")} portrait stageClassName="summon-portrait-stage">
       <div className="summon-portrait-topbar">
         <Link to="/" aria-label={t("common.back_home")} className="reference-hotspot left-[4.3%] top-[0.8%] h-[10%] w-[6%]"><span className="summon-portrait-control-label">‹</span></Link>
         <div className="summon-reference-diamonds" aria-label={t("summon.diamonds", { n: g.diamonds })}>{compact(g.diamonds)}</div>
@@ -154,7 +154,7 @@ export function SummonScreen() {
         const hero = results[0];
         return (
           <div className={`summon-single-reveal ${skip ? "is-skipped" : ""}`} role="dialog" aria-label={t("summon.result_of", { name: hero.name })}>
-            <img src={singleAltar.url} alt="" className="summon-single-bg" />
+            <img src={summonPortrait.url} alt="" className="summon-single-bg" />
             <div className="summon-reference-diamonds" aria-label={t("summon.diamonds", { n: g.diamonds })}>{compact(g.diamonds)}</div>
             <div className="summon-single-progress-fill" style={{ width: `${((g.stats.summons % 1000) / 1000) * 21.6}%` }} aria-hidden />
             <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
@@ -162,7 +162,17 @@ export function SummonScreen() {
               <p className="summon-reference-single-name">{hero.name}</p>
               <HeroStars baseStars={hero.stars} ascension={g.starAscend?.[hero.id] ?? 0} className="summon-reference-single-stars" />
             </div>
-            <img src={hero.summonAsset ?? hero.battleAsset ?? hero.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className="summon-single-hero" />
+            <img
+              src={hero.summonAsset ?? hero.battleAsset ?? hero.showcaseAsset ?? hero.portraitAsset}
+              alt={hero.name}
+              className="summon-single-hero"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (img.dataset["fallback"]) return;
+                img.dataset["fallback"] = "1";
+                img.src = hero.portraitAsset;
+              }}
+            />
             <span className="sr-only">{t("summon.reveal_note")}</span>
             <div className="summon-single-actions">
               <button type="button" onClick={() => setResults(null)} className="summon-single-btn left-[17.3%]"><strong>Ok</strong></button>

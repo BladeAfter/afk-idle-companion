@@ -43,7 +43,7 @@ export function FormationScreen() {
   };
 
   return (
-    <LandscapeStage scene="formation" resources={false} label={t("formation.title")} portrait stageClassName="formation-portrait-stage">
+    <LandscapeStage scene="forest" resources={false} label={t("formation.title")} portrait stageClassName="formation-portrait-stage">
       <div className="formation-portrait-header">
         <Link to="/" className="formation-reference-back" aria-label={t("common.back_home")}>{t("common.back")}</Link>
         <div className="formation-reference-resources">Ouro {compact(g.gold)} · Diamantes {compact(g.diamonds)} · Energia {g.energy}</div>
