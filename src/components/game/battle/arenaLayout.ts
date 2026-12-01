@@ -8,10 +8,17 @@ const ALLY_SLOTS: [number, number][] = [
   [25, 73],
   [25, 91],
 ];
+/** Portrait feet rows (% of arena height): front 0-1, back 2-4. */
+const PORTRAIT_Y = [67, 79, 61, 73, 85];
 export function slotPos(side: "ally" | "enemy", slot: number, layout:"landscape"|"portrait"="landscape") {
   const [x, y] = ALLY_SLOTS[slot] ?? ALLY_SLOTS[2]!;
-  const column=layout==='portrait'?(slot<2?35:18):x;
-  return { x: side === "ally" ? column : 100 - column, y };
+  if (layout === "portrait") {
+    // Portrait: a compact, grounded formation in the lower-middle of the arena (front line ahead, back line behind).
+    const py = PORTRAIT_Y[slot] ?? PORTRAIT_Y[2]!;
+    const column = slot < 2 ? 37 : 20;
+    return { x: side === "ally" ? column : 100 - column, y: py };
+  }
+  return { x: side === "ally" ? x : 100 - x, y };
 }
 /** Perspective: units further back (smaller y) are drawn smaller. */
 export const depthScale = (y: number) => 0.88 + ((Math.max(55, Math.min(91, y)) - 55) / 36) * 0.2;

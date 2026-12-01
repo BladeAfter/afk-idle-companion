@@ -4,6 +4,7 @@ import forest from "@/assets/landscape/forest.webp.asset.json";
 import map from "@/assets/landscape/map.webp.asset.json";
 import battle from "@/assets/landscape/battle.webp.asset.json";
 import summon from "@/assets/landscape/summon-no-circle.webp.asset.json";
+import summonPortrait from "@/assets/landscape/summon-portrait.webp.asset.json";
 import kingdom from "@/assets/landscape/home-reference.webp.asset.json";
 import campaign from "@/assets/landscape/campaign-ai-bar-clean.webp.asset.json";
 import formation from "@/assets/landscape/formation-no-guide.webp.asset.json";
@@ -11,7 +12,7 @@ import { useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 
-const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, kingdom: kingdom.url, campaign: campaign.url, formation: formation.url } as const;
+const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, summonPortrait: summonPortrait.url, kingdom: kingdom.url, campaign: campaign.url, formation: formation.url } as const;
 
 /** Vertical game stage shared across screens. */
 export function LandscapeStage({ scene, portraitScene, stageClassName = "", title, label, back = false, resources = true, portrait = false, children }: {

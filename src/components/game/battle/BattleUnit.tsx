@@ -108,8 +108,15 @@ export function BattleUnit({
               <GroundedArt asset={hero.battleAsset}>
                 <img
                   src={hero.battleAsset}
-                  alt={name}
+                  alt=""
+                  aria-label={name}
                   draggable={false}
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.dataset["fallback"]) return;
+                    img.dataset["fallback"] = "1";
+                    img.src = hero.portraitAsset;
+                  }}
                   style={{ display: "block", width: "100%", height: "100%" }}
                 />
               </GroundedArt>

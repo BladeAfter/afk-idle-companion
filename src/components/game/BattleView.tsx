@@ -17,6 +17,7 @@ import { depthScale } from "./battle/arenaLayout";
 import { useI18n } from "@/i18n";
 import { heroName, skillName } from "@/i18n/gameText";
 import { fxColor, isMelee, slotPos } from "./battle/arenaLayout";
+import { preloadBattleAssets } from "./battle/preloadBattleAssets";
 
 export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string; scene?: number; sceneUrl?: string; ambience?: WorldAmbience; result?: BattleResult }
 
@@ -40,6 +41,9 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const hasDragonBall=useMemo(()=>result.units.some(u=>!!u.hero.specialId),[result]);
   const phaserUnits=useMemo<PhaserUnit[]>(()=>result.units.map(u=>({id:u.hero.id+":"+u.side,asset:u.hero.battleAsset??u.hero.portraitAsset,width:10.5*depthScale(slotPos(u.side,u.slot,layout).y),flip:u.side==="enemy"&&u.hero.universe!=="monsters"})),[result,layout]);
   const [phaserReady,setPhaserReady]=useState(!hasDragonBall);
+  // Every sprite is decoded before the fight starts: no blank boxes or broken-image icons on slow Android/Telegram WebViews.
+  const [assetsReady,setAssetsReady]=useState(false);
+  useEffect(()=>{let live=true;void preloadBattleAssets(result.units.map(u=>u.hero)).then(()=>{if(live)setAssetsReady(true);});return()=>{live=false;};},[result]);
   const onPhaserReady=useCallback(()=>setPhaserReady(true),[]);
   const [phaserCast,setPhaserCast]=useState<PhaserCast|null>(null);
   const [idx, setIdx] = useState(-1); // -1 = intro
@@ -65,7 +69,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const where = (u: Unit) => pos[u.uid] ?? home(u);
 
   // intro
-  useEffect(() => { if(phaserReady)later(1200, () => { setBanner(null); setIdx(0); }); }, [later,phaserReady]);
+  useEffect(() => { if(phaserReady&&assetsReady)later(1200, () => { setBanner(null); setIdx(0); }); }, [later,phaserReady,assetsReady]);
 
   // countdown clock
   useEffect(() => {
@@ -151,10 +155,10 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
 
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
+    <div className="reference-viewport battle-viewport fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
       <img src={arenaUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
       <main className="reference-stage battle-portrait-stage" data-battle-layout={layout}>
-        <section data-phaser-battle className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
+        <section data-phaser-battle data-assets-ready={assetsReady} className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
         {/* Arena */}
         <img src={arenaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
         {setup.ambience && <div className={`battle-ambience is-${setup.ambience.kind}`} aria-hidden><span className="battle-ambience-light" /></div>}

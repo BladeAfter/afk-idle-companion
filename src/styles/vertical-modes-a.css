@@ -395,3 +395,11 @@
 .temple-modal > section.temple-guide { max-width: 92%; padding: 4.5cqw; gap: 2.5cqw; }
 .temple-guide > img { width: 20cqw; height: 20cqw; }
 .temple-guide p { font-size: 3cqw; }
+/* Tower categories: swipeable row with snap and a soft edge fade, so a partly visible tab reads as "more →" instead of a cut. */
+.tw-menu {
+  scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain;
+  padding-inline: 0.4cqw 6cqw; scroll-padding-inline: 0.4cqw;
+  mask-image: linear-gradient(90deg, #000 0, #000 88%, transparent 100%);
+}
+.tw-menu::-webkit-scrollbar { display: none; }
+.tw-menu button { scroll-snap-align: start; }

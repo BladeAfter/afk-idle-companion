@@ -4,10 +4,12 @@
   inset: 0 auto auto 0;
   width: var(--app-width, 100vw);
   height: var(--app-height, 100dvh);
-  --frame-top: max(var(--safe-top, 0px), var(--tg-content-top, 0px));
-  --frame-right: max(var(--safe-right, 0px), var(--tg-content-right, 0px));
-  --frame-bottom: max(var(--safe-bottom, 0px), var(--tg-content-bottom, 0px));
-  --frame-left: max(var(--safe-left, 0px), var(--tg-content-left, 0px));
+  /* Telegram's contentSafeAreaInset is measured inside safeAreaInset, so the two add up:
+     status bar + Telegram's Close/⋯ strip. Using max() let those controls cover every screen title. */
+  --frame-top: calc(var(--safe-top, 0px) + var(--tg-content-top, 0px));
+  --frame-right: calc(var(--safe-right, 0px) + var(--tg-content-right, 0px));
+  --frame-bottom: calc(var(--safe-bottom, 0px) + var(--tg-content-bottom, 0px));
+  --frame-left: calc(var(--safe-left, 0px) + var(--tg-content-left, 0px));
   --telegram-top: 0px;
   --stage-top: max(var(--frame-top), var(--telegram-top));
   padding: var(--stage-top) var(--frame-right) var(--frame-bottom) var(--frame-left);

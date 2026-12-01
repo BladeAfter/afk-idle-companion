@@ -201,7 +201,7 @@ const messages: Record<string, string> = {
  "market.loading": "Pazar Yükleniyor",
  "market.done": "Satın alma tamamlandı: {n}× {name}.",
  "market.failed": "Satın alma tamamlanamadı.",
- "market.soon": "{name}: fiyat, oyun ekonomisinin onaylanmasını bekliyor.",
+ "market.soon": "{name}: yakında.",
  "market.title": "Pazar",
  "market.scene": "Pazar Meydanı",
  "market.help": "Pazar Yardımı",

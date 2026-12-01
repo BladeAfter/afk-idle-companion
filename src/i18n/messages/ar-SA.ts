@@ -201,7 +201,7 @@ const messages: Record<string, string> = {
  "market.loading": "جارٍ تحميل السوق",
  "market.done": "اكتمل الشراء: {n}× {name}.",
  "market.failed": "تعذر إكمال عملية الشراء.",
- "market.soon": "{name}: السعر بانتظار اعتماد اقتصاد اللعبة.",
+ "market.soon": "{name}: قريبًا.",
  "market.title": "السوق",
  "market.scene": "ساحة السوق",
  "market.help": "مساعدة السوق",

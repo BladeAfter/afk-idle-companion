@@ -336,7 +336,15 @@ export function ImportedActor({
       {!grounded && (form || powering) && state !== "death" && <SaiyanAura form="ssj" />}
       <img
         src={asset ?? hero.portraitAsset}
-        alt={hero.name}
+        alt=""
+        aria-label={hero.name}
+        onError={(e) => {
+          // Missing transformation art falls back to the hero's own idle sprite, never a broken box.
+          const img = e.currentTarget, idle = hero.battleAsset ?? hero.portraitAsset;
+          if (img.dataset["fallback"] === idle) return;
+          img.dataset["fallback"] = idle;
+          img.src = idle;
+        }}
         style={{
           position: "absolute",
           inset: 0,

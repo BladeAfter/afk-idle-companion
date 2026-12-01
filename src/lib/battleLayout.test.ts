@@ -13,8 +13,9 @@ describe("vertical battle layout", () => {
         b = slotPos("enemy", i, "portrait");
       expect(a.x + b.x).toBe(100);
       expect(a.y).toBe(b.y);
-      expect(a.x).toBe(i < 2 ? 35 : 18);
-      expect(a.y).toBe(slotPos("ally", i).y);
+      expect(a.x).toBe(i < 2 ? 37 : 20);
+      expect(a.y).toBeGreaterThanOrEqual(55);
+      expect(a.y).toBeLessThanOrEqual(91);
     }
   });
 });

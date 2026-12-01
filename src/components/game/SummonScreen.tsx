@@ -89,7 +89,7 @@ export function SummonScreen() {
   };
 
   return (
-    <LandscapeStage scene="summon" resources={false} label={t("summon.title")} portrait stageClassName="summon-portrait-stage">
+    <LandscapeStage scene="summon" portraitScene="summonPortrait" resources={false} label={t("summon.title")} portrait stageClassName="summon-portrait-stage">
       <div className="summon-portrait-topbar">
         <Link to="/" aria-label={t("common.back_home")} className="reference-hotspot left-[4.3%] top-[0.8%] h-[10%] w-[6%]"><span className="summon-portrait-control-label">‹</span></Link>
         <div className="summon-reference-diamonds" aria-label={t("summon.diamonds", { n: g.diamonds })}>{compact(g.diamonds)}</div>

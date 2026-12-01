@@ -201,7 +201,7 @@ const messages: Record<string, string> = {
  "market.loading": "Memuat Pasar",
  "market.done": "Pembelian selesai: {n}× {name}.",
  "market.failed": "Pembelian tidak dapat diselesaikan.",
- "market.soon": "{name}: harga menunggu persetujuan ekonomi game.",
+ "market.soon": "{name}: segera hadir.",
  "market.title": "Pasar",
  "market.scene": "Alun-Alun Pasar",
  "market.help": "Bantuan Pasar",

@@ -207,3 +207,11 @@
 .ars-el img { width: 4.2cqw; height: 4.2cqw; }
 .ars-stat { font-size: 3.2cqw; }
 .ars-cls { grid-column: 1 / -1; font-size: 2.5cqw; }
+/* Market cards grow with their content so the price button is never clipped. */
+.mk2-grid { grid-auto-rows: auto !important; }
+.mk2-item { overflow: visible !important; min-height: auto !important; height: auto; justify-content: flex-start; }
+.mk2-item strong { white-space: normal; text-align: center; }
+.mk2-price { flex: 0 0 auto; width: 100%; min-height: 6.8cqw; }
+@container (max-width: 340px) {
+  .mk2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

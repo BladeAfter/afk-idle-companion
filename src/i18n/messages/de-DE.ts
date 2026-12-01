@@ -201,7 +201,7 @@ const messages: Record<string, string> = {
  "market.loading": "Markt wird geladen",
  "market.done": "Kauf abgeschlossen: {n}× {name}.",
  "market.failed": "Der Kauf konnte nicht abgeschlossen werden.",
- "market.soon": "{name}: Preis wartet auf Freigabe der Spielökonomie.",
+ "market.soon": "{name}: bald verfügbar.",
  "market.title": "Markt",
  "market.scene": "Marktplatz",
  "market.help": "Markthilfe",
