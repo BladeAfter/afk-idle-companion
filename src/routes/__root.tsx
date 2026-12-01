@@ -12,6 +12,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { installImageGuard } from "@/lib/imageGuard";
 import { initLocale, useI18n } from "@/i18n";
 
 import appCss from "../styles.css?url";
@@ -135,6 +136,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => { initLocale(); }, []);
+  useEffect(() => installImageGuard(), []);
   useEffect(() => {
     // Load Telegram after hydration: its script mutates <html>, which must match SSR first.
     let script = document.querySelector<HTMLScriptElement>("script[data-telegram-web-app]");

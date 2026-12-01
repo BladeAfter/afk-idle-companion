@@ -53,3 +53,4 @@ use the editor.
 - Profile/Progress is its own vertical stage (ProgressScreen.tsx + src/styles/profile.css, art in src/assets/profile/); featured hero is GameState.profileHeroId (cosmetic only) and the VIP frame tier derives from GameState.vip — no VIP rules live there.
 - Battle sprites are preloaded (components/game/battle/preloadBattleAssets.ts) and the intro waits for them; every battle <img> falls back to the hero's idle/portrait art on error — Telegram WebViews showed blank boxes otherwise.
 - Telegram safe insets add up (frame = safeAreaInset + contentSafeAreaInset) in vertical-core.css; content insets are measured inside the device safe area.
+- lib/imageGuard.ts (installed in __root) retries a failed <img> once then hides it app-wide; components with their own onError fallback run first. Battle/hero PNGs in public/combat/units are kept ≤640px (rigs use normalized image_size) so Android WebViews can decode them.
