@@ -70,19 +70,28 @@
 .mk2-side button.is-active { transform: none; }
 .mk2-catalog {
   position: relative; inset: auto; flex: 1; min-height: 0;
-  padding: 2cqw; gap: 1.8cqw; border-radius: 2.8cqw;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: 2cqw; gap: 1.6cqw; border-radius: 2.8cqw; box-sizing: border-box;
 }
 .mk2-cats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1cqw; padding: 0; }
 .mk2-cats button { height: 7.8cqw; font-size: 2.4cqw; border-radius: 999px; padding: 0 0.6cqw; }
 .mk2-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto;
-  gap: 1.8cqw; overflow-y: auto; align-content: start; padding-right: 0.5cqw;
+  flex: 1; min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content;
+  gap: 1.6cqw; overflow-y: auto; align-content: start; padding: 0.6cqw 0.5cqw 1cqw; box-sizing: border-box;
 }
-.mk2-item { padding: 1.6cqw 1.2cqw; border-radius: 2cqw; gap: 0.6cqw; }
-.mk2-art { min-height: 15cqw; height: 15cqw; flex: 0 0 auto; }
+.mk2-item {
+  min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; padding: 1.6cqw 1.2cqw; border-radius: 2cqw; gap: 0.6cqw; box-sizing: border-box;
+}
+.mk2-art {
+  width: 100%; aspect-ratio: 1; min-height: 0; height: auto; max-height: 14.5cqw;
+  flex: 0 0 auto; display: grid; place-items: center; padding: 0.8cqw; box-sizing: border-box;
+}
+.mk2-art img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .mk2-ssr { font-size: 3.6cqw; }
-.mk2-item strong { font-size: 2.5cqw; line-height: 1.15; }
-.mk2-item small { font-size: 2.6cqw; }
+.mk2-item strong { font-size: 2.4cqw; line-height: 1.15; text-align: center; min-height: 2.35em; display: flex; align-items: center; justify-content: center; }
+.mk2-item small { font-size: 2.5cqw; text-align: center; }
 .mk2-price { height: 6.8cqw; font-size: 2.8cqw; border-radius: 999px; gap: 1cqw; margin-top: 0.6cqw; }
 .mk2-price > :first-child { width: 4cqw; height: 4cqw; }
 .mk2-offer {

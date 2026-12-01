@@ -98,7 +98,7 @@ export function BattleUnit({
         }}
       >
         <div
-          className={hero.combatRig && anim !== "death" ? "" : cls}
+          className={cls}
           style={{ position: "absolute", inset: 0, transformOrigin: "50% 100%" }}
         >
           {hero.battleAsset ? (

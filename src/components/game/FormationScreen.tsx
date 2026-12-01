@@ -6,6 +6,9 @@ import { scaledHero, useGame } from "@/game/core/store";
 import { BACK_SLOTS, FRONT_SLOTS, emptyFormation, loadFormation, placeHero, removeHero, saveFormation, type Formation } from "@/game/heroes/formation";
 import { compact } from "@/lib/format";
 import { HeroCard } from "./HeroCard";
+import { HeroStars } from "./HeroStars";
+import { ElementIcon } from "./ElementIcon";
+import { GameArt } from "./GameArt";
 import { AdvisorPanel } from "./AdvisorPanel";
 import { LandscapeStage } from "./LandscapeStage";
 
@@ -29,26 +32,44 @@ export function FormationScreen() {
 
   const Slot = ({ i }: { i: number }) => {
     const h = f[i] ? heroById(f[i]!) : undefined;
+    const level = h ? (g.heroLevels[h.id] ?? 1) : 1;
+    const asc = h ? (g.starAscend?.[h.id] ?? 0) : 0;
     const position = SLOT_POSITIONS[i]!;
     return (
       <button
         onClick={() => (h && slot === i ? setF(removeHero(f, i)) : setSlot(i))}
         aria-label={`${i < 2 ? t("formation.front") : t("formation.back")} ${h ? h.name : t("formation.empty")}`}
-        className={`formation-reference-slot ${slot === i ? "is-selected" : ""}`}
+        className={`formation-reference-slot ${slot === i ? "is-selected" : ""} ${h ? "is-filled" : ""}`}
         style={{ left: `${position.left}%`, top: `${position.top}%` }}
       >
-        {h ? <img src={h.portraitAsset} alt={h.name} className="h-full w-full object-contain" /> : <span>{t("formation.empty_c")}</span>}
+        {h ? (
+          <>
+            <ElementIcon element={h.element} className="formation-slot-el" />
+            <b className="formation-slot-lv">Lv.{level}</b>
+            <img src={h.portraitAsset} alt={h.name} className="formation-slot-img" />
+            <HeroStars baseStars={h.stars} ascension={asc} className="formation-slot-stars" />
+          </>
+        ) : (
+          <span className="formation-slot-empty">{t("formation.empty_c")}</span>
+        )}
       </button>
     );
   };
 
   return (
     <LandscapeStage scene="forest" resources={false} label={t("formation.title")} portrait stageClassName="formation-portrait-stage">
-      <div className="formation-portrait-header">
-        <Link to="/" className="formation-reference-back" aria-label={t("common.back_home")}>{t("common.back")}</Link>
-        <div className="formation-reference-resources">Ouro {compact(g.gold)} · Diamantes {compact(g.diamonds)} · Energia {g.energy}</div>
-        <h1 className="formation-reference-heading">{t("heroes.formation")}</h1>
-      </div>
+      <header className="formation-portrait-header">
+        <div className="formation-header-bar">
+          <Link to="/" className="formation-reference-back" aria-label={t("common.back_home")}><GameArt name="back" /></Link>
+          <h1 className="formation-reference-heading">{t("heroes.formation")}</h1>
+          <Link to="/" className="formation-reference-home" aria-label={t("nav.home")}><GameArt name="home" /></Link>
+        </div>
+        <div className="formation-reference-resources">
+          <span><GameArt name="gold" /><b>{compact(g.gold)}</b></span>
+          <span><GameArt name="diamond" /><b>{compact(g.diamonds)}</b></span>
+          <span><GameArt name="energy" /><b>{g.energy}</b></span>
+        </div>
+      </header>
       <section className="formation-portrait-board" aria-label={t("formation.board")}>
         <div className="formation-portrait-line is-front">
           <p className="formation-reference-row-label is-front">{t("formation.front")}</p>

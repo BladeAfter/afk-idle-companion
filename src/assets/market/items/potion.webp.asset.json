@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "asset_id": "f48b8fcc-76fc-480b-8422-9b5971dbb286",
+  "asset_id": "e7dbb1d1-7fbf-45a1-b954-1106c0b582a4",
   "project_id": "176e02d2-4f95-43ce-83f3-028fe6c52472",
-  "url": "/__l5e/assets-v1/f48b8fcc-76fc-480b-8422-9b5971dbb286/mk-potion.webp",
-  "r2_key": "a/v1/176e02d2-4f95-43ce-83f3-028fe6c52472/f48b8fcc-76fc-480b-8422-9b5971dbb286/mk-potion.webp",
-  "original_filename": "mk-potion.webp",
-  "size": 16936,
+  "url": "/__l5e/assets-v1/e7dbb1d1-7fbf-45a1-b954-1106c0b582a4/mk-potion-clean.webp",
+  "r2_key": "a/v1/176e02d2-4f95-43ce-83f3-028fe6c52472/e7dbb1d1-7fbf-45a1-b954-1106c0b582a4/mk-potion-clean.webp",
+  "original_filename": "mk-potion-clean.webp",
+  "size": 16550,
   "content_type": "image/webp",
-  "created_at": "2026-11-23T15:49:37Z"
+  "created_at": "2026-12-01T20:32:19Z"
 }

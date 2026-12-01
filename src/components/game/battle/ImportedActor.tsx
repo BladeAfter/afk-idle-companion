@@ -89,7 +89,12 @@ export function ImportedActor({
   stateRef.current = state;
   useEffect(() => {
     const node = canvas.current;
-    if (!node || !asset || !profileUrl) return;
+    const fallback = node?.previousElementSibling as HTMLElement | null;
+    if (fallback) fallback.style.visibility = "visible";
+    // In battle (grounded=true), up to 10 units render simultaneously. Opening 10 separate
+    // WebGL contexts exceeds Android/Telegram WebView's 8-context limit, evicting older heroes
+    // (turning them invisible inside their aura) and crashing Phaser's canvas to solid white.
+    if (grounded || !node || !asset || !profileUrl) return;
     let disposed = false,
       frame = 0;
     let release = () => {};
@@ -299,9 +304,16 @@ export function ImportedActor({
           if (fallback) fallback.style.visibility = "hidden";
           node.dataset["renderer"] = "webgl";
         };
+        const onContextLost = (ev: Event) => {
+          ev.preventDefault();
+          if (fallback) fallback.style.visibility = "visible";
+        };
+        node.addEventListener("webglcontextlost", onContextLost);
         frame = requestAnimationFrame(draw);
         release = () => {
           observer.disconnect();
+          node.removeEventListener("webglcontextlost", onContextLost);
+          if (fallback) fallback.style.visibility = "visible";
           gl.deleteTexture(tex);
           gl.deleteBuffer(pb);
           gl.deleteBuffer(ub);
@@ -320,7 +332,7 @@ export function ImportedActor({
       cancelAnimationFrame(frame);
       release();
     };
-  }, [asset, profileUrl, hero.sourceId]);
+  }, [asset, profileUrl, hero.sourceId, grounded]);
   const art = (
     <span
       data-saiyan-form={form ? "ssj" : powering ? "charging" : "base"}
@@ -335,6 +347,7 @@ export function ImportedActor({
     >
       {!grounded && (form || powering) && state !== "death" && <SaiyanAura form="ssj" />}
       <img
+        key={asset ?? hero.portraitAsset}
         src={asset ?? hero.portraitAsset}
         alt=""
         aria-label={hero.name}
@@ -361,11 +374,13 @@ export function ImportedActor({
           objectFit: "contain",
         }}
       />
-      <canvas
-        ref={canvas}
-        aria-hidden
-        style={{ position: "relative", display: "block", height: "100%", width: "100%" }}
-      />
+      {!grounded && (
+        <canvas
+          ref={canvas}
+          aria-hidden
+          style={{ position: "relative", display: "block", height: "100%", width: "100%" }}
+        />
+      )}
     </span>
   );
   return grounded ? (

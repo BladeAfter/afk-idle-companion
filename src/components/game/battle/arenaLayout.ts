@@ -9,7 +9,7 @@ const ALLY_SLOTS: [number, number][] = [
   [25, 91],
 ];
 /** Portrait feet rows (% of arena height): front 0-1, back 2-4. */
-const PORTRAIT_Y = [67, 79, 61, 73, 85];
+const PORTRAIT_Y = [60, 74, 54, 68, 82];
 export function slotPos(side: "ally" | "enemy", slot: number, layout:"landscape"|"portrait"="landscape") {
   const [x, y] = ALLY_SLOTS[slot] ?? ALLY_SLOTS[2]!;
   if (layout === "portrait") {

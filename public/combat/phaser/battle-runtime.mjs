@@ -241,10 +241,11 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
     }
     try {
       game = new Phaser.Game({
-        type: Phaser.AUTO,
+        // Canvas 2D renderer avoids Android/Telegram WebView WebGL context loss (solid white screen).
+        type: Phaser.CANVAS,
         parent,
-        width: 1280,
-        height: 720,
+        width: 960,
+        height: 540,
         transparent: true,
         antialias: true,
         scene: [BattleSpecialScene],
@@ -260,16 +261,24 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
   const resize = () => {
     if (!game || disposed) return;
     const rect = parent.getBoundingClientRect();
-    game.scale.resize(1280, (1280 * Math.max(1, rect.height)) / Math.max(1, rect.width));
+    const targetW = 960;
+    const targetH = Math.round((targetW * Math.max(1, rect.height)) / Math.max(1, rect.width));
+    game.scale.resize(targetW, targetH);
     game.canvas.style.width = "100%";
     game.canvas.style.height = "100%";
     game.canvas.style.display = "block";
+    game.canvas.style.background = "transparent";
   };
   const observer = new ResizeObserver(resize);
   observer.observe(parent);
   await ready;
   resize();
+  let safetyTimer = null;
   const cleanup = () => {
+    if (safetyTimer) {
+      clearTimeout(safetyTimer);
+      safetyTimer = null;
+    }
     active?.cancel();
     active = null;
     scene?.children.removeAll(true);
@@ -283,10 +292,11 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
       cleanup();
       const token = ++serial,
         definition = dragonBallDefinition(cast.special, cast.variant ?? "default");
-      if (!definition) throw new Error("Unknown special " + cast.special);
+      if (!definition) return;
       const casterUnit = units.find((u) => u.id === cast.casterId),
         targetUnit = units.find((u) => u.id === cast.targetId);
-      if (!casterUnit || !targetUnit) throw new Error("Missing combat actor");
+      if (!casterUnit || !targetUnit) return;
+      try {
       const w = scene.scale.width,
         h = scene.scale.height;
       const actor = (u, x, y) => {
@@ -325,6 +335,9 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         target = actor(targetUnit, cast.tx, cast.ty);
       hide(cast.casterId);
       hide(cast.targetId);
+      safetyTimer = setTimeout(() => {
+        if (token === serial && !disposed) cleanup();
+      }, Math.max(cast.duration + 900, 2600));
       const duration = definition.charge + definition.attack + 650;
       const rate = duration / cast.duration;
       scene.time.timeScale = rate;
@@ -356,6 +369,10 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         },
         onComplete: (result) => {
           if (token !== serial) return;
+          if (safetyTimer) {
+            clearTimeout(safetyTimer);
+            safetyTimer = null;
+          }
           parent.dataset.state = result.cancelled ? "cancelled" : "complete";
           restore();
           caster.destroy();
@@ -368,6 +385,10 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         },
       });
       return active.finished;
+      } catch (err) {
+        cleanup();
+        callbacks.onError?.(err);
+      }
     },
     setPaused(value) {
       if (disposed) return;

@@ -31,7 +31,7 @@ function loadModule() {
     modulePromise = new Promise<Module>((resolve, reject) => {
       const script = document.createElement("script");
       script.type = "module";
-      script.src = "/combat/phaser/battle-runtime.mjs?v=sprite-kame-ssj-2";
+      script.src = "/combat/phaser/battle-runtime.mjs?v=canvas-safe-3";
       script.onload = () =>
         resolve((window as unknown as { CloverDragonBallRuntime: Module }).CloverDragonBallRuntime);
       script.onerror = () => reject(new Error("Dragon Ball module failed to load"));
@@ -72,7 +72,10 @@ export function PhaserSpecials({
         onReady();
         if (latest.current) void instance.cast(latest.current);
       })
-      .catch((error) => console.error("Dragon Ball Phaser runtime", error));
+      .catch((error) => {
+        console.error("Dragon Ball Phaser runtime", error);
+        if (!disposed) onReady();
+      });
     return () => {
       disposed = true;
       runtime.current?.destroy();

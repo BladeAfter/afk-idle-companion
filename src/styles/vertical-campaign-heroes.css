@@ -211,25 +211,120 @@
 .eqv-actions { gap: 1.8cqw; margin-top: 2.5cqw; }
 .eqv-actions button { padding: 2.2cqw 0; border-radius: 2cqw; font-size: 3cqw; border-width: 0.4cqw; }
 
-/* --- Formation --- */
-.formation-portrait-stage { display: flex; flex-direction: column; gap: 2cqw; padding: 2.5cqw 3cqw; }
-.formation-portrait-stage > .landscape-stage-scene { object-position: 50% 50%; }
-.formation-portrait-header { position: relative; z-index: 20; display: grid; flex: 0 0 auto; grid-template-columns: 11cqw minmax(0, 1fr); align-items: center; gap: 2cqw; }
-.formation-portrait-stage .formation-reference-back { position: relative; inset: auto; display: grid; width: 11cqw; height: 11cqw; place-items: center; border-radius: 50%; background: var(--gradient-gold); box-shadow: 0 0 0 0.6cqw var(--gold-deep); color: var(--wood-dark); font-size: 0; }
-.formation-portrait-stage .formation-reference-back::before { content: "‹"; font: 900 8.5cqw/0.7 var(--font-ui); }
-.formation-portrait-stage .formation-reference-resources { position: relative; inset: auto; width: auto; padding: 1.8cqw 2.5cqw; border-radius: 999px; background: color-mix(in oklab, var(--wood-dark) 86%, transparent); box-shadow: 0 0 0 0.35cqw var(--gold-deep); font-size: 3cqw; text-align: center; }
-.formation-portrait-stage .formation-reference-heading { position: relative; inset: auto; width: auto; grid-column: 1 / -1; font-size: 5.2cqw; text-align: left; }
-.formation-portrait-board { display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2cqw; padding: 2.5cqw; border: 0.7cqw solid var(--gold-deep); border-radius: 4cqw; background: color-mix(in oklab, var(--parchment-light) 92%, var(--gold)); box-shadow: inset 0 0 0 0.3cqw var(--gold-soft), 0 1cqw 2cqw color-mix(in oklab, var(--wood-dark) 40%, transparent); }
-.formation-portrait-line { display: block; min-width: 0; }
-.formation-portrait-stage .formation-reference-row-label { position: relative; inset: auto; width: auto; font-size: 3.1cqw; }
-.formation-portrait-slots { display: flex; justify-content: center; gap: 1.6cqw; margin-top: 1.5cqw; }
-.formation-portrait-stage .formation-reference-slot { position: relative; left: auto !important; top: auto !important; width: 12.5cqw; border: 0.5cqw solid var(--gold-deep); border-radius: 2cqw; background: var(--wood); font-size: 2.5cqw; }
-.formation-portrait-actions { display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2cqw; }
-.formation-portrait-stage .formation-reference-action { position: relative; inset: auto; width: auto; height: 11.5cqw; padding: 1cqw 2cqw; border: 0.45cqw solid var(--gold-deep); border-radius: 2.2cqw; background: var(--gradient-gold); color: var(--wood-dark); font-size: 3.4cqw; text-shadow: none; }
-.formation-portrait-stage .formation-reference-action.is-advisor { background: linear-gradient(180deg, var(--leaf), var(--leaf-dark)); color: var(--parchment-light); }
-.formation-portrait-stage .formation-reference-collection-heading { position: relative; inset: auto; flex: 0 0 auto; width: auto; font-size: 4cqw; text-align: left; }
-.formation-portrait-stage .formation-reference-grid { position: relative; inset: auto; display: grid; flex: 1 1 auto; width: auto; height: auto; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 2cqw; padding: 2.5cqw; overflow-y: auto; border: 0.6cqw solid var(--gold-deep); border-radius: 3cqw; background: color-mix(in oklab, var(--wood-dark) 88%, transparent); }
-.formation-portrait-stage .formation-reference-grid .reference-hero-card { width: 100%; height: auto; aspect-ratio: 1; }
+/* --- Formation (Premium Royal Purple & Gold) --- */
+.formation-portrait-stage { display: flex; flex-direction: column; gap: 1.8cqw; padding: 2.2cqw 2.8cqw 2.4cqw; overflow: hidden; box-sizing: border-box; }
+.formation-portrait-stage > .landscape-stage-scene { object-position: 50% 50%; filter: brightness(0.6) saturate(1.1); }
+.formation-portrait-header { position: relative; z-index: 20; display: flex; flex-direction: column; flex: 0 0 auto; gap: 1.4cqw; }
+.formation-header-bar {
+  width: 100%; display: grid; grid-template-columns: 9.5cqw minmax(0, 1fr) 9.5cqw; align-items: center; gap: 1.6cqw;
+  padding: 1.4cqw 2cqw; border-radius: 3cqw; border: 0.35cqw solid var(--gold);
+  background: linear-gradient(180deg, oklch(0.22 0.08 304 / .94), oklch(0.11 0.04 300 / .96));
+  box-shadow: inset 0 0 0 0.15cqw oklch(0.9 0.14 85 / .35), 0 0.8cqw 1.8cqw oklch(0.05 0.03 300 / .65);
+}
+.formation-portrait-stage .formation-reference-back,
+.formation-portrait-stage .formation-reference-home {
+  position: relative; inset: auto; display: grid; place-items: center; width: 9.2cqw; height: 9.2cqw; padding: 1.1cqw;
+  border-radius: 50%; border: 0.32cqw solid var(--gold); box-shadow: none;
+  background: radial-gradient(circle, oklch(0.3 0.1 304), oklch(0.13 0.05 300));
+}
+.formation-portrait-stage .formation-reference-back::before { display: none; }
+.formation-portrait-stage .formation-reference-back img,
+.formation-portrait-stage .formation-reference-home img { width: 100%; height: 100%; object-fit: contain; }
+.formation-portrait-stage .formation-reference-heading {
+  position: relative; inset: auto; width: auto; margin: 0; text-align: center;
+  font: 900 4.6cqw/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--gold-soft); text-shadow: 0 0.25cqw 0.5cqw oklch(0.05 0.03 300);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.formation-portrait-stage .formation-reference-resources {
+  position: relative; inset: auto; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4cqw; padding: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.formation-portrait-stage .formation-reference-resources > span {
+  display: flex; align-items: center; justify-content: center; gap: 1.1cqw; min-width: 0; height: 7.4cqw;
+  padding: 0 1.6cqw; border-radius: 999px; border: 0.28cqw solid var(--gold-deep);
+  background: oklch(0.11 0.04 302 / .92); font: 800 2.8cqw/1 var(--font-ui); color: var(--ink);
+}
+.formation-portrait-stage .formation-reference-resources img { width: 4.4cqw; height: 4.4cqw; flex: none; object-fit: contain; }
+.formation-portrait-stage .formation-reference-resources b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.formation-portrait-board {
+  position: relative; z-index: 12; display: grid; flex: 0 0 auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.8cqw; padding: 2cqw;
+  border: 0.35cqw solid var(--gold); border-radius: 3cqw;
+  background: linear-gradient(180deg, oklch(0.2 0.075 304 / .94), oklch(0.1 0.04 300 / .97));
+  box-shadow: inset 0 0 0 0.16cqw oklch(0.92 0.14 86 / .3), 0 1cqw 2.4cqw oklch(0.05 0.03 300 / .6);
+}
+.formation-portrait-line {
+  display: flex; flex-direction: column; align-items: center; gap: 1.3cqw; min-width: 0;
+  padding: 1.4cqw 1.2cqw; border-radius: 2.2cqw; border: 0.22cqw solid oklch(0.76 0.13 84 / .35);
+  background: oklch(0.08 0.035 302 / .55);
+}
+.formation-portrait-stage .formation-reference-row-label {
+  position: relative; inset: auto; width: auto; margin: 0; padding: 0.45cqw 2.4cqw; border-radius: 999px;
+  border: 0.22cqw solid var(--gold-deep); background: oklch(0.24 0.09 306 / .9);
+  font: 800 2.4cqw/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--gold-soft); text-shadow: 0 0.15cqw 0.3cqw oklch(0.05 0.03 300);
+}
+.formation-portrait-slots { display: grid; width: 100%; gap: 1.2cqw; margin-top: 0; }
+.formation-portrait-line.is-front .formation-portrait-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.formation-portrait-line.is-back .formation-portrait-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.formation-portrait-stage .formation-reference-slot {
+  position: relative; left: auto !important; top: auto !important; width: 100%; height: auto; aspect-ratio: 0.86;
+  display: grid; place-items: center; overflow: hidden; padding: 0.8cqw 0.5cqw 3.1cqw;
+  border: 0.32cqw solid oklch(0.7 0.12 82 / .7); border-radius: 1.8cqw;
+  background: radial-gradient(circle at 50% 45%, oklch(0.24 0.08 304 / .85), oklch(0.11 0.04 300 / .95));
+  box-shadow: inset 0 0 1cqw oklch(0.05 0.03 300 / .8); box-sizing: border-box;
+}
+.formation-portrait-stage .formation-reference-slot.is-selected {
+  border-color: var(--gold-soft);
+  box-shadow: 0 0 1.4cqw oklch(0.86 0.17 86 / .7), inset 0 0 1cqw oklch(0.86 0.17 86 / .25);
+}
+.formation-slot-img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.formation-slot-el { position: absolute; left: 0.5cqw; top: 0.5cqw; z-index: 2; width: 3.1cqw; height: 3.1cqw; }
+.formation-slot-lv {
+  position: absolute; right: 0.5cqw; top: 0.5cqw; z-index: 2; padding: 0.15cqw 0.7cqw; border-radius: 0.7cqw;
+  background: oklch(0.08 0.03 300 / .85); font: 800 1.8cqw/1.1 var(--font-ui); color: var(--ink);
+}
+.formation-slot-stars {
+  position: absolute; inset-inline: 0.3cqw; bottom: 0.45cqw; z-index: 2;
+  display: flex; flex-direction: row; justify-content: center; gap: 0;
+  font-size: 1.45cqw; line-height: 1; white-space: nowrap; overflow: hidden;
+}
+.formation-slot-empty {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 800 2.1cqw/1.1 var(--font-display); text-transform: uppercase; color: oklch(0.75 0.06 300 / .7);
+}
+.formation-portrait-actions { position: relative; z-index: 12; display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8cqw; }
+.formation-portrait-stage .formation-reference-action {
+  position: relative; inset: auto; width: auto; height: 10.6cqw; padding: 0 2cqw;
+  border: 0.35cqw solid var(--gold-soft); border-radius: 2.2cqw;
+  background: linear-gradient(180deg, var(--gold-soft), var(--gold) 58%, var(--gold-deep));
+  box-shadow: 0 0.6cqw 0 var(--gold-deep), 0 1cqw 1.6cqw oklch(0.05 0.03 300 / .55);
+  color: var(--wood-dark); font: 900 3.2cqw/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; text-shadow: none;
+}
+.formation-portrait-stage .formation-reference-action.is-advisor {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, oklch(0.32 0.12 306), oklch(0.18 0.08 302));
+  box-shadow: 0 0.6cqw 0 oklch(0.1 0.04 300), 0 1cqw 1.6cqw oklch(0.05 0.03 300 / .55);
+  color: var(--gold-soft);
+}
+.formation-portrait-stage .formation-reference-collection-heading {
+  position: relative; z-index: 12; inset: auto; flex: 0 0 auto; width: auto; margin: 0;
+  font: 800 3.4cqw/1.1 var(--font-display); letter-spacing: 0.04em; color: var(--gold-soft);
+  text-shadow: 0 0.2cqw 0.4cqw oklch(0.05 0.03 300); text-align: left;
+}
+.formation-portrait-stage .formation-reference-grid {
+  position: relative; z-index: 12; inset: auto; display: grid; flex: 1 1 auto; width: auto; height: auto; min-height: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 1.8cqw; padding: 2cqw;
+  overflow-y: auto; border: 0.35cqw solid var(--gold-deep); border-radius: 2.8cqw;
+  background: linear-gradient(180deg, oklch(0.17 0.06 303 / .92), oklch(0.09 0.035 300 / .96));
+  box-shadow: inset 0 0 1.6cqw oklch(0.04 0.02 300 / .75);
+}
+.formation-portrait-stage .formation-reference-grid .reference-hero-card { width: 100%; height: auto; aspect-ratio: 0.9; }
+.formation-portrait-stage .formation-reference-grid .reference-hero-card img { padding: 4% 4% 16%; object-position: center bottom; }
+.formation-portrait-stage .formation-reference-grid .hero-evolution-stars {
+  display: flex; flex-direction: row; justify-content: center; gap: 0; white-space: nowrap; overflow: hidden; font-size: 4.8cqw; bottom: 2.5%;
+}
 
 /* --- Summon --- */
 .summon-portrait-stage { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; gap: 2cqw; padding: 2.5cqw; }
