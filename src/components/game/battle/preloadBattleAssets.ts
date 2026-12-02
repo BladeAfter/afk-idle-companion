@@ -5,6 +5,9 @@ export function battleAssetList(heroes: HeroDef[]): { images: string[]; rigs: st
   const images = new Set<string>();
   const rigs = new Set<string>();
   for (const h of heroes) {
+    if (["bc-asta", "bc-yuno", "bc-noelle", "bc-yami", "bc-magna", "bc-luck"].includes(h.id)) {
+      images.add("/combat/assets/black-clover/vfx/signature-spells.png");
+    }
     if (h.battleAsset) images.add(h.battleAsset);
     else images.add(h.portraitAsset);
     if (h.combatRig) rigs.add(h.combatRig);
