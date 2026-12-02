@@ -11,7 +11,9 @@ export type CombatSpriteFx = {
   tx?: number;
   ty?: number;
   element?: string;
+  signature?: string | undefined;
 };
+const signatures = ["bc-asta", "bc-yuno", "bc-noelle", "bc-yami", "bc-magna", "bc-luck"];
 const rows = { dark: 3, nature: 1, ice: 2, light: 5, fire: 4, lightning: 5 };
 /** One shared canvas; every offensive effect samples authored bitmap frames. */
 export function CombatSpriteEffects({
@@ -34,6 +36,8 @@ export function CombatSpriteEffects({
     atlas.src = "/combat/assets/combat/elements-atlas.png";
     const families = new Image();
     families.src = "/combat/assets/combat/skill-families.png";
+    const clover = new Image();
+    clover.src = "/combat/assets/black-clover/vfx/signature-spells.png";
     let frame = 0,
       last = 0,
       disposed = false;
@@ -75,13 +79,19 @@ export function CombatSpriteEffects({
         }
         ctx.save();
         ctx.translate(x, y);
+        if (f.kind === "bolt" && (f.tx ?? f.x) < f.x) ctx.scale(-1, 1);
         ctx.globalAlpha = Math.min(1, (1 - p) * 3);
-        const cellW = atlas.naturalWidth / 4,
-          cellH = atlas.naturalHeight / 6;
+        const signatureRow = signatures.indexOf(f.signature ?? "");
+        const authored =
+          signatureRow >= 0 && clover.complete && clover.naturalWidth ? clover : atlas;
+        const effectRow = authored === clover ? signatureRow : row;
+        node.dataset["signature"] = authored === clover ? (f.signature ?? "generic") : "generic";
+        const cellW = authored.naturalWidth / 4,
+          cellH = authored.naturalHeight / 6;
         ctx.drawImage(
-          atlas,
+          authored,
           column * cellW,
-          row * cellH,
+          effectRow * cellH,
           cellW,
           cellH,
           -size / 2,
@@ -89,7 +99,7 @@ export function CombatSpriteEffects({
           size,
           size,
         );
-        if (f.kind === "slash" && families.complete && families.naturalWidth) {
+        if (signatureRow < 0 && f.kind === "slash" && families.complete && families.naturalWidth) {
           const cw = families.naturalWidth / 4,
             ch = families.naturalHeight / 5;
           ctx.rotate(-0.4);

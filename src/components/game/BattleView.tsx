@@ -113,7 +113,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
       setAnim((s) => ({ ...s, [a.uid]: e.kind === "attack" ? "attack" : "skill" }));
       if(!dragonSpecial){
       const id = uid.current++;
-      setFx((f) => [...f, { id, kind: "bolt", element:a.hero.element, x: ap.x - dir * 4, y: ap.y - 14, tx: tp.x, ty: tp.y - 12, color, big: e.kind !== "attack" }]);
+      setFx((f) => [...f, { id, kind: "bolt", element:a.hero.element, signature:e.kind!=="attack"?a.hero.id:undefined, x: ap.x - dir * 4, y: ap.y - 14, tx: tp.x, ty: tp.y - 12, color, big: e.kind !== "attack" }]);
       later(D * 0.5, () => setFx((f) => f.filter((x) => x.id !== id)));
       }
     }
@@ -122,8 +122,8 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
       setHp((m) => new Map(m).set(t.uid, e.targetHp));
       setAnim((s) => ({ ...s, [t.uid]: e.targetHp <= 0 ? "death" : "hit" }));
       const fid = uid.current++, did = uid.current++;
-      const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, element:a.hero.element, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate" }] : [];
-      setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", element:a.hero.element, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate" }, ...extra]);
+      const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, element:a.hero.element, signature:a.hero.id, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate" }] : [];
+      setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", element:a.hero.element, signature:e.kind!=="attack"?a.hero.id:undefined, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate" }, ...extra]);
       later(650, () => setFx((f) => f.filter((x) => !extra.some((y) => y.id === x.id))));
       setDmg((d) => [...d, { id: did, x: tp.x + (Math.random() * 6 - 3), y: tp.y - 22, value: e.damage, crit: e.kind !== "attack", side: t.side, tag: e.element, detail: `ATK ${n(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${n(e.defense)}` }]);
       setEnergy((en) => ({ ...en, [a.uid]: e.kind === "ultimate" ? 0 : Math.min(3, (en[a.uid] ?? 0) + 1) }));

@@ -1,6 +1,9 @@
 extends Node2D
 ## Shared 4x6 generated sprite atlas; Phaser uses the same cells.
 static var atlas: Texture2D
+static var clover_atlas: Texture2D
+var effect_atlas: Texture2D
+var signature := -1
 var sprite: Sprite2D
 var row := 0
 var special := false
@@ -12,10 +15,11 @@ var base_size := 95.0
 var frames: Array[int] = [1, 2, 3]
 var textures: Array[AtlasTexture] = []
 
-static func spawn(parent: Node2D, element: int, from: Vector2, to: Vector2, ultimate: bool) -> Node2D:
+static func spawn(parent: Node2D, element: int, from: Vector2, to: Vector2, ultimate: bool, hero_signature: int = -1) -> Node2D:
 	var fx = load("res://scripts/visuals/combat_sprite_fx.gd").new()
 	fx.row = clampi(element, 0, 5)
 	fx.special = ultimate
+	fx.signature = hero_signature
 	fx.origin = from
 	fx.destination = to
 	parent.add_child(fx)
@@ -23,13 +27,16 @@ static func spawn(parent: Node2D, element: int, from: Vector2, to: Vector2, ulti
 
 func _ready() -> void:
 	if atlas == null: atlas = load("res://assets/combat/elements-atlas.png")
+	if clover_atlas == null: clover_atlas = load("res://assets/black-clover/vfx/signature-spells.png")
+	effect_atlas = clover_atlas if special and signature >= 0 and signature < 6 else atlas
+	if effect_atlas == clover_atlas: row = signature
 	duration = 0.72 if special else 0.32
 	base_size = 230 if special else 100
 	frames.assign([0, 1, 2, 3] if special else [1, 2, 3])
-	var cell := Vector2(atlas.get_width() / 4.0, atlas.get_height() / 6.0)
+	var cell := Vector2(effect_atlas.get_width() / 4.0, effect_atlas.get_height() / 6.0)
 	for column in frames:
 		var texture := AtlasTexture.new()
-		texture.atlas = atlas
+		texture.atlas = effect_atlas
 		texture.region = Rect2(Vector2(column, row) * cell, cell)
 		textures.append(texture)
 	sprite = Sprite2D.new()
@@ -48,6 +55,6 @@ func _process(delta: float) -> void:
 	sprite.texture = textures[index]
 	position = origin.lerp(destination, clampf(phase * 2.4, 0, 1)) if special else destination
 	var grow := (0.65 + minf(1.0, phase * 3) * 0.5) if special else (0.9 + phase * 0.2)
-	sprite.scale = Vector2.ONE * base_size / (atlas.get_height() / 6.0) * grow
+	sprite.scale = Vector2.ONE * base_size / (effect_atlas.get_height() / 6.0) * grow
 	modulate.a = 1.0 - maxf(0, (phase - 0.72) / 0.28)
 	if phase >= 1: queue_free()
