@@ -3,22 +3,37 @@ import { useI18n } from "@/i18n";
 import { battleTeam } from "@/game/core/store";
 import { cloudStatus, startCloudSync } from "@/game/core/cloud";
 import { battleAssetList } from "./battle/preloadBattleAssets";
-import bg from "@/assets/loading/bg.webp.asset.json";
-import heroes from "@/assets/loading/heroes.webp.asset.json";
-import logo from "@/assets/loading/logo.webp.asset.json";
-import frame from "@/assets/loading/frame.webp.asset.json";
-import i0 from "@/assets/loading/icon0.webp.asset.json";
-import i1 from "@/assets/loading/icon1.webp.asset.json";
-import i2 from "@/assets/loading/icon2.webp.asset.json";
-import i3 from "@/assets/loading/icon3.webp.asset.json";
-import i4 from "@/assets/loading/icon4.webp.asset.json";
+import splashVertical from "@/assets/loading/splash-vertical.webp.asset.json";
+import splashDesktop from "@/assets/loading/splash-desktop.webp.asset.json";
 import homeArt from "@/assets/landscape/home-vertical-convites2.webp.asset.json";
 import profileFrame from "@/assets/hud/profile.webp.asset.json";
 import avatarArt from "@/assets/hud/avatar.webp.asset.json";
 
-const ICONS = [i0.url, i1.url, i2.url, i3.url, i4.url];
-const OWN_ART = [bg.url, heroes.url, logo.url, frame.url, ...ICONS];
+const DESKTOP_MEDIA = "(min-aspect-ratio: 6/5)";
 const TIP_COUNT = 6;
+
+function EndCrystal({ side }: { side: "left" | "right" }) {
+  return (
+    <svg className={`ld-crystal is-${side}`} viewBox="0 0 36 40" aria-hidden="true">
+      <defs>
+        <linearGradient id={`ld-gold-${side}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff4c4" />
+          <stop offset="45%" stopColor="#e5b34c" />
+          <stop offset="100%" stopColor="#7c4a0c" />
+        </linearGradient>
+        <linearGradient id={`ld-gem-${side}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f5c6ff" />
+          <stop offset="42%" stopColor="#a944ff" />
+          <stop offset="100%" stopColor="#461096" />
+        </linearGradient>
+      </defs>
+      <path d="M18 2 L32 20 L18 38 L4 20 Z" fill={`url(#ld-gold-${side})`} stroke="#452404" strokeWidth="1.2" />
+      <path d="M18 6 L28 20 L18 34 L8 20 Z" fill={`url(#ld-gem-${side})`} />
+      <path d="M18 6 L23 18 L18 20 L13 18 Z" fill="#ffffff" fillOpacity="0.45" />
+      <path d="M18 34 L25 20 L18 20 Z" fill="#23044d" fillOpacity="0.45" />
+    </svg>
+  );
+}
 
 /** Loads one image (decoded); one retry, never rejects — a missing image must not block the game. */
 function loadImage(src: string, retry = 1): Promise<void> {
@@ -67,13 +82,14 @@ export function LoadingScreen() {
     const track = (ps: Promise<unknown>[]) => Promise.all(ps.map((p) => p.then(tick)));
 
     // Task list is fixed up front so the percentage only moves on real completions.
+    const splashUrl = window.matchMedia(DESKTOP_MEDIA).matches ? splashDesktop.url : splashVertical.url;
     const team = battleTeam();
     const { images, rigs } = battleAssetList(team);
     const gameArt = [homeArt.url, profileFrame.url, avatarArt.url];
-    setTotal(OWN_ART.length + 1 + 2 + images.length + rigs.length + gameArt.length + 1);
+    setTotal(1 + 1 + 2 + images.length + rigs.length + gameArt.length + 1);
 
-    // 0 · Initializing: the loading screen's own art + web fonts.
-    await track([...OWN_ART.map((s) => capped(loadImage(s), 8000)), capped(document.fonts?.ready ?? Promise.resolve(), 4000)]);
+    // 0 · Initializing: unified splash art + web fonts.
+    await track([capped(loadImage(splashUrl), 8000), capped(document.fonts?.ready ?? Promise.resolve(), 4000)]);
     if (!alive()) return;
     // 1 · Connecting to Server (Telegram session).
     setStage(1);
@@ -129,20 +145,16 @@ export function LoadingScreen() {
 
   return (
     <div className={`ld-root is-${phase}`} role="status" aria-label={t("load.label")} aria-busy={phase === "loading"}>
-      <div className="ld-bg" style={{ backgroundImage: `url(${bg.url})` }} />
-      <div className="ld-portal" aria-hidden />
-      <div className="ld-sparks" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</div>
-      <div className="ld-col">
-        <div className="ld-logo">
-          <img src={logo.url} alt="Idle Multiverse — AFK RPG Collection" fetchPriority="high" />
-          <span className="ld-glint" aria-hidden />
-        </div>
-        <div className="ld-heroes"><img src={heroes.url} alt="" /></div>
-        <ul className="ld-feats">
-          {ICONS.map((src, i) => (
-            <li key={src}><img src={src} alt="" /><span>{t(`load.f${i}`)}</span></li>
-          ))}
-        </ul>
+      <picture className="ld-art-wrap">
+        <source media={DESKTOP_MEDIA} srcSet={splashDesktop.url} />
+        <img className="ld-art" src={splashVertical.url} alt="Idle Multiverse" fetchPriority="high" />
+      </picture>
+      <div className="ld-aura" aria-hidden="true" />
+      <div className="ld-vignette" aria-hidden="true" />
+      <div className="ld-sparks" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}
+      </div>
+      <div className="ld-dock">
         {phase === "error" ? (
           <div className="ld-lost" role="alert">
             <strong>{t("load.lost")}</strong>
@@ -152,12 +164,17 @@ export function LoadingScreen() {
         ) : (
           <div className="ld-progress">
             <span className="ld-msg">{label}</span>
-            <img className="ld-frame" src={frame.url} alt="" />
-            <div className="ld-inner">
-              <div className="ld-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-                <div className="ld-fill" style={{ width: `${pct}%` }} />
+            <div className="ld-bar-shell">
+              <EndCrystal side="left" />
+              <div className="ld-bar-bezel">
+                <div className="ld-bar-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label}>
+                  <div className="ld-fill" style={{ width: `${pct}%` }}>
+                    <span className="ld-bar-motes" aria-hidden="true" />
+                  </div>
+                  <span className="ld-pct">{pct}%</span>
+                </div>
               </div>
-              <span className="ld-pct">{pct}%</span>
+              <EndCrystal side="right" />
             </div>
           </div>
         )}
