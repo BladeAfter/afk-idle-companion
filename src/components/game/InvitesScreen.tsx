@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { getReferrals, REFERRAL_LEVELS, type ReferralView } from "@/lib/referral.functions";
+import { getReferralBot, getReferrals, REFERRAL_LEVELS, type ReferralView } from "@/lib/referral.functions";
 import { tgInitData } from "./GuildOnline";
 import { GameArt } from "./GameArt";
 import { HomePanel } from "./HomePanels";
@@ -34,7 +34,9 @@ function GiftIcon() {
 
 export function InvitesScreen() {
   const fetchView = useServerFn(getReferrals);
+  const fetchBot = useServerFn(getReferralBot);
   const [view, setView] = useState<ReferralView | null>(null);
+  const [botName, setBotName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [mail, setMail] = useState(false);
@@ -42,10 +44,11 @@ export function InvitesScreen() {
   const [info, setInfo] = useState<"history" | "rewards" | null>(null);
 
   useEffect(() => {
+    fetchBot().then((res) => setBotName(res.bot)).catch(() => undefined);
     const init = tgInitData();
     if (!init) { setError("Abra o jogo pelo Telegram para ver seu código de convite."); return; }
     fetchView({ data: { initData: init } }).then(setView).catch(() => setError("Não foi possível carregar seus convites."));
-  }, [fetchView]);
+  }, [fetchBot, fetchView]);
 
   const copy = async (text: string, label: string) => {
     try { await navigator.clipboard.writeText(text); setNote(`${label} copiado!`); } catch { setNote("Não foi possível copiar."); }
@@ -80,7 +83,7 @@ export function InvitesScreen() {
             </div>
             <div className="inv-code-box"><b>Seu Link de Convite</b>
               <button className="inv-link" disabled={!view?.link} onClick={() => view?.link && copy(view.link, "Link")}><span>{view?.link ? view.link.replace("https://", "") : "—"}</span><i aria-label="Copiar link"><CopyIcon /></i></button>
-              <small>Bot Oficial: <b>@{view?.bot ?? "—"}</b><em>✓</em></small>
+              <small>Bot Oficial: <b>@{view?.bot ?? botName ?? "—"}</b><em>✓</em></small>
             </div>
           </div>
 

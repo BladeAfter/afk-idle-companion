@@ -2,6 +2,7 @@ import { startViewportSync } from "@/lib/viewport";
 import { startOrientationSync } from "@/lib/orientation";
 import { RotateOverlay } from "@/components/game/RotateOverlay";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import {
   Outlet,
   Link,
@@ -14,6 +15,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { installImageGuard } from "@/lib/imageGuard";
 import { initLocale, useI18n } from "@/i18n";
+import { TON_CONNECT_MANIFEST_URL } from "@/lib/ton";
 
 import appCss from "../styles.css?url";
 import verticalCoreCss from "../styles/vertical-core.css?url";
@@ -159,10 +161,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <RotateOverlay />
-      <LoadingScreen />
+      <TonConnectUIProvider manifestUrl={TON_CONNECT_MANIFEST_URL}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        <RotateOverlay />
+        <LoadingScreen />
+      </TonConnectUIProvider>
     </QueryClientProvider>
   );
 }

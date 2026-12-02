@@ -36,14 +36,29 @@ async function ensureCode(db: Awaited<ReturnType<typeof admin>>, id: number) {
   throw new Error("Could not create code");
 }
 
-let botName: string | null = null;
+let cachedBot: { token: string; username: string } | null = null;
 async function botUsername(token: string) {
-  if (botName) return botName;
+  if (cachedBot && cachedBot.token === token) return cachedBot.username;
   const r = await fetch(`https://api.telegram.org/bot${token}/getMe`);
   const j = (await r.json()) as { ok: boolean; result?: { username?: string } };
-  botName = j.ok ? j.result?.username ?? null : null;
-  return botName;
+  const username = j.ok ? j.result?.username?.trim() || null : null;
+  if (username) cachedBot = { token, username };
+  return username;
 }
+
+export function buildReferralLink(bot: string | null, code: string): string | null {
+  const cleanBot = bot?.trim().replace(/^@+/, "") ?? "";
+  const cleanCode = code.trim().toUpperCase();
+  if (!cleanBot || !/^[A-Z0-9]{6}$/.test(cleanCode)) return null;
+  return `https://t.me/${cleanBot}?startapp=${cleanCode}`;
+}
+
+export const getReferralBot = createServerFn({ method: "GET" }).handler(async () => {
+  const token = process.env["TELEGRAM_BOT_TOKEN"];
+  if (!token) return { bot: null as string | null };
+  const bot = await botUsername(token).catch(() => null);
+  return { bot };
+});
 
 export interface ReferralView { code: string; bot: string | null; link: string | null; counts: [number, number, number]; rewards: number; pending: number; active: boolean }
 
@@ -61,7 +76,7 @@ export const getReferrals = createServerFn({ method: "POST" })
       ids = (rows ?? []).map((r) => Number(r.invitee_id));
       counts[lvl] = ids.length;
     }
-    return { code, bot, link: bot ? `https://t.me/${bot}?startapp=${code}` : null, counts, rewards: 0, pending: 0, active: COMMISSIONS_ACTIVE };
+    return { code, bot, link: buildReferralLink(bot, code), counts, rewards: 0, pending: 0, active: COMMISSIONS_ACTIVE };
   });
 
 /** Links the verified player to the inviter named in the verified start_param. */

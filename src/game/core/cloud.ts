@@ -1,4 +1,5 @@
 import { loadCloudSave, writeCloudSave } from "@/lib/cloudsave.functions";
+import { claimReferral } from "@/lib/referral.functions";
 import { loadFormation, saveFormation, type Formation } from "@/game/heroes/formation";
 import { getGame, onGameChange, replaceGame, setPlayerName, type GameState } from "./store";
 
@@ -31,6 +32,10 @@ export async function startCloudSync() {
     }
     setPlayerName(res.name);
     setStatus("synced");
+    if (new URLSearchParams(initData).get("start_param") && !sessionStorage.getItem("ref-claimed")) {
+      sessionStorage.setItem("ref-claimed", "1");
+      void claimReferral({ data: { initData } }).catch(() => sessionStorage.removeItem("ref-claimed"));
+    }
   } catch { setStatus("error"); started = false; return; }
 
   let timer: ReturnType<typeof setTimeout> | undefined;

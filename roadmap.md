@@ -9,3 +9,6 @@
 - [x] 5. Arena: painel do jogador compactado, cards de defesa e adversários sem sobreposição de estrelas/níveis/nomes longos, botão Challenge alinhado e 5 botões inferiores proporcionais.
 - [x] 6. Formação de Heróis: redesenhada no estilo premium roxo-escuro e dourado (cabeçalho, zonas Front 2 / Back 3, botão dourado, lista rolável interna, formação sempre visível).
 - [x] 7. Testes em 6 resoluções (320×568, 360×640, 360×800, 390×844, 412×915, 430×932) + verificação de batalha com Dragon Ball (Goku/Vegeta SSJ + especiais) sem tela branca ou heróis invisíveis.
+- [x] 8. Criar `public/tonconnect-manifest.json` para `https://idle-multiverse.lovable.app` e conectar `TonConnectUIProvider` no app.
+- [x] 9. Configurar o link de indicação usando o novo `@secret:TELEGRAM_BOT_TOKEN` do jogo Idle Multiverse.
+- [x] 10. Registrar a hot wallet pública do jogo (`UQAGe-kEE3bzQ81G8iupOJ4q4l4Xt_cx-mq1IRPUBLodLfwH`) na configuração TON.
