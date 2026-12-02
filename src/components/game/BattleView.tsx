@@ -1,3 +1,5 @@
+import { actorGeometry, meleeApproach, percent, torso } from "./battle/combatGeometry";
+import { CombatHealthBars } from "./battle/CombatHealthBars";
 import { battleLayout } from "@/lib/battleLayout";
 import "./battle/portrait-battle.css";
 import { CombatSpriteEffects, type CombatSpriteFx } from "./battle/CombatSpriteEffects";
@@ -39,12 +41,14 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const summary = useMemo(() => summarizeBattle(result), [result]);
 
   const hasDragonBall=useMemo(()=>result.units.some(u=>!!u.hero.specialId),[result]);
-  const phaserUnits=useMemo<PhaserUnit[]>(()=>result.units.map(u=>({id:u.hero.id+":"+u.side,asset:u.hero.battleAsset??u.hero.portraitAsset,width:10.5*depthScale(slotPos(u.side,u.slot,layout).y),flip:u.side==="enemy"&&u.hero.universe!=="monsters"})),[result,layout]);
+  const phaserUnits=useMemo<PhaserUnit[]>(()=>result.units.map(u=>({id:u.uid,form:u.hero.specialId === "goku" ? "goku" : u.hero.specialId === "vegeta" ? "vegeta" : undefined,asset:u.hero.battleAsset??u.hero.portraitAsset,width:10.5*depthScale(slotPos(u.side,u.slot,layout).y),flip:u.side==="enemy"&&u.hero.universe!=="monsters"})),[result,layout]);
   const [phaserReady,setPhaserReady]=useState(!hasDragonBall);
   // Every sprite is decoded before the fight starts: no blank boxes or broken-image icons on slow Android/Telegram WebViews.
   const [assetsReady,setAssetsReady]=useState(false);
   useEffect(()=>{let live=true;void preloadBattleAssets(result.units.map(u=>u.hero)).then(()=>{if(live)setAssetsReady(true);});return()=>{live=false;};},[result]);
   const onPhaserReady=useCallback(()=>setPhaserReady(true),[]);
+  const arenaRef = useRef<HTMLElement>(null);
+  const [moveDuration,setMoveDuration] = useState<Record<string, number>>({});
   const [phaserCast,setPhaserCast]=useState<PhaserCast|null>(null);
   const [idx, setIdx] = useState(-1); // -1 = intro
   const [speed, setSpeed] = useState(1);
@@ -56,7 +60,6 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const [dmg, setDmg] = useState<Dmg[]>([]);
   const [energy, setEnergy] = useState<Record<string, number>>({});
   const [banner, setBanner] = useState<{ id: number; text: string; color?: string; duration?:number } | null>({ id: 0, text: tr("battle.start") });
-  const [flash, setFlash] = useState<{ id: number; color: string; element:string } | null>(null);
   const [ended, setEnded] = useState<null | boolean>(null);
   const [chart, setChart] = useState(false);
   const [clock, setClock] = useState(90);
@@ -99,25 +102,28 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     const dragonSpecial=e.kind!=="attack"&&!!a.hero.specialId;
     if(dragonSpecial){
       const variant=presentation?.variant??"default";
-      setPhaserCast({id:idx,special:a.hero.specialId!,variant,casterId:a.hero.id+":"+a.side,targetId:t.hero.id+":"+t.side,x:ap.x,y:ap.y,tx:tp.x,ty:tp.y,duration:D});
+      setPhaserCast({id:idx,special:a.hero.specialId!,variant,casterId:a.uid,targetId:t.uid,x:ap.x,y:ap.y,tx:tp.x,ty:tp.y,duration:D});
     }
 
     const melee = isMelee(a.hero) && !dragonSpecial;
-    const dir = a.side === "ally" ? -1 : 1;
 
     if (e.kind === "ultimate" || dragonSpecial) {
-      setFlash({ id: uid.current++, color, element:a.hero.element });
+
       setBanner({ id: uid.current++, duration:D, text: dragonSpecial ? dragonBallDisplayName(a.hero.specialId!,sequence,tr) : (() => { const sk = a.hero.skills.find((s) => s.kind === "ultimate"); return sk ? skillName(a.hero, sk, tr) : tr("hd.kind_ult"); })(), color });
     }
     if (melee) {
       setAnim((s) => ({ ...s, [a.uid]: "run" }));
-      setPos((p) => ({ ...p, [a.uid]: { x: tp.x + dir * 9, y: tp.y } }));
+      const field = arenaRef.current, bounds = field?.getBoundingClientRect();
+      const attacker = field && actorGeometry(field, a.uid), target = field && actorGeometry(field, t.uid);
+      const approach = attacker && target && bounds ? percent(meleeApproach(attacker, target, bounds), bounds) : { x: (ap.x + tp.x) / 2, y: tp.y };
+      setMoveDuration(m => ({ ...m, [a.uid]: D * .32 }));
+      setPos((p) => ({ ...p, [a.uid]: approach }));
       later(D * 0.32, () => setAnim((s) => ({ ...s, [a.uid]: e.kind === "attack" ? "attack" : "skill" })));
     } else {
       setAnim((s) => ({ ...s, [a.uid]: e.kind === "attack" ? "attack" : "skill" }));
       if(!dragonSpecial){
       const id = uid.current++;
-      setFx((f) => [...f, { id, kind: "bolt", element:a.hero.element, signature:e.kind!=="attack"?a.hero.id:undefined, x: ap.x - dir * 4, y: ap.y - 14, tx: tp.x, ty: tp.y - 12, color, big: e.kind !== "attack" }]);
+      setFx((f) => [...f, { id, kind: "bolt", casterId:a.uid,targetId:t.uid,travelMs:D*.45*speed, element:a.hero.element, signature:e.kind!=="attack"?a.hero.id:undefined, x: ap.x, y: ap.y, tx: tp.x, ty: tp.y, color, big: e.kind !== "attack" }]);
       later(D * 0.5, () => setFx((f) => f.filter((x) => x.id !== id)));
       }
     }
@@ -126,16 +132,19 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
       setHp((m) => new Map(m).set(t.uid, e.targetHp));
       setAnim((s) => ({ ...s, [t.uid]: e.targetHp <= 0 ? "death" : "hit" }));
       const fid = uid.current++, did = uid.current++;
-      const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, element:a.hero.element, signature:a.hero.id, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate" }] : [];
-      setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", element:a.hero.element, signature:e.kind!=="attack"?a.hero.id:undefined, x: tp.x, y: tp.y - 12, color, big: e.kind === "ultimate" }, ...extra]);
+      const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, targetId:t.uid, element:a.hero.element, signature:a.hero.id, x: tp.x, y: tp.y, color, big: e.kind === "ultimate" }] : [];
+      if(!dragonSpecial) setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", targetId:t.uid, element:a.hero.element, signature:e.kind!=="attack"?a.hero.id:undefined, x: tp.x, y: tp.y, color, big: e.kind === "ultimate" }, ...extra]);
       later(650, () => setFx((f) => f.filter((x) => !extra.some((y) => y.id === x.id))));
-      setDmg((d) => [...d, { id: did, x: tp.x + (Math.random() * 6 - 3), y: tp.y - 22, value: e.damage, crit: e.kind !== "attack", side: t.side, tag: e.element, detail: `ATK ${n(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${n(e.defense)}` }]);
+      const field = arenaRef.current, bounds = field?.getBoundingClientRect(), target = field && actorGeometry(field,t.uid);
+      const damagePoint = target && bounds ? percent({x:target.feet.x,y:torso(target).y-target.height*.65},bounds) : tp;
+      setDmg((d) => [...d, { id: did, x: damagePoint.x, y: damagePoint.y, value: e.damage, crit: e.kind !== "attack", side: t.side, tag: e.element, detail: `ATK ${n(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${n(e.defense)}` }]);
       setEnergy((en) => ({ ...en, [a.uid]: e.kind === "ultimate" ? 0 : Math.min(3, (en[a.uid] ?? 0) + 1) }));
       later(600, () => setFx((f) => f.filter((x) => x.id !== fid)));
       later(1100, () => setDmg((d) => d.filter((x) => x.id !== did)));
       if (e.targetHp > 0) later(330, () => setAnim((s) => (s[t.uid] === "hit" ? { ...s, [t.uid]: "idle" } : s)));
     });
     later(D * 0.7, () => {
+      setMoveDuration(m => ({ ...m, [a.uid]: D * .3 }));
       setPos((p) => { const n = { ...p }; delete n[a.uid]; return n; });
       setAnim((s) => (s[a.uid] === "death" ? s : { ...s, [a.uid]: "idle" }));
     });
@@ -158,7 +167,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     <div className="reference-viewport battle-viewport fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
       <img src={arenaUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
       <main className="reference-stage battle-portrait-stage" data-battle-layout={layout}>
-        <section data-phaser-battle data-assets-ready={assetsReady} className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
+        <section ref={arenaRef} data-phaser-battle data-assets-ready={assetsReady} className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
         {/* Arena */}
         <img src={arenaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
         {setup.ambience && <div className={`battle-ambience is-${setup.ambience.kind}`} aria-hidden><span className="battle-ambience-light" /></div>}
@@ -173,7 +182,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         {hasDragonBall&&<PhaserSpecials units={phaserUnits} cast={phaserCast} paused={paused} onReady={onPhaserReady}/>}
         {result.units.map((u) => {
           const p = where(u);
-          return <BattleUnit key={u.uid} hero={u.hero} name={heroName(u.hero, tr)} side={u.side} x={p.x} y={p.y} anim={anim[u.uid] ?? "idle"} moving={!!pos[u.uid]} hpPct={((hp.get(u.uid) ?? 0) / u.maxHp) * 100} />;
+          return <BattleUnit key={u.uid} combatId={u.uid} externalHealthBars moveDuration={moveDuration[u.uid] ?? 260} hero={u.hero} name={heroName(u.hero, tr)} side={u.side} x={p.x} y={p.y} anim={anim[u.uid] ?? "idle"} moving={!!pos[u.uid]} hpPct={((hp.get(u.uid) ?? 0) / u.maxHp) * 100} />;
         })}
 
         {setup.ambience && (
@@ -190,7 +199,8 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         )}
 
         {/* VFX */}
-        <CombatSpriteEffects effects={flash?[...fx,{id:flash.id,kind:"burst",x:50,y:55,color:flash.color,element:flash.element,big:true}]:fx} speed={speed} paused={paused}/>
+        <CombatSpriteEffects effects={fx} speed={speed} paused={paused}/>
+        <CombatHealthBars units={result.units.map(u=>({id:u.uid,hero:u.hero,hpPct:((hp.get(u.uid)??0)/u.maxHp)*100}))} />
         {dmg.map((d) => (
           <span key={d.id} className={`battle-damage-number pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game ${d.crit ? "is-crit" : ""}`}
             style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "3.4cqw" : "2.5cqw", color: d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>

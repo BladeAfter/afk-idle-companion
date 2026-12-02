@@ -1,3 +1,4 @@
+import { prepareVisualContext, visualScale, visualSize, approach } from "./visual-space.mjs";
 import { DragonBallSpecials } from "./dragon-ball-specials.mjs";
 
 export function preloadPainted(scene) {
@@ -71,11 +72,15 @@ export class PaintedDragonBallSpecials extends DragonBallSpecials {
       texture.refresh();
     }
     scene.activePaints.add(key);
-    const sprite = scene.add.image(x, y, key).setOrigin(0.5, 0.5).setDisplaySize(size, size);
+    const sprite = scene.add
+      .image(x, y, key)
+      .setOrigin(0.5, 0.5)
+      .setDisplaySize(visualSize(ctx, size), visualSize(ctx, size));
     ctx.root.add(sprite);
     return sprite;
   }
   _charge(ctx) {
+    prepareVisualContext(ctx);
     const row = this._row(ctx.skill.color),
       orb = this._sprite(ctx, "element", row, ctx.source.x, ctx.source.y, 16);
     ctx.chargeOrb = orb;
@@ -102,13 +107,7 @@ export class PaintedDragonBallSpecials extends DragonBallSpecials {
             : skill.id === "vegeta" || skill.id === "gohan"
               ? 0
               : 2;
-    const angle = Math.atan2(d.y - s.y, d.x - s.x),
-      distance = Math.hypot(d.x - s.x, d.y - s.y),
-      beam = this.scene.add
-        .image(s.x, s.y, key)
-        .setOrigin(0.5, 0.5)
-        .setDepth(1000)
-        .setRotation(angle);
+    const beam = this.scene.add.image(s.x, s.y, key).setOrigin(0.5, 0.5).setDepth(1000);
     ctx.root.once("destroy", () => {
       beam.destroy();
       this.scene.textures.remove(key);
@@ -121,10 +120,13 @@ export class PaintedDragonBallSpecials extends DragonBallSpecials {
       paint.clearRect(0, 0, 444, 444);
       paint.drawImage(source, frame * w, row * h, w, h, 0, 0, 444, 444);
       texture.refresh();
+      const angle = Math.atan2(d.y - s.y, d.x - s.x),
+        distance = Math.hypot(d.x - s.x, d.y - s.y);
       const length = (distance * Math.min(1, Math.max(0.01, t / 180))) / 0.9,
         fade = Math.max(0, 1 - Math.max(0, (t - skill.attack + 200) / 200));
       beam
-        .setDisplaySize(length, Math.max(48, (skill.width ?? 30) * 2.4))
+        .setDisplaySize(length, length)
+        .setRotation(angle)
         .setPosition(s.x + Math.cos(angle) * length * 0.5, s.y + Math.sin(angle) * length * 0.5)
         .setAlpha(fade);
     });
@@ -148,7 +150,9 @@ export class PaintedDragonBallSpecials extends DragonBallSpecials {
       if (!sprite.visible) return;
       sprite.setPosition(
         from.x + (d.x - from.x) * state.p,
-        from.y + (d.y - from.y) * state.p - Math.sin(state.p * Math.PI) * (disc ? 20 : 55),
+        from.y +
+          (d.y - from.y) * state.p -
+          Math.sin(state.p * Math.PI) * (disc ? 20 : 55) * visualScale(ctx),
       );
     });
     ctx.at(delay, () => {
@@ -165,12 +169,20 @@ export class PaintedDragonBallSpecials extends DragonBallSpecials {
     });
   }
   _combo(ctx) {
-    const { caster, target, skill, dir } = ctx,
-      start = { x: caster.x, y: caster.y };
+    const { caster, target, skill } = ctx,
+      motion = { p: 0 };
+    const start = { x: caster.x / this.scene.scale.width, y: caster.y / this.scene.scale.height };
+    const move = () => {
+      const end = approach(ctx);
+      caster.setPosition(
+        start.x * this.scene.scale.width + (end.x - start.x * this.scene.scale.width) * motion.p,
+        start.y * this.scene.scale.height + (end.y - start.y * this.scene.scale.height) * motion.p,
+      );
+    };
+    ctx.drawers.unshift(move);
     this._burst(ctx, caster.x, caster.y - caster.displayHeight * 0.5, skill.color, 50);
-    ctx.tween(caster, {
-      x: target.x - dir * 145,
-      y: target.y,
+    ctx.tween(motion, {
+      p: 1,
       duration: 130,
       ease: "Quad.easeIn",
       onComplete: () => {
@@ -181,17 +193,41 @@ export class PaintedDragonBallSpecials extends DragonBallSpecials {
               ctx,
               "family",
               1,
-              target.x + (i % 2 ? 18 : -18),
+              target.x + (i % 2 ? 18 : -18) * visualScale(ctx),
               target.y - target.displayHeight * 0.5,
               180,
             ).setRotation(i % 2 ? 0.65 : -0.65);
             ctx.tween(slash, { alpha: 0, duration: 170 });
           });
         ctx.at(skill.hits * 95 + 20, () =>
-          ctx.tween(caster, { ...start, duration: 180, ease: "Quad.easeOut" }),
+          ctx.tween(motion, { p: 0, duration: 180, ease: "Quad.easeOut" }),
         );
       },
     });
+  }
+  _barrage(ctx) {
+    const { skill, source: s, destination: d } = ctx,
+      count = skill.hits;
+    const rainbow = [0xff6ebc, 0xffd54e, 0x64ffaf, 0x64d7ff, 0xb488ff];
+    for (let i = 0; i < count; i++) {
+      const rain = skill.type === "rain";
+      const from = {
+        get x() {
+          return rain ? d.x + (i - (count - 1) / 2) * 40 * visualScale(ctx) : s.x;
+        },
+        get y() {
+          return rain
+            ? Math.max(ctx.target.displayHeight * 0.5, d.y - ctx.target.displayHeight * 2.6)
+            : s.y + (i - count / 2) * 12 * visualScale(ctx);
+        },
+      };
+      this._projectile(ctx, {
+        from,
+        delay: i * 55,
+        fraction: 1 / count,
+        color: skill.type === "rainbow" ? rainbow[i % 5] : skill.color,
+      });
+    }
   }
   _triangle(ctx) {
     const { skill, destination: d } = ctx;
@@ -239,8 +275,8 @@ export class PaintedDragonBallSpecials extends DragonBallSpecials {
       const a = (i * Math.PI) / 4,
         spark = this._sprite(ctx, "element", this._row(color), x, y, 16);
       ctx.tween(spark, {
-        x: x + Math.cos(a) * radius,
-        y: y + Math.sin(a) * radius,
+        x: x + Math.cos(a) * radius * visualScale(ctx),
+        y: y + Math.sin(a) * radius * visualScale(ctx),
         alpha: 0,
         scale: 0,
         duration: 260 + (i % 4) * 45,

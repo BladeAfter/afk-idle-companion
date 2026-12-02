@@ -1,4 +1,4 @@
-/* Opt-in portrait experiment: same arena, controls, actors, simulation and effects. */
+/* Portrait presentation: shared arena, controls, actors, simulation and effects. */
 .reference-stage[data-battle-layout="portrait"] {
   --battle-unit-scale: 0.52;
   width: min(var(--app-width, 100vw), calc(var(--app-height, 100dvh) * 9 / 16));
@@ -114,3 +114,6 @@
 [data-battle-layout="portrait"] .battle-damage-number.is-crit {
   font-size: 5cqw !important;
 }
+
+/* The interface sits above the isolated arena, effects and health overlay. */
+.battle-hud-top, .battle-hud-bottom { z-index: 2500; }

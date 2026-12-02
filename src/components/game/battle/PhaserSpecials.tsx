@@ -1,5 +1,11 @@
 import { useEffect, useRef } from "react";
-export type PhaserUnit = { id: string; asset: string; width: number; flip: boolean };
+export type PhaserUnit = {
+  id: string;
+  asset: string;
+  width: number;
+  flip: boolean;
+  form?: "goku" | "vegeta" | undefined;
+};
 export type PhaserCast = {
   id: number;
   special: string;
@@ -31,7 +37,7 @@ function loadModule() {
     modulePromise = new Promise<Module>((resolve, reject) => {
       const script = document.createElement("script");
       script.type = "module";
-      script.src = "/combat/phaser/battle-runtime.mjs?v=canvas-safe-3";
+      script.src = "/combat/phaser/battle-runtime.mjs?v=portrait-anchors-4";
       script.onload = () =>
         resolve((window as unknown as { CloverDragonBallRuntime: Module }).CloverDragonBallRuntime);
       script.onerror = () => reject(new Error("Dragon Ball module failed to load"));

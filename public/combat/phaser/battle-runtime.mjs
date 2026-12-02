@@ -1,3 +1,4 @@
+import { prepareVisualContext, visualSize } from "./visual-space.mjs";
 import { DragonBallSpecials, dragonBallDefinition } from "./dragon-ball-specials.mjs";
 import { PaintedDragonBallSpecials, preloadPainted, createPainted } from "./painted-specials.mjs";
 import { createGroundedActor } from "./grounded-actor.mjs";
@@ -13,19 +14,18 @@ class SpriteDragonBallSpecials extends PaintedDragonBallSpecials {
     if (!this._isKame(ctx)) return super._beam(ctx);
     ctx.chargeOrb?.setVisible(false);
     const { source: s, destination: d, skill } = ctx;
-    const distance = Math.hypot(d.x - s.x, d.y - s.y),
-      angle = Math.atan2(d.y - s.y, d.x - s.x);
     const key = "kame-live-" + (this.beamSerial = (this.beamSerial ?? 0) + 1);
     const texture = this.scene.textures.createCanvas(key, 444, 444),
       paint = texture.getContext();
-    const beam = this.scene.add.image(s.x, s.y, key).setOrigin(0.5, 0.5).setRotation(angle);
+    const beam = this.scene.add.image(s.x, s.y, key).setOrigin(0.5, 0.5);
     beam.setDepth(1000);
     ctx.root.once("destroy", () => {
       beam.destroy();
       this.scene.textures.remove(key);
     });
-    const thickness = Math.max(75, ctx.caster.displayHeight * 0.55);
     ctx.drawers.push(() => {
+      const distance = Math.hypot(d.x - s.x, d.y - s.y),
+        angle = Math.atan2(d.y - s.y, d.x - s.x);
       const t = ctx.elapsed - skill.charge,
         reach = Math.min(1, Math.max(0.01, t / 180)),
         fade = 1 - Math.max(0, (t - skill.attack + 200) / 200);
@@ -41,7 +41,8 @@ class SpriteDragonBallSpecials extends PaintedDragonBallSpecials {
       texture.refresh();
       beam
         .setOrigin(0.5, 0.5)
-        .setDisplaySize((distance / 0.925) * reach, thickness)
+        .setDisplaySize((distance / 0.925) * reach, (distance / 0.925) * reach)
+        .setRotation(angle)
         .setPosition(
           s.x + Math.cos(angle) * beam.displayWidth * 0.5,
           s.y + Math.sin(angle) * beam.displayWidth * 0.5,
@@ -55,16 +56,20 @@ class SpriteDragonBallSpecials extends PaintedDragonBallSpecials {
     if (!this._isKame(ctx)) return super._burst(ctx, x, y, color, radius);
     const impact = this.scene.add
       .sprite(x, y, "genki-impact")
-      .setDisplaySize(Math.max(130, radius * 2), Math.max(130, radius * 2))
+      .setDisplaySize(
+        visualSize(ctx, Math.max(130, radius * 2)),
+        visualSize(ctx, Math.max(130, radius * 2)),
+      )
       .play("genki-impact");
     ctx.root.add(impact);
   }
   _charge(ctx) {
+    prepareVisualContext(ctx);
     if (this._isKame(ctx)) {
       if (ctx.skill.id === "goku") ctx.source.y = ctx.caster.y - ctx.caster.displayHeight * 0.58;
       const orb = this.scene.add
         .sprite(ctx.source.x, ctx.source.y, "genki-orb")
-        .setDisplaySize(12, 12)
+        .setDisplaySize(visualSize(ctx, 12), visualSize(ctx, 12))
         .play("genki-orb");
       ctx.root.add(orb);
       ctx.chargeOrb = orb;
@@ -78,8 +83,12 @@ class SpriteDragonBallSpecials extends PaintedDragonBallSpecials {
     }
     if (ctx.skill.type !== "genki") return super._charge(ctx);
     const orb = this.scene.add
-      .sprite(ctx.source.x, Math.max(95, ctx.source.y - 155), "genki-orb")
-      .setDisplaySize(35, 35)
+      .sprite(
+        ctx.source.x,
+        Math.max(visualSize(ctx, 180) * 0.5, ctx.caster.y - ctx.caster.displayHeight * 1.65),
+        "genki-orb",
+      )
+      .setDisplaySize(visualSize(ctx, 35), visualSize(ctx, 35))
       .play("genki-orb");
     ctx.root.add(orb);
     ctx.genkiCharge = orb;
@@ -93,16 +102,25 @@ class SpriteDragonBallSpecials extends PaintedDragonBallSpecials {
   _projectile(ctx, options = {}) {
     if (ctx.skill.type !== "genki") return super._projectile(ctx, options);
     ctx.genkiCharge?.setVisible(false);
-    const from = options.from ?? ctx.source,
-      to = ctx.destination;
+    const from = {
+        x: ctx.genkiCharge.x / this.scene.scale.width,
+        y: ctx.genkiCharge.y / this.scene.scale.height,
+      },
+      to = ctx.destination,
+      motion = { p: 0 };
     const orb = this.scene.add
-      .sprite(from.x, Math.max(95, from.y), "genki-orb")
-      .setDisplaySize(180, 180)
+      .sprite(from.x * this.scene.scale.width, from.y * this.scene.scale.height, "genki-orb")
+      .setDisplaySize(visualSize(ctx, 180), visualSize(ctx, 180))
       .play("genki-orb");
     ctx.root.add(orb);
-    ctx.tween(orb, {
-      x: to.x,
-      y: to.y,
+    ctx.drawers.push(() =>
+      orb.setPosition(
+        from.x * this.scene.scale.width + (to.x - from.x * this.scene.scale.width) * motion.p,
+        from.y * this.scene.scale.height + (to.y - from.y * this.scene.scale.height) * motion.p,
+      ),
+    );
+    ctx.tween(motion, {
+      p: 1,
       duration: Math.min(ctx.skill.attack * 0.65, 500),
       ease: "Quad.easeIn",
       onComplete: () => {
@@ -110,7 +128,7 @@ class SpriteDragonBallSpecials extends PaintedDragonBallSpecials {
         ctx.hit(options.fraction ?? 1);
         const impact = this.scene.add
           .sprite(to.x, to.y, "genki-impact")
-          .setDisplaySize(350, 350)
+          .setDisplaySize(visualSize(ctx, 350), visualSize(ctx, 350))
           .play("genki-impact");
         ctx.root.add(impact);
       },
@@ -174,10 +192,12 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         preloadPainted(this);
         for (const u of units) {
           this.load.image(u.id, u.asset);
-          if (u.id.startsWith("db-goku:") || u.id.startsWith("db-vegeta:"))
+          if (u.form || u.id.startsWith("db-goku:") || u.id.startsWith("db-vegeta:"))
             this.load.image(
               u.id + ":ssj",
-              "/combat/units/form-" + (u.id.startsWith("db-goku:") ? 106 : 107) + "-ssj.png",
+              "/combat/units/form-" +
+                (u.form === "goku" || u.id.startsWith("db-goku:") ? 106 : 107) +
+                "-ssj.png",
             );
         }
         const base = "/combat/assets/dragon-ball/";
@@ -216,9 +236,11 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
           });
         }
         this.auraActors = [];
+        this.presentationActors = [];
         this.events.on("update", () => {
           for (const { actor, aura } of this.auraActors) {
             aura
+              .setDisplaySize(actor.displayHeight * 1.58, actor.displayHeight * 1.58)
               .setPosition(actor.x, actor.y - actor.displayHeight * 0.055)
               .setDepth(actor.depth - 1)
               .setVisible(actor.active && actor.texture.key !== "db-cookie");
@@ -261,9 +283,35 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
   const resize = () => {
     if (!game || disposed) return;
     const rect = parent.getBoundingClientRect();
-    const targetW = 960;
+    // One transparent canvas, at most 2x CSS resolution on mobile (960 logical pixels maximum).
+    const targetW = Math.max(
+      1,
+      Math.min(960, Math.round(rect.width * Math.min(devicePixelRatio || 1, 2))),
+    );
     const targetH = Math.round((targetW * Math.max(1, rect.height)) / Math.max(1, rect.width));
+    const oldSizes = new Map(
+      [...(scene?.fx?.active ?? [])].map((ctx) => [ctx, ctx.caster.displayHeight]),
+    );
+    const oldW = game.scale.width,
+      oldH = game.scale.height;
     game.scale.resize(targetW, targetH);
+    for (const actor of scene?.presentationActors ?? []) {
+      if (!actor.active) continue;
+      actor.setPosition((actor.x / oldW) * targetW, (actor.y / oldH) * targetH);
+      const dom = body(actor.combatId)?.closest("[data-combat-unit]")?.getBoundingClientRect();
+      if (dom?.height) {
+        const ratio = actor.displayHeight / actor.referenceHeight;
+        actor.referenceHeight = (dom.height * targetW) / rect.width;
+        actor.setDisplaySize(actor.referenceHeight * ratio, actor.referenceHeight * ratio);
+      }
+    }
+    for (const ctx of scene?.fx?.active ?? [])
+      for (const sprite of ctx.root.list ?? []) {
+        sprite.setPosition((sprite.x / oldW) * targetW, (sprite.y / oldH) * targetH);
+        const ratio = ctx.caster.displayHeight / oldSizes.get(ctx);
+        if (sprite.setDisplaySize)
+          sprite.setDisplaySize(sprite.displayWidth * ratio, sprite.displayHeight * ratio);
+      }
     game.canvas.style.width = "100%";
     game.canvas.style.height = "100%";
     game.canvas.style.display = "block";
@@ -282,7 +330,10 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
     active?.cancel();
     active = null;
     scene?.children.removeAll(true);
-    if (scene) scene.auraActors = [];
+    if (scene) {
+      scene.auraActors = [];
+      scene.presentationActors = [];
+    }
     scene?.activePaints?.clear();
     restore();
   };
@@ -297,94 +348,101 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         targetUnit = units.find((u) => u.id === cast.targetId);
       if (!casterUnit || !targetUnit) return;
       try {
-      const w = scene.scale.width,
-        h = scene.scale.height;
-      const actor = (u, x, y) => {
-        const formed =
-          scene.textures.exists(u.id + ":ssj") &&
-          (u.id === cast.casterId || body(u.id)?.querySelector("img")?.src.includes("/form-"));
-        const dom = body(u.id),
-          rect = dom?.closest("[data-combat-unit]")?.getBoundingClientRect();
-        const height = rect?.height
-          ? (rect.height * w) / parent.getBoundingClientRect().width
-          : (w * u.width) / 100;
-        const image = createGroundedActor(scene, {
-          id: u.id,
-          key: u.id + (formed ? ":ssj" : ""),
-          x: (x * w) / 100,
-          y: (y * h) / 100,
-          height,
-          flip: u.flip,
-          footprints: scene.cache.json.get("sprite-grounding"),
-          body: dom,
-        });
-        if (formed) {
-          const size = image.displayHeight * 1.58;
-          const aura = scene.add
-            .sprite(image.x, image.y, "aura-ssj", 0)
-            .setOrigin(0.5, 0.928)
-            .setDisplaySize(size, size)
-            .setAlpha(0.78)
-            .setDepth(9)
-            .play("aura-ssj");
-          scene.auraActors.push({ actor: image, aura });
-        }
-        return image;
-      };
-      const caster = actor(casterUnit, cast.x, cast.y),
-        target = actor(targetUnit, cast.tx, cast.ty);
-      hide(cast.casterId);
-      hide(cast.targetId);
-      safetyTimer = setTimeout(() => {
-        if (token === serial && !disposed) cleanup();
-      }, Math.max(cast.duration + 900, 2600));
-      const duration = definition.charge + definition.attack + 650;
-      const rate = duration / cast.duration;
-      scene.time.timeScale = rate;
-      scene.tweens.timeScale = rate;
-      parent.dataset.special = cast.special;
-      parent.dataset.variant = cast.variant ?? "default";
-      parent.dataset.engine = "phaser-4";
-      parent.dataset.state = "casting";
-      parent.dataset.hits = "0";
-      parent.dataset.auraCount = String(scene.auraActors.length);
-      parent.dataset.beamRenderer =
-        ["goku", "goten", "mestre-kame", "vegetto"].includes(cast.special) &&
-        cast.variant !== "genki-dama"
-          ? "sprite-atlas"
-          : "original";
-      active = scene.fx.cast(cast.special, {
-        caster,
-        target,
-        variant: cast.variant ?? "default",
-        onHit: (hit) => {
-          if (disposed || token !== serial) return;
-          parent.dataset.hits = String(hit.hit);
-          if (hit.status?.kind === "cookie")
-            target
-              .setTexture("db-cookie")
-              .setDisplaySize(w * 0.06, w * 0.06)
-              .clearTint();
-          callbacks.onImpact?.({ id: cast.id, hit: hit.hit });
-        },
-        onComplete: (result) => {
-          if (token !== serial) return;
-          if (safetyTimer) {
-            clearTimeout(safetyTimer);
-            safetyTimer = null;
+        const w = scene.scale.width,
+          h = scene.scale.height;
+        const actor = (u, x, y) => {
+          const formed =
+            scene.textures.exists(u.id + ":ssj") &&
+            (u.id === cast.casterId || body(u.id)?.querySelector("img")?.src.includes("/form-"));
+          const dom = body(u.id),
+            rect = dom?.closest("[data-combat-unit]")?.getBoundingClientRect();
+          const height = rect?.height
+            ? (rect.height * w) / parent.getBoundingClientRect().width
+            : (w * u.width) / 100;
+          const field = parent.getBoundingClientRect();
+          const image = createGroundedActor(scene, {
+            id: u.id,
+            key: u.id + (formed ? ":ssj" : ""),
+            x: rect
+              ? ((rect.left + rect.width * 0.5 - field.left) * w) / field.width
+              : (x * w) / 100,
+            y: rect ? ((rect.bottom - field.top) * h) / field.height : (y * h) / 100,
+            height,
+            flip: u.flip,
+            footprints: scene.cache.json.get("sprite-grounding"),
+            body: dom,
+          });
+          scene.presentationActors.push(image);
+          if (formed) {
+            const size = image.displayHeight * 1.58;
+            const aura = scene.add
+              .sprite(image.x, image.y, "aura-ssj", 0)
+              .setOrigin(0.5, 0.928)
+              .setDisplaySize(size, size)
+              .setAlpha(0.78)
+              .setDepth(9)
+              .play("aura-ssj");
+            scene.auraActors.push({ actor: image, aura });
           }
-          parent.dataset.state = result.cancelled ? "cancelled" : "complete";
-          restore();
-          caster.destroy();
-          target.destroy();
-          for (const item of scene.auraActors) item.aura.destroy();
-          scene.auraActors = [];
-          scene.activePaints.clear();
-          active = null;
-          callbacks.onComplete?.(cast.id);
-        },
-      });
-      return active.finished;
+          return image;
+        };
+        const caster = actor(casterUnit, cast.x, cast.y),
+          target = actor(targetUnit, cast.tx, cast.ty);
+        hide(cast.casterId);
+        hide(cast.targetId);
+        safetyTimer = setTimeout(
+          () => {
+            if (token === serial && !disposed) cleanup();
+          },
+          Math.max(cast.duration + 900, 2600),
+        );
+        const duration = definition.charge + definition.attack + 650;
+        const rate = duration / cast.duration;
+        scene.time.timeScale = rate;
+        scene.tweens.timeScale = rate;
+        parent.dataset.special = cast.special;
+        parent.dataset.variant = cast.variant ?? "default";
+        parent.dataset.engine = "phaser-4";
+        parent.dataset.state = "casting";
+        parent.dataset.hits = "0";
+        parent.dataset.auraCount = String(scene.auraActors.length);
+        parent.dataset.beamRenderer =
+          ["goku", "goten", "mestre-kame", "vegetto"].includes(cast.special) &&
+          cast.variant !== "genki-dama"
+            ? "sprite-atlas"
+            : "original";
+        active = scene.fx.cast(cast.special, {
+          caster,
+          target,
+          variant: cast.variant ?? "default",
+          onHit: (hit) => {
+            if (disposed || token !== serial) return;
+            parent.dataset.hits = String(hit.hit);
+            if (hit.status?.kind === "cookie")
+              target
+                .setTexture("db-cookie")
+                .setDisplaySize(target.displayHeight * 0.55, target.displayHeight * 0.55)
+                .clearTint();
+            callbacks.onImpact?.({ id: cast.id, hit: hit.hit });
+          },
+          onComplete: (result) => {
+            if (token !== serial) return;
+            if (safetyTimer) {
+              clearTimeout(safetyTimer);
+              safetyTimer = null;
+            }
+            parent.dataset.state = result.cancelled ? "cancelled" : "complete";
+            restore();
+            caster.destroy();
+            target.destroy();
+            for (const item of scene.auraActors) item.aura.destroy();
+            scene.auraActors = [];
+            scene.activePaints.clear();
+            active = null;
+            callbacks.onComplete?.(cast.id);
+          },
+        });
+        return active.finished;
       } catch (err) {
         cleanup();
         callbacks.onError?.(err);
@@ -413,6 +471,16 @@ export async function createBattleRuntime(parent, units, callbacks = {}) {
         active: scene.fx.active.size,
         objects: scene.fx.objectCount,
         engine: Phaser.VERSION,
+        field: { width: scene.scale.width, height: scene.scale.height },
+        visuals: [...scene.fx.active].map((ctx) => ({
+          source: { ...ctx.source },
+          destination: { ...ctx.destination },
+          caster: { x: ctx.caster.x, y: ctx.caster.y, height: ctx.caster.displayHeight },
+          target: { x: ctx.target.x, y: ctx.target.y, height: ctx.target.displayHeight },
+          sprites: ctx.root.list
+            .filter((s) => s.displayWidth)
+            .map((s) => ({ width: s.displayWidth, height: s.displayHeight })),
+        })),
       };
     },
   };

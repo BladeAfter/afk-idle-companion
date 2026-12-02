@@ -15,6 +15,9 @@ export function BattleUnit({
   anim,
   hpPct,
   moving,
+  moveDuration = 260,
+  combatId,
+  externalHealthBars = false,
 }: {
   hero: HeroDef;
   name?: string;
@@ -24,6 +27,9 @@ export function BattleUnit({
   anim: UnitAnim;
   hpPct: number;
   moving: boolean;
+  moveDuration?: number;
+  combatId?: string;
+  externalHealthBars?: boolean;
 }) {
   const size = 14.5 * depthScale(y),
     flying = spriteFootprint(hero.battleAsset).flying;
@@ -39,7 +45,7 @@ export function BattleUnit({
             : flying
               ? "unit-idle"
               : "";
-  const id = hero.id + ":" + side;
+  const id = combatId ?? hero.id + ":" + side;
   return (
     <div
       data-combat-unit={id}
@@ -57,11 +63,11 @@ export function BattleUnit({
         transform: "translate(-50%,-100%)",
         zIndex: Math.round(y * 10),
         transition: moving
-          ? "left 260ms cubic-bezier(.3,.7,.4,1), top 260ms cubic-bezier(.3,.7,.4,1)"
-          : "left 300ms ease-in-out, top 300ms ease-in-out",
+          ? `left ${moveDuration}ms cubic-bezier(.3,.7,.4,1), top ${moveDuration}ms cubic-bezier(.3,.7,.4,1)`
+          : `left ${moveDuration}ms ease-in-out, top ${moveDuration}ms ease-in-out`,
       }}
     >
-      {anim !== "death" && (
+      {!externalHealthBars && anim !== "death" && (
         <div
           className="battle-unit-hp"
           style={{ top: "auto", bottom: flying ? "115%" : "104%", width: "80%", left: "50%" }}
@@ -113,7 +119,10 @@ export function BattleUnit({
                   draggable={false}
                   onError={(e) => {
                     const img = e.currentTarget;
-                    if (img.dataset["fallback"]) { img.style.visibility = "hidden"; return; }
+                    if (img.dataset["fallback"]) {
+                      img.style.visibility = "hidden";
+                      return;
+                    }
                     img.dataset["fallback"] = "1";
                     img.src = hero.portraitAsset;
                   }}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { actorGeometry, effectSize, palm, torso } from "./combatGeometry";
 import { toElement } from "@/game/core/elements";
 export type CombatSpriteFx = {
   id: number;
@@ -12,6 +13,9 @@ export type CombatSpriteFx = {
   ty?: number;
   element?: string;
   signature?: string | undefined;
+  casterId?: string;
+  targetId?: string;
+  travelMs?: number;
 };
 const signatures = ["bc-asta", "bc-yuno", "bc-noelle", "bc-yami", "bc-magna", "bc-luck"];
 const rows = { dark: 3, nature: 1, ice: 2, light: 5, fire: 4, lightning: 5 };
@@ -69,17 +73,43 @@ export function CombatSpriteEffects({
             ? 0
             : rows[toElement(f.element ?? "Dark")],
           column = Math.min(3, Math.floor(p * 4));
-        let x = (f.x * w) / 100,
-          y = (f.y * h) / 100;
-        const size = h * (f.big ? 0.34 : 0.2);
+        const field = node.parentElement!;
+        const caster = f.casterId ? actorGeometry(field, f.casterId) : null;
+        const target = f.targetId ? actorGeometry(field, f.targetId) : null;
+        const direction =
+          (target?.feet.x ?? ((f.tx ?? f.x) * w) / 100) >= (caster?.feet.x ?? (f.x * w) / 100)
+            ? 1
+            : -1;
+        const from = caster ? palm(caster, direction) : { x: (f.x * w) / 100, y: (f.y * h) / 100 };
+        const to = target
+          ? torso(target)
+          : { x: ((f.tx ?? f.x) * w) / 100, y: ((f.ty ?? f.y) * h) / 100 };
+        let { x, y } = f.kind === "bolt" ? from : target ? to : from;
+        const size = effectSize(
+          (f.kind === "bolt" ? caster?.height : target?.height) ?? Math.min(w, h) * 0.12,
+          { width: w, height: h },
+          f.big,
+        );
         if (f.kind === "bolt") {
-          const t = Math.min(1, p * 2.2);
-          x += (((f.tx ?? f.x) * w) / 100 - x) * t;
-          y += (((f.ty ?? f.y) * h) / 100 - y) * t;
+          const t = Math.min(1, (age * 1000) / (f.travelMs ?? 295));
+          x += (to.x - x) * t;
+          y += (to.y - y) * t;
         }
+        if (node.dataset["debug"] === "true")
+          node.dataset["geometry"] = JSON.stringify({
+            id: f.id,
+            kind: f.kind,
+            from,
+            to,
+            x,
+            y,
+            size,
+            casterHeight: caster?.height,
+            targetHeight: target?.height,
+          });
         ctx.save();
         ctx.translate(x, y);
-        if (f.kind === "bolt" && (f.tx ?? f.x) < f.x) ctx.scale(-1, 1);
+        if (f.kind === "bolt" && direction < 0) ctx.scale(-1, 1);
         ctx.globalAlpha = Math.min(1, (1 - p) * 3);
         const signatureRow = signatures.indexOf(f.signature ?? "");
         const authored =

@@ -14,8 +14,7 @@ describe("vertical battle layout", () => {
       expect(a.x + b.x).toBe(100);
       expect(a.y).toBe(b.y);
       expect(a.x).toBe(i < 2 ? 37 : 20);
-      expect(a.y).toBeGreaterThanOrEqual(55);
-      expect(a.y).toBeLessThanOrEqual(91);
+      expect(a.y).toBe([60, 74, 54, 68, 82][i]);
     }
   });
 });

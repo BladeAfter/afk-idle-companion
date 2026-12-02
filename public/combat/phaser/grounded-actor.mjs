@@ -1,6 +1,8 @@
 /** Pure presentation adapter: the container is the feet; texture padding never moves the ground point. */
 export function createGroundedActor(scene, { id, key, x, y, height, flip, footprints, body }) {
-  const actor = scene.add.container(x, y).setDepth(Math.round(y));
+  const actor = scene.add.container(x, y).setDepth(Math.round((y / scene.scale.height) * 900));
+  actor.combatId = id;
+  actor.referenceHeight = height;
   if (!scene.textures.exists("actor-contact-shadow")) {
     const texture = scene.textures.createCanvas("actor-contact-shadow", 128, 32),
       ctx = texture.getContext();
@@ -41,6 +43,7 @@ export function createGroundedActor(scene, { id, key, x, y, height, flip, footpr
       .setDisplaySize(visibleHeight * (m.flying ? 0.48 : 0.65), visibleHeight * 0.08)
       .setAlpha(m.flying ? 0.5 : 1);
     actor.setSize(visibleHeight, visibleHeight);
+    actor.flying = m.flying;
   };
   actor.setTexture = (texture) => {
     sprite.setTexture(texture);
@@ -65,21 +68,35 @@ export function createGroundedActor(scene, { id, key, x, y, height, flip, footpr
     return actor;
   };
   Object.defineProperty(actor, "texture", { get: () => sprite.texture });
-  const hp = body?.closest("[data-combat-unit]")?.querySelector(".battle-unit-hp"),
-    initial = { x, y },
+  const hp =
+      body?.closest("[data-combat-unit]")?.querySelector(".battle-unit-hp") ??
+      Array.from(
+        body?.closest("[data-phaser-battle]")?.querySelectorAll("[data-combat-hp]") ?? [],
+      ).find((node) => node.dataset.combatHp === id),
+    initial = { x: x / scene.scale.width, y: y / scene.scale.height },
     originalBottom = hp?.style.bottom ?? "";
   const follow = () => {
-    actor.setDepth(Math.round(actor.y));
+    actor.setDepth(Math.round((actor.y / scene.scale.height) * 900));
     if (hp) {
+      if (hp.dataset.combatHp) {
+        hp.dataset.phaserX = String(actor.x / scene.scale.width);
+        hp.dataset.phaserY = String(actor.y / scene.scale.height);
+        hp.dataset.phaserHeight = String(actor.displayHeight / scene.scale.width);
+        return;
+      }
       const scale = scene.game.canvas.getBoundingClientRect().width / scene.scale.width;
-      hp.style.translate = `${(actor.x - initial.x) * scale}px ${(actor.y - initial.y) * scale}px`;
-      hp.style.bottom = `${(actor.displayHeight / height) * 100 + 4 + (meta().flying ? 11 : 0)}%`;
+      hp.style.translate = `${(actor.x - initial.x * scene.scale.width) * scale}px ${(actor.y - initial.y * scene.scale.height) * scale}px`;
+      if (!hp.dataset.combatHp)
+        hp.style.bottom = `${(actor.displayHeight / height) * 100 + 4 + (meta().flying ? 11 : 0)}%`;
     }
   };
   scene.events.on("update", follow);
   actor.once("destroy", () => {
     scene.events.off("update", follow);
     if (hp) {
+      delete hp.dataset.phaserX;
+      delete hp.dataset.phaserY;
+      delete hp.dataset.phaserHeight;
       hp.style.translate = "";
       hp.style.bottom = originalBottom;
     }
