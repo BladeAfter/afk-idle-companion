@@ -1,5 +1,7 @@
 # Roadmap — Correção Global Interface Vertical Premium
 
+- [x] Redesign exclusivamente visual da tela AFK da Campanha: cenário compacto, molduras, cabeçalho, poder, recompensas e cinco botões; lógica preservada, animações/coleta/entrada na batalha verificadas no navegador (Telegram real não testado).
+
 - [x] 1. Sistema de Batalha (Crítico): eliminar tela branca nos ataques (Phaser Canvas 2D + remoção de 10 contextos WebGL simultâneos em ImportedActor), corrigir heróis invisíveis na transformação SSJ, centralizar equipes e truncar cabeçalho longo.
 - [x] 2. Roleta da Fortuna: roda perfeitamente circular e concêntrica na moldura, prêmios e quantidades centralizados nos 8 segmentos sem encostar no núcleo ou na borda, textos e preços centralizados dentro de Spin 1X / Spin 10X.
 - [x] 3. Mercado: removidos fragmentos residuais de spritesheet em 5 ícones de produtos, `object-fit: contain` padronizado, corrigido corte superior da 1ª linha e uniformizados os cards na grade de 3 colunas.

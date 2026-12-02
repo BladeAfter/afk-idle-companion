@@ -1,0 +1,64 @@
+/* Campaign presentation only. Existing idle sprite coordinates and keyframes remain untouched. */
+.reference-stage.campaign-portrait-stage {
+  grid-template-rows: 7% 17% 7% 38% 11% 11% 6%;
+  gap: 0.5%; padding: 2cqw 3cqw;
+  color: var(--ink);
+}
+.campaign-portrait-stage > .portrait-stage-scene { object-position: center; }
+.campaign-portrait-stage .campaign-portrait-topbar { grid-row: 1; grid-template-columns: 8cqw 1fr 1fr 8cqw 8cqw; gap: 2cqw; }
+.campaign-portrait-stage .campaign-reference-back,
+.campaign-portrait-stage .campaign-reference-top { width: 8cqw; height: 8cqw; }
+.campaign-portrait-stage .campaign-reference-resource { height: 7cqw; font-size: 3cqw; background: var(--panel-strong); }
+.campaign-portrait-stage .campaign-resource-art { width: 4.5cqw; height: 4.5cqw; }
+.campaign-portrait-stage .campaign-reference-header {
+  grid-row: 2; grid-template-columns: 10cqw minmax(0,1fr) 22cqw;
+  grid-template-rows: 45% 55%; gap: 0 1.5cqw; padding: 2cqw;
+  border-radius: 8px; border-color: var(--gold); background: var(--afk-panel-gradient);
+  box-shadow: inset 0 0 0 0.4cqw var(--gold-soft), inset 0 0 5cqw var(--panel-strong), 0 1cqw 2cqw var(--panel-strong);
+}
+.campaign-portrait-stage .campaign-reference-title { grid-column: 1 / -1; position: relative; min-width: 0; height: 100%; z-index: 1; }
+.campaign-afk-plaque { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: -1; }
+.campaign-portrait-stage .campaign-reference-title .campaign-afk-plaque { object-fit: cover; }
+.campaign-portrait-stage .campaign-reference-title > span { display: flex; align-items: center; gap: 1cqw; font: 700 3.8cqw/1.15 var(--font-display); max-width: 80%; text-align: center; }
+.campaign-afk-region-icon { width: 4.5cqw; height: 4.5cqw; color: var(--energy); flex: none; }
+.campaign-portrait-stage .campaign-reference-search { grid-row: 2; width: 9cqw; height: 9cqw; }
+.campaign-portrait-stage .campaign-reference-rewards { grid-row: 2; grid-column: 2; gap: 1.5cqw; min-width: 0; }
+.campaign-portrait-stage .campaign-reference-reward { display: flex; flex-direction: column; justify-content: center; gap: 0.5cqw; min-width: 0; }
+.campaign-portrait-stage .campaign-reference-reward img { width: 6cqw; height: 6cqw; object-fit: contain; }
+.campaign-portrait-stage .campaign-reference-reward strong { font: 900 2.8cqw/1.2 var(--font-ui); color: var(--gold-soft); white-space: nowrap; }
+.campaign-portrait-stage .campaign-reference-obtain { grid-row: 2; min-width: 0; width: 100%; height: 10cqw; align-self: center; flex-direction: column; gap: 0; padding: 1cqw; background: var(--gradient-gold); color: var(--wood-dark); white-space: normal; font: 800 2.8cqw/1.1 var(--font-display); }
+.campaign-reference-obtain > img { width: 5cqw; height: 5cqw; }
+.campaign-portrait-stage > .campaign-reference-powers {
+  grid-row: 3; position: relative; inset: auto; transform: none; width: 100%; max-width: none;
+  display: grid !important; grid-template-columns: 1fr 7cqw 1fr; gap: 1cqw; padding: 0 5cqw;
+  border: 0.5cqw solid var(--gold); border-radius: 8px; background: var(--afk-panel-gradient); box-shadow: inset 0 0 0 0.2cqw var(--gold-soft);
+  font: 700 2.8cqw/1.2 var(--font-ui); white-space: normal; text-align: center;
+}
+.campaign-reference-powers > span { display: flex; flex-direction: column; gap: 0.3cqw; }
+.campaign-reference-powers > .campaign-afk-plaque { display: none; }
+.campaign-reference-powers strong { color: var(--gold); font-size: 3.7cqw; }
+.campaign-reference-powers > img:not(.campaign-afk-plaque) { width: 7cqw; height: 7cqw; justify-self: center; }
+.campaign-portrait-stage .campaign-reference-details {
+  grid-row: 4; border: none; border-radius: 8px; background: none; box-shadow: none; overflow: visible;
+}
+.campaign-portrait-stage .campaign-portrait-arena-bg { inset: 4%; width: 92%; height: 92%; object-fit: cover; object-position: center bottom; border-radius: 8px; }
+.campaign-afk-render-space { position: absolute; inset: 0; transform: translateY(-13%); pointer-events: none; }
+.campaign-afk-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 5cqw solid transparent; border-image-slice: 130; border-image-width: 5cqw; border-image-repeat: stretch; pointer-events: none; z-index: 4; }
+.campaign-portrait-stage .campaign-reference-accelerate { grid-row: 4; width: 8cqw; height: 8cqw; margin: 0 5cqw 5cqw 0; }
+.campaign-portrait-stage .campaign-reference-accelerate > span::after { font-size: 5cqw; }
+.campaign-afk-idle-rewards { grid-row: 5; position: relative; display: grid; grid-template-rows: 35% 65%; justify-self: center; width: 80%; padding: 1cqw 4cqw; background: var(--afk-panel-gradient); border: 0.5cqw solid var(--gold); border-radius: 8px; box-shadow: inset 0 0 0 0.25cqw var(--gold-soft), 0 1cqw 2cqw var(--panel-strong); }
+.campaign-afk-idle-rewards h2 { font: 700 3.3cqw/1.1 var(--font-display); text-align: center; color: var(--gold-soft); }
+.campaign-afk-idle-rewards > div { display: grid; grid-template-columns: repeat(3,1fr); align-items: center; }
+.campaign-afk-idle-rewards .campaign-reference-reward img { width: 6cqw; height: 6cqw; }
+.campaign-portrait-stage .campaign-action-bar { grid-row: 6; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; gap: 1.3cqw; align-items: center; }
+.campaign-portrait-stage .campaign-reference-main-action,
+.campaign-portrait-stage .campaign-reference-main-action.is-afk { height: 100%; max-height: 16cqw; flex-direction: column; background: var(--afk-panel-gradient); border: 0.5cqw solid var(--gold); border-radius: 8px; padding: 1cqw 0.5cqw; color: var(--ink); font: 700 2.6cqw/1.15 var(--font-display); white-space: normal; text-align: center; box-shadow: inset 0 0 0 0.25cqw var(--gold-soft), 0 0.8cqw 0 var(--gold-deep), 0 1.2cqw 2cqw var(--panel-strong); }
+.campaign-portrait-stage .campaign-reference-main-action.is-battle { height: 100%; max-height: 19cqw; border-radius: 50%; font-size: 3.5cqw; background: var(--afk-panel-gradient); color: var(--gold-soft); border: 0.8cqw double var(--gold-soft); animation: afk-battle-glow 3s ease-in-out infinite; }
+.campaign-portrait-stage .campaign-reference-main-action.is-battle::before { display: none; }
+.campaign-portrait-stage .campaign-reference-main-action > span { flex: none; width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.campaign-portrait-stage .campaign-bar-art { width: 7cqw; height: 7cqw; object-fit: contain; }
+.campaign-portrait-stage .campaign-reference-main-action.is-battle > img { width: 8cqw; height: 8cqw; }
+.campaign-portrait-stage .campaign-reference-nav { grid-row: 7; padding: 0 3cqw; background: var(--afk-panel-gradient); border-color: var(--gold); border-radius: 8px; }
+.campaign-portrait-stage .campaign-reference-message { z-index: 30; bottom: 30%; padding: 2cqw; background: var(--panel-strong); border: 1px solid var(--gold); border-radius: 8px; }
+@keyframes afk-battle-glow { 0%,100% { box-shadow: inset 0 0 2cqw var(--gold-deep), 0 0.7cqw 0 var(--gold-deep), 0 0 2cqw var(--gold-deep); } 50% { box-shadow: inset 0 0 4cqw var(--gold-deep), 0 0.7cqw 0 var(--gold-deep), 0 0 4cqw var(--gold); } }
+@media (prefers-reduced-motion: reduce) { .campaign-portrait-stage .campaign-reference-main-action.is-battle { animation: none; } }

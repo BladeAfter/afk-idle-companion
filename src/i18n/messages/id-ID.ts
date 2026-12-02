@@ -877,5 +877,7 @@ const messages: Record<string, string> = {
  "load.pause_tips": "Pause tips",
  "load.play_tips": "Play tips",
  "load.label": "Loading",
+ "campaign.idle_rewards": "Hadiah AFK",
+ "campaign.per_hour": "{value}/jam",
 };
 export default messages;

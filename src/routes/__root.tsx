@@ -22,6 +22,7 @@ import verticalModesACss from "../styles/vertical-modes-a.css?url";
 import verticalModesBCss from "../styles/vertical-modes-b.css?url";
 import profileCss from "../styles/profile.css?url";
 import loadingCss from "../styles/loading.css?url";
+import campaignAfkCss from "../styles/campaign-afk.css?url";
 import { LoadingScreen } from "@/components/game/LoadingScreen";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -109,6 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: verticalModesBCss },
       { rel: "stylesheet", href: profileCss },
       { rel: "stylesheet", href: loadingCss },
+      { rel: "stylesheet", href: campaignAfkCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" },

@@ -177,6 +177,9 @@
   --star-divine: oklch(0.95 0.1 100);
   --star-supreme: var(--gold-soft);
   --arcane: oklch(0.68 0.17 290);
+  --afk-panel: oklch(0.22 0.085 310);
+  --afk-panel-deep: oklch(0.14 0.055 310);
+  --afk-panel-gradient: linear-gradient(180deg, var(--afk-panel), var(--afk-panel-deep));
   --azure: oklch(0.72 0.13 235);
   --panel: oklch(0.18 0.04 280 / 0.72);
   --panel-strong: oklch(0.14 0.04 280 / 0.9);
