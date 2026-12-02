@@ -357,14 +357,14 @@
 .summon-portrait-stage .summon-reference-action span { font-size: 2.4cqw; }
 .summon-portrait-stage .summon-reference-message { position: relative; inset: auto; width: auto; margin: 0; font-size: 3cqw; }
 .summon-portrait-stage .summon-single-reveal { padding: 3cqw; }
-.summon-portrait-stage .summon-single-reveal::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 0; bottom: 26%; width: 52%; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 62%, color-mix(in oklab, var(--fx-water) 55%, transparent) 0%, color-mix(in oklab, var(--fx-water) 18%, transparent) 48%, transparent 74%); pointer-events: none; }
+.summon-portrait-stage .summon-single-reveal::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 0; bottom: 36%; width: 48%; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 68%, color-mix(in oklab, var(--fx-water) 55%, transparent) 0%, color-mix(in oklab, var(--fx-water) 18%, transparent) 48%, transparent 74%); pointer-events: none; }
 .summon-portrait-stage .summon-single-bg { object-position: 50% 60%; }
 .summon-portrait-stage .summon-single-reveal .summon-reference-diamonds { position: absolute; left: 10%; top: 3.5cqw; width: 38%; }
 .summon-portrait-stage .summon-single-reveal .summon-reference-progress { position: absolute; left: 52%; top: 3.5cqw; width: 38%; }
 .summon-portrait-stage .summon-single-title { top: 13%; width: 92%; white-space: normal; }
 .summon-portrait-stage .summon-single-title .summon-reference-single-name { font-size: 6cqw; }
 .summon-portrait-stage .summon-single-title .summon-reference-single-stars { font-size: 5cqw; }
-.summon-portrait-stage .summon-single-hero { bottom: 25%; width: auto; max-width: 86%; height: 48%; object-fit: contain; }
+.summon-portrait-stage .summon-single-hero { bottom: 38.5%; width: auto; max-width: 58%; height: 31%; object-fit: contain; object-position: center bottom; }
 .summon-single-actions { position: absolute; z-index: 4; left: 3%; right: 3%; bottom: 3.5cqw; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4cqw; }
 .summon-portrait-stage .summon-single-btn { position: relative; left: auto !important; top: auto; width: auto; height: auto; min-height: 13.5cqw; padding: 1.2cqw 0.6cqw; border: 0.4cqw solid var(--gold-deep); border-radius: 2cqw; background: var(--gradient-gold); box-shadow: 0 0.7cqw 0 var(--gold-deep), 0 1.2cqw 1.8cqw oklch(0 0 0 / .45); }
 .summon-portrait-stage .summon-single-btn strong { font-size: 3cqw; }
