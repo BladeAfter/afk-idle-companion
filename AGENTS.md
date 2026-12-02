@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Game UI lives in src/components/game/; the home screen is a fixed-aspect stage (scene image + UI overlay image) with clickable hotspots defined in homeLayout.ts in source-image pixels, so buttons get behaviour later without touching the art.
+- Home currency cards use ResourceCard with decorative transparent art and live DOM values/actions; this keeps resource updates independent of artwork and economy logic.
 - Heroes live in src/game/heroes/ as data (HeroDef per universe file, registered in index.ts); battle units render via BattleSprite, which uses per-state animation assets when present and a marked placeholder otherwise.
 - Game rules are pure functions in src/game/core/ (economy.ts, battle.ts, tested); player progress lives in core/store.ts (localStorage, useSyncExternalStore) and screens call its actions.
 - Hero equipment/skill levels live in GameState and apply via core/progression.ts (applyProgress, skill multipliers read by battle.ts) — one source of truth for stats.
@@ -38,7 +39,7 @@ use the editor.
 - Analytics: window.__lovableEvents.track calls live in core/store.ts actions (project.campaign_battle, summon, resource_spent, hero_upgraded).
 - Hero rarity: HeroDef.rarity is the base rarity from data; current rarity = core/rarity.ts currentRarity(base, GameState.ascend) and only changes frame/badge, never stats.
 - Evolution stars are separate from rarity: core/stars.ts owns the 1–10 multipliers/costs, GameState.starAscend stores progress, and verified Telegram ascension goes through the atomic database function so concurrent/repeated requests cannot double-spend or duplicate rewards.
-- Orientation is handled centrally: lib/orientation.ts requests Telegram fullscreen/landscape and RotateOverlay (mounted in __root) covers upright phones on every route except the vertical Home — non-Home screens only build landscape layouts, so never add per-screen portrait recompositions.
+- Orientation is 100% vertical across every screen and tab: lib/orientation.ts requests Telegram fullscreen/portrait, RotateOverlay never shows a rotate-to-landscape prompt, BattleView always uses portrait layout, and src/styles/vertical-*.css (loaded after styles.css in __root) keeps every .reference-stage vertical (full-bleed on phones, centered 9:16 frame on wide viewports) using cqw units.
 - Hero details showcase scenes come from src/game/heroes/heroScenes.ts (element defaults + per-hero overrides for scene, foot position, scale, light, particles); heroes stand on the scene's painted ground, never on a shared pedestal — keeps each hero's environment data-driven.
 - Real guilds (guilds, guild_members, guild_boss_hits, guild_wars) are server-only via lib/guild.functions.ts with verified Telegram initData; war/boss results go through atomic DB functions with daily limits — no client access.
 - Enemies are monsters from core/monsters.ts (120, 20 per element, last 5 per element are bosses); enemies.ts picks the chapter's element and puts a boss on stages x-5 and x-10 — campaign, tower and guild all share it.
@@ -49,3 +50,9 @@ use the editor.
 - Invites reserves the illustrated frame's inner area with explicit grid rows, including a permanent status row; content must not depend on flex overflow or negative offsets to fit the artwork.
 - Translations: all visible text goes through src/i18n (useI18n().t with keys; one messages/<locale>.ts per language, lazy-loaded, pt-BR base, en-US fallback); i18n.test.ts enforces key/variable parity — keeps 10 languages in sync.
 - Server error texts stay stable on the server and are translated on the client via src/i18n/serverMessages.ts (serverMessage(t, msg)) — no server contract change needed; data catalogs (missions, market, fortune prizes, star tiers, equipment) are translated by id keys in the UI, keeping data files language-neutral.
+- Profile/Progress is its own vertical stage (ProgressScreen.tsx + src/styles/profile.css, art in src/assets/profile/); featured hero is GameState.profileHeroId (cosmetic only) and the VIP frame tier derives from GameState.vip — no VIP rules live there.
+- Battle sprites are preloaded (components/game/battle/preloadBattleAssets.ts) and the intro waits for them; every battle <img> falls back to the hero's idle/portrait art on error — Telegram WebViews showed blank boxes otherwise.
+- Telegram safe insets add up (frame = safeAreaInset + contentSafeAreaInset) in vertical-core.css; content insets are measured inside the device safe area.
+- lib/imageGuard.ts (installed in __root) retries a failed <img> once then hides it app-wide; components with their own onError fallback run first. Battle/hero PNGs in public/combat/units are kept ≤640px (rigs use normalized image_size) so Android WebViews can decode them.
+- Initial loading: components/game/LoadingScreen.tsx (mounted in __root) starts cloud sync and preloads fonts, team battle art/rigs and home art; its % counts only finished tasks and it opens the game only after them — keeps loading honest, art layered separately from live progress.
+- Campaign AFK presentation is scoped in campaign-afk.css; decorate the existing idle scene without changing sprite coordinates, animation keyframes or action handlers, to keep presentation separate from gameplay.

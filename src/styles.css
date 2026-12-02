@@ -74,6 +74,11 @@
 
 :root {
   --radius: 0.625rem;
+  --hud-resource-surface: oklch(0.22 0.038 258 / 92%);
+  --hud-resource-border: oklch(0.58 0.025 250 / 75%);
+  --hud-resource-text: oklch(0.98 0.005 250);
+  --hud-resource-action: oklch(0.34 0.035 250);
+  --hud-resource-hover: oklch(0.29 0.04 258 / 96%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
@@ -172,6 +177,9 @@
   --star-divine: oklch(0.95 0.1 100);
   --star-supreme: var(--gold-soft);
   --arcane: oklch(0.68 0.17 290);
+  --afk-panel: oklch(0.22 0.085 310);
+  --afk-panel-deep: oklch(0.14 0.055 310);
+  --afk-panel-gradient: linear-gradient(180deg, var(--afk-panel), var(--afk-panel-deep));
   --azure: oklch(0.72 0.13 235);
   --panel: oklch(0.18 0.04 280 / 0.72);
   --panel-strong: oklch(0.14 0.04 280 / 0.9);
@@ -1646,7 +1654,7 @@
   .summon-portrait-stage .summon-single-title { top: 13%; width: 90%; white-space: normal; }
   .summon-portrait-stage .summon-single-title .summon-reference-single-name { font-size: clamp(20px, 6vw, 28px); }
   .summon-portrait-stage .summon-single-title .summon-reference-single-stars { font-size: clamp(17px, 5vw, 24px); }
-  .summon-portrait-stage .summon-single-hero { bottom: 24%; width: auto; max-width: 86%; height: 52%; object-fit: contain; }
+  .summon-portrait-stage .summon-single-hero { bottom: 38.5%; width: auto; max-width: 58%; height: 31%; object-fit: contain; object-position: center bottom; }
   .summon-single-actions { position: absolute; z-index: 4; left: 3%; right: 3%; bottom: calc(var(--safe-bottom, 0px) + 3vw); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1vw; }
   .summon-portrait-stage .summon-single-btn { position: relative; left: auto !important; top: auto; width: auto; height: auto; min-height: 52px; padding: 1vw 0.5vw; border: 0.35vw solid var(--gold-deep); border-radius: 2vw; background: var(--gradient-gold); }
   .summon-portrait-stage .summon-single-btn strong { font-size: clamp(10px, 2.8vw, 14px); }
@@ -3055,6 +3063,26 @@
 .hud2-profile .hud2-avatar { z-index:2; left:6.5%; top:17%; width:22%; }
 .hud2-profile .hud2-avatar { left:7.8%; top:18.5%; width:23.2%; }
 .hud2-profile .hud2-avatar { left:6.4%; top:17%; width:22.6%; }
+
+/* Illustrated reference cards; values and plus signs stay live above the art. */
+.hud2 .hud-resource {
+  width:100%; min-width:0; height:42px; padding:0;
+  display:block; container-type:inline-size; border:0; border-radius:0; background:none;
+  color:var(--hud-resource-text); box-shadow:none; overflow:visible;
+  transition:filter 180ms ease;
+}
+.hud2 .hud-resource:hover { background:none; filter:brightness(1.08); }
+.hud-resource-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+.hud-resource-value { position:absolute; left:41%; right:21%; top:29%; height:40%; display:grid; place-items:center; min-width:0; font:700 11px/1 var(--font-display); font-variant-numeric:tabular-nums; text-align:center; white-space:nowrap; letter-spacing:0; }
+.hud-resource-add { position:absolute; left:81%; top:28%; width:14%; height:42%; display:grid; place-items:center; color:var(--gold-soft); }
+.hud-resource-add svg { width:15px; height:15px; stroke-width:3; }
+@container (max-width:95px) {
+  .hud-resource-value { font-size:9px; }
+  .hud-resource-add svg { width:12px; height:12px; }
+}
+.hud-resource-value.is-received { animation:hud-resource-received 550ms ease-out; }
+@keyframes hud-resource-received { 0%,100% { transform:translateY(0); } 35% { transform:translateY(-2px); } }
+@media (prefers-reduced-motion:reduce) { .hud-resource-value.is-received { animation:none; } }
 
 /* Fortuna */
 .ftn { position: absolute; inset: 9% 2% 4%; display: grid; grid-template-columns: 24% 1fr 26%; gap: 2%; align-items: center; color: var(--foreground); }

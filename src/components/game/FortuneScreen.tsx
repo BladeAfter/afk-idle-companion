@@ -68,7 +68,7 @@ export function FortuneScreen() {
   const { t } = useI18n();
   const prizeLabel = usePrizeLabel();
   const hydrated = useHydrated();
-  const [angle, setAngle] = useState(0);
+  const [angle, setAngle] = useState(-SEG / 2);
   const [spinning, setSpinning] = useState(false);
   const [results, setResults] = useState<Result[] | null>(null);
   const [odds, setOdds] = useState(false);

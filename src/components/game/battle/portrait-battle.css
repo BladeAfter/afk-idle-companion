@@ -6,6 +6,14 @@
   max-height: var(--app-height, 100dvh);
   aspect-ratio: auto;
 }
+[data-battle-layout="portrait"] .battle-arena-view {
+  background: var(--color-panel-strong);
+  isolation: isolate;
+}
+[data-battle-layout="portrait"] .battle-arena-view > img:first-child {
+  z-index: 0;
+  object-position: 50% 62%;
+}
 [data-battle-layout="portrait"] .battle-unit-hp {
   gap: 0.6cqw;
 }
@@ -22,8 +30,10 @@
 [data-battle-layout="portrait"] .battle-hud-menu {
   min-width: 44px;
   min-height: 44px;
-  left: 4%;
-  top: 2%;
+  position: absolute;
+  left: 3cqw;
+  top: 2.5cqw;
+  right: auto;
   width: 10cqw;
   height: 10cqw;
   gap: 1cqw;
@@ -33,11 +43,21 @@
   height: 0.7cqw;
 }
 [data-battle-layout="portrait"] .battle-hud-title {
-  top: 2.2%;
-  max-width: 58%;
+  position: absolute;
+  left: 50%;
+  top: 2.5cqw;
+  transform: translateX(-50%);
+  width: calc(100% - 38cqw);
+  max-width: 60%;
+  min-width: 0;
+  overflow: hidden;
   text-align: center;
 }
 [data-battle-layout="portrait"] .battle-hud-title strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 3.4cqw;
 }
 [data-battle-layout="portrait"] .battle-hud-title small {
@@ -47,9 +67,11 @@
   font-size: 3.4cqw;
 }
 [data-battle-layout="portrait"] .battle-hud-speed {
+  position: absolute;
   min-height: 44px;
-  right: 4%;
-  top: 2%;
+  left: auto;
+  right: 3cqw;
+  top: 2.5cqw;
   height: 10cqw;
   padding: 0 2.5cqw;
   font-size: 3.5cqw;
@@ -59,14 +81,17 @@
   height: 6cqw;
 }
 [data-battle-layout="portrait"] .battle-hud-emblem {
+  position: absolute;
   top: auto;
-  bottom: 0.5%;
-  width: 13cqw;
+  bottom: 2.5cqw;
+  width: 15cqw;
   min-width: 44px;
   aspect-ratio: 0.765;
   padding: 0;
   pointer-events: auto;
 }
+[data-battle-layout="portrait"] .battle-hud-emblem.is-ally { left: 3cqw; right: auto; }
+[data-battle-layout="portrait"] .battle-hud-emblem.is-enemy { right: 3cqw; left: auto; }
 [data-battle-layout="portrait"] .battle-hud-emblem span {
   width: 21%;
   height: auto;

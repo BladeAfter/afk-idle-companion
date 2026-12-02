@@ -20,7 +20,7 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
   const requestId = useRef<string | null>(null);
   const cloudAscend = useServerFn(ascendHeroStarsCloud);
   const hero = useMemo(() => base ? scaledHero(base) : null, [base, g]);
-  if (!base || !hero) return <LandscapeStage scene="summon" title="Ascensão" back><div className="reference-panel absolute inset-[20%] grid place-items-center"><p>Herói não encontrado.</p><Link to="/heroes" className="reference-button mt-4">Ver coleção</Link></div></LandscapeStage>;
+  if (!base || !hero) return <LandscapeStage scene="summonPortrait" title="Ascensão" back><div className="reference-panel absolute inset-[20%] grid place-items-center"><p>Herói não encontrado.</p><Link to="/heroes" className="reference-button mt-4">Ver coleção</Link></div></LandscapeStage>;
 
   const stars = currentStars(base.stars, g.starAscend[base.id]);
   const tier = starTier(stars);
@@ -76,7 +76,7 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
         </nav>
         <section className="aw-center" style={{ "--star-color": tier.color } as CSSProperties}>
           <div className="aw-name"><h2>{base.name}</h2><Stars n={stars} color={tier.color} /><div className="aw-tags"><b style={{ background: rarity.color }}>{rarity.label}</b><span>{base.class}</span></div></div>
-          <img src={base.battleAsset ?? base.showcaseAsset ?? base.portraitAsset} alt={base.name} className="aw-hero" />
+          <img src={base.battleAsset ?? base.showcaseAsset ?? base.portraitAsset} alt={base.name} className="aw-hero" onError={(e) => { const img = e.currentTarget; if (img.dataset["fallback"]) return; img.dataset["fallback"] = "1"; img.src = base.portraitAsset; }} />
           <Link to="/ascension/$heroId" params={{ heroId: prevId }} className="aw-arrow is-left" aria-label="Herói anterior">‹</Link>
           <Link to="/ascension/$heroId" params={{ heroId: nextId }} className="aw-arrow is-right" aria-label="Próximo herói">›</Link>
           <div className="aw-track">{track.map((n) => <span key={n} className={n === stars ? "is-cur" : n > stars ? "is-lock" : ""}>{n > stars && <GameArt name="lock" className="aw-lock" />}<Stars n={n} color={n > stars ? "#cfd3dc" : starTier(n).color} /></span>)}</div>

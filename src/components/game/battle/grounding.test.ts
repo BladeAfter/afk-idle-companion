@@ -11,6 +11,18 @@ describe("visual foot layout", () => {
       JSON.parse(readFileSync("public/combat/assets/rigs/sprite-grounding.json", "utf8")),
     ).toEqual(metrics);
   });
+  it("keeps the portrait formation as two front and three rear mirrored slots", () => {
+    const a = Array.from({ length: 5 }, (_, i) => slotPos("ally", i, "portrait")),
+      b = Array.from({ length: 5 }, (_, i) => slotPos("enemy", i, "portrait"));
+    expect(a[0]!.x).toBe(a[1]!.x);
+    expect(new Set(a.slice(2).map((p) => p.x)).size).toBe(1);
+    expect(a[0]!.x).toBeGreaterThan(a[2]!.x);
+    for (let i = 0; i < 5; i++) {
+      expect(a[i]!.x + b[i]!.x).toBe(100);
+      expect(a[i]!.y).toBe(b[i]!.y);
+      expect(a[i]!.x).toBeLessThan(50);
+    }
+  });
   it("mirrors two front and three rear ground positions inside the arena", () => {
     const a = Array.from({ length: 5 }, (_, i) => slotPos("ally", i)),
       b = Array.from({ length: 5 }, (_, i) => slotPos("enemy", i));

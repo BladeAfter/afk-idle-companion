@@ -12,11 +12,19 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { installImageGuard } from "@/lib/imageGuard";
 import { initLocale, useI18n } from "@/i18n";
 
 import appCss from "../styles.css?url";
+import verticalCoreCss from "../styles/vertical-core.css?url";
+import verticalCampaignHeroesCss from "../styles/vertical-campaign-heroes.css?url";
+import verticalModesACss from "../styles/vertical-modes-a.css?url";
+import verticalModesBCss from "../styles/vertical-modes-b.css?url";
+import profileCss from "../styles/profile.css?url";
+import loadingCss from "../styles/loading.css?url";
+import campaignAfkCss from "../styles/campaign-afk.css?url";
+import { LoadingScreen } from "@/components/game/LoadingScreen";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { startCloudSync } from "../game/core/cloud";
 
 function NotFoundComponent() {
   const { t } = useI18n();
@@ -96,6 +104,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "stylesheet", href: verticalCoreCss },
+      { rel: "stylesheet", href: verticalCampaignHeroesCss },
+      { rel: "stylesheet", href: verticalModesACss },
+      { rel: "stylesheet", href: verticalModesBCss },
+      { rel: "stylesheet", href: profileCss },
+      { rel: "stylesheet", href: loadingCss },
+      { rel: "stylesheet", href: campaignAfkCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" },
@@ -125,6 +140,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => { initLocale(); }, []);
+  useEffect(() => installImageGuard(), []);
   useEffect(() => {
     // Load Telegram after hydration: its script mutates <html>, which must match SSR first.
     let script = document.querySelector<HTMLScriptElement>("script[data-telegram-web-app]");
@@ -135,16 +151,10 @@ function RootComponent() {
       script.dataset["telegramWebApp"] = "true";
       document.head.appendChild(script);
     }
-    let n = 0;
-    const id = setInterval(() => {
-      if (window.Telegram?.WebApp || ++n > 20) {
-        clearInterval(id);
-        void startCloudSync();
-      }
-    }, 150);
+    // Player-data sync is started by <LoadingScreen /> so the game opens only once it finishes.
     const stopViewport = startViewportSync();
     const stopOrientation = startOrientationSync();
-    return () => { clearInterval(id); stopViewport(); stopOrientation(); };
+    return () => { stopViewport(); stopOrientation(); };
   }, []);
 
   return (
@@ -152,6 +162,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <RotateOverlay />
+      <LoadingScreen />
     </QueryClientProvider>
   );
 }

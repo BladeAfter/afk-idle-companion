@@ -3,7 +3,7 @@ import { useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/arena/arena-coliseum.webp.asset.json";
-import arenaPlate from "@/assets/arena/arena-reference-clean.webp";
+import { GameArt } from "./GameArt";
 import { challengeArena, getArena, saveArenaDefense } from "@/lib/arena.functions";
 import { writeCloudSave } from "@/lib/cloudsave.functions";
 import { getGame, replaceGame, teamPower, useGame } from "@/game/core/store";
@@ -156,17 +156,17 @@ export function ArenaScreen() {
 
   return (
     <div className="reference-viewport">
-      <img src={arenaPlate} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+      <img src={scene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
       <main className="reference-stage arn" aria-label={t("arena.pvp")}>
-        <img src={arenaPlate} alt="" aria-hidden className="arn-reference-plate" />
+        <img src={scene.url} alt="" aria-hidden className="arn-reference-plate" />
 
         <header className="arn-header">
-          <Link to="/" className="arn-back" aria-label={t("common.back")} />
+          <Link to="/" className="arn-back" aria-label={t("common.back")}><GameArt name="back" /></Link>
           <h1>Arena</h1>
           <button className="arn-help-button" aria-label={t("common.help")} onClick={() => setPanel("help")}>?</button>
-          <div className="arn-resource is-gold"><span>{n(g.gold)}</span><Link to="/market" aria-label={t("arena.buy_gold")}>+</Link></div>
-          <div className="arn-resource is-diamond"><span>{n(g.diamonds)}</span><Link to="/market" aria-label={t("arena.buy_diamonds")}>+</Link></div>
-          <Link to="/" className="arn-home" aria-label={t("nav.home")} />
+          <div className="arn-resource is-gold"><GameArt name="gold" className="arn-res-ico" /><span>{n(g.gold)}</span><Link to="/market" aria-label={t("arena.buy_gold")}>+</Link></div>
+          <div className="arn-resource is-diamond"><GameArt name="diamond" className="arn-res-ico" /><span>{n(g.diamonds)}</span><Link to="/market" aria-label={t("arena.buy_diamonds")}>+</Link></div>
+          <Link to="/" className="arn-home" aria-label={t("nav.home")}><GameArt name="home" /></Link>
         </header>
 
         <section className="arn-season" aria-label={t("arena.season_label")}>
@@ -190,7 +190,7 @@ export function ArenaScreen() {
 
         <section className="arn-opponents" aria-label={t("arena.opponents_available")}>
           <h2>{t("arena.opponents")}</h2>
-          <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()} aria-label={t("arena.refresh")} />
+          <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()} aria-label={t("arena.refresh")}>↻</button>
           <div className="arn-opponent-list">
             {Array.from({ length: 3 }, (_, index) => {
               const opponent = current.opponents[index];

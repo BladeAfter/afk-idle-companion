@@ -4,6 +4,7 @@ import forest from "@/assets/landscape/forest.webp.asset.json";
 import map from "@/assets/landscape/map.webp.asset.json";
 import battle from "@/assets/landscape/battle.webp.asset.json";
 import summon from "@/assets/landscape/summon-no-circle.webp.asset.json";
+import summonPortrait from "@/assets/landscape/summon-portrait.webp.asset.json";
 import kingdom from "@/assets/landscape/home-reference.webp.asset.json";
 import campaign from "@/assets/landscape/campaign-ai-bar-clean.webp.asset.json";
 import formation from "@/assets/landscape/formation-no-guide.webp.asset.json";
@@ -11,9 +12,9 @@ import { useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 
-const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, kingdom: kingdom.url, campaign: campaign.url, formation: formation.url } as const;
+const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, summonPortrait: summonPortrait.url, kingdom: kingdom.url, campaign: campaign.url, formation: formation.url } as const;
 
-/** Fixed 20:9 game stage used by the reference-style screens. */
+/** Vertical game stage shared across screens. */
 export function LandscapeStage({ scene, portraitScene, stageClassName = "", title, label, back = false, resources = true, portrait = false, children }: {
   portrait?: boolean;
   portraitScene?: keyof typeof SCENES;
@@ -25,14 +26,13 @@ export function LandscapeStage({ scene, portraitScene, stageClassName = "", titl
   resources?: boolean;
   children: ReactNode;
 }) {
-  void portrait; void stageClassName; void portraitScene;
   const g = useGame();
   return (
     <div className="reference-viewport">
       <img src={SCENES[scene]} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
-      <main className={"reference-stage"} aria-label={label ?? title ?? "Aetherfall"}>
+      <main className={`reference-stage${portrait ? " portrait-fill" : ""}${stageClassName ? ` ${stageClassName}` : ""}`} aria-label={label ?? title ?? "Aetherfall"}>
         <img src={SCENES[scene]} alt="" aria-hidden className="landscape-stage-scene absolute inset-0 h-full w-full object-cover" />
-        {null}
+        {portraitScene && <img src={SCENES[portraitScene]} alt="" aria-hidden className="portrait-stage-scene absolute inset-0 h-full w-full object-cover" />}
         {(title || resources) && (
           <header className="pointer-events-none absolute inset-x-[1.5%] top-[2%] z-40 flex h-[8%] items-center justify-between">
             <div className="pointer-events-auto flex min-w-0 items-center gap-[1cqw]">

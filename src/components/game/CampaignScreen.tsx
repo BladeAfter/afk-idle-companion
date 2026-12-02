@@ -11,7 +11,6 @@ import pinArt from "@/assets/ui/campaign-pin.webp.asset.json";
 import coinArt from "@/assets/ui/campaign-coin.webp.asset.json";
 import gemArt from "@/assets/ui/campaign-gem.webp.asset.json";
 import expArt from "@/assets/ui/campaign-exp.webp.asset.json";
-import portraitArena from "@/assets/landscape/forest.webp.asset.json";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -31,6 +30,16 @@ import { GuildWarPanel } from "./GuildWarPanel";
 import { LandscapeStage } from "./LandscapeStage";
 import { GameArt, type GameArtName } from "./GameArt";
 import { useI18n } from "@/i18n";
+import { Button } from "@/components/ui/button";
+import { Leaf } from "lucide-react";
+import afkBackdrop from "@/assets/afk/afk-backdrop.webp.asset.json";
+import afkArena from "@/assets/afk/afk-arena.webp.asset.json";
+import afkHeaderFrame from "@/assets/afk/afk-header-frame.webp.asset.json";
+import afkPowerBar from "@/assets/afk/afk-power-bar.webp.asset.json";
+import afkArenaFrame from "@/assets/afk/afk-arena-frame.webp.asset.json";
+import afkRewardsPanel from "@/assets/afk/afk-rewards-panel.webp.asset.json";
+import afkActionTab from "@/assets/afk/afk-action-tab.webp.asset.json";
+import afkBattleMedallion from "@/assets/afk/afk-battle-medallion.webp.asset.json";
 
 const NODE_X = [26.6, 35.9, 45.3, 54.8, 64.2, 73.7];
 type StageState = "done" | "cur" | "lock";
@@ -116,6 +125,7 @@ export function CampaignScreen() {
 
   return (
     <LandscapeStage scene="campaign" portraitScene="map" portrait stageClassName="campaign-portrait-stage" resources={false} label={t("campaign.label", { n: chapter + 1 })}>
+      <img src={afkBackdrop.url} alt="" aria-hidden className="campaign-afk-backdrop" />
       <div className="campaign-portrait-topbar">
         <Link to="/" aria-label={t("common.back_home")} className="reference-hotspot campaign-reference-back"><span className="campaign-portrait-only">‹</span></Link>
         <span className="campaign-reference-resource is-gold"><GameArt name="gold" className="campaign-portrait-only campaign-resource-art" />{compact(g.gold)}</span>
@@ -125,29 +135,41 @@ export function CampaignScreen() {
       </div>
 
       <section className="campaign-reference-header" aria-label={t("campaign.stage_rewards", { s: stageLabel(sel) })}>
+        <img src={afkHeaderFrame.url} alt="" aria-hidden className="campaign-afk-art" />
         <button type="button" onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="campaign-reference-search" aria-label={t("campaign.other_stages")}><img src={searchArt.url} alt="" /></button>
-        <div className="campaign-reference-title"><span>{t("campaign.region")}</span></div>
-        <div className="campaign-reference-rewards"><Reward art="gold" value={compact(idle.gold)} label={t("campaign.acc_gold")} /><Reward art="diamond" value={String(idle.diamonds)} label={t("campaign.acc_diamonds")} /><Reward art="exp" value={compact(idle.exp)} label={t("campaign.acc_exp")} /></div>
-        <button onClick={collect} disabled={idle.gold <= 0 && idle.exp <= 0} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}>{t("campaign.obtain")}</button>
+        <div className="campaign-reference-title"><span><Leaf aria-hidden className="campaign-afk-region-icon" />{t("campaign.region")}</span></div>
+        <div className="campaign-reference-rewards"><Reward art="gold" value={t("campaign.per_hour", { value: compact(rate.gold * 60) })} label={t("campaign.acc_gold")} /><Reward art="exp" value={t("campaign.per_hour", { value: compact(rate.exp * 60) })} label={t("campaign.acc_exp")} /><Reward art="diamond" value={t("campaign.per_hour", { value: compact(rate.diamonds * 60) })} label={t("campaign.acc_diamonds")} /></div>
+        <Button variant="ghost" onClick={collect} disabled={idle.gold <= 0 && idle.exp <= 0} className={`campaign-reference-obtain ${collecting ? "is-collecting" : ""}`}><GameArt name="chest" />{t("campaign.obtain")}</Button>
       </section>
 
+      <div className="campaign-reference-powers campaign-portrait-only">
+        <img src={afkPowerBar.url} alt="" aria-hidden className="campaign-afk-art" />
+        <span className="campaign-power-side is-left"><em>{t("campaign.your_power")}:</em><strong>{compact(myPower)}</strong></span>
+        <span className="campaign-power-gap" aria-hidden />
+        <span className="campaign-power-side is-right"><em>{t("campaign.enemy")}:</em><strong>{compact(enemyPower)}</strong></span>
+      </div>
       <section key={sel} className="campaign-reference-details animate-fade-in">
-        <img src={portraitArena.url} alt="" aria-hidden className="campaign-portrait-arena-bg campaign-portrait-only" />
-        <div className="campaign-reference-powers campaign-portrait-only"><span>{t("campaign.your_power")} <strong>{compact(myPower)}</strong></span><b>VS</b><span>{t("campaign.enemy")} <strong>{compact(enemyPower)}</strong></span></div>
+        <img src={afkArena.url} alt="" aria-hidden className="campaign-portrait-arena-bg campaign-portrait-only" />
         <div className="campaign-idle-scene" aria-label={t("campaign.power_vs", { a: compact(myPower), b: compact(enemyPower) })}>
           {(now === 0 ? [] : battleTeam().slice(0, 2)).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className="is-ally" style={{ left: `${4 + i * 13}%`, animationDelay: `${i * 0.9}s` }} />)}
           {enemies.slice(0, 3).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className={h.universe === "monsters" ? "is-enemy is-monster" : "is-enemy"} style={{ left: `${56 + i * 14}%`, animationDelay: `${0.45 + i * 0.6}s` }} />)}
           <span className="campaign-idle-slash" />
         </div>
+        <img src={afkArenaFrame.url} alt="" aria-hidden className="campaign-afk-frame-img" />
       </section>
       <button onClick={fight} className="reference-hotspot campaign-reference-accelerate" aria-label={t("campaign.accelerate")}><span>{t("campaign.accelerate")}</span></button>
 
+      <section className="campaign-afk-idle-rewards" aria-label={t("campaign.idle_rewards")}>
+        <img src={afkRewardsPanel.url} alt="" aria-hidden className="campaign-afk-art" />
+        <h2>{t("campaign.idle_rewards")}</h2>
+        <div className="campaign-afk-idle-grid"><Reward art="gold" value={compact(idle.gold)} label={t("campaign.acc_gold")} /><Reward art="exp" value={compact(idle.exp)} label={t("campaign.acc_exp")} /><Reward art="diamond" value={String(idle.diamonds)} label={t("campaign.acc_diamonds")} /></div>
+      </section>
       <div className="campaign-action-bar">
-        <button onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards"><img src={giftArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.stage_prize")}</span></button>
-        <Link to="/formation" className="integrated-art-button campaign-reference-main-action is-heroes"><img src={shieldArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.hero")}</span></Link>
-        <button onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle"><span>{isCur ? t("campaign.battle") : sel < g.stage ? t("campaign.past") : t("campaign.locked")}</span></button>
-        <button onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><img src={pinArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.map")}</span></button>
-        <button onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={t("campaign.rate", { gold: compact(rate.gold), exp: compact(rate.exp) })}><img src={bagArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.earnings")}</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label={t("campaign.earnings_ready")} />}</button>
+        <Button variant="ghost" onClick={() => setMissions(true)} className="integrated-art-button campaign-reference-main-action is-rewards"><img src={afkActionTab.url} alt="" aria-hidden className="campaign-afk-art" /><img src={giftArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.stage_prize")}</span></Button>
+        <Button variant="ghost" asChild className="integrated-art-button campaign-reference-main-action is-heroes"><Link to="/formation"><img src={afkActionTab.url} alt="" aria-hidden className="campaign-afk-art" /><img src={shieldArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.hero")}</span></Link></Button>
+        <Button variant="ghost" onClick={openPick} className="integrated-art-button campaign-reference-main-action is-battle"><img src={afkBattleMedallion.url} alt="" aria-hidden className="campaign-afk-art" /><span>{isCur ? t("campaign.battle") : sel < g.stage ? t("campaign.past") : t("campaign.locked")}</span></Button>
+        <Button variant="ghost" onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><img src={afkActionTab.url} alt="" aria-hidden className="campaign-afk-art" /><img src={pinArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.map")}</span></Button>
+        <Button variant="ghost" onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={t("campaign.rate", { gold: compact(rate.gold), exp: compact(rate.exp) })}><img src={afkActionTab.url} alt="" aria-hidden className="campaign-afk-art" /><img src={bagArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.earnings")}</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label={t("campaign.earnings_ready")} />}</Button>
       </div>
       {picking && <BattleFormationModal onClose={() => setPicking(false)} onFight={fight} />}
       {msg && <p className="campaign-reference-message">{msg}</p>}

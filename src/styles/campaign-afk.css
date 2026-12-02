@@ -1,0 +1,445 @@
+/* Campaign AFK presentation only. Existing idle sprite coordinates, animations and handlers remain untouched. */
+.reference-stage.campaign-portrait-stage {
+  grid-template-rows: auto auto auto auto auto auto auto;
+  align-content: space-between;
+  gap: 1.2cqw;
+  padding: calc(var(--safe-top, 0px) + 1.8cqw) 2.2cqw calc(var(--safe-bottom, 0px) + 1.8cqw);
+  color: var(--ink);
+  overflow: hidden;
+}
+.campaign-portrait-stage > .portrait-stage-scene { display: none !important; }
+.campaign-afk-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+.campaign-afk-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Row 1: Compact imperial top bar */
+.campaign-portrait-stage .campaign-portrait-topbar {
+  grid-row: 1;
+  z-index: 20;
+  grid-template-columns: 8.5cqw minmax(0, 1fr) minmax(0, 1fr) 8.5cqw 8.5cqw;
+  gap: 1.5cqw;
+}
+.campaign-portrait-stage .campaign-reference-back,
+.campaign-portrait-stage .campaign-reference-top {
+  width: 8.5cqw;
+  height: 8.5cqw;
+  padding: 1.1cqw;
+  background: var(--afk-panel-gradient);
+  border: 0.45cqw solid var(--gold);
+  box-shadow: inset 0 0 0 0.2cqw var(--gold-soft), 0 0.8cqw 1.6cqw var(--panel-strong);
+}
+.campaign-portrait-stage .campaign-reference-back {
+  display: grid;
+  place-items: center;
+  padding: 0 0.5cqw 0.45cqw 0;
+  color: var(--gold-soft);
+  font: 900 6cqw/1 var(--font-ui);
+}
+.campaign-portrait-stage .campaign-reference-resource {
+  height: 7.4cqw;
+  font-size: 3cqw;
+  background: var(--afk-panel-gradient);
+  box-shadow: 0 0 0 0.4cqw var(--gold-deep), inset 0 0 0 0.2cqw var(--gold-soft);
+}
+.campaign-portrait-stage .campaign-resource-art { width: 4.4cqw; height: 4.4cqw; }
+
+/* Row 2: Sculpted AI Header Panel */
+.campaign-portrait-stage .campaign-reference-header {
+  grid-row: 2;
+  position: relative;
+  z-index: 15;
+  width: 100%;
+  aspect-ratio: 3.15 / 1;
+  display: grid;
+  grid-template-columns: 10.2cqw minmax(0, 1fr) 23cqw;
+  grid-template-rows: 45% 55%;
+  align-items: center;
+  gap: 0 1cqw;
+  padding: 4.8% 4.5% 4.6% 4.5%;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 1.2cqw 2cqw var(--panel-strong));
+}
+.campaign-portrait-stage .campaign-reference-header > :not(.campaign-afk-art) { position: relative; z-index: 2; }
+.campaign-portrait-stage .campaign-reference-title {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 2.2cqw 22% 0;
+}
+.campaign-portrait-stage .campaign-reference-title > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqw;
+  max-width: 100%;
+  color: var(--ink);
+  font: 800 3.8cqw/1.05 var(--font-display);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0.35cqw 0.8cqw var(--panel-strong);
+}
+.campaign-afk-region-icon {
+  width: 4.2cqw;
+  height: 4.2cqw;
+  color: var(--energy);
+  flex: none;
+  filter: drop-shadow(0 0 0.6cqw var(--energy));
+}
+.campaign-portrait-stage .campaign-reference-search {
+  grid-column: 1;
+  grid-row: 2;
+  width: 9.8cqw;
+  height: 9.8cqw;
+  display: grid;
+  place-items: center;
+  padding: 1.3cqw;
+  border-radius: 50%;
+  background: var(--afk-panel-gradient);
+  border: 0.5cqw solid var(--gold);
+  box-shadow: inset 0 0 0 0.2cqw var(--gold-soft), 0 0.6cqw 1.2cqw var(--panel-strong);
+  justify-self: center;
+}
+.campaign-portrait-stage .campaign-reference-rewards {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 1cqw;
+  min-width: 0;
+  padding-top: 0.8cqw;
+}
+.campaign-portrait-stage .campaign-reference-header .campaign-reference-reward {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7cqw;
+  min-width: 0;
+}
+.campaign-portrait-stage .campaign-reference-header .campaign-reference-reward img {
+  width: 4.6cqw;
+  height: 4.6cqw;
+  object-fit: contain;
+  flex: none;
+}
+.campaign-portrait-stage .campaign-reference-header .campaign-reference-reward strong {
+  font: 800 2.65cqw/1 var(--font-ui);
+  color: var(--ink);
+  white-space: nowrap;
+  text-shadow: 0 0.25cqw 0.5cqw var(--panel-strong);
+}
+.campaign-portrait-stage .campaign-reference-obtain {
+  grid-column: 3;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  height: 7.4cqw;
+  margin-top: 0.7cqw;
+  align-self: center;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85cqw;
+  padding: 0 1.4cqw;
+  border-radius: 999px;
+  background: var(--gradient-gold);
+  border: 0.45cqw solid var(--gold-soft);
+  box-shadow: inset 0 0.3cqw 0.6cqw var(--parchment-light), 0 0.6cqw 1.4cqw var(--panel-strong);
+  color: var(--wood-dark);
+  font: 900 2.75cqw/1 var(--font-display);
+  text-shadow: 0 0.15cqw 0 var(--parchment-light);
+  white-space: nowrap;
+}
+.campaign-portrait-stage .campaign-reference-obtain > img {
+  width: 4.2cqw;
+  height: 4.2cqw;
+  object-fit: contain;
+  flex: none;
+}
+
+/* Row 3: Sculpted AI Power Comparison Ribbon */
+.campaign-portrait-stage > .campaign-reference-powers {
+  grid-row: 3;
+  position: relative;
+  inset: auto;
+  transform: none;
+  z-index: 14;
+  width: 94%;
+  max-width: none;
+  justify-self: center;
+  aspect-ratio: 5.4 / 1;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 11cqw minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  padding: 3.4% 8.5% 1.4%;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0.9cqw 1.5cqw var(--panel-strong));
+  white-space: nowrap;
+}
+.campaign-portrait-stage > .campaign-reference-powers > :not(.campaign-afk-art) { position: relative; z-index: 2; }
+.campaign-power-side {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1cqw;
+  min-width: 0;
+  overflow: hidden;
+  font: 700 2.75cqw/1 var(--font-display);
+  color: var(--ink);
+  text-shadow: 0 0.25cqw 0.5cqw var(--panel-strong);
+}
+.campaign-power-side em {
+  font-style: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.campaign-power-side strong {
+  color: var(--gold-soft);
+  font: 900 3.35cqw/1 var(--font-ui);
+  margin-left: 0;
+  flex: none;
+}
+.campaign-power-gap { display: block; width: 100%; height: 1px; }
+
+/* Row 4: Cinematic Framed Combat Window (35–42% stage height, natural 3:2) */
+.campaign-portrait-stage .campaign-reference-details {
+  grid-row: 4;
+  position: relative;
+  z-index: 12;
+  width: 100%;
+  aspect-ratio: 1.54 / 1;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 1.4cqw 2.4cqw var(--panel-strong));
+}
+.campaign-portrait-stage .campaign-portrait-arena-bg {
+  position: absolute;
+  inset: 6.4% 2.6% 5.2%;
+  width: 94.8%;
+  height: 88.4%;
+  object-fit: cover;
+  object-position: center bottom;
+  border-radius: 6cqw;
+  z-index: 1;
+}
+.campaign-portrait-stage .campaign-idle-scene {
+  inset: 10% 3% 8%;
+  z-index: 3;
+}
+.campaign-afk-frame-img {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+.campaign-portrait-stage .campaign-reference-accelerate {
+  grid-row: 4;
+  z-index: 18;
+  width: 8.6cqw;
+  height: 8.6cqw;
+  margin: 0 4.5cqw 5.2cqw 0;
+  background: var(--afk-panel-gradient);
+  border: 0.45cqw solid var(--gold);
+  box-shadow: inset 0 0 0 0.2cqw var(--gold-soft), 0 0.8cqw 1.6cqw var(--panel-strong);
+}
+.campaign-portrait-stage .campaign-reference-accelerate > span { color: var(--gold-soft); }
+.campaign-portrait-stage .campaign-reference-accelerate > span::after { font-size: 5cqw; }
+
+/* Row 5: Sculpted AI Idle Rewards Capsule */
+.campaign-afk-idle-rewards {
+  grid-row: 5;
+  position: relative;
+  z-index: 14;
+  justify-self: center;
+  width: 79%;
+  aspect-ratio: 2.88 / 1;
+  display: grid;
+  grid-template-rows: 41% 59%;
+  padding: 2.6% 6% 3%;
+  background: none;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 1.1cqw 1.8cqw var(--panel-strong));
+}
+.campaign-afk-idle-rewards > :not(.campaign-afk-art) { position: relative; z-index: 2; }
+.campaign-afk-idle-rewards h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.6cqw 18% 0;
+  font: 700 2.95cqw/1 var(--font-display);
+  color: var(--ink);
+  text-align: center;
+  text-shadow: 0 0.25cqw 0.5cqw var(--panel-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.campaign-afk-idle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 1cqw;
+  padding-top: 0.4cqw;
+}
+.campaign-afk-idle-rewards .campaign-reference-reward {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  min-width: 0;
+}
+.campaign-afk-idle-rewards .campaign-reference-reward img {
+  width: 6.4cqw;
+  height: 6.4cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0.4cqw 0.8cqw var(--panel-strong));
+}
+.campaign-afk-idle-rewards .campaign-reference-reward strong {
+  font: 900 3.1cqw/1 var(--font-ui);
+  color: var(--gold-soft);
+  text-shadow: 0 0.25cqw 0.5cqw var(--panel-strong);
+}
+
+/* Row 6: Sculpted AI 5-Button Action Dock */
+.campaign-portrait-stage .campaign-action-bar {
+  grid-row: 6;
+  z-index: 20;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24.5cqw minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1cqw;
+  align-items: center;
+  padding: 0 0.4cqw;
+}
+.campaign-portrait-stage .campaign-reference-main-action,
+.campaign-portrait-stage .campaign-reference-main-action.is-afk {
+  position: relative;
+  height: 17.5cqw;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45cqw;
+  padding: 2cqw 1.8cqw 2.4cqw;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: 700 2.25cqw/1.05 var(--font-display);
+  white-space: normal;
+  text-align: center;
+  text-shadow: 0 0.25cqw 0.5cqw var(--panel-strong);
+  filter: drop-shadow(0 0.9cqw 1.5cqw var(--panel-strong));
+}
+.campaign-portrait-stage .campaign-reference-main-action > :not(.campaign-afk-art):not(.campaign-bar-dot) {
+  position: relative;
+  z-index: 2;
+}
+.campaign-portrait-stage .campaign-reference-main-action.is-battle {
+  position: relative;
+  width: 24.5cqw;
+  height: 24cqw;
+  margin: -3cqw 0 -2cqw;
+  padding: 10.6cqw 2cqw 3cqw;
+  justify-content: center;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--parchment-light);
+  font: 900 4cqw/1 var(--font-display);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0.35cqw 0.7cqw var(--wood-dark), 0 0 1.4cqw var(--gold-deep);
+  animation: afk-battle-pulse 2.8s ease-in-out infinite;
+}
+.campaign-portrait-stage .campaign-reference-main-action.is-battle::before { display: none; }
+.campaign-portrait-stage .campaign-reference-main-action > span {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.campaign-portrait-stage .campaign-bar-art {
+  width: 6.4cqw;
+  height: 6.4cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0.4cqw 0.7cqw var(--panel-strong));
+}
+.campaign-portrait-stage .campaign-bar-dot {
+  position: absolute;
+  top: 1.5cqw;
+  right: 1.5cqw;
+  bottom: auto;
+  left: auto;
+  z-index: 5;
+}
+
+/* Row 7: Compact Imperial Stage Tracker */
+.campaign-portrait-stage .campaign-reference-nav {
+  grid-row: 7;
+  z-index: 19;
+  padding: 1.2cqw 3cqw;
+  background: var(--afk-panel-gradient);
+  border: 0.45cqw solid var(--gold);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 0.2cqw var(--gold-soft), 0 0.9cqw 1.8cqw var(--panel-strong);
+}
+.campaign-portrait-stage .campaign-reference-node {
+  flex: 0 0 10cqw;
+  width: 10cqw;
+  height: 10cqw;
+  font: 900 2.9cqw/1 var(--font-ui);
+}
+.campaign-portrait-stage .campaign-reference-message {
+  z-index: 30;
+  bottom: 28%;
+  padding: 2cqw 3cqw;
+  background: var(--afk-panel-gradient);
+  border: 0.45cqw solid var(--gold);
+  border-radius: 2.5cqw;
+  box-shadow: 0 1cqw 2cqw var(--panel-strong);
+}
+
+@keyframes afk-battle-pulse {
+  0%, 100% { filter: drop-shadow(0 0.8cqw 1.4cqw var(--panel-strong)) drop-shadow(0 0 1.2cqw color-mix(in oklab, var(--gold) 55%, transparent)); }
+  50% { filter: drop-shadow(0 0.8cqw 1.4cqw var(--panel-strong)) drop-shadow(0 0 2.6cqw var(--gold-soft)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campaign-portrait-stage .campaign-reference-main-action.is-battle { animation: none; }
+}

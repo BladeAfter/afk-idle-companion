@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { actions, useGame } from "@/game/core/store";
-import { compact } from "@/lib/format";
+import { ResourceCard } from "./ResourceCard";
 import { HomePanel } from "./HomePanels";
 import { BattleView, type BattleSetup } from "./BattleView";
-import { GameArt, type GameArtName } from "./GameArt";
 import homeArt from "@/assets/landscape/home-vertical-convites2.webp.asset.json";
 import { PORTRAIT_SPOTS } from "./homeLayout";
 import profileFrame from "@/assets/hud/profile.webp.asset.json";
-import pillL from "@/assets/hud/pill-l.webp.asset.json";
-import pillR from "@/assets/hud/pill-r.webp.asset.json";
 import avatarArt from "@/assets/hud/avatar.webp.asset.json";
 import { useServerFn } from "@tanstack/react-start";
 import { claimReferral } from "@/lib/referral.functions";
@@ -72,8 +69,8 @@ export function GameHome() {
             <b className="hud2-name">{g.playerName ?? "Viajante"}</b>
             <span className="hud2-lv">Lv.{g.playerLevel}<em>VIP {g.vip ?? 0}</em></span>
           </button>
-          <button type="button" onClick={() => open("gold")} className="hud2-pill"><img src={pillL.url} alt="" aria-hidden className="hud2-frame" /><GameArt name="gold" className="hud2-ico" /><b>{compact(g.gold)}</b><i aria-hidden>+</i></button>
-          <button type="button" onClick={() => open("diamonds")} className="hud2-pill is-r"><img src={pillR.url} alt="" aria-hidden className="hud2-frame" /><GameArt name="diamond" className="hud2-ico" /><b>{compact(g.diamonds)}</b><i aria-hidden>+</i></button>
+          <ResourceCard resource="gold" value={g.gold} onClick={() => open("gold")} />
+          <ResourceCard resource="diamonds" value={g.diamonds} onClick={() => open("diamonds")} />
         </header>
       {panel && <HomePanel id={panel} onClose={() => setPanel(null)} startBattle={(setup, onResult) => { setBattle(setup); setOnBattleResult(() => onResult); setPanel(null); }} />}
       {battle && (
