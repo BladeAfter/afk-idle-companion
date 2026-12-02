@@ -1,4 +1,5 @@
 const messages: Record<string, string> = {
+  "summon.ok": "موافق",
   "battle.special.genki_dama": "Genki Dama",
   "battle.special.cookie": "شعاع الحلوى",
  "lang.title": "اللغة",

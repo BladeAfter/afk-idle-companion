@@ -7,8 +7,7 @@ import { compact } from "@/lib/format";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 import ringOuter from "@/assets/landscape/summon-ring-outer.png.asset.json";
 import ringInner from "@/assets/landscape/summon-ring-inner.png.asset.json";
-import summonPortrait from "@/assets/landscape/summon-portrait.webp.asset.json";
-import { HeroCard } from "./HeroCard";
+import { SummonResult } from "./SummonResult";
 import { LandscapeStage } from "./LandscapeStage";
 import { useI18n } from "@/i18n";
 
@@ -88,6 +87,10 @@ export function SummonScreen() {
     }
   };
 
+  if (results?.length) {
+    return <SummonResult heroes={results} ascensions={g.ascend ?? {}} starAscensions={g.starAscend ?? {}} onConfirm={() => setResults(null)} />;
+  }
+
   return (
     <LandscapeStage scene="summonPortrait" portraitScene="summonPortrait" resources={false} label={t("summon.title")} portrait stageClassName="summon-portrait-stage">
       <div className="summon-portrait-topbar">
@@ -150,50 +153,6 @@ export function SummonScreen() {
 
       {message && <p role="status" className="summon-reference-message">{message}</p>}
 
-      {results && results.length === 1 && results[0] && (() => {
-        const hero = results[0];
-        return (
-          <div className={`summon-single-reveal ${skip ? "is-skipped" : ""}`} role="dialog" aria-label={t("summon.result_of", { name: hero.name })}>
-            <img src={summonPortrait.url} alt="" className="summon-single-bg" />
-            <div className="summon-reference-diamonds" aria-label={t("summon.diamonds", { n: g.diamonds })}>{compact(g.diamonds)}</div>
-            <div className="summon-single-progress-fill" style={{ width: `${((g.stats.summons % 1000) / 1000) * 21.6}%` }} aria-hidden />
-            <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
-            <div className="summon-single-title">
-              <p className="summon-reference-single-name">{hero.name}</p>
-              <HeroStars baseStars={hero.stars} ascension={g.starAscend?.[hero.id] ?? 0} className="summon-reference-single-stars" />
-            </div>
-            <img
-              src={hero.summonAsset ?? hero.battleAsset ?? hero.showcaseAsset ?? hero.portraitAsset}
-              alt={hero.name}
-              className="summon-single-hero"
-              onError={(e) => {
-                const img = e.currentTarget;
-                if (img.dataset["fallback"]) return;
-                img.dataset["fallback"] = "1";
-                img.src = hero.portraitAsset;
-              }}
-            />
-            <span className="sr-only">{t("summon.reveal_note")}</span>
-            <div className="summon-single-actions">
-              <button type="button" onClick={() => setResults(null)} className="summon-single-btn left-[17.3%]"><strong>Ok</strong></button>
-              <button type="button" onClick={() => { setResults(null); perform(1); }} className="summon-single-btn left-[34.4%]"><strong>{t("summon.summon")}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST) })}</span></button>
-              <button type="button" onClick={() => { setResults(null); perform(10); }} className="summon-single-btn left-[51.5%]"><strong>{t("summon.summon_n", { n: 10 })}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST * 10) })}</span></button>
-              <button type="button" onClick={() => { setResults(null); perform(100); }} className="summon-single-btn left-[68.6%]"><strong>{t("summon.summon_n", { n: 100 })}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST * 100) })}</span></button>
-            </div>
-            {message && <p role="status" className="summon-single-message">{message}</p>}
-          </div>
-        );
-      })()}
-
-      {results && results.length > 1 && (
-        <div className={`summon-reference-results ${skip ? "is-skipped" : ""}`} role="dialog" aria-label={t("summon.result")}>
-          <button type="button" onClick={() => setResults(null)} className="summon-reference-back">{t("common.back")}</button>
-          <div className="summon-reference-grid">
-            {results.map((hero, index) => <HeroCard key={`${hero.id}-${index}`} hero={hero} />)}
-          </div>
-          <button type="button" onClick={() => setResults(null)} className="reference-button summon-reference-again">{t("summon.again")}</button>
-        </div>
-      )}
     </LandscapeStage>
   );
 }
