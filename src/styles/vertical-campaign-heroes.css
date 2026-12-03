@@ -126,15 +126,16 @@
 /* --- Hero Details & Equipment --- */
 .hero-details-stage {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(42cqw, 33%) minmax(0, 1fr) auto;
   gap: 2cqw;
   padding: 2.5cqw 3cqw;
 }
-.hero-details-stage > .reference-circle-button { position: relative; inset: auto; z-index: 40; grid-row: 1; width: 10.5cqw; height: 10.5cqw; justify-self: start; font-size: 7cqw; }
-.hero-details-stage .hero-details-resources { position: relative; inset: auto; grid-row: 1; width: auto; justify-self: end; gap: 1.5cqw; }
-.hero-details-stage .hero-details-resources > span { min-width: 24cqw; height: 9.5cqw; gap: 1cqw; padding: 0 2.2cqw; font-size: 3.1cqw; }
-.hero-details-stage .hero-details-resources img { width: 4.8cqw; height: 4.8cqw; }
-.hero-details-showcase { position: relative; display: block; grid-row: 2; min-height: 0; }
+.hero-details-stage > .reference-circle-button { position: relative; inset: auto; z-index: 40; grid-column: 1; grid-row: 1; width: 10.5cqw; height: 10.5cqw; justify-self: start; align-self: center; font-size: 7cqw; }
+.hero-details-stage .hero-details-resources { position: relative; inset: auto; grid-column: 2; grid-row: 1; width: auto; max-width: 100%; min-width: 0; justify-self: end; align-self: center; justify-content: flex-end; gap: 1.5cqw; }
+.hero-details-stage .hero-details-resources > span { min-width: 0; height: 8.8cqw; gap: 1cqw; padding: 0 2.2cqw; font-size: 2.9cqw; white-space: nowrap; }
+.hero-details-stage .hero-details-resources img { width: 4.4cqw; height: 4.4cqw; flex-shrink: 0; }
+.hero-details-showcase { position: relative; display: block; grid-column: 1 / -1; grid-row: 2; width: 100%; min-height: 0; }
 .hero-details-stage .hero-details-name { left: 0; top: 0; width: 100%; }
 .hero-details-stage .hero-details-name h2 { font-size: 5.6cqw; -webkit-text-stroke: 0; }
 .hero-details-stage .hero-details-titlebar img { width: 6.5cqw; height: 6.5cqw; }
@@ -146,8 +147,8 @@
 .hero-details-stage .hero-details-arrow.is-previous { left: 0; }
 .hero-details-stage .hero-details-arrow.is-next { left: auto; right: 0; }
 .hero-details-stage .hero-details-arrow span { width: 3.8cqw; height: 3.8cqw; border-width: 0.9cqw; }
-.hero-details-stage .hero-details-meta { left: 2%; bottom: 0; width: 96%; gap: 2cqw; font-size: 2.6cqw; }
-.hero-details-stage .hero-details-panel { position: relative; inset: auto; grid-row: 3; width: auto; min-height: 0; padding: 2.5cqw; border-radius: 4cqw; }
+.hero-details-stage .hero-details-meta { left: 0; right: 0; bottom: 0; width: 100%; gap: 2cqw; padding: 0.9cqw 2.4cqw; border-radius: 1.8cqw; background: oklch(0.12 0.04 285 / 0.65); align-items: center; font-size: 2.5cqw; }
+.hero-details-stage .hero-details-panel { position: relative; inset: auto; grid-column: 1 / -1; grid-row: 3; width: 100%; min-height: 0; padding: 2.5cqw; border-radius: 4cqw; }
 .hero-details-stage .hero-details-panel > h3 { font-size: 4.4cqw; }
 .hero-details-stage .hero-details-inner { margin-top: 2cqw; padding: 3cqw; border-radius: 2.5cqw; }
 .hero-details-stage .hd-info { gap: 2cqw; }
@@ -174,9 +175,9 @@
 .hero-details-stage .hd-skill-chip small { font-size: 2cqw; }
 .hero-details-stage .hd-skill-chip b { font-size: 2.3cqw; }
 .hero-details-stage .hd-rarity { min-height: 10cqw; padding: 2cqw; font-size: 3cqw; }
-.hero-details-stage .hero-details-tabs { position: relative; inset: auto; grid-row: 4; display: flex; width: auto; flex-direction: row; justify-content: center; gap: 4cqw; }
-.hero-details-stage .hero-details-tabs .reference-side-tab { width: 13cqw; height: 13cqw; border-radius: 3cqw; }
-.hero-details-stage .hero-details-tabs img { width: 7.5cqw !important; height: 7.5cqw !important; }
+.hero-details-stage .hero-details-tabs { position: relative; inset: auto; grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 1.8cqw; }
+.hero-details-stage .hero-details-tabs .reference-side-tab { width: 100%; height: auto; aspect-ratio: auto; min-height: 11cqw; border-radius: 2cqw; }
+.hero-details-stage .hero-details-tabs img { width: 4.8cqw !important; height: 4.8cqw !important; }
 .hero-details-stage .hero-details-inner p.text-\[1cqw\] { font-size: 3cqw; }
 .hero-details-stage .hero-details-inner .font-display.text-\[1\.1cqw\] { font-size: 3.4cqw; }
 .hero-details-stage .hero-details-inner .text-\[0\.9cqw\] { font-size: 2.7cqw; }

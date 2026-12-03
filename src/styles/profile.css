@@ -31,10 +31,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pf-campaign img { width: 5cqw; height: 5cqw; object-fit: contain; }
 
 /* Banner */
-.pf-banner { position: relative; height: 56cqw; margin: 0 -2.6cqw 1cqw; }
-.pf-hero { position: absolute; left: -6cqw; bottom: 0; width: 44cqw; height: 100%; object-fit: contain; object-position: bottom center; filter: drop-shadow(0 0 2.5cqw oklch(0.55 0.22 300 / 0.7)); transform-origin: 50% 100%; animation: pf-breathe 4.5s ease-in-out infinite; z-index: 1; }
+.pf-banner { position: relative; height: 58cqw; margin: 0 -2.6cqw 1cqw; }
+.pf-hero { position: absolute; left: 1cqw; bottom: 1cqw; width: 34cqw; height: 94%; object-fit: contain; object-position: bottom center; filter: drop-shadow(0 0 2.5cqw oklch(0.55 0.22 300 / 0.7)); transform-origin: 50% 100%; animation: pf-breathe 4.5s ease-in-out infinite; z-index: 1; }
 @keyframes pf-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.018) translateY(-0.4cqw); } }
-.pf-info { position: absolute; z-index: 2; right: 2.6cqw; top: 15cqw; left: 43cqw; min-height: 33cqw; padding: 2.4cqw 2.2cqw 2.2cqw 10cqw; border-radius: 2cqw; display: grid; align-content: start; gap: 1.2cqw; }
+.pf-info { position: absolute; z-index: 2; right: 2.6cqw; top: 16cqw; left: 49cqw; min-height: 33cqw; padding: 2.2cqw 2cqw 2.2cqw 9.5cqw; border-radius: 2cqw; display: grid; align-content: start; gap: 1.2cqw; }
 .pf-name-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5cqw; border-bottom: 0.25cqw solid color-mix(in oklab, var(--gold) 40%, transparent); padding-bottom: 1cqw; }
 .pf-name { margin: 0; min-width: 0; font: 800 4.4cqw/1.05 var(--font-display); color: var(--ink); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0.3cqw 0 oklch(0.1 0.04 280); }
 .pf-edit, .pf-copy { display: grid; place-items: center; width: 7cqw; height: 7cqw; border-radius: 1.4cqw; border: 0.35cqw solid var(--gold); background: oklch(0.2 0.06 285); color: var(--gold-soft); }
@@ -46,11 +46,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pf-line > img { width: 4.6cqw; height: 4.6cqw; object-fit: contain; flex-shrink: 0; }
 
 /* VIP medallion (frame evolves with tier) */
-.pf-medal { position: absolute; z-index: 3; left: 23cqw; top: 13cqw; width: 29cqw; aspect-ratio: 509 / 512; padding: 0; border: 0; background: none; }
+.pf-medal { position: absolute; z-index: 3; left: 34cqw; top: 16cqw; width: 24cqw; aspect-ratio: 509 / 512; padding: 0; border: 0; background: none; }
 .pf-medal-avatar { position: absolute; left: 22%; top: 19%; width: 56%; height: 56%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle, oklch(0.35 0.12 295), oklch(0.15 0.06 280)); }
 .pf-medal-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
 .pf-medal-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.pf-medal-vip { position: absolute; left: 22%; right: 22%; bottom: 9%; font: 800 3.4cqw/1 var(--font-display); color: var(--gold-soft); text-align: center; white-space: nowrap; text-shadow: 0 0.3cqw 0 oklch(0.2 0.1 25); }
+.pf-medal-vip { position: absolute; left: 20%; right: 20%; bottom: 9%; font: 800 2.9cqw/1 var(--font-display); color: var(--gold-soft); text-align: center; white-space: nowrap; text-shadow: 0 0.3cqw 0 oklch(0.2 0.1 25); }
 .pf-medal.is-t0 .pf-medal-frame { filter: grayscale(0.85) brightness(0.95) contrast(1.05); }
 .pf-medal.is-t1 .pf-medal-frame { filter: none; }
 .pf-medal.is-t2 .pf-medal-frame { animation: pf-vip-glow 3.2s ease-in-out infinite; }
