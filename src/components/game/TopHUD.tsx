@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import type { PlayerState } from "./types";
 import { TapButton } from "./TapButton";
 import { GameArt, type GameArtName } from "./GameArt";
@@ -10,6 +11,7 @@ function Resource({ art, value }: { art: GameArtName; value: string }) {
 }
 
 export function TopHUD({ player }: { player: PlayerState }) {
+  const {t:uiT}=useInterfaceLanguage();
   const pct = Math.round((player.xp / player.xpMax) * 100);
   return (
     <header className="pt-safe relative z-20 flex flex-col gap-1.5 px-2.5">
@@ -22,7 +24,7 @@ export function TopHUD({ player }: { player: PlayerState }) {
           <span className="truncate font-display text-sm font-bold tracking-wide text-gold-gradient">{player.name}</span>
           <div className="game-frame relative h-2.5 w-full max-w-[9rem] overflow-hidden rounded-full"><div className="bg-xp-gradient h-full rounded-full" style={{ width: `${pct}%` }} /><span className="absolute inset-0 grid place-items-center font-ui text-[7px] font-bold text-ink text-shadow-game">{pct}%</span></div>
         </div>
-        <TapButton aria-label="Settings" className="game-frame rounded-full px-2.5 py-1.5 font-display text-[10px] font-bold text-gold">Ajustes</TapButton>
+        <TapButton aria-label={uiT("ui.settings")} className="game-frame rounded-full px-2.5 py-1.5 font-display text-[10px] font-bold text-gold">{uiT("ui.settings")}</TapButton>
       </div>
       <div className="flex justify-between gap-1"><Resource art="gold" value={fmt(player.gold)} /><Resource art="diamond" value={fmt(player.diamonds)} /><Resource art="energy" value={`${player.energy}/${player.energyMax}`} /></div>
     </header>

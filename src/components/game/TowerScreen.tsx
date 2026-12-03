@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { towerWorld, stageForScene } from "@/game/core/scenes";
 import { towerAtmosphere } from "@/game/core/ambience";
 import { isBossFloor, towerEnemyTeam, worldBoss } from "@/game/core/towerBosses";
@@ -39,6 +40,7 @@ const CLASS_COLOR: Record<string, string> = {
 type Info = { title: string; sub: string; art: string; rows: [string, string][]; text: string };
 
 export function TowerScreen() {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t, n } = useI18n();
   const floor = g.towerFloor;
@@ -86,17 +88,17 @@ export function TowerScreen() {
         <div className="tw-sparks" aria-hidden>{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ left: `${22 + ((i * 29) % 36)}%`, animationDelay: `${(i * 0.6) % 6}s` }} />)}</div>
 
         <header className="tw-top">
-          <Link to="/" className="tw-round tw-art-button" aria-label="Voltar"><GameArt name="back" /></Link>
+          <Link to="/" className="tw-round tw-art-button" aria-label={uiT("pf.back")}><GameArt name="back" /></Link>
           <h1>{t("tower.title")}</h1>
-          <button className="tw-round is-small tw-art-button" aria-label="Ajuda" onClick={() => setNote(t("tower.help"))}><GameArt name="help" /></button>
+          <button className="tw-round is-small tw-art-button" aria-label={uiT("common.help")} onClick={() => setNote(t("tower.help"))}><GameArt name="help" /></button>
         </header>
         <div className="tw-res">
           <span><GameArt name="gold" />{n(g.gold)}<b>+</b></span>
           <span><GameArt name="diamond" />{n(g.diamonds)}<b>+</b></span>
-          <Link to="/" className="tw-round" aria-label="Home"><GameArt name="home" /></Link>
+          <Link to="/" className="tw-round" aria-label={uiT("nav.home")}><GameArt name="home" /></Link>
         </div>
 
-        <nav className="tw-menu" aria-label="Torres">
+        <nav className="tw-menu" aria-label={uiT("tower.menu")}>
           {TOWERS.map((tw) => (
             <button key={tw.id} className={tw.open ? "is-active" : "is-locked"} onClick={() => setNote(tw.open ? null : t("tower.locked", { name: t(tw.name) }))}>
               <span className="tw-emblem"><img src={tw.open ? towerEmblem : lockEmblem} alt="" /></span>
@@ -144,7 +146,7 @@ export function TowerScreen() {
                 <img className="tw-enemy-portrait" src={e.portraitAsset} alt={e.name} />
                 <ElementIcon element={e.element} className="tw-el" />
                 <b className="tw-rar">{RARITY[e.rarity].label}</b>
-                <span className="tw-lv">Lv.{floor}</span>
+                <span className="tw-lv">{uiT("temple.lv")}{floor}</span>
                 <i className="tw-cls" aria-hidden />
                 {e.id === boss?.id && <b className="tw-boss-tag">{t("tower.boss")}</b>}
               </button>

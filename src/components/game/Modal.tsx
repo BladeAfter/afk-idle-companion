@@ -1,11 +1,13 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import type { ReactNode } from "react";
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const {t:uiT}=useInterfaceLanguage();
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-panel-strong/75 p-4 font-ui text-wood-dark" onClick={onClose}>
       <div className="reference-panel animate-fade-up max-h-[88dvh] w-full max-w-2xl overflow-y-auto p-[1.5%]" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between border-b border-gold-deep/40 pb-2">
           <h2 className="font-display text-xl font-black uppercase tracking-wider">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="reference-button rounded-full px-3 py-1 font-display text-xs font-black">Fechar</button>
+          <button onClick={onClose} aria-label={uiT("pf.close")} className="reference-button rounded-full px-3 py-1 font-display text-xs font-black">{uiT("pf.close")}</button>
         </div>
         {children}
       </div>

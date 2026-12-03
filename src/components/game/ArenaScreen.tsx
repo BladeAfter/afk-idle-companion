@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
@@ -27,6 +28,7 @@ const ACTIONS: { id: ArenaPanel; name: string }[] = [
 type ActiveFight = { setup: BattleSetup; payload: ArenaBattlePayload; view: ArenaView; opponentName: string };
 
 export function ArenaScreen() {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t, n } = useI18n();
   const errText = (cause: unknown, key: string) => cause instanceof Error ? serverMessage(t, cause.message) : t(key);
@@ -162,7 +164,7 @@ export function ArenaScreen() {
 
         <header className="arn-header">
           <Link to="/" className="arn-back" aria-label={t("common.back")}><GameArt name="back" /></Link>
-          <h1>Arena</h1>
+          <h1>{uiT("arena.title")}</h1>
           <button className="arn-help-button" aria-label={t("common.help")} onClick={() => setPanel("help")}>?</button>
           <div className="arn-resource is-gold"><GameArt name="gold" className="arn-res-ico" /><span>{n(g.gold)}</span><Link to="/market" aria-label={t("arena.buy_gold")}>+</Link></div>
           <div className="arn-resource is-diamond"><GameArt name="diamond" className="arn-res-ico" /><span>{n(g.diamonds)}</span><Link to="/market" aria-label={t("arena.buy_diamonds")}>+</Link></div>
@@ -182,7 +184,7 @@ export function ArenaScreen() {
 
         <section className="arn-player" aria-label={t("arena.performance")}>
           <ArenaAvatar heroId={current.me.avatarHero} name={current.me.name} />
-          <div className="arn-player-name"><h2>{current.me.name}</h2><p>Lv.{g.playerLevel}</p></div>
+          <div className="arn-player-name"><h2>{current.me.name}</h2><p>{uiT("temple.lv")}{g.playerLevel}</p></div>
           <PlayerStats view={current} />
           <button className="arn-defense-button" onClick={() => setPanel("defense")}>{t("arena.defense_formation")}</button>
           <ArenaTeam team={current.me.defense} showLevel />
@@ -231,13 +233,14 @@ export function ArenaScreen() {
 }
 
 function ArenaTeam({ team, showLevel = false }: { team: HeroDef[]; showLevel?: boolean }) {
+  const {t:uiT}=useInterfaceLanguage();
   return <div className={`arn-team${showLevel ? " is-player" : ""}`}>
     {Array.from({ length: 5 }, (_, index) => {
       const hero = team[index];
       return <div className="arn-team-slot" key={hero?.id ?? `empty-${index}`}>
         {hero && <>
           <img src={hero.portraitAsset} alt={hero.name} />
-          {showLevel && <b>Lv.{hero.level}</b>}
+          {showLevel && <b>{uiT("temple.lv")}{hero.level}</b>}
           <HeroStars baseStars={hero.stars} />
         </>}
       </div>;

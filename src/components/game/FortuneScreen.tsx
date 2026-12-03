@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { actions, useGame } from "@/game/core/store";
@@ -64,6 +65,7 @@ const MAX_MILESTONE = (FORTUNE_MILESTONES.at(-1)?.spins ?? 100);
 type Result = { slot: number; label: string; heroId?: string; milestone?: number };
 
 export function FortuneScreen() {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
   const prizeLabel = usePrizeLabel();
@@ -181,7 +183,7 @@ export function FortuneScreen() {
                 {FORTUNE_SLOTS.map((s) => <li key={s.id}><img src={PRIZE_ART[s.id]?.art} alt="" aria-hidden /><span>{prizeLabel(s.prize)}</span><b>{s.chance}%</b></li>)}
               </ul>
               <p>{t("fortune.milestones")} {FORTUNE_MILESTONES.map((m) => t("fortune.milestone_item", { n: m.spins, prize: prizeLabel(m.prize) })).join(" · ")}</p>
-              <Button variant="ghost" type="button" className="ftn2-spin is-gold is-small" onClick={() => setOdds(false)}><img src={buttonGold.url} alt="" aria-hidden className="ftn2-button-bg" /><span>Ok</span></Button>
+              <Button variant="ghost" type="button" className="ftn2-spin is-gold is-small" onClick={() => setOdds(false)}><img src={buttonGold.url} alt="" aria-hidden className="ftn2-button-bg" /><span>{uiT("summon.ok")}</span></Button>
             </section>
           </div>
         )}
@@ -197,7 +199,7 @@ export function FortuneScreen() {
                   return <li key={i}><img src={art} alt="" aria-hidden /><span>{(() => { const ms = r.milestone ? FORTUNE_MILESTONES.find((m) => m.spins === r.milestone) : undefined; const pz = ms?.prize ?? slot?.prize; return pz ? (ms ? t("fortune.milestone_result", { n: ms.spins, prize: prizeLabel(pz) }) : prizeLabel(pz)) : r.label; })()}{r.heroId ? ` — ${heroById(r.heroId)?.name ?? ""}` : ""}</span></li>;
                 })}
               </ul>
-              <Button variant="ghost" type="button" className="ftn2-spin is-gold is-small" onClick={() => setResults(null)}><img src={buttonGold.url} alt="" aria-hidden className="ftn2-button-bg" /><span>Ok</span></Button>
+              <Button variant="ghost" type="button" className="ftn2-spin is-gold is-small" onClick={() => setResults(null)}><img src={buttonGold.url} alt="" aria-hidden className="ftn2-button-bg" /><span>{uiT("summon.ok")}</span></Button>
             </section>
           </div>
         )}

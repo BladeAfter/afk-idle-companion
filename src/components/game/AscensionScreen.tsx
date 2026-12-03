@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,6 +13,7 @@ import { LandscapeStage } from "./LandscapeStage";
 import { GameArt, type GameArtName } from "./GameArt";
 
 export function AscensionScreen({ heroId }: { heroId: string }) {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const base = heroById(heroId);
   const [burst, setBurst] = useState(0);
@@ -20,7 +22,7 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
   const requestId = useRef<string | null>(null);
   const cloudAscend = useServerFn(ascendHeroStarsCloud);
   const hero = useMemo(() => base ? scaledHero(base) : null, [base, g]);
-  if (!base || !hero) return <LandscapeStage scene="summonPortrait" title="Ascensão" back><div className="reference-panel absolute inset-[20%] grid place-items-center"><p>Herói não encontrado.</p><Link to="/heroes" className="reference-button mt-4">Ver coleção</Link></div></LandscapeStage>;
+  if (!base || !hero) return <LandscapeStage scene="summonPortrait" title={uiT("ui.awaken")} back><div className="reference-panel absolute inset-[20%] grid place-items-center"><p>{uiT("ui.hero_missing")}</p><Link to="/heroes" className="reference-button mt-4">{uiT("pf.view_collection")}</Link></div></LandscapeStage>;
 
   const stars = currentStars(base.stars, g.starAscend[base.id]);
   const tier = starTier(stars);
@@ -46,7 +48,7 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
       setBurst((n) => n + 1);
       setMessage(`${base.name} alcançou ${stars + 1} estrelas · ${starTier(stars + 1).name}!`);
     } catch {
-      setMessage("Não foi possível ascender agora. Tente novamente sem fechar esta tela.");
+      setMessage(uiT("temple.asc_failed"));
     } finally { setPending(false); }
   };
 
@@ -59,32 +61,32 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
   const Stars = ({ n, color }: { n: number; color: string }) => <span className="aw-stars" style={{ color }}>{"★".repeat(Math.min(n, 5))}{n > 5 && <small>+{n - 5}</small>}</span>;
   return (
     <div className="reference-viewport">
-      <main className="reference-stage aw" aria-label="Despertar">
+      <main className="reference-stage aw" aria-label={uiT("ui.awaken")}>
         <img src={awakenScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         <header className="aw-top">
-          <Link to="/heroes" className="aw-back" aria-label="Voltar"><span aria-hidden>‹</span></Link>
-          <h1><GameArt name="oracle" className="aw-crest" />Despertar<span className="aw-help" aria-hidden>?</span></h1>
+          <Link to="/heroes" className="aw-back" aria-label={uiT("pf.back")}><span aria-hidden>‹</span></Link>
+          <h1><GameArt name="oracle" className="aw-crest" />{uiT("ui.awaken")}<span className="aw-help" aria-hidden>?</span></h1>
           <div className="aw-res">
             <span><GameArt name="gold" />{compact(g.gold)}<b>+</b></span>
             <span><GameArt name="diamond" />{compact(g.diamonds)}<b>+</b></span>
           </div>
-          <Link to="/" className="aw-back aw-home" aria-label="Início"><GameArt name="home" className="aw-home-art" /></Link>
+          <Link to="/" className="aw-back aw-home" aria-label={uiT("nav.home")}><GameArt name="home" className="aw-home-art" /></Link>
         </header>
-        <nav className="aw-menu" aria-label="Seções do herói">
+        <nav className="aw-menu" aria-label={uiT("ui.hero_sections")}>
           {([["Info", "heroes"], ["Equip.", "armor"], ["Habilidade", "oracle"]] as const).map(([l, a]) => <Link key={l} to="/heroes" className="aw-tab"><GameArt name={a} className="aw-tab-art" />{l}</Link>)}
-          <span className="aw-tab is-active" aria-current="page"><GameArt name="swords" className="aw-tab-art" />Despertar</span>
+          <span className="aw-tab is-active" aria-current="page"><GameArt name="swords" className="aw-tab-art" />{uiT("ui.awaken")}</span>
         </nav>
         <section className="aw-center" style={{ "--star-color": tier.color } as CSSProperties}>
           <div className="aw-name"><h2>{base.name}</h2><Stars n={stars} color={tier.color} /><div className="aw-tags"><b style={{ background: rarity.color }}>{rarity.label}</b><span>{base.class}</span></div></div>
           <img src={base.battleAsset ?? base.showcaseAsset ?? base.portraitAsset} alt={base.name} className="aw-hero" onError={(e) => { const img = e.currentTarget; if (img.dataset["fallback"]) return; img.dataset["fallback"] = "1"; img.src = base.portraitAsset; }} />
-          <Link to="/ascension/$heroId" params={{ heroId: prevId }} className="aw-arrow is-left" aria-label="Herói anterior">‹</Link>
-          <Link to="/ascension/$heroId" params={{ heroId: nextId }} className="aw-arrow is-right" aria-label="Próximo herói">›</Link>
+          <Link to="/ascension/$heroId" params={{ heroId: prevId }} className="aw-arrow is-left" aria-label={uiT("temple.prev")}>‹</Link>
+          <Link to="/ascension/$heroId" params={{ heroId: nextId }} className="aw-arrow is-right" aria-label={uiT("temple.next")}>›</Link>
           <div className="aw-track">{track.map((n) => <span key={n} className={n === stars ? "is-cur" : n > stars ? "is-lock" : ""}>{n > stars && <GameArt name="lock" className="aw-lock" />}<Stars n={n} color={n > stars ? "#cfd3dc" : starTier(n).color} /></span>)}</div>
         </section>
-        <section className="aw-panel" aria-label="Painel de despertar">
-          <div className="aw-wings" aria-hidden><i /></div><h3>Despertar</h3>
-          <div className="aw-evo"><Stars n={stars} color={tier.color} /><i>»»</i>{max ? <strong>MAX</strong> : <Stars n={next} color={starTier(next).color} />}</div>
-          <h4>Bônus do Despertar</h4>
+        <section className="aw-panel" aria-label={uiT("ui.awaken_panel")}>
+          <div className="aw-wings" aria-hidden><i /></div><h3>{uiT("ui.awaken")}</h3>
+          <div className="aw-evo"><Stars n={stars} color={tier.color} /><i>»»</i>{max ? <strong>{uiT("hd.max")}</strong> : <Stars n={next} color={starTier(next).color} />}</div>
+          <h4>{uiT("ui.awaken_bonus")}</h4>
           <div className="aw-table">
             <StatRow art="swords" label="Poder" current={power(hero)} next={max ? null : power(nextHero)} />
             <StatRow art="amulet" label="Vida" current={hero.maxHp} next={max ? null : nextHero.maxHp} />
@@ -92,21 +94,22 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
             <StatRow art="armor" label="Defesa" current={hero.defense} next={max ? null : nextHero.defense} />
             <StatRow art="boots" label="Velocidade" current={hero.speed} next={max ? null : nextHero.speed} />
           </div>
-          <h4>Materiais Necessários</h4>
+          <h4>{uiT("temple.materials")}</h4>
           <div className="aw-mats">
             <div><img src={base.portraitAsset} alt="Fragmentos" /><span className={cost && fragments >= cost.fragments ? "ok" : "no"}>{compact(fragments)}/{cost ? compact(cost.fragments) : "—"}</span></div>
             <div><GameArt name="gold" /><span className={cost && g.gold >= cost.gold ? "ok" : "no"}>{cost ? compact(cost.gold) : "—"}</span></div>
           </div>
-          <button type="button" className="aw-go" disabled={!enough || pending} onClick={ascend}><span aria-hidden className="aw-up">⬆</span>{pending ? "DESPERTANDO..." : max ? "SUPREMO" : "DESPERTAR"}</button>
+          <button type="button" className="aw-go" disabled={!enough || pending} onClick={ascend}><span aria-hidden className="aw-up">⬆</span>{pending ? "DESPERTANDO..." : max ? "SUPREMO" : uiT("ui.awaken")}</button>
           {message && <p className="aw-msg" role="status">{message}</p>}
         </section>
-        {burst > 0 && <div key={burst} className="ascension-success" aria-hidden><span>{stars}★</span><strong>DESPERTAR</strong></div>}
+        {burst > 0 && <div key={burst} className="ascension-success" aria-hidden><span>{stars}★</span><strong>{uiT("ui.awaken")}</strong></div>}
       </main>
     </div>
   );
 }
 
 function StatRow({ art, label, current, next }: { art: GameArtName; label: string; current: number; next: number | null }) {
+  const {t:uiT}=useInterfaceLanguage();
   const pct = next !== null && current > 0 ? ((next - current) / current) * 100 : 0;
-  return <div className="aw-row"><span><GameArt name={art} className="aw-row-art" />{label}</span><strong>{compact(current)}</strong><i>➜</i><b>{next !== null ? compact(next) : "MAX"}</b><small>{next !== null ? `(+${pct.toFixed(1).replace(".", ",")}%)` : ""}</small></div>;
+  return <div className="aw-row"><span><GameArt name={art} className="aw-row-art" />{label}</span><strong>{compact(current)}</strong><i>➜</i><b>{next !== null ? compact(next) : uiT("hd.max")}</b><small>{next !== null ? `(+${pct.toFixed(1).replace(".", ",")}%)` : ""}</small></div>;
 }

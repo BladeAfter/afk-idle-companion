@@ -27,12 +27,18 @@ export function heroName(hero: HeroDef, t: GameTranslator): string {
 }
 
 export function magicName(raw: string, t: GameTranslator): string {
+  if (raw === "Ice" || raw === "Nature") return t(`element.${raw.toLowerCase()}`);
   return t(`magic.${slug(raw)}`) || raw;
 }
 
 /** Skill ids and combat data remain unchanged; only the displayed name is localized. */
 export function skillName(hero: HeroDef, skill: Skill, t: GameTranslator): string {
-  if (hero.sourceId !== undefined || hero.id.startsWith("clover-")) return skill.name;
+  if (hero.sourceId !== undefined) {
+    if(skill.kind === "basic") return t("skill.common.basic");
+    const name = hero.sourceId < 6 ? t(`skill.canon.${hero.sourceId}`) : hero.sourceId < 106
+      ? t(`skill.family.${(hero.sourceId-6)%10}`,{element:magicName(hero.element,t)}) : skill.name;
+    return `${name} · ${t(skill.kind === "ultimate" ? "hd.kind_ult" : "hd.kind_skill")}`;
+  }
   const tower = /^tower-boss-(\d+)$/.exec(hero.id);
   if (tower) return t(`tower_boss.${tower[1]}.${skill.kind}`);
   if (hero.id.startsWith("mon-")) {

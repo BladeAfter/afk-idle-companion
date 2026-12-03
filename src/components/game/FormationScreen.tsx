@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n";
 import { Link } from "@tanstack/react-router";
@@ -31,6 +32,7 @@ export function FormationScreen() {
   const total = f.reduce((s, id) => s + (id ? power(scaledHero(heroById(id)!)) : 0), 0);
 
   const Slot = ({ i }: { i: number }) => {
+  const {t:uiT}=useInterfaceLanguage();
     const h = f[i] ? heroById(f[i]!) : undefined;
     const level = h ? (g.heroLevels[h.id] ?? 1) : 1;
     const asc = h ? (g.starAscend?.[h.id] ?? 0) : 0;
@@ -45,7 +47,7 @@ export function FormationScreen() {
         {h ? (
           <>
             <ElementIcon element={h.element} className="formation-slot-el" />
-            <b className="formation-slot-lv">Lv.{level}</b>
+            <b className="formation-slot-lv">{uiT("temple.lv")}{level}</b>
             <img src={h.portraitAsset} alt={h.name} className="formation-slot-img" />
             <HeroStars baseStars={h.stars} ascension={asc} className="formation-slot-stars" />
           </>

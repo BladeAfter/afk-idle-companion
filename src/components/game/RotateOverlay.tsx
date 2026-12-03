@@ -1,9 +1,11 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect } from "react";
 import { requestPortrait } from "@/lib/orientation";
 import { useViewport } from "@/lib/viewport";
 
 /** Portrait fullscreen helper button for Telegram and mobile browsers (never asks to rotate). */
 export function RotateOverlay() {
+  const {t:uiT}=useInterfaceLanguage();
   const viewport = useViewport();
   useEffect(() => {
     void requestPortrait();
@@ -22,7 +24,7 @@ export function RotateOverlay() {
         {viewport.fullscreenError ? "Tentar tela cheia" : "Tela cheia"}
       </button>
       {viewport.fullscreenError && viewport.fullscreenError !== "ALREADY_FULLSCREEN" && (
-        <span role="status">Toque para liberar a tela cheia</span>
+        <span role="status">{uiT("ui.fullscreen")}</span>
       )}
     </div>
   );

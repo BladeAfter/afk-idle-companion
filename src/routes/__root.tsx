@@ -1,3 +1,4 @@
+import { LanguageGate } from "@/components/game/LanguageSelector";
 import { startViewportSync } from "@/lib/viewport";
 import { startOrientationSync } from "@/lib/orientation";
 import { RotateOverlay } from "@/components/game/RotateOverlay";
@@ -12,7 +13,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { installImageGuard } from "@/lib/imageGuard";
 import { initLocale, useI18n } from "@/i18n";
 import { TON_CONNECT_MANIFEST_URL } from "@/lib/ton";
@@ -25,6 +26,7 @@ import verticalModesBCss from "../styles/vertical-modes-b.css?url";
 import profileCss from "../styles/profile.css?url";
 import loadingCss from "../styles/loading.css?url";
 import campaignAfkCss from "../styles/campaign-afk.css?url";
+import mobilePolishCss from "../styles/mobile-polish.css?url";
 import { LoadingScreen } from "@/components/game/LoadingScreen";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -113,6 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: profileCss },
       { rel: "stylesheet", href: loadingCss },
       { rel: "stylesheet", href: campaignAfkCss },
+      { rel: "stylesheet", href: mobilePolishCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" },
@@ -140,6 +143,8 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const [bootReady, setBootReady] = useState(false);
+  const onBootComplete = useCallback(() => setBootReady(true), []);
   const { queryClient } = Route.useRouteContext();
   useEffect(() => { initLocale(); }, []);
   useEffect(() => installImageGuard(), []);
@@ -163,9 +168,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <TonConnectUIProvider manifestUrl={TON_CONNECT_MANIFEST_URL}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+        <LanguageGate ready={bootReady}><Outlet /></LanguageGate>
         <RotateOverlay />
-        <LoadingScreen />
+        <LoadingScreen onComplete={onBootComplete} />
       </TonConnectUIProvider>
     </QueryClientProvider>
   );

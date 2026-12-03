@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -44,6 +45,7 @@ const FEATURES: { id: TempleTab; label: string; art: string; title: string; desc
 const MENU_ICONS: Record<TempleTab, string> = { ascension: menuAscension.url, transcendence: menuTranscendence.url, resonance: menuResonance.url, reset: menuReset.url, inheritance: menuInheritance.url };
 
 export function TempleScreen() {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
   const tier = (n: number) => t(`stars.tier.${n}`);
@@ -67,7 +69,7 @@ export function TempleScreen() {
   const hydrated = useHydrated();
 
   useEffect(() => setFormation(loadFormation()), []);
-  if (!hydrated) return <div className="reference-viewport" aria-label="Carregando Templo" />;
+  if (!hydrated) return <div className="reference-viewport" aria-label={uiT("ui.loading_temple")} />;
 
   const validIds = new Set(ALL_HEROES.map((hero) => hero.id));
   const saved = normalizeResonance(g.resonance, validIds);
@@ -192,7 +194,7 @@ export function TempleScreen() {
             <div className="temple-material-row is-ascension">
               <div className="temple-mat-hero"><img src={templePortrait(base.id) ?? base.portraitAsset} alt={t("temple.hero_frags")} /><em>{RARITY[rarity].label}</em><strong className={cost && fragments >= cost.fragments ? "is-enough" : "is-missing"}>{compact(fragments)}/{cost ? compact(cost.fragments) : "—"}</strong><small>{t("temple.fragments")}</small></div>
               <div><img src={goldIcon.url} alt={t("temple.gold")} /><strong className={cost && g.gold >= cost.gold ? "is-enough" : "is-missing"}>{cost ? compact(cost.gold) : "—"}</strong><small>{t("temple.gold")}</small></div>
-              <div><img src={starIcon.url} alt={t("heroes.sort_stars")} /><strong>{stars} → {maxStars ? "MAX" : nextStars}</strong><small>{tier(stars)}</small></div>
+              <div><img src={starIcon.url} alt={t("heroes.sort_stars")} /><strong>{stars} → {maxStars ? uiT("hd.max") : nextStars}</strong><small>{tier(stars)}</small></div>
             </div>
           ) : tab === "resonance" ? (
             <div className="temple-material-row">
@@ -258,6 +260,7 @@ export function TempleScreen() {
 }
 
 function TempleHeroCard({ hero, level, stars, rarity, label, locked = false, next = false }: { next?: boolean; hero: HeroDef; level: number; stars: number; rarity: ReturnType<typeof currentRarity>; label: string; locked?: boolean }) {
+  const {t:uiT}=useInterfaceLanguage();
   const art = templePortrait(hero.id);
   const { t } = useI18n();
   return <div className={`temple-hero-card temple-hero-card-v2 ${locked ? "is-locked" : ""} ${next ? "is-next" : ""}`} title={label} style={{ "--temple-rarity": RARITY[rarity].color } as CSSProperties}>
@@ -265,7 +268,7 @@ function TempleHeroCard({ hero, level, stars, rarity, label, locked = false, nex
       <img src={art ?? hero.portraitAsset} alt={hero.name} />
       <strong>{RARITY[rarity].label}</strong>
       <HeroStars baseStars={stars} />
-      <b>Lv.{level}</b>
+      <b>{uiT("temple.lv")}{level}</b>
     </div>
     <span className="temple-card-label is-bottom">★ {t("temple.n_stars", { n: stars })}</span>
   </div>;

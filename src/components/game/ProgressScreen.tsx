@@ -1,9 +1,11 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
+import { LanguageButton } from "./LanguageSelector";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
+import { ALL_HEROES, power, type HeroDef } from "@/game/heroes";
 import { currentRarity, RARITY } from "@/game/core/rarity";
 import { stageLabel } from "@/game/core/economy";
-import { battleTeam, permanentHero, setProfileHero, teamPower, useGame } from "@/game/core/store";
+import { permanentHero, setProfileHero, teamPower, useGame, profileHero } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { isHeroEvolved } from "@/game/core/progression";
 import { getGuild } from "@/lib/guild.functions";
@@ -56,6 +58,7 @@ function Count({ value, format = String }: { value: number; format?: (n: number)
 }
 
 export function ProgressScreen() {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
   const [picking, setPicking] = useState(false);
@@ -76,7 +79,7 @@ export function ProgressScreen() {
   const evolved = heroes.filter((item) => isHeroEvolved(item.level, item.ascensions) || item.starAscensions > 0);
   const ascended = heroes.filter((item) => item.ascensions > 0);
   const completedStages = Math.max(0, g.stage - 1);
-  const featured: HeroDef = heroById(g.profileHeroId) ?? battleTeam()[0] ?? ALL_HEROES[0]!;
+  const featured: HeroDef = profileHero();
   const featuredArt = featured.summonAsset ?? featured.battleAsset ?? featured.portraitAsset;
   const tier = vipTier(g.vip);
 
@@ -98,12 +101,13 @@ export function ProgressScreen() {
             <Link to="/campaign" className="pf-campaign"><img src={swords.url} alt="" aria-hidden /><span>{t("pf.campaign")}</span></Link>
           </header>
 
+          <div className="pf-language-slot" style={{display:"flex",justifyContent:"flex-end",marginBottom:"8px"}}><LanguageButton /></div>
           <section className="pf-banner pf-in">
             <img key={featured.id} className="pf-hero" src={featuredArt} alt={heroName(featured, t)} />
             <button className={`pf-medal is-t${tier}`} onClick={() => setVipOpen(true)} aria-label={`${t("pf.vip_title")}: VIP ${g.vip}`}>
               <span className="pf-medal-avatar"><img src={featured.portraitAsset} alt="" aria-hidden /></span>
               <img className="pf-medal-frame" src={vipFrame.url} alt="" aria-hidden />
-              <span className="pf-medal-vip">VIP Lv.{g.vip}</span>
+              <span className="pf-medal-vip">{"VIP "+uiT("temple.lv")}{g.vip}</span>
             </button>
             <div className="pf-info">
               <div className="pf-name-row">
@@ -121,8 +125,8 @@ export function ProgressScreen() {
           </section>
 
           <div className="pf-cards pf-in">
-            <div className="pf-card is-xp"><img src={icXp.url} alt="" aria-hidden /><span><small>{t("pf.account_level")}</small><b>Lv. <Count value={g.playerLevel} /></b></span></div>
-            <button className={`pf-card is-vip is-t${tier}`} onClick={() => setVipOpen(true)}><img src={icCrown.url} alt="" aria-hidden /><span><small>VIP</small><b>Lv. <Count value={g.vip} /></b></span></button>
+            <div className="pf-card is-xp"><img src={icXp.url} alt="" aria-hidden /><span><small>{t("pf.account_level")}</small><b>{uiT("temple.lv")}<Count value={g.playerLevel} /></b></span></div>
+            <button className={`pf-card is-vip is-t${tier}`} onClick={() => setVipOpen(true)}><img src={icCrown.url} alt="" aria-hidden /><span><small>VIP</small><b>{uiT("temple.lv")}<Count value={g.vip} /></b></span></button>
             <div className="pf-card is-evo"><img src={icHelmets.url} alt="" aria-hidden /><span><small>{t("pf.evolved")}</small><b><Count value={evolved.length} />/{ALL_HEROES.length}</b></span></div>
           </div>
 
@@ -195,7 +199,7 @@ export function ProgressScreen() {
               <div className={`pf-medal is-big is-t${tier}`}>
                 <span className="pf-medal-avatar"><img src={featured.portraitAsset} alt="" aria-hidden /></span>
                 <img className="pf-medal-frame" src={vipFrame.url} alt="" aria-hidden />
-                <span className="pf-medal-vip">VIP Lv.{g.vip}</span>
+                <span className="pf-medal-vip">{"VIP "+uiT("temple.lv")}{g.vip}</span>
               </div>
               <p className="pf-vip-current">{t("pf.vip_current", { n: g.vip })}</p>
               <p>{t("pf.vip_note")}</p>

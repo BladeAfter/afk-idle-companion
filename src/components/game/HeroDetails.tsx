@@ -1,3 +1,6 @@
+import { SkillIcon } from "./SkillIcon";
+import { skillName } from "@/i18n/gameText";
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { ElementIcon } from "./ElementIcon";
 import { ELEMENTS, toElement, weakTo } from "@/game/core/elements";
 import { useState } from "react";
@@ -17,6 +20,7 @@ import { EquipmentView } from "./EquipmentView";
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
 export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose }: { hero: HeroDef; heroes?: HeroDef[]; onChange?: (hero: HeroDef) => void; onClose: () => void }) {
+  const {t:uiT}=useInterfaceLanguage();
   const [note, setNote] = useState<string | null>(null);
   const [tab, setTab] = useState<"info" | "Equipment" | "Skills">("info");
   const g = useGame();
@@ -53,15 +57,16 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
   const tabTitle = tab === "info" ? t("hd.info") : tab === "Equipment" ? t("hd.equipment") : t("hd.skills");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-panel-strong/90 font-ui" onClick={onClose}>
+    <div className="reference-viewport fixed inset-0 z-50 flex items-center justify-center bg-panel-strong/90 font-ui" onClick={onClose}>
       <div className={`reference-stage hero-details-stage ${tab === "Equipment" ? "is-equip" : ""}`} onClick={(e) => e.stopPropagation()}>
         <img src={scene.image} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" data-scene={scene.sceneId} />
         <div className={`hd-ambient is-${scene.particles}`} style={{ ["--scene-light" as string]: scene.light }} aria-hidden>{Array.from({ length: 12 }).map((_, i) => <i key={i} style={{ left: `${4 + ((i * 37) % 44)}%`, animationDelay: `${(i * 0.7) % 5}s` }} />)}</div>
-        <button onClick={onClose} aria-label={t("hd.close")} className="reference-circle-button absolute left-[2%] top-[3%] z-40 grid h-[4.5cqw] w-[4.5cqw] place-items-center text-[3cqw] font-black">‹</button>
-        <div className="hero-details-resources">
+        {tab !== "Equipment" && <button onClick={onClose} aria-label={t("hd.close")} className="reference-circle-button absolute left-[2%] top-[3%] z-40 grid h-[4.5cqw] w-[4.5cqw] place-items-center text-[3cqw] font-black">‹</button>
+        }
+        {tab !== "Equipment" && <div className="hero-details-resources">
           <span className="reference-resource"><GameArt name="gold" />{n(g.gold)}</span>
           <span className="reference-resource"><GameArt name="diamond" />{n(g.diamonds)}</span>
-        </div>
+        </div>}
 
         <section className="hero-details-showcase" aria-label={t("hd.showcase", { name: hero.name })}>
           <div className="hero-details-name">
@@ -75,7 +80,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
             <button onClick={() => cycleHero(-1)} className="hero-details-arrow is-previous" aria-label={t("temple.prev")}><span aria-hidden /></button>
             <button onClick={() => cycleHero(1)} className="hero-details-arrow is-next" aria-label={t("temple.next")}><span aria-hidden /></button>
           </>}
-          <div className="hero-details-meta"><span>{t("hd.element_line", { el: el(toElement(hero.element)), strong: el(ELEMENTS[toElement(hero.element)].strongVs), weak: el(weakTo(toElement(hero.element))) })}</span><span>{t("hd.power", { n: n(power(hero)) })}</span></div>
+          <div className="hero-details-meta"><span>{["light","dark"].includes(toElement(hero.element)) ? t("hd.element_mutual",{el:el(toElement(hero.element))}) : t("hd.element_line", { el: el(toElement(hero.element)), strong: el(ELEMENTS[toElement(hero.element)].strongVs), weak: el(weakTo(toElement(hero.element))) })}</span><span>{t("hd.power", { n: n(power(hero)) })}</span></div>
         </section>
 
         {tab === "Equipment" && <EquipmentView hero={hero} base={base} onClose={() => setTab("info")} />}
@@ -84,7 +89,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <div className="reference-panel-inner hero-details-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
             {tab === "info" && <div className="hd-info">
               <header className="hd-head">
-                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}>{RARITY[rarity].label}</span><span className="hd-class-chip">{hero.class}</span></div>
+                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}>{RARITY[rarity].label}</span><span className="hd-class-chip">{t(`class.${hero.class}`)}</span></div>
                 <div><span className="hd-lv">{t("temple.lv")} <b>{hero.level}</b>/{levelCap}</span><span className="hd-power"><GameArt name="swords" />{n(power(hero))}</span></div>
               </header>
               <div className="hd-section-title"><span>{t("hd.layer")}</span><button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })}>{t("hd.ascend")} ›</button></div>
@@ -97,7 +102,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
                 <span className={`hd-cost ${canUp || maxed ? "" : "is-short"}`}><GameArt name="gold" />{maxed ? "—" : n(cost)}</span>
                 <button disabled={!canUp} onClick={elevate} className="hd-elevar" aria-label={maxed ? t("hd.max_level") : t("hd.elevate_for", { n: n(cost) })}><span aria-hidden className="hd-elevar-arrow" />{maxed ? t("hd.max") : t("hd.elevate")}</button>
               </div>
-              <div className="hd-skills">{hero.skills.slice(0, 3).map((sk) => <button key={sk.name} onClick={() => setTab("Skills")} className={`hd-skill-chip is-${sk.kind}`} style={{ ["--c" as string]: fxColor(hero.element) }} title={sk.description}><span>{sk.name.charAt(0)}</span><small>{SKILL_KIND[sk.kind]}</small><b>{sk.name}</b></button>)}</div>
+              <div className="hd-skills">{hero.skills.slice(0, 3).map((sk) => <button key={sk.kind} onClick={() => setTab("Skills")} className={`hd-skill-chip is-${sk.kind}`} style={{ ["--c" as string]: fxColor(hero.element) }} title={skillName(hero,sk,t)}><SkillIcon hero={hero} kind={sk.kind}/><small>{SKILL_KIND[sk.kind]}</small><b>{skillName(hero,sk,t)}</b></button>)}</div>
               {aCost !== null && <button disabled={shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? t("hd.rarity_up") : t("hd.no_frags"))} className="hd-rarity">{t("hd.evolve_rarity", { r: RARITY[rarity].label, a: shards, b: aCost })}</button>}
             </div>}
             {tab === "Equipment" && <>
@@ -110,7 +115,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
                       <GameArt name={EQUIP_ART[sl.id] ?? "weapon"} />
                       <strong>{t(`equip.${sl.id}`)} +{lv}</strong>
                       <small>{t(`equip.${sl.id}.stat`)}</small>
-                      <span>{lv >= MAX_EQUIP_LEVEL ? "MAX" : t("hd.gold_n", { n: n(c) })}</span>
+                      <span>{lv >= MAX_EQUIP_LEVEL ? uiT("hd.max") : t("hd.gold_n", { n: n(c) })}</span>
                     </button>
                   );
                 })}
@@ -119,18 +124,26 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
               </div>
               <p className="hero-equipment-hint">{t("hd.equip_hint")}</p>
             </>}
-            {tab === "Skills" && <div className="space-y-[3%]">
-              <p className="text-[1cqw]">{t("hd.exp_available", { n: n(Math.floor(g.exp)) })}</p>
-              {(["skill", "ultimate"] as const).map((k) => { const lv = (g.skills[base.id] ?? baseSkills())[k]; const sk = hero.skills.find((x) => x.kind === k)!; const c = skillCost(lv); const m = k === "skill" ? skillMult(lv) : ultMult(lv); return (
-                <div key={k} className="rounded-[0.8cqw] bg-wood-dark/35 p-[4%] text-parchment"><p className="font-display text-[1.1cqw] font-bold">{sk.name} · Lv.{lv}</p><p className="text-[0.9cqw]">{t("hd.damage_x", { m: m.toFixed(1) })}</p><button disabled={lv >= MAX_SKILL_LEVEL} onClick={() => setNote(actions.upgradeSkill(base.id, k) ? `${sk.name} Lv.${lv + 1}!` : t("hd.no_exp"))} className="reference-button mt-[3%] w-full rounded-[0.5cqw] py-[2%] text-[0.95cqw] font-black disabled:opacity-40">{lv >= MAX_SKILL_LEVEL ? "MAX" : t("hd.improve_exp", { n: n(c) })}</button></div>); })}
+            {tab === "Skills" && <div className="premium-skill-list">
+              <p>{t("hd.exp_available",{n:n(Math.floor(g.exp))})}</p>
+              {hero.skills.map(sk=>{
+                const k=sk.kind, basic=k==="basic", lv=basic?1:(g.skills[base.id]??baseSkills())[k], m=basic?1:k==="skill"?skillMult(lv):ultMult(lv), nextM=basic?1:k==="skill"?skillMult(lv+1):ultMult(lv+1),c=basic?0:skillCost(lv);
+                return <article key={k} className="premium-skill-card" data-skill-element={hero.element}>
+                  <SkillIcon hero={hero} kind={k}/><div><small>{SKILL_KIND[k]} - {t("temple.lv")} {lv}</small><h4>{skillName(hero,sk,t)}</h4>
+                  <p>{sk.description||t("ui.skill_effect",{element:el(toElement(hero.element)),kind:SKILL_KIND[k],m:m.toFixed(1)})}</p>
+                  <p>{t("hd.damage_x",{m:m.toFixed(1)})}{!basic&&lv<MAX_SKILL_LEVEL?` ? ${nextM.toFixed(1)}?`:""}</p>
+                  {!basic&&<button disabled={lv>=MAX_SKILL_LEVEL||g.exp<c} onClick={()=>setNote(actions.upgradeSkill(base.id,k)?skillName(hero,sk,t):t("hd.no_exp"))}>{lv>=MAX_SKILL_LEVEL?t("hd.max"):t("hd.improve_exp",{n:n(c)})}</button>}
+                  </div></article>;
+              })}
             </div>}
             {note && <p className="mt-[3%] text-center text-[1cqw] font-bold text-wood-dark">{note}</p>}
           </div>
         </section>
-        <div className="hero-details-tabs absolute right-[1%] top-[16%] flex w-[5%] flex-col gap-[1cqw]">
-          <button onClick={() => setTab("info")} className={`reference-side-tab ${tab === "info" ? "is-active" : ""}`} aria-label={t("hd.info")}><GameArt name="heroes" className="h-[3cqw] w-[3cqw]" /></button>
-          <button onClick={() => setTab("Equipment")} className={`reference-side-tab ${tab === "Equipment" ? "is-active" : ""}`} aria-label={t("hd.equipment")}><GameArt name="armor" className="h-[3cqw] w-[3cqw]" /></button>
-        </div>
+        <nav className="hero-details-tabs" aria-label={t("ui.hero_sections")}>
+          {(["info","Skills","Equipment"] as const).map(value=><button key={value} onClick={()=>setTab(value)} aria-pressed={tab===value} className={`reference-side-tab ${tab===value?"is-active":""}`}>
+            <GameArt name={value==="info"?"heroes":value==="Skills"?"oracle":"armor"}/><span>{t(value==="info"?"hd.info":value==="Skills"?"hd.skills":"hd.equipment")}</span>
+          </button>)}
+        </nav>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,9 +13,8 @@ import goldCard from "@/assets/invites/invites-level-gold.png.asset.json";
 import violetCard from "@/assets/invites/invites-level-violet.png.asset.json";
 import blueCard from "@/assets/invites/invites-level-blue.png.asset.json";
 
-const LEVEL_TEXT = ["Indicações diretas (seus amigos)", "Amigos dos seus indicados", "Amigos do 2º nível"];
+const LEVEL_TEXT = ["ui.direct_invites", "ui.level_two", "ui.level_three"] as const;
 const LEVEL_CARDS = [goldCard, violetCard, blueCard];
-const SHARE_TEXT = "Junte-se à nossa aventura! Colecione heróis, participe de batalhas e fortaleça sua equipe. Use meu convite para começar!";
 
 function PeopleIcon({ className = "" }: { className?: string }) {
   return <svg className={className} viewBox="0 0 64 48" fill="currentColor" aria-hidden><circle cx="32" cy="13" r="10" /><circle cx="12" cy="19" r="8" /><circle cx="52" cy="19" r="8" /><path d="M17 44c0-12 6-19 15-19s15 7 15 19H17Zm-17 0c0-9 4-15 11-17-3 4-4 9-4 17H0Zm64 0c0-9-4-15-11-17 3 4 4 9 4 17h7Z" /></svg>;
@@ -33,6 +33,7 @@ function GiftIcon() {
 }
 
 export function InvitesScreen() {
+  const {t:uiT}=useInterfaceLanguage();
   const fetchView = useServerFn(getReferrals);
   const fetchBot = useServerFn(getReferralBot);
   const [view, setView] = useState<ReferralView | null>(null);
@@ -46,16 +47,17 @@ export function InvitesScreen() {
   useEffect(() => {
     fetchBot().then((res) => setBotName(res.bot)).catch(() => undefined);
     const init = tgInitData();
-    if (!init) { setError("Abra o jogo pelo Telegram para ver seu código de convite."); return; }
-    fetchView({ data: { initData: init } }).then(setView).catch(() => setError("Não foi possível carregar seus convites."));
+    if (!init) { setError(uiT("guild.offline_short")); return; }
+    fetchView({ data: { initData: init } }).then(setView).catch(() => setError(uiT("error.load")));
   }, [fetchBot, fetchView]);
 
-  const copy = async (text: string, label: string) => {
-    try { await navigator.clipboard.writeText(text); setNote(`${label} copiado!`); } catch { setNote("Não foi possível copiar."); }
+  const copy = async (text: string) => {
+    try { await navigator.clipboard.writeText(text); setNote(uiT("pf.copied")); } catch { setNote(uiT("pf.copy_fail")); }
   };
   const share = () => {
     if (!view?.link) return;
-    const url = `https://t.me/share/url?url=${encodeURIComponent(view.link)}&text=${encodeURIComponent(SHARE_TEXT)}`;
+    const shareText = `${uiT("ui.invite_description")} ${uiT("ui.invite_rewards")}`;
+    const url = `https://t.me/share/url?url=${encodeURIComponent(view.link)}&text=${encodeURIComponent(shareText)}`;
     const tg = (window as unknown as { Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
     if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
   };
@@ -63,51 +65,51 @@ export function InvitesScreen() {
 
   return (
     <div className="reference-viewport">
-      <main className="reference-stage inv" aria-label="Convites de Amigos">
+      <main className="reference-stage inv" aria-label={uiT("ui.invites")}>
         <img className="inv-scene" src={scene} alt="" aria-hidden />
         <div className="inv-sparks" aria-hidden>{Array.from({ length: 12 }).map((_, i) => <i key={i} style={{ left: `${3 + ((i * 17) % 25)}%`, animationDelay: `${(i * 0.7) % 6}s` }} />)}</div>
-        <Link to="/" className="inv-back" aria-label="Voltar"><GameArt name="back" /></Link>
-        <button className="inv-mail" onClick={() => setMail(true)}><GameArt name="oracle" /><span>Correio</span></button>
-        <div className="inv-plaque"><img src={houseIcon} alt="" /><span>Convites</span></div>
+        <Link to="/" className="inv-back" aria-label={uiT("pf.back")}><GameArt name="back" /></Link>
+        <button className="inv-mail" onClick={() => setMail(true)}><GameArt name="oracle" /><span>{uiT("ui.mail")}</span></button>
+        <div className="inv-plaque"><img src={houseIcon} alt="" /><span>{uiT("ui.invite_short")}</span></div>
 
         <section className="inv-panel">
           <img className="inv-panel-art" src={panelArt.url} alt="" aria-hidden />
-          <header className="inv-title"><PeopleIcon /><h1>Convites de Amigos</h1>
-            <button className="inv-help" aria-label="Ajuda" onClick={() => setNote("Compartilhe seu link. Quem entrar por ele vira sua indicação de nível 1; os amigos dele são nível 2 e os amigos desses, nível 3.")}>?</button>
+          <header className="inv-title"><PeopleIcon /><h1>{uiT("ui.invites")}</h1>
+            <button className="inv-help" aria-label={uiT("common.help")} onClick={() => setNote(`${uiT("ui.invite_description")} ${uiT("ui.invite_rewards")}`)}>?</button>
           </header>
-          <p className="inv-sub">Convide novos jogadores, expanda sua rede e ganhe<br />recompensas em até 3 níveis de indicação!</p>
+          <p className="inv-sub">{uiT("ui.invite_description")}<br />{uiT("ui.invite_rewards")}</p>
 
           <div className="inv-codes">
-            <div className="inv-code-box"><b>Seu Código de Convite</b>
-              <button className="inv-code" disabled={!view} onClick={() => view && copy(view.code, "Código")}><span>{view?.code ?? "······"}</span><i aria-label="Copiar código"><CopyIcon /></i></button>
+            <div className="inv-code-box"><b>{uiT("ui.invite_code")}</b>
+              <button className="inv-code" disabled={!view} onClick={() => view && copy(view.code)}><span>{view?.code ?? "······"}</span><i aria-label={uiT("ui.copy_code")}><CopyIcon /></i></button>
             </div>
-            <div className="inv-code-box"><b>Seu Link de Convite</b>
-              <button className="inv-link" disabled={!view?.link} onClick={() => view?.link && copy(view.link, "Link")}><span>{view?.link ? view.link.replace("https://", "") : "—"}</span><i aria-label="Copiar link"><CopyIcon /></i></button>
-              <small>Bot Oficial: <b>@{view?.bot ?? botName ?? "—"}</b><em>✓</em></small>
+            <div className="inv-code-box"><b>{uiT("ui.invite_link")}</b>
+              <button className="inv-link" disabled={!view?.link} onClick={() => view?.link && copy(view.link)}><span>{view?.link ? view.link.replace("https://", "") : "—"}</span><i aria-label={uiT("ui.copy_link")}><CopyIcon /></i></button>
+              <small>{uiT("ui.official_bot")}<b>@{view?.bot ?? botName ?? "—"}</b><em>✓</em></small>
             </div>
           </div>
 
-          <h2 className="inv-section">Comissão por Indicação</h2>
+          <h2 className="inv-section">{uiT("ui.referral_commission")}</h2>
           <div className="inv-levels">
             {REFERRAL_LEVELS.map((pct, i) => (
               <button key={pct} className={`inv-level is-l${i + 1}`} onClick={() => setLevel(i)}>
                 <img src={LEVEL_CARDS[i]?.url} alt="" aria-hidden />
-                <span className="inv-level-head"><PeopleIcon /><b>Nível {i + 1}</b></span>
-                <strong>{pct}%</strong><span className="inv-level-copy">{LEVEL_TEXT[i]}</span>
+                <span className="inv-level-head"><PeopleIcon /><b>{uiT("pf.level")}{i + 1}</b></span>
+                <strong>{pct}%</strong><span className="inv-level-copy">{uiT(LEVEL_TEXT[i]!)}</span>
               </button>
             ))}
           </div>
 
-          <h2 className="inv-section inv-stats-title">Suas Estatísticas</h2>
+          <h2 className="inv-section inv-stats-title">{uiT("ui.your_stats")}</h2>
           <div className="inv-stats">
-            {["Diretos", "Nível 2", "Nível 3"].map((label, i) => <span className={`is-l${i + 1}`} key={label}><PeopleIcon /><span>{label}<b>{c[i]}</b></span></span>)}
-            <span className="inv-total"><GameArt name="diamond" /><span>Total de Recompensas<b>{(view?.rewards ?? 0).toLocaleString("pt-BR")}</b></span></span>
+            {["ui.direct_invites", "ui.level_two", "ui.level_three"].map((label, i) => <span className={`is-l${i + 1}`} key={label}><PeopleIcon /><span>{uiT(label)}<b>{c[i]}</b></span></span>)}
+            <span className="inv-total"><GameArt name="diamond" /><span>{uiT("ui.total_rewards")}<b>{(view?.rewards ?? 0).toLocaleString("pt-BR")}</b></span></span>
           </div>
 
           <div className="inv-actions">
-            <button className="inv-secondary" onClick={() => setInfo("history")}><ScrollIcon /><span>Histórico</span></button>
-            <button className="inv-go" disabled={!view?.link} onClick={share}><ShareIcon /><span>Convidar Amigos</span></button>
-            <button className="inv-secondary inv-rewards" onClick={() => setInfo("rewards")}><GiftIcon /><span>Recompensas</span><i /></button>
+            <button className="inv-secondary" onClick={() => setInfo("history")}><ScrollIcon /><span>{uiT("arena.history")}</span></button>
+            <button className="inv-go" disabled={!view?.link} onClick={share}><ShareIcon /><span>{uiT("ui.invite_friends")}</span></button>
+            <button className="inv-secondary inv-rewards" onClick={() => setInfo("rewards")}><GiftIcon /><span>{uiT("arena.rewards")}</span><i /></button>
           </div>
           <p className="inv-note" role="status">{error ?? note}</p>
         </section>
@@ -115,26 +117,26 @@ export function InvitesScreen() {
         {level !== null && (
           <div className="tw-modal" role="dialog" onClick={() => setLevel(null)}>
             <div className="tw-modal-card" onClick={(e) => e.stopPropagation()}>
-              <h4>Nível {level + 1} — {REFERRAL_LEVELS[level]}%</h4>
-              <p className="tw-modal-sub">{LEVEL_TEXT[level]}</p>
-              <dl className="tw-modal-rows"><div><dt>Indicados</dt><dd>{c[level]}</dd></div><div><dt>Recompensas confirmadas</dt><dd>0</dd></div></dl>
-              <p className="tw-modal-text">As comissões começam a ser pagas quando as regras de cálculo forem ativadas. Seus indicados já estão sendo registrados.</p>
-              <button className="tw-modal-close" onClick={() => setLevel(null)}>Fechar</button>
+              <h4>{uiT("pf.level")}{level + 1} — {REFERRAL_LEVELS[level]}%</h4>
+              <p className="tw-modal-sub">{uiT(LEVEL_TEXT[level]!)}</p>
+              <dl className="tw-modal-rows"><div><dt>{uiT("ui.referrals")}</dt><dd>{c[level]}</dd></div><div><dt>{uiT("ui.confirmed_rewards")}</dt><dd>0</dd></div></dl>
+              <p className="tw-modal-text">{uiT("ui.commissions_start")}</p>
+              <button className="tw-modal-close" onClick={() => setLevel(null)}>{uiT("pf.close")}</button>
             </div>
           </div>
         )}
         {info && (
           <div className="tw-modal" role="dialog" onClick={() => setInfo(null)}>
             <div className="tw-modal-card" onClick={(e) => e.stopPropagation()}>
-              <h4>{info === "history" ? "Histórico de Convites" : "Recompensas"}</h4>
+              <h4>{info === "history" ? uiT("arena.history") : uiT("arena.rewards")}</h4>
               {info === "history" ? <>
-                <p className="tw-modal-sub">Resumo da sua rede de indicações</p>
-                <dl className="tw-modal-rows"><div><dt>Convites diretos</dt><dd>{c[0]}</dd></div><div><dt>Nível 2</dt><dd>{c[1]}</dd></div><div><dt>Nível 3</dt><dd>{c[2]}</dd></div></dl>
+                <p className="tw-modal-sub">{uiT("ui.network_summary")}</p>
+                <dl className="tw-modal-rows"><div><dt>{uiT("ui.direct_invites")}</dt><dd>{c[0]}</dd></div><div><dt>{uiT("ui.level_two")}</dt><dd>{c[1]}</dd></div><div><dt>{uiT("ui.level_three")}</dt><dd>{c[2]}</dd></div></dl>
               </> : <>
-                <dl className="tw-modal-rows"><div><dt>Saldo confirmado</dt><dd>{(view?.rewards ?? 0).toLocaleString("pt-BR")}</dd></div><div><dt>Pendente</dt><dd>{view?.pending ?? 0}</dd></div></dl>
-                <p className="tw-modal-text">Nenhuma comissão está sendo paga ainda. Os indicados continuam registrados enquanto as regras de recompensa não são ativadas.</p>
+                <dl className="tw-modal-rows"><div><dt>{uiT("ui.confirmed_balance")}</dt><dd>{(view?.rewards ?? 0).toLocaleString("pt-BR")}</dd></div><div><dt>{uiT("ui.pending")}</dt><dd>{view?.pending ?? 0}</dd></div></dl>
+                <p className="tw-modal-text">{uiT("ui.commissions_pending")}</p>
               </>}
-              <button className="tw-modal-close" onClick={() => setInfo(null)}>Fechar</button>
+              <button className="tw-modal-close" onClick={() => setInfo(null)}>{uiT("pf.close")}</button>
             </div>
           </div>
         )}

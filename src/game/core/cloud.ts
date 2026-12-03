@@ -1,3 +1,4 @@
+import { applyLanguagePreference } from "@/i18n/languagePreferences";
 import { loadCloudSave, writeCloudSave } from "@/lib/cloudsave.functions";
 import { claimReferral } from "@/lib/referral.functions";
 import { loadFormation, saveFormation, type Formation } from "@/game/heroes/formation";
@@ -18,7 +19,7 @@ let started = false;
 export async function startCloudSync() {
   if (started || typeof window === "undefined") return;
   const tg = window.Telegram?.WebApp;
-  if (!tg?.initData) return; // outside Telegram → device-only save
+  if (!tg?.initData) { await applyLanguagePreference(getGame().languagePreference); return; } // outside Telegram → device-only save
   started = true;
   tg.ready(); tg.expand();
   const initData = tg.initData;
@@ -30,6 +31,7 @@ export async function startCloudSync() {
       replaceGame(game);
       if (formation) saveFormation(formation);
     }
+    await applyLanguagePreference(res.data ? getGame().languagePreference : null);
     setPlayerName(res.name);
     setStatus("synced");
     if (new URLSearchParams(initData).get("start_param") && !sessionStorage.getItem("ref-claimed")) {

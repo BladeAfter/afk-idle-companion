@@ -53,7 +53,7 @@ function measure(): ViewportState {
   const width = Math.round(vv?.width ?? window.innerWidth);
   // Live height (not "stable"): stable lags during expand/rotation and caused the stage to overflow.
   const browserH = vv?.height ?? window.innerHeight;
-  const tgH = t?.viewportHeight && t.viewportHeight > 0 ? t.viewportHeight : 0;
+  const tgH = t?.viewportHeight && t.viewportHeight > 0 ? t.viewportHeight : (t?.viewportStableHeight && t.viewportStableHeight > 0 ? t.viewportStableHeight : 0);
   const height = Math.round(tgH ? Math.min(tgH, browserH) : browserH);
   const telegramFullscreen = !!t && (t.isVersionAtLeast?.("8.0") ?? typeof t.requestFullscreen === "function") && typeof t.requestFullscreen === "function";
   const mobileBrowser = window.matchMedia?.("(pointer: coarse)").matches ?? false;

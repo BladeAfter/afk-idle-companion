@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import forest from "@/assets/landscape/forest.webp.asset.json";
@@ -26,6 +27,7 @@ export function LandscapeStage({ scene, portraitScene, stageClassName = "", titl
   resources?: boolean;
   children: ReactNode;
 }) {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   return (
     <div className="reference-viewport">
@@ -36,7 +38,7 @@ export function LandscapeStage({ scene, portraitScene, stageClassName = "", titl
         {(title || resources) && (
           <header className="pointer-events-none absolute inset-x-[1.5%] top-[2%] z-40 flex h-[8%] items-center justify-between">
             <div className="pointer-events-auto flex min-w-0 items-center gap-[1cqw]">
-              {back && <Link to="/" aria-label="Voltar para Home" className="reference-circle-button grid h-[4.5cqw] w-[4.5cqw] place-items-center font-ui text-[3cqw] font-black leading-none">‹</Link>}
+              {back && <Link to="/" aria-label={uiT("common.back_home")} className="reference-circle-button grid h-[4.5cqw] w-[4.5cqw] place-items-center font-ui text-[3cqw] font-black leading-none">‹</Link>}
               {title && <h1 className="reference-title truncate font-display text-[1.8cqw] font-black">{title}</h1>}
             </div>
             {resources && (

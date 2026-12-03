@@ -11,8 +11,9 @@ import { ADVANTAGE_MULT, ELEMENTS, RESIST_MULT, type ElementId, toElement, weakT
 const ICON: Record<ElementId, string> = { fire: fire.url, ice: ice.url, nature: nature.url, lightning: lightning.url, dark: dark.url, light: light.url };
 
 export function ElementIcon({ element, className = "h-6 w-6" }: { element: string; className?: string }) {
+  const { t } = useI18n();
   const id = (element in ICON ? element : toElement(element)) as ElementId;
-  return <img src={ICON[id]} alt={ELEMENTS[id].name} draggable={false} className={`shrink-0 select-none object-contain ${className}`} />;
+  return <img src={ICON[id]} alt={t(`element.${id}`)} draggable={false} className={`shrink-0 select-none object-contain ${className}`} />;
 }
 
 const CYCLE: ElementId[] = ["fire", "ice", "nature", "lightning"];

@@ -1,3 +1,5 @@
+import { AfkPreviewUnit } from "./AfkPreviewUnit";
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { VictoryScreen } from "./VictoryScreen";
 import searchArt from "@/assets/ui/campaign-search-ref.webp.asset.json";
 import bagArt from "@/assets/ui/campaign-bag.webp.asset.json";
@@ -61,6 +63,7 @@ function Reward({ art, value, label }: { art: GameArtName; value: string; label:
 }
 
 export function CampaignScreen() {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
   const [, force] = useState(0);
@@ -151,8 +154,8 @@ export function CampaignScreen() {
       <section key={sel} className="campaign-reference-details animate-fade-in">
         <img src={afkArena.url} alt="" aria-hidden className="campaign-portrait-arena-bg campaign-portrait-only" />
         <div className="campaign-idle-scene" aria-label={t("campaign.power_vs", { a: compact(myPower), b: compact(enemyPower) })}>
-          {(now === 0 ? [] : battleTeam().slice(0, 2)).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className="is-ally" style={{ left: `${4 + i * 13}%`, animationDelay: `${i * 0.9}s` }} />)}
-          {enemies.slice(0, 3).map((h, i) => <img key={h.id} src={h.battleAsset ?? h.portraitAsset} alt={h.name} className={h.universe === "monsters" ? "is-enemy is-monster" : "is-enemy"} style={{ left: `${56 + i * 14}%`, animationDelay: `${0.45 + i * 0.6}s` }} />)}
+          {(now === 0 ? [] : battleTeam().slice(0, 2)).map((h,i)=><AfkPreviewUnit key={h.id} hero={h} side="ally" index={i}/>)}
+          {enemies.slice(0,3).map((h,i)=><AfkPreviewUnit key={`${h.id}-${i}`} hero={h} side="enemy" index={i}/>)}
           <span className="campaign-idle-slash" />
         </div>
         <img src={afkArenaFrame.url} alt="" aria-hidden className="campaign-afk-frame-img" />
@@ -191,7 +194,7 @@ export function CampaignScreen() {
       }} />}
       {result && !result.win && <Modal title={t("battle.defeat")} onClose={() => setResult(null)}>
         <div className="mb-3 rounded-xl border border-gold-deep/50 bg-panel p-3 text-center text-ink"><p className="text-[10px] uppercase tracking-widest text-ink-dim">{t("battle.team_damage")}</p><p className="font-display text-2xl font-black text-gold-soft">{compact(result.summary.allyDamage)}</p><p className="text-[10px] text-ink-dim">{t("battle.damage_taken")} · {compact(result.summary.enemyDamage)}</p></div>
-        <div className="mb-3 space-y-1">{result.summary.heroes.map((hero) => <div key={hero.id} className="flex items-center gap-2 rounded-lg bg-panel px-2 py-1 text-ink"><img src={hero.portrait} alt={hero.name} className="h-8 w-8 rounded-md object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{hero.name}</p><p className="text-[9px] text-ink-dim">ATK {compact(hero.attack)} · DEF {compact(hero.defense)}</p></div><b className="text-xs text-gold-soft">{compact(hero.damage)}</b></div>)}</div>
+        <div className="mb-3 space-y-1">{result.summary.heroes.map((hero) => <div key={hero.id} className="flex items-center gap-2 rounded-lg bg-panel px-2 py-1 text-ink"><img src={hero.portrait} alt={hero.name} className="h-8 w-8 rounded-md object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{hero.name}</p><p className="text-[9px] text-ink-dim">{uiT("temple.atk")}{compact(hero.attack)} · DEF {compact(hero.defense)}</p></div><b className="text-xs text-gold-soft">{compact(hero.damage)}</b></div>)}</div>
         {result.r ? <p className="text-center text-sm font-bold">{t("campaign.win_rewards", { gold: compact(result.r.gold), exp: compact(result.r.exp), d: result.r.diamonds })}</p> : !result.win ? <p className="text-sm">{t("battle.defeat_tip")}</p> : null}
       </Modal>}
     </LandscapeStage>

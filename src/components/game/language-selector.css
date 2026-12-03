@@ -1,0 +1,301 @@
+.language-shade {
+  position: fixed;
+  z-index: 12000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(12px, calc(var(--safe-top, 0px) + var(--tg-content-top, 0px)))
+    max(10px, var(--safe-right, 0px))
+    max(12px, calc(var(--safe-bottom, 0px) + var(--tg-content-bottom, 0px)))
+    max(10px, var(--safe-left, 0px));
+  background: #080514b8;
+  backdrop-filter: blur(9px);
+  font-family: var(--font-ui), "Noto Sans Arabic", Tahoma, sans-serif;
+  animation: language-open 0.25s ease-out;
+}
+.language-palace {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 510px);
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 116px 24px 38px;
+  border: 1px solid #d8ad58;
+  border-radius: 20px;
+  background: #20102f url("/language/selector-frame.png") center / 100% 100% no-repeat;
+  box-shadow:
+    0 25px 90px #000c,
+    0 0 35px #b470d322,
+    inset 0 0 0 3px #4c2a4e;
+  color: #f8ecd6;
+}
+.language-palace header,
+.language-palace footer {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  text-align: center;
+}
+.language-palace h1 {
+  margin: 0;
+  color: #ffe199;
+  font:
+    800 clamp(17px, 4.6vw, 25px)/1.15 var(--font-display),
+    Tahoma,
+    sans-serif;
+  text-shadow: 0 2px 3px #000;
+  letter-spacing: 0.02em;
+}
+.language-palace h2 {
+  margin: 8px 0;
+  font-size: clamp(15px, 4vw, 20px);
+  font-weight: 700;
+}
+.language-palace p {
+  margin: 7px 0 12px;
+  color: #cbbbd7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.language-options {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px 3px 10px;
+  margin: 5px -3px 7px;
+}
+.language-options button {
+  position: relative;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid #8e6c96;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #47304e, #20102e 70%);
+  box-shadow:
+    inset 0 1px 0 #fff1,
+    0 3px 0 #110817;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.language-options button[aria-checked="true"] {
+  border-color: #ffdf8e;
+  background: linear-gradient(145deg, #785633, #30203b 80%);
+  box-shadow:
+    inset 0 0 0 1px #c29442,
+    0 0 12px #ffcc6640;
+}
+.language-options button:focus-visible,
+.language-profile-button:focus-visible,
+.language-confirm:focus-visible {
+  outline: 2px solid #fff2af;
+  outline-offset: 3px;
+}
+.language-options img {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 27px;
+  object-fit: cover;
+  border: 1px solid #e3b65b88;
+  border-radius: 3px;
+}
+.language-options button > span {
+  min-width: 0;
+  flex: 1;
+  color: #fff1db;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.language-options small {
+  display: block;
+  font-size: 10px;
+  color: #bbadcc;
+  margin-top: 5px;
+  text-align: start;
+}
+.language-selected-mark {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  border: 1px solid #ffe09a;
+  background: #f9cb61;
+  opacity: 0;
+}
+[aria-checked="true"] .language-selected-mark {
+  opacity: 1;
+}
+.language-confirm {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #ffe7a2;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffe9a0, #daa039 65%, #f7d985);
+  color: #442315;
+  box-shadow:
+    inset 0 0 0 2px #966124,
+    0 3px 0 #603716;
+  font:
+    800 16px/1.2 var(--font-display),
+    Tahoma,
+    sans-serif;
+  padding: 10px;
+  cursor: pointer;
+}
+.language-confirm:disabled,
+.language-options button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.language-cancel {
+  padding: 9px 20px;
+  min-height: 44px;
+  color: #e3d0ec;
+  font-size: 13px;
+  cursor: pointer;
+}
+.language-palace footer p {
+  margin: 12px 0 0;
+  font-size: 11px;
+}
+.language-palace [role="alert"] {
+  color: #ffc6b9;
+  margin: 0 0 10px;
+}
+.language-profile-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 7px 11px;
+  background: linear-gradient(135deg, #422345, #1f102d);
+  border: 1px solid #c79f55;
+  border-radius: 7px;
+  color: #ffe1a0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.language-profile-button img {
+  width: 27px;
+  height: 19px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.language-notice {
+  position: fixed;
+  z-index: 13000;
+  bottom: max(20px, var(--safe-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 85vw;
+  padding: 12px 18px;
+  border: 1px solid #dcb264;
+  border-radius: 8px;
+  background: #281331;
+  color: #ffe7ae;
+  text-align: center;
+  font-size: 13px;
+}
+.language-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.language-sparks i {
+  position: absolute;
+  left: calc(8% + mod(var(--i) * 17, 84) * 1%);
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+  background: #ffe2a1;
+  box-shadow: 0 0 6px #ffb731;
+  animation: language-spark 5s calc(var(--i) * -0.4s) infinite linear;
+}
+@keyframes language-spark {
+  from {
+    translate: 0 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  to {
+    translate: 0 -600px;
+    opacity: 0;
+  }
+}
+@keyframes language-open {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (max-height: 650px) {
+  .language-palace {
+    padding-top: 96px;
+    padding-bottom: 28px;
+  }
+  .language-palace header p {
+    margin-bottom: 4px;
+  }
+  .language-options button {
+    min-height: 56px;
+  }
+}
+@media (max-width: 360px) {
+  .language-palace {
+    padding-inline: 16px;
+  }
+  .language-options {
+    gap: 7px;
+  }
+  .language-options button {
+    gap: 6px;
+    padding-inline: 7px;
+  }
+  .language-options img {
+    flex-basis: 29px;
+    width: 29px;
+    height: 21px;
+  }
+  .language-options button > span {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-shade,
+  .language-sparks i {
+    animation: none;
+  }
+  .language-sparks {
+    display: none;
+  }
+}

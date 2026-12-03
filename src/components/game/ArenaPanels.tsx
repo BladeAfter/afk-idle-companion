@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useState } from "react";
 import { ALL_HEROES, heroById, power } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
@@ -87,6 +88,7 @@ function Rewards() {
 }
 
 function DefenseEditor({ view, busy, error, onSave }: { view: ArenaView | null; busy: boolean; error: string | null; onSave: (ids: string[]) => void }) {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
   const [selected, setSelected] = useState<string[]>(() => {
@@ -112,7 +114,7 @@ function DefenseEditor({ view, busy, error, onSave }: { view: ArenaView | null; 
       return <button key={hero.id} className={active ? "is-active" : ""} onClick={() => toggle(hero.id)} aria-pressed={active} aria-label={hero.name}>
         <img src={hero.portraitAsset} alt="" />
         <HeroStars baseStars={hero.stars} ascension={g.starAscend[hero.id] ?? 0} />
-        <span>Lv.{g.heroLevels[hero.id] ?? 1}</span>
+        <span>{uiT("temple.lv")}{g.heroLevels[hero.id] ?? 1}</span>
       </button>;
     })}</div>
     {error && <p className="arn-error">{error}</p>}

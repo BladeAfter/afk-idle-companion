@@ -1,3 +1,4 @@
+import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -39,6 +40,7 @@ const TABS = [["buy", "Comprar"], ["sell", "Vender"], ["auction", "Leilão"], ["
 type Tab = (typeof TABS)[number][0];
 
 export function MarketScreen() {
+  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t, n: fmt } = useI18n();
   const offerName = (o: MarketOffer) => t(`market.offer.${o.id}`) || o.name;

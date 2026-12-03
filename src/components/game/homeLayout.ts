@@ -49,7 +49,7 @@ export const PORTRAIT_SPOTS: { id: string; label: string; x: number; y: number; 
   { id: "nav-market", label: "Mercado", x: 2, y: 59, w: 40, h: 17 },
   { id: "invites", label: "Convites", x: 64, y: 59, w: 34, h: 22 },
   { id: "nav-battle", label: "Menu Campanha", x: 4, y: 88, w: 19, h: 11 },
-  { id: "nav-heroes", label: "Menu Heróis", x: 23, y: 88, w: 18, h: 11 },
+  { id: "nav-wallet", label: "WALLET", x: 23, y: 88, w: 18, h: 11 },
   { id: "nav-home", label: "Início", x: 41, y: 85, w: 18, h: 14 },
   { id: "quests", label: "Missões", x: 59, y: 88, w: 18, h: 11 },
   { id: "nav-bag", label: "Sacola", x: 77, y: 88, w: 19, h: 11 },

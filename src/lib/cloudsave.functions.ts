@@ -30,11 +30,7 @@ export const writeCloudSave = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const user = await auth(data.initData);
     const parsed = JSON.parse(data.data) as Record<string, unknown>;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error: readError } = await supabaseAdmin.from("game_saves").select("data").eq("telegram_id", user.id).maybeSingle();
-    if (readError) throw new Error("Save failed");
-    const protectedData = preserveServerAscension(parsed, (row?.data ?? {}) as Record<string, unknown>);
-    const { error } = await supabaseAdmin.from("game_saves").update({ data: protectedData as never, player_name: displayName(user).slice(0, 64), updated_at: new Date().toISOString() }).eq("telegram_id", user.id);
-    if (error) throw new Error("Save failed");
+    const { updateGameSaveJson } = await import("./game-save-json.server");
+    await updateGameSaveJson(user.id, current => preserveServerAscension(parsed, current), displayName(user).slice(0, 64));
     return { ok: true };
   });

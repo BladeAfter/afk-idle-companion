@@ -1,3 +1,4 @@
+import type { LanguagePreference } from "@/i18n/locales";
 import { migrateRoster } from "@/game/heroes/migrateRoster";
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
@@ -14,6 +15,7 @@ import { FORTUNE_SLOTS, fortuneCost, pickFortuneSlot, reachedMilestones, type Fo
 import { GEAR } from "@/game/equipment/catalog";
 import { effectiveHeroLevel, emptyResonance, normalizeResonance, type ResonanceState } from "./resonance";
 export interface GameState {
+  languagePreference: LanguagePreference | null;
   gold: number; diamonds: number; energy: number; energyAt: number; exp: number;
   stage: number; idleSince: number; towerFloor: number; arenaPoints: number;
   heroLevels: Record<string, number>; equip: Record<string, Equip>; skills: Record<string, SkillLv>; shards: Record<string, number>; ascend: Record<string, number>;
@@ -35,6 +37,7 @@ export interface GameState {
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
 export const freshGame = (): GameState => ({
+  languagePreference: null,
   gold: 12_580_000, diamonds: 356_000, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
   stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {}, starAscend: {}, calculatedStats: {}, ascensionHistory: [],
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
@@ -64,6 +67,7 @@ export function useGame(): GameState {
 export const getGame = () => { load(); return state; };
 /** Replace the whole state (used when a cloud save is loaded). */
 export function replaceGame(next: Partial<GameState>) { next = migrateRoster(next); load(); state = { ...freshGame(), ...next, resonance: normalizeResonance(next.resonance, new Set(ALL_HEROES.map((h) => h.id))), starAscend: next.starAscend ?? {}, calculatedStats: next.calculatedStats ?? {}, ascensionHistory: next.ascensionHistory ?? [], stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
+export function setLanguagePreference(preference: LanguagePreference | null) { set({ languagePreference: preference }); }
 export function setPlayerName(name: string) { set({ playerName: name }); }
 /** Cosmetic only: picks which owned hero decorates the profile banner and avatar. */
 export function setProfileHero(id: string) { if (heroById(id)) set({ profileHeroId: heroById(id)!.id }); }
@@ -96,6 +100,8 @@ export function battleTeam(): HeroDef[] {
   return team.map((h) => scaledHero(h));
 }
 export const teamPower = () => battleTeam().reduce((s, h) => s + power(h), 0);
+/** One cosmetic selection for both the main HUD and the player profile. */
+export const profileHero = () => heroById(getGame().profileHeroId) ?? battleTeam()[0] ?? ALL_HEROES[0]!;
 
 export const actions = {
   /** Equip an owned Arsenal item; returns an error message or null. Swaps out whatever was in that slot. */

@@ -63,7 +63,7 @@ type Phase = "loading" | "done" | "leaving" | "gone" | "error";
  * Initial cinematic loading screen. Progress is the real share of finished preload tasks
  * (fonts, player data, battle team sprites/rigs, home art); it opens the game only after them.
  */
-export function LoadingScreen() {
+export function LoadingScreen({ onComplete }: { onComplete?: () => void }) {
   const { t } = useI18n();
   const [phase, setPhase] = useState<Phase>("loading");
   const [stage, setStage] = useState(0);
@@ -128,9 +128,9 @@ export function LoadingScreen() {
   // 100% → "Adventure Awaits!" glow, then a short fade into the game.
   useEffect(() => {
     if (phase === "done") { const id = setTimeout(() => setPhase("leaving"), 900); return () => clearTimeout(id); }
-    if (phase === "leaving") { const id = setTimeout(() => setPhase("gone"), 750); return () => clearTimeout(id); }
+    if (phase === "leaving") { const id = setTimeout(() => { onComplete?.(); setPhase("gone"); }, 750); return () => clearTimeout(id); }
     return undefined;
-  }, [phase]);
+  }, [phase, onComplete]);
 
   useEffect(() => { setTipsPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   useEffect(() => {

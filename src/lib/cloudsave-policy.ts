@@ -2,6 +2,8 @@
 export function preserveServerAscension(incoming: Record<string, unknown>, current: Record<string, unknown>): Record<string, unknown> {
   return {
     ...incoming,
+    languagePreference: current["languagePreference"] ?? null,
+    virtualCurrencyHistory: current["virtualCurrencyHistory"] ?? [],
     starAscend: current["starAscend"] ?? {},
     calculatedStats: current["calculatedStats"] ?? {},
     ascensionHistory: current["ascensionHistory"] ?? [],
