@@ -87,27 +87,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pf-stat small { font: 700 2.5cqw/1.15 var(--font-display); color: var(--ink-dim); text-transform: uppercase; overflow-wrap: anywhere; }
 .pf-stat b { font: 800 5cqw/1.15 var(--font-display); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Evolved heroes */
-.pf-evolved { padding-top: 4cqw; }
-.pf-evo-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2cqw; margin-bottom: 2cqw; }
-.pf-plaque.is-left { position: static; transform: none; justify-self: start; margin-top: -7.5cqw; max-width: 100%; padding: 1.5cqw 4.5cqw; font-size: 3.7cqw; }
-.pf-link { font: 800 3cqw/1 var(--font-display); color: var(--gold-soft); text-transform: uppercase; white-space: nowrap; margin-top: -4cqw; }
-.pf-gallery { display: flex; gap: 2.4cqw; overflow-x: auto; padding: 1cqw 0.5cqw 2cqw; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.pf-gallery::-webkit-scrollbar { display: none; }
-.pf-hero-card { position: relative; flex: 0 0 27cqw; scroll-snap-align: start; border-radius: 1.8cqw; overflow: hidden; border: 0.5cqw solid var(--r); background: linear-gradient(180deg, color-mix(in oklab, var(--r) 30%, oklch(0.15 0.05 280)), oklch(0.12 0.04 280)); box-shadow: 0 0 2cqw color-mix(in oklab, var(--r) 55%, transparent); color: var(--ink); }
-.pf-hero-card > img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 15%; }
-.pf-hc-rarity { position: absolute; left: 1cqw; top: 1cqw; z-index: 1; padding: 0.4cqw 1.2cqw; border-radius: 1cqw; background: var(--r); color: var(--ink); font: 800 2.6cqw/1 var(--font-display); text-shadow: 0 0.2cqw 0 oklch(0 0 0 / 0.6); }
-.pf-hc-el { position: absolute; right: 1cqw; top: 1cqw; z-index: 1; width: 6cqw; height: 6cqw; }
-.pf-hc-body { display: grid; gap: 0.3cqw; padding: 1cqw 1.2cqw 1.4cqw; text-align: center; }
-.pf-hc-body b { font: 800 2.8cqw/1.1 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pf-hc-body small { font: 700 2.3cqw/1.15 var(--font-ui); color: var(--gold-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pf-hc-stars { font-size: 2.4cqw; line-height: 1; }
-.pf-empty { display: grid; justify-items: center; gap: 2.4cqw; padding: 1cqw 0 2cqw; text-align: center; }
-.pf-grimoire { width: 62cqw; height: auto; filter: drop-shadow(0 0 4cqw oklch(0.8 0.16 85 / 0.55)); animation: pf-float 4s ease-in-out infinite; }
-@keyframes pf-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.6cqw); } }
-.pf-empty p { margin: 0; font: 700 3.3cqw/1.3 var(--font-display); color: var(--ink); max-width: 90%; }
-.pf-gold-btn { display: inline-flex; align-items: center; gap: 1.5cqw; padding: 2.6cqw 9cqw; border-radius: 99px; background: var(--gradient-gold); border: 0.45cqw solid var(--gold-soft); color: var(--wood-dark); font: 800 4.4cqw/1 var(--font-display); text-transform: uppercase; box-shadow: 0 0 3cqw color-mix(in oklab, var(--gold) 60%, transparent), inset 0 -0.8cqw 0 var(--gold-deep); }
-
 /* Toast + modals */
 .pf-toast { position: absolute; z-index: 30; left: 50%; bottom: 6cqw; transform: translateX(-50%); margin: 0; padding: 0; font: 800 3.4cqw/1 var(--font-display); color: var(--gold-soft); text-shadow: 0 0.3cqw 0.6cqw oklch(0 0 0); pointer-events: none; white-space: nowrap; }
 .pf-toast:not(:empty) { padding: 2cqw 4cqw; border-radius: 99px; background: oklch(0.15 0.05 285 / 0.92); border: 0.3cqw solid var(--gold); }

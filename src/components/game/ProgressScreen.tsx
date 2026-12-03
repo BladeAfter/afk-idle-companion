@@ -2,23 +2,20 @@ import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { LanguageButton } from "./LanguageSelector";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ALL_HEROES, power, type HeroDef } from "@/game/heroes";
-import { currentRarity, RARITY } from "@/game/core/rarity";
+import { ALL_HEROES, type HeroDef } from "@/game/heroes";
+import { currentRarity } from "@/game/core/rarity";
 import { stageLabel } from "@/game/core/economy";
-import { permanentHero, setProfileHero, teamPower, useGame, profileHero } from "@/game/core/store";
+import { setProfileHero, teamPower, useGame, profileHero } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { isHeroEvolved } from "@/game/core/progression";
 import { getGuild } from "@/lib/guild.functions";
 import { useI18n } from "@/i18n";
 import { heroName } from "@/i18n/gameText";
 import { GameArt } from "./GameArt";
-import { ElementIcon } from "./ElementIcon";
-import { HeroStars } from "./HeroStars";
 import { rarityVars } from "./RarityBadge";
 import { tgInitData } from "./GuildOnline";
 import bg from "@/assets/profile/profile-bg.webp.asset.json";
 import vipFrame from "@/assets/profile/vip-frame.webp.asset.json";
-import grimoire from "@/assets/profile/grimoire.webp.asset.json";
 import icXp from "@/assets/profile/ic-xp.webp.asset.json";
 import icCrown from "@/assets/profile/ic-crown.webp.asset.json";
 import icHelmets from "@/assets/profile/ic-helmets.webp.asset.json";
@@ -141,36 +138,6 @@ export function ProgressScreen() {
               <Stat icon={swords.url} label={t("pf.battles")}><Count value={g.stats.battles} /></Stat>
               <Stat icon={icCrystal.url} label={t("pf.summons")}><Count value={g.stats.summons} /></Stat>
             </div>
-          </section>
-
-          <section className="pf-panel pf-evolved pf-in">
-            <div className="pf-evo-head"><h2 className="pf-plaque is-left">{t("pf.evolved_heroes")}</h2><Link to="/heroes" className="pf-link">{t("pf.view_collection")} »</Link></div>
-            {evolved.length ? (
-              <div className="pf-gallery">
-                {evolved.map(({ hero, level, ascensions, starAscensions }) => {
-                  const rarity = currentRarity(hero.rarity, ascensions);
-                  return (
-                    <Link key={hero.id} to="/heroes" className="pf-hero-card" style={rarityVars(rarity) as CSSProperties}>
-                      <span className="pf-hc-rarity">{RARITY[rarity].label}</span>
-                      <ElementIcon element={hero.element} className="pf-hc-el" />
-                      <img src={hero.portraitAsset} alt="" aria-hidden />
-                      <span className="pf-hc-body">
-                        <b>{heroName(hero, t)}</b>
-                        <HeroStars baseStars={hero.stars} ascension={starAscensions} className="pf-hc-stars" />
-                        <small>{t("pf.lv", { n: level })} · {t("pf.asc")} {ascensions}</small>
-                        <small>{t("pf.power")} {compact(power(permanentHero(hero, level)))}</small>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="pf-empty">
-                <img src={grimoire.url} alt="" aria-hidden className="pf-grimoire" />
-                <p>{t("pf.empty")}</p>
-                <Link to="/heroes" className="pf-gold-btn">⮝ {t("pf.evolve")}</Link>
-              </div>
-            )}
           </section>
         </div>
 
