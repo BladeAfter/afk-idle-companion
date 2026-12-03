@@ -29,6 +29,7 @@ export type Database = {
           request_id: string
           seed: number
         }
+        ComputedFields: never
         Insert: {
           attacker_id: number
           attacker_name?: string
@@ -62,7 +63,7 @@ export type Database = {
       arena_profiles: {
         Row: {
           avatar_hero: string
-          defense: Json
+          defense: NonNullable<Json>
           defense_power: number
           losses: number
           player_name: string
@@ -71,9 +72,10 @@ export type Database = {
           updated_at: string
           wins: number
         }
+        ComputedFields: never
         Insert: {
           avatar_hero?: string
-          defense?: Json
+          defense?: NonNullable<Json>
           defense_power?: number
           losses?: number
           player_name?: string
@@ -84,7 +86,7 @@ export type Database = {
         }
         Update: {
           avatar_hero?: string
-          defense?: Json
+          defense?: NonNullable<Json>
           defense_power?: number
           losses?: number
           player_name?: string
@@ -97,19 +99,20 @@ export type Database = {
       }
       game_saves: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           player_name: string
           telegram_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           player_name?: string
           telegram_id: number
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           player_name?: string
           telegram_id?: number
           updated_at?: string
@@ -125,6 +128,7 @@ export type Database = {
           id: string
           telegram_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           damage: number
@@ -160,6 +164,7 @@ export type Database = {
           role: string
           telegram_id: number
         }
+        ComputedFields: never
         Insert: {
           contribution?: number
           guild_id: string
@@ -194,6 +199,7 @@ export type Database = {
           player_name: string
           telegram_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           guild_id: string
@@ -228,6 +234,7 @@ export type Database = {
           telegram_id: number
           win: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day?: string
@@ -278,6 +285,7 @@ export type Database = {
           points: number
           wins: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: number
@@ -314,6 +322,7 @@ export type Database = {
           created_at: string
           telegram_id: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -332,6 +341,7 @@ export type Database = {
           invitee_id: number
           inviter_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           invitee_id: number
@@ -343,6 +353,75 @@ export type Database = {
           inviter_id?: number
         }
         Relationships: []
+      }
+      wallet_transactions: {
+        Row: {
+          created_at: string
+          destination: string | null
+          error: string | null
+          fee_nano: number
+          gems: number
+          gross_nano: number
+          id: string
+          kind: string
+          net_nano: number
+          reference: string
+          request_id: string
+          send_seqno: number | null
+          send_valid_until: string | null
+          status: string
+          telegram_id: number
+          tx_hash: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          destination?: string | null
+          error?: string | null
+          fee_nano?: number
+          gems: number
+          gross_nano: number
+          id?: string
+          kind: string
+          net_nano: number
+          reference: string
+          request_id: string
+          send_seqno?: number | null
+          send_valid_until?: string | null
+          status?: string
+          telegram_id: number
+          tx_hash?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          destination?: string | null
+          error?: string | null
+          fee_nano?: number
+          gems?: number
+          gross_nano?: number
+          id?: string
+          kind?: string
+          net_nano?: number
+          reference?: string
+          request_id?: string
+          send_seqno?: number | null
+          send_valid_until?: string | null
+          status?: string
+          telegram_id?: number
+          tx_hash?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
       }
     }
     Views: {
@@ -396,6 +475,32 @@ export type Database = {
         Args: {
           p_hero_ids: string[]
           p_team_ids: string[]
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
+      wallet_claim_send: {
+        Args: { p_id: string; p_seqno: number; p_valid_until: string }
+        Returns: boolean
+      }
+      wallet_confirm_deposit: {
+        Args: {
+          p_received_nano: number
+          p_reference: string
+          p_tx_hash: string
+        }
+        Returns: Json
+      }
+      wallet_fail_withdrawal: {
+        Args: { p_error: string; p_id: string }
+        Returns: undefined
+      }
+      wallet_request_withdrawal: {
+        Args: {
+          p_destination: string
+          p_gems: number
+          p_reference: string
+          p_request_id: string
           p_telegram_id: number
         }
         Returns: Json
