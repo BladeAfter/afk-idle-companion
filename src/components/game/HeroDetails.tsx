@@ -16,6 +16,7 @@ import { fxColor } from "./battle/arenaLayout";
 import { GameArt, type GameArtName } from "./GameArt";
 import { heroScene } from "@/game/heroes/heroScenes";
 import { EquipmentView } from "./EquipmentView";
+import { combatClass } from "@/game/core/heroClasses";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
@@ -89,7 +90,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <div className="reference-panel-inner hero-details-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
             {tab === "info" && <div className="hd-info">
               <header className="hd-head">
-                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}>{RARITY[rarity].label}</span><span className="hd-class-chip">{t(`class.${hero.class}`)}</span></div>
+                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}>{RARITY[rarity].label}</span><span className="hd-class-chip">{t(`class.${combatClass(hero)}`)}</span></div>
                 <div><span className="hd-lv">{t("temple.lv")} <b>{hero.level}</b>/{levelCap}</span><span className="hd-power"><GameArt name="swords" />{n(power(hero))}</span></div>
               </header>
               <div className="hd-section-title"><span>{t("hd.layer")}</span><button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })}>{t("hd.ascend")} ›</button></div>

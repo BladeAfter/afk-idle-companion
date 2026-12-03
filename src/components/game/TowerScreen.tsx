@@ -22,6 +22,7 @@ import { ElementIcon } from "./ElementIcon";
 import { useI18n } from "@/i18n";
 import { GameArt } from "./GameArt";
 import { BattleView, type BattleSetup } from "./BattleView";
+import { combatClass } from "@/game/core/heroClasses";
 
 const TOWERS = [
   { id: "main", name: "tower.main", open: true },
@@ -34,7 +35,7 @@ const towerScale = (floor: number) => 0.7 * Math.pow(1.12, floor - 1);
 
 const CLASS_COLOR: Record<string, string> = {
   Fighter: "#d0563a", Tank: "#4a7fd0", Assassin: "#8a3ad0",
-  Mage: "#2fb8c8", Warrior: "#d0a24a", Support: "#3ac06a",
+  Mage: "#2fb8c8", Warrior: "#d0a24a", Support: "#3ac06a", Healer: "#34bb91", Controller: "#b059d1",
 };
 
 type Info = { title: string; sub: string; art: string; rows: [string, string][]; text: string };
@@ -63,7 +64,7 @@ export function TowerScreen() {
 
   const enemyInfo = (e: HeroDef): Info => ({
     title: e.name,
-    sub: `${RARITY[e.rarity].label} · ${ELEMENTS[e.element as ElementId].name} · ${e.class} · Lv.${floor}`,
+    sub: `${RARITY[e.rarity].label} · ${ELEMENTS[e.element as ElementId].name} · ${uiT(`class.${combatClass(e)}`)} · Lv.${floor}`,
     art: e.portraitAsset,
     rows: [["Vida", e.maxHp.toLocaleString("pt-BR")], ["Ataque", e.attack.toLocaleString("pt-BR")], ["Defesa", e.defense.toLocaleString("pt-BR")], ["Velocidade", String(e.speed)]],
     text: e.skills.map((s) => s.name).join(" · "),
@@ -138,7 +139,7 @@ export function TowerScreen() {
               <button
                 key={`${e.id}-${i}`}
                 className={`tw-enemy is-el-${e.element}${e.id === boss?.id ? " is-boss" : ""}`}
-                style={{ "--er": RARITY[e.rarity].color, "--ec": CLASS_COLOR[e.class] ?? "#c9a04a" } as CSSProperties}
+                style={{ "--er": RARITY[e.rarity].color, "--ec": CLASS_COLOR[combatClass(e)] ?? "#c9a04a" } as CSSProperties}
                 onClick={() => setInfo(enemyInfo(e))}
                 aria-label={`${e.name}, ${RARITY[e.rarity].label}, nível ${floor}`}
               >

@@ -11,6 +11,7 @@ import { MAX_HERO_STARS, currentStars, starAscensionCost, starTier } from "@/gam
 import { compact } from "@/lib/format";
 import { LandscapeStage } from "./LandscapeStage";
 import { GameArt, type GameArtName } from "./GameArt";
+import { combatClass } from "@/game/core/heroClasses";
 
 export function AscensionScreen({ heroId }: { heroId: string }) {
   const {t:uiT}=useInterfaceLanguage();
@@ -77,7 +78,7 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
           <span className="aw-tab is-active" aria-current="page"><GameArt name="swords" className="aw-tab-art" />{uiT("ui.awaken")}</span>
         </nav>
         <section className="aw-center" style={{ "--star-color": tier.color } as CSSProperties}>
-          <div className="aw-name"><h2>{base.name}</h2><Stars n={stars} color={tier.color} /><div className="aw-tags"><b style={{ background: rarity.color }}>{rarity.label}</b><span>{base.class}</span></div></div>
+          <div className="aw-name"><h2>{base.name}</h2><Stars n={stars} color={tier.color} /><div className="aw-tags"><b style={{ background: rarity.color }}>{rarity.label}</b><span>{uiT(`class.${combatClass(base)}`)}</span></div></div>
           <img src={base.battleAsset ?? base.showcaseAsset ?? base.portraitAsset} alt={base.name} className="aw-hero" onError={(e) => { const img = e.currentTarget; if (img.dataset["fallback"]) return; img.dataset["fallback"] = "1"; img.src = base.portraitAsset; }} />
           <Link to="/ascension/$heroId" params={{ heroId: prevId }} className="aw-arrow is-left" aria-label={uiT("temple.prev")}>‹</Link>
           <Link to="/ascension/$heroId" params={{ heroId: nextId }} className="aw-arrow is-right" aria-label={uiT("temple.next")}>›</Link>

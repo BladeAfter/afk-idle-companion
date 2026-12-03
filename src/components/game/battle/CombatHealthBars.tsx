@@ -7,7 +7,7 @@ import { actorGeometry } from "./combatGeometry";
 export function CombatHealthBars({
   units,
 }: {
-  units: { id: string; hero: HeroDef; hpPct: number }[];
+  units: { id: string; hero: HeroDef; hpPct: number; shieldPct?: number }[];
 }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -51,8 +51,9 @@ export function CombatHealthBars({
           >
             <b>{u.hero.level}</b>
             <ElementIcon element={u.hero.element} className="" />
-            <span>
+            <span className="battle-health-track">
               <span style={{ width: `${u.hpPct}%` }} />
+              {!!u.shieldPct && <i className="battle-unit-shield" style={{ width: `${u.shieldPct}%` }} />}
             </span>
           </div>
         ))}

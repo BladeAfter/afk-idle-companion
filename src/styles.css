@@ -821,8 +821,9 @@
 .battle-unit-hp { position: absolute; left: 50%; top: -9%; z-index: 4; display: flex; align-items: center; gap: 0.25cqw; width: 85%; transform: translateX(-50%); }
 .battle-unit-hp b { color: var(--parchment-light); font: 900 0.9cqw var(--font-ui); text-shadow: 0 0.08cqw 0.12cqw var(--wood-dark); }
 .battle-unit-hp i { width: 1.15cqw; height: 1.15cqw; flex: 0 0 auto; border-radius: 50%; box-shadow: 0 0 0 0.1cqw var(--parchment-light); }
-.battle-unit-hp > span { flex: 1; height: 0.85cqw; overflow: hidden; border-radius: 0.2cqw; background: color-mix(in oklab, var(--wood-dark) 85%, transparent); box-shadow: 0 0 0 0.08cqw var(--wood-dark); }
+.battle-unit-hp > span { position: relative; flex: 1; height: 0.85cqw; overflow: hidden; border-radius: 0.2cqw; background: color-mix(in oklab, var(--wood-dark) 85%, transparent); box-shadow: 0 0 0 0.08cqw var(--wood-dark); }
 .battle-unit-hp > span > span { display: block; height: 100%; background: linear-gradient(180deg, oklch(0.92 0.2 125), oklch(0.72 0.2 135)); transition: width 300ms; }
+.battle-unit-hp > span > i { position: absolute; inset: 0 auto auto 0; height: 45%; background: linear-gradient(180deg, #b8f4ff, #47bfe8); box-shadow: 0 0 0.4cqw #67d9ff; transition: width 240ms; }
 .battle-hud-menu { position: absolute; z-index: 2300; left: 5%; top: 2.5%; display: grid; place-content: center; gap: 0.3cqw; width: 3.2cqw; height: 3.2cqw; border-radius: 50%; background: var(--gradient-gold); box-shadow: 0 0.15cqw 0 var(--wood-dark); cursor: pointer; }
 .battle-hud-menu span { display: block; width: 1.5cqw; height: 0.25cqw; border-radius: 1cqw; background: var(--wood-dark); }
 .battle-hud-title { position: absolute; z-index: 2300; left: 50%; top: 1.5%; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); color: var(--gold-soft); text-shadow: 0 0.12cqw 0.15cqw var(--wood-dark); line-height: 1.1; }

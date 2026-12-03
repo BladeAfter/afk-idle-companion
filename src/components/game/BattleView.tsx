@@ -8,7 +8,7 @@ import { ElementChart, ElementIcon } from "./ElementIcon";
 import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { type HeroDef } from "@/game/heroes";
-import { makeUnit, simulate, summarizeBattle, type BattleEvent, type BattleResult, type BattleSummary, type Unit } from "@/game/core/battle";
+import { makeUnit, simulate, summarizeBattle, type BattleEffect, type BattleEvent, type BattleResult, type BattleSummary, type Unit } from "@/game/core/battle";
 import arenaDefault from "@/assets/landscape/battle-forest.webp.asset.json";
 import { sceneIndex } from "@/game/core/scenes";
 import type { WorldAmbience } from "@/game/core/ambience";
@@ -24,7 +24,7 @@ import { preloadBattleAssets } from "./battle/preloadBattleAssets";
 export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string; scene?: number; sceneUrl?: string; ambience?: WorldAmbience; result?: BattleResult }
 
 type Fx = CombatSpriteFx;
-type Dmg = { id: number; x: number; y: number; value: number; crit: boolean; side: Unit["side"]; detail: string; tag?: "advantage" | "resist" | undefined };
+type Dmg = { id: number; x: number; y: number; value: number; kind: "damage" | "heal" | "shield" | "buff" | "control" | "energy" | "cleanse" | "taunt" | "guard"; label: string; crit: boolean; side: Unit["side"]; detail: string; tag?: "advantage" | "resist" | undefined };
 
 /** Real-time 5v5 arena: replays the deterministic simulation as a visible, animated fight. */
 /** Socket centres (% of the aura frame art), top then clockwise-ish. */
@@ -59,6 +59,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const [fx, setFx] = useState<Fx[]>([]);
   const [dmg, setDmg] = useState<Dmg[]>([]);
   const [energy, setEnergy] = useState<Record<string, number>>({});
+  const [shields, setShields] = useState(() => new Map(result.units.map((unit) => [unit.uid, 0])));
   const [banner, setBanner] = useState<{ id: number; text: string; color?: string; duration?:number } | null>({ id: 0, text: tr("battle.start") });
   const [ended, setEnded] = useState<null | boolean>(null);
   const [chart, setChart] = useState(false);
@@ -94,12 +95,37 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     if (idx >= result.events.length) { finish(); return; }
     const e: BattleEvent = result.events[idx]!;
     const a = byId.get(e.attacker)!, t = byId.get(e.target)!;
-    const sequence=result.events.slice(0,idx).filter(event=>event.attacker===a.uid&&event.kind!=="attack").length;
+    if (e.effect) {
+      const point = where(t);
+      if (e.effect.type === "heal") setHp((current) => new Map(current).set(t.uid, e.targetHp));
+      if (e.effect.type === "shield") setShields((current) => new Map(current).set(t.uid, e.shieldRemaining ?? 0));
+      if (e.effect.type === "energy" && e.effect.energyAfter !== undefined) setEnergy((current) => ({ ...current, [t.uid]: e.effect!.energyAfter! }));
+      const effectLabel: Record<BattleEffect["type"], string> = {
+        heal: tr("battle.fx.heal"), shield: tr("battle.fx.shield"), taunt: tr("battle.fx.taunt"),
+        buff: tr("battle.fx.buff"), energy: tr("battle.fx.energy"), slow: tr("battle.fx.slow"),
+        "attack-down": tr("battle.fx.attackDown"), stun: tr("battle.fx.stun"), silence: tr("battle.fx.silence"),
+        cleanse: tr("battle.fx.cleanse"), guard: tr("battle.fx.guard"),
+      };
+      const amount = e.effect.amount ?? 0;
+      const isNumeric = e.effect.type === "heal" || e.effect.type === "shield" || e.effect.type === "energy";
+      const label = isNumeric ? `+${n(amount)}` : e.effect.type === "guard" ? `${effectLabel.guard} −${n(amount)}` : effectLabel[e.effect.type];
+      if (!(e.effect.type === "shield" && amount === 0)) {
+        const kind: Dmg["kind"] = e.effect.type === "heal" ? "heal" : e.effect.type === "shield" ? "shield" : e.effect.type === "energy" ? "energy" : e.effect.type === "buff" ? "buff" : e.effect.type === "cleanse" ? "cleanse" : e.effect.type === "taunt" ? "taunt" : e.effect.type === "guard" ? "guard" : "control";
+        const color = kind === "heal" ? "#80f08a" : kind === "shield" || kind === "guard" ? "#80d9ff" : kind === "energy" ? "#ffe276" : kind === "control" ? "#d8a1ff" : "#ffe276";
+        const damageId = uid.current++;
+        setDmg((current) => [...current, { id: damageId, x: point.x, y: point.y - 8, value: amount, kind, label, crit: false, side: t.side, detail: "" }]);
+        later(1000, () => setDmg((current) => current.filter((item) => item.id !== damageId)));
+        setBanner({ id: uid.current++, duration: 680, text: effectLabel[e.effect.type], color });
+      }
+      later(450, () => setIdx((current) => current + 1));
+      return;
+    }
+    const sequence=result.events.slice(0,idx).filter(event=>event.attacker===a.uid&&(event.kind==="skill"||event.kind==="ultimate")&&event.primary!==false).length;
     const presentation=e.kind!=="attack"&&a.hero.specialId?dragonBallPresentation(a.hero.specialId,sequence):null;
     const D = (presentation?.duration ?? (e.kind === "ultimate" ? 1300 : 820)) / speed;
     const color = fxColor(a.hero.element);
     const tp = where(t), ap = where(a);
-    const dragonSpecial=e.kind!=="attack"&&!!a.hero.specialId;
+    const dragonSpecial=e.primary!==false&&e.kind!=="attack"&&!!a.hero.specialId;
     if(dragonSpecial){
       const variant=presentation?.variant??"default";
       setPhaserCast({id:idx,special:a.hero.specialId!,variant,casterId:a.uid,targetId:t.uid,x:ap.x,y:ap.y,tx:tp.x,ty:tp.y,duration:D});
@@ -107,7 +133,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
 
     const melee = isMelee(a.hero) && !dragonSpecial;
 
-    if (e.kind === "ultimate" || dragonSpecial) {
+    if ((e.kind === "ultimate" && e.primary!==false) || dragonSpecial) {
 
       setBanner({ id: uid.current++, duration:D, text: dragonSpecial ? dragonBallDisplayName(a.hero.specialId!,sequence,tr) : (() => { const sk = a.hero.skills.find((s) => s.kind === "ultimate"); return sk ? skillName(a.hero, sk, tr) : tr("hd.kind_ult"); })(), color });
     }
@@ -130,6 +156,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
 
     later(D * 0.45, () => {
       setHp((m) => new Map(m).set(t.uid, e.targetHp));
+      setShields((current) => new Map(current).set(t.uid, e.shieldRemaining ?? 0));
       setAnim((s) => ({ ...s, [t.uid]: e.targetHp <= 0 ? "death" : "hit" }));
       const fid = uid.current++, did = uid.current++;
       const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, targetId:t.uid, element:a.hero.element, signature:a.hero.id, x: tp.x, y: tp.y, color, big: e.kind === "ultimate" }] : [];
@@ -137,8 +164,13 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
       later(650, () => setFx((f) => f.filter((x) => !extra.some((y) => y.id === x.id))));
       const field = arenaRef.current, bounds = field?.getBoundingClientRect(), target = field && actorGeometry(field,t.uid);
       const damagePoint = target && bounds ? percent({x:target.feet.x,y:torso(target).y-target.height*.65},bounds) : tp;
-      setDmg((d) => [...d, { id: did, x: damagePoint.x, y: damagePoint.y, value: e.damage, crit: e.kind !== "attack", side: t.side, tag: e.element, detail: `ATK ${n(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${n(e.defense)}` }]);
-      setEnergy((en) => ({ ...en, [a.uid]: e.kind === "ultimate" ? 0 : Math.min(3, (en[a.uid] ?? 0) + 1) }));
+      if (e.damage > 0) setDmg((current) => [...current, { id: did, x: damagePoint.x, y: damagePoint.y, value: e.damage, kind: "damage", label: `−${n(e.damage)}`, crit: e.kind !== "attack", side: t.side, tag: e.element, detail: `ATK ${n(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${n(e.defense)}` }]);
+      if (e.absorbed && e.absorbed > 0) {
+        const shieldDamageId = uid.current++;
+        setDmg((current) => [...current, { id: shieldDamageId, x: damagePoint.x + 3, y: damagePoint.y, value: e.absorbed!, kind: "shield", label: `−${n(e.absorbed!)}`, crit: false, side: t.side, detail: "" }]);
+        later(1100, () => setDmg((current) => current.filter((item) => item.id !== shieldDamageId)));
+      }
+      if (e.primary !== false && e.energyAfter !== undefined) setEnergy((current) => ({ ...current, [a.uid]: e.energyAfter! }));
       later(600, () => setFx((f) => f.filter((x) => x.id !== fid)));
       later(1100, () => setDmg((d) => d.filter((x) => x.id !== did)));
       if (e.targetHp > 0) later(330, () => setAnim((s) => (s[t.uid] === "hit" ? { ...s, [t.uid]: "idle" } : s)));
@@ -155,8 +187,13 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const skip = () => {
     timers.current.forEach(clearTimeout); timers.current = [];
     const m = new Map(result.units.map((u) => [u.uid, u.hp]));
-    for (const e of result.events) m.set(e.target, e.targetHp);
+    const finalShields = new Map(result.units.map((unit) => [unit.uid, 0]));
+    for (const e of result.events) {
+      m.set(e.target, e.targetHp);
+      finalShields.set(e.target, e.shieldRemaining ?? 0);
+    }
     setHp(m); setPos({}); setFx([]); setDmg([]); setBanner(null); setPhaserCast(null);
+    setShields(finalShields);
     setAnim(Object.fromEntries(result.units.map((u) => [u.uid, (m.get(u.uid) ?? 0) <= 0 ? "death" : "idle"])) as Record<string, UnitAnim>);
     setIdx(result.events.length);
     setTimeout(finish, 50);
@@ -200,11 +237,11 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
 
         {/* VFX */}
         <CombatSpriteEffects effects={fx} speed={speed} paused={paused}/>
-        <CombatHealthBars units={result.units.map(u=>({id:u.uid,hero:u.hero,hpPct:((hp.get(u.uid)??0)/u.maxHp)*100}))} />
+        <CombatHealthBars units={result.units.map(u=>({id:u.uid,hero:u.hero,hpPct:((hp.get(u.uid)??0)/u.maxHp)*100,shieldPct:Math.min(100,((shields.get(u.uid)??0)/u.maxHp)*100)}))} />
         {dmg.map((d) => (
-          <span key={d.id} className={`battle-damage-number pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game ${d.crit ? "is-crit" : ""}`}
-            style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "3.4cqw" : "2.5cqw", color: d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>
-            -{n(d.value)}
+          <span key={d.id} className={`battle-damage-number pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game is-${d.kind} ${d.crit ? "is-crit" : ""}`}
+            style={{ left: `${d.x}%`, top: `${d.y}%`, fontSize: d.crit ? "3.4cqw" : "2.5cqw", color: d.kind === "damage" ? (d.side === "enemy" ? "var(--color-gold-soft)" : "var(--hp-enemy)") : d.kind === "heal" ? "#80f08a" : d.kind === "shield" || d.kind === "guard" ? "#80d9ff" : d.kind === "energy" ? "#ffe276" : d.kind === "control" ? "#d8a1ff" : "#ffe276", animation: "dmg-float 1s ease-out forwards", WebkitTextStroke: "1px var(--color-panel-strong)" }}>
+            {d.label}
             {d.tag && <small className={`battle-elem-tag is-${d.tag}`}>{d.tag === "advantage" ? tr("battle.advantage") : tr("battle.resist")}</small>}
           </span>
         ))}

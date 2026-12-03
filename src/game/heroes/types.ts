@@ -1,5 +1,5 @@
 export type Rarity = "n" | "r" | "sr" | "ssr" | "ur" | "lr";
-export type HeroClass = "Warrior" | "Mage" | "Support" | "Fighter" | "Assassin" | "Tank";
+export type HeroClass = "Warrior" | "Mage" | "Support" | "Fighter" | "Assassin" | "Tank" | "Healer" | "Controller";
 export type AnimState = "idle" | "attack" | "skill" | "ultimate" | "hit" | "victory" | "defeat";
 export const ANIM_STATES: AnimState[] = ["idle", "attack", "skill", "ultimate", "hit", "victory", "defeat"];
 

@@ -5,12 +5,13 @@ import { battleTeam, scaledHero, useGame } from "@/game/core/store";
 import { enemyTeam } from "@/game/core/enemies";
 import { makeUnit } from "@/game/core/battle";
 import { enemyScale, stageLabel } from "@/game/core/economy";
+import { combatClass } from "@/game/core/heroClasses";
 
 /** Describes a campaign stage's enemy lineup (real scaled stats) for the model. */
 function stageOpponent(stage: number) {
   const list = enemyTeam(stage).map((h, i) => {
     const u = makeUnit(h, "enemy", i, enemyScale(stage));
-    return `${i < 2 ? "frente" : "trás"}: ${h.name} (${h.element}, ${h.class}) HP ${u.maxHp} ATK ${u.atk} DEF ${u.def} SPD ${u.spd}`;
+    return `${i < 2 ? "frente" : "trás"}: ${h.name} (${h.element}, ${combatClass(h)}) HP ${u.maxHp} ATK ${u.atk} DEF ${u.def} SPD ${u.spd}`;
   });
   return `Fase ${stageLabel(stage)} — ${list.join("; ")}`.slice(0, 300);
 }
