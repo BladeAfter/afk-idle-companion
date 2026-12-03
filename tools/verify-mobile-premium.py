@@ -12,8 +12,9 @@ with sync_playwright() as p:
     browser=p.chromium.launch(channel='chrome',headless=True)
     count=0
     for width,height in [(360,640),(375,812),(390,844),(430,932)]:
-        page=browser.new_page(viewport={'width':width,'height':height});errors=[]
+        page=browser.new_page(viewport={'width':width,'height':height});errors=[];missing=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
+        page.on('console',lambda message:missing.append(message.text) if '[i18n] missing key' in message.text else None)
         print(f'Testing {width}x{height}',flush=True)
         page.goto('http://127.0.0.1:5194/',wait_until='domcontentloaded')
         page.get_by_role('dialog').wait_for(timeout=30000)
@@ -74,6 +75,7 @@ with sync_playwright() as p:
                     box=actor.bounding_box();assert box['y']+box['height']<=rewards['y']+1
             count+=1
         assert not errors,errors
+        assert not missing,missing
         page.close()
     browser.close()
-    print(json.dumps({'passed_routes':count,'viewports':['360x640','375x812','390x844','430x932'],'avatar_shared':True,'wallet_read_only':True,'language_confirmed':True,'hero_tabs':True,'afk_separated':True}))
+    print(json.dumps({'passed_routes':count,'viewports':['360x640','375x812','390x844','430x932'],'avatar_shared':True,'wallet_read_only':True,'language_confirmed':True,'hero_tabs':True,'afk_separated':True,'missing_i18n_keys':0}))

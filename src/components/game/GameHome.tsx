@@ -16,7 +16,7 @@ import { tgInitData } from "./GuildOnline";
 
 export function GameHome() {
   const {t:uiT}=useInterfaceLanguage();
-  const homeLabel = (id:string) => uiT(({arena:"arena.title",campaign:"nav.battle",tower:"tower.title",events:"fortune.title","nav-guild":"guild.title",welfare:"temple.title","nav-summon":"nav.summon","nav-heroes":"nav.heroes","nav-wallet":"nav.wallet","nav-market":"market.title",invites:"ui.invites","nav-battle":"nav.battle","nav-home":"nav.home",quests:"missions.title","nav-bag":"market.bundle"} as Record<string,string>)[id] ?? "nav.home");
+  const homeLabel = (id:string) => uiT(({arena:"nav.arena",campaign:"nav.campaign",tower:"tower.title",events:"fortune.title","nav-guild":"guild.title",welfare:"temple.title","nav-summon":"nav.summon","nav-heroes":"nav.heroes","nav-wallet":"nav.wallet","nav-market":"market.title",invites:"ui.invites","nav-battle":"nav.battle","nav-home":"nav.home",quests:"missions.title","nav-bag":"market.bundle"} as Record<string,string>)[id] ?? "nav.home");
 
   const g = useGame();
   const avatar = profileHero();

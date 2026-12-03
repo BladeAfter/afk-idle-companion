@@ -19,6 +19,8 @@ const messages: Record<string, string> = {
   "skill.canon.4": "Patlayıcı Ateş Topu",
   "skill.canon.5": "Gök Gürültüsü Tanrısının Çizmeleri",
   "nav.wallet": "Wallet",
+  "nav.arena": "Arena",
+  "nav.campaign": "Sefer",
   "wallet.virtual_resources": "Sanal oyun kaynakları",
   "wallet.gold_balance": "ALTIN BAKİYESİ",
   "wallet.gem_balance": "MÜCEVHER BAKİYESİ",

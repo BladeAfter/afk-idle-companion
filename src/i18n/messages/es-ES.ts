@@ -19,6 +19,8 @@ const messages: Record<string, string> = {
   "skill.canon.4": "Bola de Fuego Explosiva",
   "skill.canon.5": "Botas del Dios del Trueno",
   "nav.wallet": "Wallet",
+  "nav.arena": "Arena",
+  "nav.campaign": "Campa\u00f1a",
   "wallet.virtual_resources": "Recursos virtuales del juego",
   "wallet.gold_balance": "SALDO DE ORO",
   "wallet.gem_balance": "SALDO DE GEMAS",

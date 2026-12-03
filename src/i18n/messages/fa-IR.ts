@@ -19,6 +19,8 @@ const messages: Record<string, string> = {
   "skill.canon.4": "گوی آتش انفجاری",
   "skill.canon.5": "چکمه‌های خدای تندر",
   "nav.wallet": "Wallet",
+  "nav.arena": "\u0645\u06cc\u062f\u0627\u0646",
+  "nav.campaign": "\u06a9\u0627\u0631\u0632\u0627\u0631",
   "wallet.virtual_resources": "منابع مجازی بازی",
   "wallet.gold_balance": "موجودی طلا",
   "wallet.gem_balance": "موجودی جواهر",

@@ -19,6 +19,8 @@ const messages: Record<string, string> = {
   "skill.canon.4": "Взрывной огненный шар",
   "skill.canon.5": "Сапоги бога грома",
   "nav.wallet": "Wallet",
+  "nav.arena": "\u0410\u0440\u0435\u043d\u0430",
+  "nav.campaign": "\u041a\u0430\u043c\u043f\u0430\u043d\u0438\u044f",
   "wallet.virtual_resources": "Виртуальные ресурсы игры",
   "wallet.gold_balance": "БАЛАНС ЗОЛОТА",
   "wallet.gem_balance": "БАЛАНС САМОЦВЕТОВ",
