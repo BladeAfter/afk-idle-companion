@@ -72,7 +72,7 @@ async function updateDefense(db: Admin, id: number, name: string, ids: string[],
   if (!team.length) throw new Error("Escolha pelo menos um herói válido");
   const { error } = await db.from("arena_profiles").update({
     player_name: name,
-    defense: team as unknown as Json,
+    defense: team as unknown as NonNullable<Json>,
     defense_power: arenaTeamPower(team),
     avatar_hero: team[0]!.id,
     updated_at: new Date().toISOString(),

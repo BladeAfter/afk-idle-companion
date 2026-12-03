@@ -78,6 +78,13 @@
       "when": 1796337404520,
       "tag": "0010_wallet_ton_transactions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796337702272,
+      "tag": "0011_wallet_withdrawal_id_var",
+      "breakpoints": true
     }
   ]
 }

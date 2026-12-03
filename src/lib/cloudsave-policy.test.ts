@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { preserveServerAscension } from "./cloudsave-policy";
 
 describe("cloud ascension protection", () => {
+  it("keeps a server wallet withdrawal when a stale save arrives", () => {
+    const r = preserveServerAscension({ diamonds: 20_000, walletNet: 0 }, { diamonds: 15_000, walletNet: -5_000 });
+    expect(r["diamonds"]).toBe(15_000);
+    expect(r["walletNet"]).toBe(-5_000);
+  });
+  it("keeps a server deposit credit when a stale save arrives", () => {
+    const r = preserveServerAscension({ diamonds: 300, walletNet: 0 }, { diamonds: 10_000, walletNet: 10_000 });
+    expect(r["diamonds"]).toBe(10_300);
+  });
   it("discards injected stars, calculated stats and history from a general save", () => {
     const result = preserveServerAscension(
       { gold: 500, starAscend: { yuno: 9 }, calculatedStats: { yuno: { stars: 10 } }, ascensionHistory: [{ id: "fake" }] },

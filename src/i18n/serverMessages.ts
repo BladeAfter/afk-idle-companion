@@ -35,7 +35,12 @@ const KEYS: Record<string, string> = {
  "Não foi possível entrar": "server.m30",
  "Limite diário de guerras atingido": "server.m31",
  "Limite diário de ataques atingido": "server.m32",
- "Não foi possível registrar": "server.m33"
+ "Não foi possível registrar": "server.m33",
+ "Não foi possível criar o depósito": "server.m34",
+ "Saque mínimo de 5000 gemas": "server.m35",
+ "Carteira TON inválida": "server.m36",
+ "Não foi possível solicitar o saque": "server.m37",
+ "Saques temporariamente indisponíveis": "server.m38"
 };
 
 export function serverMessage(t: (key: string, vars?: Record<string, string | number>) => string, message: string): string {

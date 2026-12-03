@@ -12,3 +12,5 @@
 - [x] 8. Criar `public/tonconnect-manifest.json` para `https://idle-multiverse.lovable.app` e conectar `TonConnectUIProvider` no app.
 - [x] 9. Configurar o link de indicação usando o novo `@secret:TELEGRAM_BOT_TOKEN` do jogo Idle Multiverse.
 - [x] 10. Registrar a hot wallet pública do jogo (`UQAGe-kEE3bzQ81G8iupOJ4q4l4Xt_cx-mq1IRPUBLodLfwH`) na configuração TON.
+- [x] 11. Wallet premium: Depositar/Sacar Gemas em TON (10.000 Gems = 1 TON; saque mín. 5.000, taxa 10%), crédito só após confirmação on-chain, saque automático com reserva atômica, histórico com status.
+- [ ] 12. Saques automáticos: aguardando as 24 palavras corretas da hot wallet (o segredo salvo não é a frase de recuperação).

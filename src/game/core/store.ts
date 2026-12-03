@@ -33,6 +33,8 @@ export interface GameState {
   fortuneSpins: number;
   /** Hero chosen for the profile banner/avatar; empty = strongest team hero. */
   profileHeroId: string;
+  /** Net gems moved by the server Wallet (deposits − withdrawals); lets the cloud save keep server credits/debits. */
+  walletNet: number;
 }
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -43,7 +45,7 @@ export const freshGame = (): GameState => ({
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 },
-  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "",
+  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "", walletNet: 0,
 });
 
 let state: GameState = freshGame();
@@ -71,6 +73,8 @@ export function setLanguagePreference(preference: LanguagePreference | null) { s
 export function setPlayerName(name: string) { set({ playerName: name }); }
 /** Cosmetic only: picks which owned hero decorates the profile banner and avatar. */
 export function setProfileHero(id: string) { if (heroById(id)) set({ profileHeroId: heroById(id)!.id }); }
+/** Applies the server-authoritative Wallet balance (after a verified deposit or reserved withdrawal). */
+export function applyWalletBalance(walletNet: number) { set((s) => ({ diamonds: Math.max(0, s.diamonds + walletNet - (s.walletNet ?? 0)), walletNet })); }
 export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 
 export const heroLevel = (id: string) => getGame().heroLevels[id] ?? 1;
