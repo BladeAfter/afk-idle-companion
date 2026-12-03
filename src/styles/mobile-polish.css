@@ -311,6 +311,7 @@ body {
 .eqv .eqv-panel {
   min-height: 0;
   overflow-y: auto;
+  scroll-padding-bottom: 4cqw;
   border: 1px solid #b3975c;
   background: #21152ff2;
   color: #f4e1bc;
@@ -318,8 +319,8 @@ body {
 }
 .eqv .eqv-actions {
   position: sticky;
-  bottom: -3cqw;
-  padding: 2cqw 0;
+  bottom: 0;
+  padding: 2cqw 0 1cqw;
   background: #21152f;
   z-index: 2;
 }
