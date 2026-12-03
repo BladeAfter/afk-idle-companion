@@ -83,7 +83,7 @@ body {
 }
 .campaign-idle-scene .afk-preview-unit {
   position: absolute;
-  top: 80%;
+  top: 66%;
   width: auto;
   height: min(58%, 20cqw);
   aspect-ratio: 1;

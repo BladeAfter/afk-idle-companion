@@ -72,7 +72,7 @@ with sync_playwright() as p:
                 assert field['y']+field['height']<=rewards['y']+1
                 assert page.locator('[data-afk-unit]').count()==5
                 for actor in page.locator('[data-afk-unit]').all():
-                    box=actor.bounding_box();assert box['y']+box['height']<=rewards['y']+1
+                    box=actor.bounding_box();assert box['y']+box['height']<=field['y']+field['height']-field['height']*.28
             count+=1
         assert not errors,errors
         assert not missing,missing
