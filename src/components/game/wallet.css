@@ -1,34 +1,3 @@
-/* Only the replacement tab; the five existing hotspot rectangles are unchanged. */
-.portrait-spot.wallet-tab {
-  isolation: isolate;
-}
-.wallet-tab > img {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 94%;
-  max-height: 80%;
-  object-fit: contain;
-  pointer-events: none;
-}
-.wallet-tab > span {
-  position: absolute;
-  bottom: 3%;
-  left: 1%;
-  right: 1%;
-  padding: 1px 0;
-  background: #25132b;
-  border-radius: 3px;
-  color: #ffe1a0;
-  font: 800 2.5cqw/1.25 var(--font-display);
-  text-shadow: 0 1px 2px #000;
-  pointer-events: none;
-}
-.wallet-tab:active > img,
-.wallet-tab[aria-current="page"] > img {
-  filter: brightness(1.15) drop-shadow(0 0 1cqw #ffce70);
-}
 .reference-stage.virtual-wallet {
   color: #f9e8c2;
   background: #140b23 url("/summon/reveal-chamber.png") center/cover;

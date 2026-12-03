@@ -7,7 +7,7 @@ import { actions, useGame, profileHero } from "@/game/core/store";
 import { ResourceCard } from "./ResourceCard";
 import { HomePanel } from "./HomePanels";
 import { BattleView, type BattleSetup } from "./BattleView";
-import homeArt from "@/assets/landscape/home-vertical-convites2.webp.asset.json";
+import homeArt from "@/assets/landscape/home-vertical-wallet.webp.asset.json";
 import { PORTRAIT_SPOTS } from "./homeLayout";
 import profileFrame from "@/assets/hud/profile.webp.asset.json";
 import { useServerFn } from "@tanstack/react-start";
@@ -69,10 +69,8 @@ export function GameHome() {
         <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         <div className="home-footer-art" aria-hidden style={{backgroundImage:`url(${homeArt.url})`}} />
         {PORTRAIT_SPOTS.map((s) => (
-          <button key={s.label} type="button" data-hotspot={s.id} onClick={() => open(s.id)} aria-label={homeLabel(s.id)} className={`portrait-spot ${s.id === "nav-wallet" ? "wallet-tab" : ""}`}
-            style={{ left: `${homeProjection(s,size.width,size.height).left}%`, top: `${homeProjection(s,size.width,size.height).top}%`, width: `${homeProjection(s,size.width,size.height).width}%`, height: `${homeProjection(s,size.width,size.height).height}%` }}>
-            {s.id === "nav-wallet" && <><img src="/menu/wallet.png" alt=""/><span>WALLET</span></>}
-          </button>
+          <button key={s.label} type="button" data-hotspot={s.id} onClick={() => open(s.id)} aria-label={homeLabel(s.id)} className="portrait-spot"
+            style={{ left: `${homeProjection(s,size.width,size.height).left}%`, top: `${homeProjection(s,size.width,size.height).top}%`, width: `${homeProjection(s,size.width,size.height).width}%`, height: `${homeProjection(s,size.width,size.height).height}%` }} />
         ))}
         <header className="portrait-top hud2">
           <button type="button" onClick={() => open("profile")} className="hud2-profile" aria-label={uiT("ui.open_profile")}>
