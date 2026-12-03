@@ -5,7 +5,7 @@ import { cloudStatus, startCloudSync } from "@/game/core/cloud";
 import { battleAssetList } from "./battle/preloadBattleAssets";
 import splashVertical from "@/assets/loading/splash-vertical.webp.asset.json";
 import splashDesktop from "@/assets/loading/splash-desktop.webp.asset.json";
-import homeArt from "@/assets/landscape/home-vertical-convites2.webp.asset.json";
+import homeArt from "@/assets/landscape/home-vertical-wallet.webp.asset.json";
 import profileFrame from "@/assets/hud/profile.webp.asset.json";
 import avatarArt from "@/assets/hud/avatar.webp.asset.json";
 
