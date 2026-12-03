@@ -131,6 +131,8 @@
   gap: 2cqw;
   padding: 2.5cqw 3cqw;
 }
+.hero-details-stage > img,
+.hero-details-stage > .hd-ambient { grid-column: auto; grid-row: auto; inset: 0; }
 .hero-details-stage > .reference-circle-button { position: relative; inset: auto; z-index: 40; grid-column: 1; grid-row: 1; width: 10.5cqw; height: 10.5cqw; justify-self: start; align-self: center; font-size: 7cqw; }
 .hero-details-stage .hero-details-resources { position: relative; inset: auto; grid-column: 2; grid-row: 1; width: auto; max-width: 100%; min-width: 0; justify-self: end; align-self: center; justify-content: flex-end; gap: 1.5cqw; }
 .hero-details-stage .hero-details-resources > span { min-width: 0; height: 8.8cqw; gap: 1cqw; padding: 0 2.2cqw; font-size: 2.9cqw; white-space: nowrap; }

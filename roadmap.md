@@ -14,6 +14,6 @@
 - [x] 10. Registrar a hot wallet pública do jogo (`UQAGe-kEE3bzQ81G8iupOJ4q4l4Xt_cx-mq1IRPUBLodLfwH`) na configuração TON.
 - [x] 11. Wallet premium: Depositar/Sacar Gemas em TON (10.000 Gems = 1 TON; saque mín. 5.000, taxa 10%), crédito só após confirmação on-chain, saque automático com reserva atômica, histórico com status.
 - [ ] 12. Saques automáticos: aguardando as 24 palavras corretas da hot wallet (o segredo salvo não é a frase de recuperação).
-- [ ] 13. Perfil/Progresso: afastar o herói do banner e do medalhão VIP para evitar cortes em heróis mais largos.
-- [ ] 14. Detalhes do Herói: centralizar toda a tela vertical, impedir corte dos recursos no topo e ajustar as abas inferiores (Informação, Habilidades, Equipamento) dentro das molduras.
-- [ ] 15. Campanha AFK: reduzir o tamanho dos heróis e inimigos na cena de combate automático.
+- [x] 13. Perfil/Progresso: afastar o herói do banner e do medalhão VIP para evitar cortes em heróis mais largos.
+- [x] 14. Detalhes do Herói: centralizar toda a tela vertical, impedir corte dos recursos no topo e ajustar as abas inferiores (Informação, Habilidades, Equipamento) dentro das molduras.
+- [x] 15. Campanha AFK: reduzir o tamanho dos heróis e inimigos na cena de combate automático.
