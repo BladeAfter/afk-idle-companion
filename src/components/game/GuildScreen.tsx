@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/landscape/guild-scene.webp.asset.json";
-import { actions, battleTeam, useGame } from "@/game/core/store";
+import { actions, battleTeam, replaceGame, useGame } from "@/game/core/store";
 import { enemyTeam } from "@/game/core/enemies";
 import { compact } from "@/lib/format";
 import { GameArt, type GameArtName } from "./GameArt";
@@ -78,12 +78,30 @@ export function GuildScreen() {
     const b = battle!; setBattle(null);
     const initData = tgInitData();
     if (b.kind === "war") {
-      actions.guildBattle(win, b.id);
-      void ctl.run(async () => { const nv = await reportGuildWar({ data: { initData, opponentId: b.id, win } }); actions.guildProgress("war", win); return nv; });
+      if (!initData) {
+        actions.guildBattle(win, b.id);
+        actions.guildProgress("war", win);
+      } else {
+        void ctl.run(async () => {
+          const nv = await reportGuildWar({ data: { initData, opponentId: b.id, win } });
+          if (nv.save) replaceGame(JSON.parse(nv.save) as Record<string, unknown>);
+          else actions.guildProgress("war", win);
+          return nv;
+        });
+      }
       setNote(win ? t("guild.win_note") : t("guild.loss_note"));
     } else {
       const damage = Math.round(Math.min(50_000_000, dmg));
-      void ctl.run(async () => { const nv = await reportBossHit({ data: { initData, damage } }); actions.guildProgress("boss", true, damage); return nv; });
+      if (!initData) {
+        actions.guildProgress("boss", true, damage);
+      } else {
+        void ctl.run(async () => {
+          const nv = await reportBossHit({ data: { initData, damage } });
+          if (nv.save) replaceGame(JSON.parse(nv.save) as Record<string, unknown>);
+          else actions.guildProgress("boss", true, damage);
+          return nv;
+        });
+      }
       setNote(t("guild.boss_damage_note", { damage }));
     }
   };

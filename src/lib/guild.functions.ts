@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { guildScore } from "@/game/core/guild";
+import { addMissionProgress, type MissionStats } from "@/game/core/missions";
+import { clientGameSnapshot } from "./economy-policy";
 import { displayName, verifyInitData } from "./telegram.server";
 
 const init = z.string().min(1).max(4096);
@@ -30,6 +33,7 @@ export interface GuildView {
   members: { name: string; role: string; contribution: number; me: boolean }[];
   ranking: GuildInfo[];
   bossDamage: number;
+  save?: string;
 }
 
 type GuildRow = {
@@ -129,7 +133,8 @@ export const joinGuild = createServerFn({ method: "POST" })
       return view(u.id);
     }
     const { data: save } = await db.from("game_saves").select("data").eq("telegram_id", u.id).maybeSingle();
-    const lvl = Number((save?.data as { level?: number } | null)?.level ?? 1);
+    const saveObj = save?.data as { playerLevel?: number; level?: number } | null | undefined;
+    const lvl = Number(saveObj?.playerLevel ?? saveObj?.level ?? 1);
     if (lvl < g.min_level) throw new Error(`Requer nível ${g.min_level} para entrar`);
     const { error } = await db.from("guild_members").insert({ telegram_id: u.id, guild_id: data.guildId, player_name: displayName(u).slice(0, 64) });
     if (error) throw new Error(error.code === "23505" ? "Você já está em uma guilda" : "Não foi possível entrar");
@@ -171,7 +176,26 @@ export const reportGuildWar = createServerFn({ method: "POST" })
     const db = await admin();
     const { error } = await db.rpc("record_guild_war", { p_telegram_id: u.id, p_opponent: data.opponentId, p_win: data.win });
     if (error) throw new Error(error.message.includes("daily") ? "Limite diário de guerras atingido" : "Não foi possível registrar");
-    return view(u.id);
+    const { updateGameSaveJson } = await import("./game-save-json.server");
+    const now = new Date();
+    const saved = await updateGameSaveJson(u.id, (current) => {
+      let missionStats = { ...((current["missionStats"] as MissionStats | undefined) ?? {}) };
+      missionStats = addMissionProgress(missionStats, "guildWars", 1, now);
+      if (data.win) missionStats = addMissionProgress(missionStats, "guildWarWins", 1, now);
+      const curGuild = (current["guild"] as { wins?: number; losses?: number; points?: number } | undefined) ?? {};
+      const pts = typeof curGuild.points === "number" && Number.isFinite(curGuild.points) ? curGuild.points : 1000;
+      return {
+        ...current,
+        missionStats,
+        guild: {
+          wins: (typeof curGuild.wins === "number" ? curGuild.wins : 0) + (data.win ? 1 : 0),
+          losses: (typeof curGuild.losses === "number" ? curGuild.losses : 0) + (data.win ? 0 : 1),
+          points: guildScore(pts, data.win),
+        },
+      };
+    }).catch(() => null);
+    const nextView = await view(u.id);
+    return saved ? { ...nextView, save: JSON.stringify(clientGameSnapshot(saved)) } : nextView;
   });
 
 export const reportBossHit = createServerFn({ method: "POST" })
@@ -181,5 +205,14 @@ export const reportBossHit = createServerFn({ method: "POST" })
     const db = await admin();
     const { error } = await db.rpc("record_guild_boss_hit", { p_telegram_id: u.id, p_damage: data.damage });
     if (error) throw new Error(error.message.includes("daily") ? "Limite diário de ataques atingido" : "Não foi possível registrar");
-    return view(u.id);
+    const { updateGameSaveJson } = await import("./game-save-json.server");
+    const now = new Date();
+    const saved = await updateGameSaveJson(u.id, (current) => {
+      let missionStats = { ...((current["missionStats"] as MissionStats | undefined) ?? {}) };
+      missionStats = addMissionProgress(missionStats, "guildBossHits", 1, now);
+      missionStats = addMissionProgress(missionStats, "guildBossDamage", data.damage, now);
+      return { ...current, missionStats };
+    }).catch(() => null);
+    const nextView = await view(u.id);
+    return saved ? { ...nextView, save: JSON.stringify(clientGameSnapshot(saved)) } : nextView;
   });

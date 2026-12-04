@@ -1,12 +1,15 @@
+import { z } from "zod";
 import { ALL_HEROES, heroById } from "@/game/heroes";
-import { MAX_HERO_LEVEL, SUMMON_COST, UPGRADE_COST, idleLoot, stageRewards } from "@/game/core/economy";
-import { MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost, type EquipSlot, type SkillLv } from "@/game/core/progression";
+import { ENERGY_MAX, MAX_HERO_LEVEL, SUMMON_COST, UPGRADE_COST, idleLoot, regenEnergy, stageRewards } from "@/game/core/economy";
+import { MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost } from "@/game/core/progression";
 import { currentStars, starAscensionCost } from "@/game/core/stars";
 import { ascendCost, currentRarity } from "@/game/core/rarity";
 import { MISSIONS, addMissionProgress, missionClaimId, missionFragmentHero, missionProgress, type MissionStats } from "@/game/core/missions";
 import { mailById, offerById, questById } from "@/game/core/inbox";
 import { FORTUNE_SLOTS, fortuneCost, pickFortuneSlot, reachedMilestones } from "@/game/core/fortune";
-import { GEAR } from "@/game/equipment/catalog";
+import { GEAR, SLOT_OF, STARTER_GEAR, canEquip, gearById, type GearOn } from "@/game/equipment/catalog";
+import { guildScore } from "@/game/core/guild";
+import { emptyResonance } from "@/game/core/resonance";
 
 /**
  * Server-authoritative economy.
@@ -18,39 +21,110 @@ import { GEAR } from "@/game/equipment/catalog";
 export const ECONOMY_FIELDS = [
   "gold", "diamonds", "exp", "heroLevels", "shards", "stage", "idleSince",
   "towerFloor", "arenaPoints", "stats", "equip", "skills", "starAscend", "ascend",
-  "lastDaily", "signinDay", "signinLast", "mailClaimed", "questsClaimed", "gearInv", "fortuneSpins", "walletNet",
-  "missionStats", "energy", "energyAt",
+  "lastDaily", "signinDay", "signinLast", "mailClaimed", "questsClaimed", "gearInv", "gearOn",
+  "fortuneSpins", "walletNet", "missionStats", "energy", "energyAt",
+  "playerLevel", "vip", "guild", "profileHeroId", "formation",
 ] as const;
 
-export type EconomyOp =
-  | { kind: "afk" }
-  | { kind: "stage_win" }
-  | { kind: "daily" }
-  | { kind: "signin" }
-  | { kind: "mail"; id: string }
-  | { kind: "quest"; id: string }
-  | { kind: "mission"; id: string }
-  | { kind: "tower" }
-  | { kind: "arena"; win: boolean }
-  | { kind: "buy"; offer: string }
-  | { kind: "upgrade_hero"; heroId: string }
-  | { kind: "upgrade_equip"; heroId: string; slot: EquipSlot }
-  | { kind: "upgrade_skill"; heroId: string; which: keyof SkillLv }
-  | { kind: "ascend_stars"; heroId: string }
-  | { kind: "ascend_rarity"; heroId: string }
-  | { kind: "summon" }
-  | { kind: "fortune"; count: 1 | 10 };
+const heroIdSchema = z.string().min(1).max(64);
+const equipSlotSchema = z.enum(["weapon", "armor", "accessory", "boots"]);
+
+/** Shared runtime validator — client, server function and policy all share this exact contract. */
+export const economyOpSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("afk") }),
+  z.object({ kind: z.literal("stage_win") }),
+  z.object({ kind: z.literal("battle_loss") }),
+  z.object({ kind: z.literal("spend_energy"), amount: z.number().int().min(1).max(100) }),
+  z.object({ kind: z.literal("daily") }),
+  z.object({ kind: z.literal("signin") }),
+  z.object({ kind: z.literal("mail"), id: z.string().min(1).max(64) }),
+  z.object({ kind: z.literal("quest"), id: z.string().min(1).max(64) }),
+  z.object({ kind: z.literal("mission"), id: z.string().min(1).max(64) }),
+  z.object({ kind: z.literal("tower") }),
+  z.object({ kind: z.literal("arena"), win: z.boolean() }),
+  z.object({ kind: z.literal("guild_battle"), win: z.boolean() }),
+  z.object({ kind: z.literal("buy"), offer: z.string().min(1).max(64) }),
+  z.object({ kind: z.literal("upgrade_hero"), heroId: heroIdSchema }),
+  z.object({ kind: z.literal("upgrade_equip"), heroId: heroIdSchema, slot: equipSlotSchema }),
+  z.object({ kind: z.literal("upgrade_skill"), heroId: heroIdSchema, which: z.enum(["skill", "ultimate"]) }),
+  z.object({ kind: z.literal("ascend_stars"), heroId: heroIdSchema }),
+  z.object({ kind: z.literal("ascend_rarity"), heroId: heroIdSchema }),
+  z.object({ kind: z.literal("equip_gear"), heroId: heroIdSchema, gearId: z.string().min(1).max(64) }),
+  z.object({ kind: z.literal("unequip_gear"), heroId: heroIdSchema, slot: equipSlotSchema }),
+  z.object({ kind: z.literal("set_formation"), formation: z.array(heroIdSchema.nullable()).length(5) }),
+  z.object({ kind: z.literal("set_profile_hero"), heroId: heroIdSchema }),
+  z.object({ kind: z.literal("summon"), count: z.union([z.literal(1), z.literal(10), z.literal(100)]).optional() }),
+  z.object({ kind: z.literal("fortune"), count: z.union([z.literal(1), z.literal(10)]) }),
+]);
+
+export type EconomyOp = z.infer<typeof economyOpSchema>;
 
 export interface EconomyBalances { gold: number; diamonds: number; exp: number }
 /** What the server handed out for this commit (rolled server-side), so the UI can show the real prize. */
 export interface EconomyGrant { heroId?: string; slot?: number; label?: string; milestone?: number }
 export type EconomyResult =
-  | { ok: true; balances: EconomyBalances; grants: EconomyGrant[] }
-  | { ok: false; error: string; balances: EconomyBalances };
+  | { ok: true; balances: EconomyBalances; grants: EconomyGrant[]; state: Record<string, unknown> }
+  | { ok: false; error: string; balances: EconomyBalances; state: Record<string, unknown> };
 
 /** Anti-cheat bounds: how many times a repeatable source may pay out per day. */
 export const DAILY_LIMITS = { afk: 8, stage_win: 300, tower: 60, arena: 100 } as const;
-export const ENERGY_MAX = 240;
+export { ENERGY_MAX };
+
+const INTERNAL_SERVER_KEYS = new Set([
+  "economyOwned", "economyCounters", "economyApplied", "virtualCurrencyHistory", "marketHistory",
+]);
+
+/** Strips server-only bookkeeping so the client receives a clean authoritative game state snapshot. */
+export function clientGameSnapshot(data: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(data)) {
+    if (!INTERNAL_SERVER_KEYS.has(k)) out[k] = v;
+  }
+  return out;
+}
+
+/** Authoritative starting save for a brand-new Telegram account (VIP 0, all heroes level 1). */
+export function initialCloudSave(nowMs = Date.now(), playerName = "Dragonia"): Record<string, unknown> {
+  return {
+    languagePreference: null,
+    gold: 12_580_000,
+    diamonds: 356_000,
+    energy: ENERGY_MAX,
+    energyAt: nowMs,
+    exp: 0,
+    stage: 1,
+    idleSince: nowMs,
+    towerFloor: 1,
+    arenaPoints: 1000,
+    heroLevels: {},
+    equip: {},
+    skills: {},
+    shards: {},
+    ascend: {},
+    starAscend: {},
+    calculatedStats: {},
+    ascensionHistory: [],
+    lastDaily: "",
+    signinDay: 0,
+    signinLast: "",
+    mailClaimed: [],
+    stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 },
+    questsClaimed: [],
+    playerName,
+    playerLevel: 1,
+    vip: 0,
+    missionStats: {},
+    guild: { wins: 0, losses: 0, points: 1000 },
+    gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])),
+    gearOn: {},
+    resonance: emptyResonance(),
+    fortuneSpins: 0,
+    profileHeroId: "",
+    walletNet: 0,
+    formation: [null, null, null, null, null],
+    economyOwned: true,
+  };
+}
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const int = (v: unknown) => (typeof v === "number" && Number.isSafeInteger(v) ? v : 0);
@@ -59,6 +133,15 @@ const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is st
 const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 const BALANCES = (d: Record<string, unknown>): EconomyBalances => ({ gold: num(d["gold"]), diamonds: num(d["diamonds"]), exp: num(d["exp"]) });
+
+/** Applies the shared pure energy regeneration rule on the server copy. */
+export function syncServerEnergy(current: Record<string, unknown>, nowMs: number): Record<string, unknown> {
+  const curEnergy = typeof current["energy"] === "number" && Number.isFinite(current["energy"]) ? current["energy"] : ENERGY_MAX;
+  const curAt = typeof current["energyAt"] === "number" && Number.isFinite(current["energyAt"]) ? current["energyAt"] : nowMs;
+  const reg = regenEnergy(curEnergy, curAt, nowMs);
+  if (reg.energy === current["energy"] && reg.last === current["energyAt"]) return current;
+  return { ...current, energy: reg.energy, energyAt: reg.last };
+}
 
 /** One-time trust bootstrap: adopt the device values the first time the server takes ownership. */
 export function ownsEconomy(current: Record<string, unknown>) {
@@ -101,16 +184,19 @@ export function applyEconomyOps(
   random: () => number = Math.random,
 ): { data: Record<string, unknown>; result: EconomyResult } {
   const applied = strs(current["economyApplied"]);
-  if (applied.includes(requestId)) return { data: current, result: { ok: true, balances: BALANCES(current), grants: [] } };
+  if (applied.includes(requestId)) {
+    return { data: current, result: { ok: true, balances: BALANCES(current), grants: [], state: clientGameSnapshot(current) } };
+  }
 
-  const data: Record<string, unknown> = { ...current };
+  const data: Record<string, unknown> = { ...syncServerEnergy(current, nowMs) };
   const day = dayOf(nowMs);
+  const nowDate = new Date(nowMs);
   let gold = num(data["gold"]), diamonds = num(data["diamonds"]), exp = num(data["exp"]);
   let heroLevels = rec(data["heroLevels"]), shards = rec(data["shards"]);
   let stats = { ...(data["stats"] as Record<string, number> | undefined) };
   let missionStats = { ...((data["missionStats"] as MissionStats | undefined) ?? {}) };
   const grants: EconomyGrant[] = [];
-  const addMission = (kind: Parameters<typeof addMissionProgress>[1], n = 1) => { missionStats = addMissionProgress(missionStats, kind, n); };
+  const addMission = (kind: Parameters<typeof addMissionProgress>[1], n = 1) => { missionStats = addMissionProgress(missionStats, kind, n, nowDate); };
   const spend = (n: number, from: "gold" | "diamonds" | "exp") => {
     if (n < 0) return false;
     if (from === "gold") { if (gold < n) return false; gold -= n; }
@@ -137,6 +223,17 @@ export function applyEconomyOps(
         gold += r.gold; exp += r.exp; diamonds += r.diamonds;
         data["stage"] = stage + 1;
         addStat("stagesWon"); addStat("battles"); addMission("stagesWon"); bump(data, `stage:${day}`, day);
+        break;
+      }
+      case "battle_loss": {
+        addStat("battles");
+        break;
+      }
+      case "spend_energy": {
+        const energy = num(data["energy"]);
+        if (energy < op.amount) return fail(data, "Not enough energy");
+        data["energy"] = energy - op.amount;
+        if (energy >= ENERGY_MAX) data["energyAt"] = nowMs;
         break;
       }
       case "daily": {
@@ -178,10 +275,10 @@ export function applyEconomyOps(
       case "mission": {
         const mission = MISSIONS.find((x) => x.id === op.id);
         if (!mission) return fail(data, "Unknown mission");
-        const claimId = missionClaimId(mission);
+        const claimId = missionClaimId(mission, nowDate);
         const claimed = strs(data["questsClaimed"]);
         if (claimed.includes(claimId)) return fail(data, "Mission already claimed");
-        if (missionProgress(mission, missionStats) < mission.target) return fail(data, "Mission not finished");
+        if (missionProgress(mission, missionStats, nowDate) < mission.target) return fail(data, "Mission not finished");
         gold += mission.rewards.gold; diamonds += mission.rewards.diamonds; exp += mission.rewards.exp;
         if (mission.rewards.fragments > 0) {
           const target = missionFragmentHero(mission);
@@ -210,6 +307,16 @@ export function applyEconomyOps(
         bump(data, `arena:${day}`, day);
         break;
       }
+      case "guild_battle": {
+        const g = (data["guild"] as { wins?: number; losses?: number; points?: number } | undefined) ?? {};
+        const pts = typeof g.points === "number" && Number.isFinite(g.points) ? g.points : 1000;
+        data["guild"] = {
+          wins: num(g.wins) + (op.win ? 1 : 0),
+          losses: num(g.losses) + (op.win ? 0 : 1),
+          points: guildScore(pts, op.win),
+        };
+        break;
+      }
       case "buy": {
         const offer = offerById(op.offer);
         if (!offer) return fail(data, "Unknown offer");
@@ -226,6 +333,11 @@ export function applyEconomyOps(
         const cost = UPGRADE_COST(lvl);
         if (!spend(cost, "gold")) return fail(data, "Not enough gold");
         heroLevels = { ...heroLevels, [h.id]: lvl + 1 };
+        if (data["calculatedStats"] && typeof data["calculatedStats"] === "object") {
+          const cs = { ...(data["calculatedStats"] as Record<string, unknown>) };
+          delete cs[h.id];
+          data["calculatedStats"] = cs;
+        }
         addStat("upgrades"); addMission("upgrades");
         break;
       }
@@ -239,6 +351,11 @@ export function applyEconomyOps(
         if (!spend(equipCost(lvl), "gold")) return fail(data, "Not enough gold");
         equip[h.id] = { ...cur, [op.slot]: lvl + 1 };
         data["equip"] = equip;
+        if (data["calculatedStats"] && typeof data["calculatedStats"] === "object") {
+          const cs = { ...(data["calculatedStats"] as Record<string, unknown>) };
+          delete cs[h.id];
+          data["calculatedStats"] = cs;
+        }
         addStat("upgrades");
         break;
       }
@@ -280,12 +397,58 @@ export function applyEconomyOps(
         data["ascend"] = ascend;
         break;
       }
+      case "equip_gear": {
+        const g = gearById(op.gearId);
+        const h = heroById(op.heroId);
+        if (!g || !h) return fail(data, "Item inválido");
+        if (!canEquip(g, h)) return fail(data, "Classe incompatível");
+        const gearOn = { ...((data["gearOn"] as Record<string, GearOn> | undefined) ?? {}) };
+        const gearInv = rec(data["gearInv"]);
+        const used = Object.values(gearOn).filter((on) => Object.values(on ?? {}).includes(g.id)).length;
+        const slot = SLOT_OF[g.type];
+        const mine = gearOn[h.id]?.[slot] === g.id;
+        if (!mine && used >= num(gearInv[g.id])) return fail(data, "Você não tem este item livre");
+        gearOn[h.id] = { ...(gearOn[h.id] ?? {}), [slot]: g.id };
+        data["gearOn"] = gearOn;
+        break;
+      }
+      case "unequip_gear": {
+        const h = heroById(op.heroId);
+        if (!h) return fail(data, "Unknown hero");
+        const gearOn = { ...((data["gearOn"] as Record<string, GearOn> | undefined) ?? {}) };
+        const on = { ...(gearOn[h.id] ?? {}) };
+        delete on[op.slot];
+        gearOn[h.id] = on;
+        data["gearOn"] = gearOn;
+        break;
+      }
+      case "set_formation": {
+        const seen = new Set<string>();
+        const normalized = op.formation.map((id) => {
+          if (!id) return null;
+          const h = heroById(id);
+          if (!h || seen.has(h.id)) return null;
+          seen.add(h.id);
+          return h.id;
+        });
+        data["formation"] = normalized;
+        break;
+      }
+      case "set_profile_hero": {
+        const h = heroById(op.heroId);
+        if (!h) return fail(data, "Unknown hero");
+        data["profileHeroId"] = h.id;
+        break;
+      }
       case "summon": {
-        if (!spend(SUMMON_COST, "diamonds")) return fail(data, "Not enough gems");
-        const h = ALL_HEROES[Math.floor(random() * ALL_HEROES.length) % ALL_HEROES.length] ?? ALL_HEROES[0]!;
-        shards = { ...shards, [h.id]: num(shards[h.id]) + 10 };
-        addStat("summons"); addMission("summons");
-        grants.push({ heroId: h.id });
+        const pulls = op.count ?? 1;
+        if (!spend(SUMMON_COST * pulls, "diamonds")) return fail(data, "Not enough gems");
+        for (let i = 0; i < pulls; i++) {
+          const h = ALL_HEROES[Math.floor(random() * ALL_HEROES.length) % ALL_HEROES.length] ?? ALL_HEROES[0]!;
+          shards = { ...shards, [h.id]: num(shards[h.id]) + 10 };
+          grants.push({ heroId: h.id });
+        }
+        addStat("summons", pulls); addMission("summons", pulls);
         break;
       }
       case "fortune": {
@@ -330,9 +493,9 @@ export function applyEconomyOps(
   data["missionStats"] = missionStats;
   data["economyApplied"] = [...applied.slice(-49), requestId];
   data["economyOwned"] = true;
-  return { data, result: { ok: true, balances: { gold, diamonds, exp }, grants } };
+  return { data, result: { ok: true, balances: { gold, diamonds, exp }, grants, state: clientGameSnapshot(data) } };
 }
 
 function fail(data: Record<string, unknown>, error: string): { data: Record<string, unknown>; result: EconomyResult } {
-  return { data, result: { ok: false, error, balances: BALANCES(data) } };
+  return { data, result: { ok: false, error, balances: BALANCES(data), state: clientGameSnapshot(data) } };
 }

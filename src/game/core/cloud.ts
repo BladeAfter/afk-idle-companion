@@ -1,8 +1,8 @@
 import { applyLanguagePreference } from "@/i18n/languagePreferences";
-import { loadCloudSave, writeCloudSave } from "@/lib/cloudsave.functions";
+import { loadCloudSave } from "@/lib/cloudsave.functions";
 import { claimReferral } from "@/lib/referral.functions";
-import { loadFormation, saveFormation, type Formation } from "@/game/heroes/formation";
-import { getGame, onGameChange, replaceGame, setPlayerName, type GameState } from "./store";
+import { hydrateFormation, setFormationCloudMode, type Formation } from "@/game/heroes/formation";
+import { flushCloudEconomy, getGame, replaceGame, setCloudMode, setPlayerName, type GameState } from "./store";
 
 type TgWebApp = { initData: string; ready: () => void; expand: () => void };
 declare global { interface Window { Telegram?: { WebApp?: TgWebApp } } }
@@ -23,13 +23,15 @@ export async function startCloudSync() {
   started = true;
   tg.ready(); tg.expand();
   const initData = tg.initData;
+  setCloudMode(true);
+  setFormationCloudMode(true);
   setStatus("loading");
   try {
     const res = await loadCloudSave({ data: { initData } });
     if (res.data) {
       const { formation, ...game } = JSON.parse(res.data) as Partial<GameState> & { formation?: Formation };
       replaceGame(game);
-      if (formation) saveFormation(formation);
+      if (formation) hydrateFormation(formation);
     }
     await applyLanguagePreference(res.data ? getGame().languagePreference : null);
     setPlayerName(res.name);
@@ -40,10 +42,7 @@ export async function startCloudSync() {
     }
   } catch { setStatus("error"); started = false; return; }
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const push = () => writeCloudSave({ data: { initData, data: JSON.stringify({ ...getGame(), formation: loadFormation() }) } })
-    .then(() => setStatus("synced")).catch(() => setStatus("error"));
-  onGameChange(() => { clearTimeout(timer); timer = setTimeout(push, 2000); });
-  window.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") push(); });
-  push();
+  window.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") void flushCloudEconomy();
+  });
 }

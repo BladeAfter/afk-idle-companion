@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ALL_HEROES, heroById, power } from "@/game/heroes";
 import { RARITY, currentRarity } from "@/game/core/rarity";
 import awakenScene from "@/assets/landscape/awaken-scene.webp.asset.json";
-import { actions, previewHeroStars, replaceGame, scaledHero, useGame, type GameState } from "@/game/core/store";
+import { actions, flushCloudEconomy, previewHeroStars, replaceGame, scaledHero, useGame, type GameState } from "@/game/core/store";
 import { ascendHeroStarsCloud } from "@/lib/ascension.functions";
 import { MAX_HERO_STARS, currentStars, starAscensionCost, starTier } from "@/game/core/stars";
 import { compact } from "@/lib/format";
@@ -41,6 +41,7 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
     try {
       const initData = window.Telegram?.WebApp?.initData;
       if (initData) {
+        await flushCloudEconomy();
         requestId.current ??= crypto.randomUUID();
         const result = await cloudAscend({ data: { initData, heroId: base.id, expectedStars: stars, requestId: requestId.current } });
         replaceGame(JSON.parse(result.data) as Partial<GameState>);

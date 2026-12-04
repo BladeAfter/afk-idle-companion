@@ -14,11 +14,52 @@ export function placeHero(f: Formation, slot: number, heroId: string): Formation
 export const removeHero = (f: Formation, slot: number): Formation => f.map((id, i) => (i === slot ? null : id));
 
 const KEY = "idle-rpg:formation:v1";
+let cloudMode = false;
+let cached: Formation | null = null;
+const listeners = new Set<(f: Formation) => void>();
+
+function normalizeFormation(v: unknown): Formation {
+  if (Array.isArray(v) && v.length === 5) {
+    return v.map((id) => (typeof id === "string" ? rosterId(id) : null));
+  }
+  return emptyFormation();
+}
+
+/** Inside Telegram, formation lives in the cloud save rather than localStorage. */
+export function setFormationCloudMode(enabled: boolean) {
+  cloudMode = enabled;
+  if (enabled && typeof window !== "undefined") {
+    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+  }
+}
+
+/** Applies a formation restored from the cloud without triggering a new save write. */
+export function hydrateFormation(f: unknown) {
+  cached = normalizeFormation(f);
+  if (!cloudMode && typeof window !== "undefined") {
+    try { localStorage.setItem(KEY, JSON.stringify(cached)); } catch { /* ignore */ }
+  }
+}
+
+export function onFormationChange(fn: (f: Formation) => void) {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
 export function loadFormation(): Formation {
+  if (cached) return [...cached];
+  if (cloudMode || typeof window === "undefined") return emptyFormation();
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (Array.isArray(v) && v.length === 5) return v.map(id => typeof id === "string" ? rosterId(id) : null);
+    if (Array.isArray(v) && v.length === 5) return normalizeFormation(v);
   } catch { /* ignore */ }
   return emptyFormation();
 }
-export const saveFormation = (f: Formation) => localStorage.setItem(KEY, JSON.stringify(f));
+export function saveFormation(f: Formation) {
+  const normalized = normalizeFormation(f);
+  cached = normalized;
+  if (!cloudMode && typeof window !== "undefined") {
+    try { localStorage.setItem(KEY, JSON.stringify(normalized)); } catch { /* ignore */ }
+  }
+  listeners.forEach((fn) => fn(normalized));
+}

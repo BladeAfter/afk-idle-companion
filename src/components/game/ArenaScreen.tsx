@@ -6,8 +6,7 @@ import { Link } from "@tanstack/react-router";
 import scene from "@/assets/arena/arena-coliseum.webp.asset.json";
 import { GameArt } from "./GameArt";
 import { challengeArena, getArena, saveArenaDefense } from "@/lib/arena.functions";
-import { writeCloudSave } from "@/lib/cloudsave.functions";
-import { getGame, replaceGame, teamPower, useGame } from "@/game/core/store";
+import { flushCloudEconomy, replaceGame, teamPower, useGame } from "@/game/core/store";
 import { heroById, type HeroDef } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
 import { arenaLeague, arenaSeason, type ArenaBattlePayload, type ArenaPlayer, type ArenaView } from "@/game/core/arena";
@@ -98,7 +97,7 @@ export function ArenaScreen() {
   const syncProgress = async () => {
     const initData = tgInitData();
     if (!initData) throw new Error(t("arena.need_telegram"));
-    await writeCloudSave({ data: { initData, data: JSON.stringify({ ...getGame(), formation: loadFormation() }) } });
+    await flushCloudEconomy();
     return initData;
   };
 

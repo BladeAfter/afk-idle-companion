@@ -32,7 +32,7 @@ use the editor.
 - Game UI lives in src/components/game/; the home screen is a fixed-aspect stage (scene image + UI overlay image) with clickable hotspots defined in homeLayout.ts in source-image pixels, so buttons get behaviour later without touching the art.
 - Home currency cards use ResourceCard with decorative transparent art and live DOM values/actions; this keeps resource updates independent of artwork and economy logic.
 - Heroes live in src/game/heroes/ as data (HeroDef per universe file, registered in index.ts); battle units render via BattleSprite, which uses per-state animation assets when present and a marked placeholder otherwise.
-- Game rules are pure functions in src/game/core/ (economy.ts, battle.ts, tested); player progress lives in core/store.ts (localStorage, useSyncExternalStore) and screens call its actions.
+- Game rules are pure functions in src/game/core/ (economy.ts, battle.ts, tested); inside Telegram all game state and formation live exclusively in Lovable Cloud (server-authoritative via economy.functions.ts, cloudsave.functions.ts, guild.functions.ts and atomic RPCs) with in-memory store reconciliation, while outside Telegram core/store.ts keeps local preview fallback.
 - Hero equipment/skill levels live in GameState and apply via core/progression.ts (applyProgress, skill multipliers read by battle.ts) — one source of truth for stats.
 - Cloud save is keyed by verified Telegram Mini App initData (lib/telegram.server.ts HMAC check); game_saves is only touched by server functions with the admin client, no client RLS policies — the app has no Supabase Auth users.
 - AI battle advisor runs in lib/advisor.functions.ts via @lovable.dev/ai-gateway (Responses, json_schema) — prompts stay server-side.

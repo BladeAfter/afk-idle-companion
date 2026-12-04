@@ -2,10 +2,10 @@ import type { LanguagePreference } from "@/i18n/locales";
 import { migrateRoster } from "@/game/heroes/migrateRoster";
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
-import { loadFormation, saveFormation, type Formation } from "@/game/heroes/formation";
-import { commitEconomy } from "@/lib/economy.functions";
+import { hydrateFormation, loadFormation, onFormationChange, type Formation } from "@/game/heroes/formation";
+import { commitEconomy, type EconomyCommitResponse } from "@/lib/economy.functions";
 import { loadCloudSave } from "@/lib/cloudsave.functions";
-import type { EconomyOp, EconomyResult } from "@/lib/economy-policy";
+import type { EconomyOp } from "@/lib/economy-policy";
 import { offerByCost } from "@/game/core/inbox";
 import { applyGear, canEquip, gearById, SLOT_OF, STARTER_GEAR, type GearOn } from "@/game/equipment/catalog";
 import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, type Equip, type EquipSlot, type SkillLv } from "./progression";
@@ -54,16 +54,30 @@ export const freshGame = (): GameState => ({
 
 let state: GameState = freshGame();
 let loaded = false;
+let cloudMode = false;
 const subs = new Set<() => void>();
+
+/** Inside Telegram, game state stays in memory + cloud rather than localStorage. */
+export function setCloudMode(enabled: boolean) {
+  cloudMode = enabled;
+  if (enabled && typeof window !== "undefined") {
+    loaded = true;
+    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+  }
+}
+
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
+  if (cloudMode) return;
   try { const parsed = JSON.parse(localStorage.getItem(KEY) ?? "null"); const s = parsed ? migrateRoster(parsed) : null; if (s) state = { ...freshGame(), ...s, resonance: normalizeResonance(s.resonance, new Set(ALL_HEROES.map((h) => h.id))), stats: { ...freshGame().stats, ...s.stats }, guild: { ...freshGame().guild, ...s.guild }, missionStats: s.missionStats ?? {} }; } catch { /* ignore */ }
 }
 function set(patch: Partial<GameState> | ((s: GameState) => Partial<GameState>)) {
   load();
   state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
-  localStorage.setItem(KEY, JSON.stringify(state));
+  if (!cloudMode && typeof window !== "undefined") {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+  }
   subs.forEach((f) => f());
 }
 const server = freshGame();
@@ -72,11 +86,36 @@ export function useGame(): GameState {
 }
 export const getGame = () => { load(); return state; };
 /** Replace the whole state (used when a cloud save is loaded). */
-export function replaceGame(next: Partial<GameState>) { next = migrateRoster(next); load(); state = { ...freshGame(), ...next, resonance: normalizeResonance(next.resonance, new Set(ALL_HEROES.map((h) => h.id))), starAscend: next.starAscend ?? {}, calculatedStats: next.calculatedStats ?? {}, ascensionHistory: next.ascensionHistory ?? [], stats: { ...freshGame().stats, ...(next.stats ?? {}) }, guild: { ...freshGame().guild, ...(next.guild ?? {}) }, missionStats: next.missionStats ?? {} }; localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
+export function replaceGame(next: Partial<GameState> & { formation?: Formation }) {
+  const { formation, ...rest } = next;
+  const migrated = migrateRoster(rest);
+  load();
+  state = {
+    ...freshGame(),
+    ...migrated,
+    resonance: normalizeResonance(migrated.resonance, new Set(ALL_HEROES.map((h) => h.id))),
+    starAscend: migrated.starAscend ?? {},
+    calculatedStats: migrated.calculatedStats ?? {},
+    ascensionHistory: migrated.ascensionHistory ?? [],
+    stats: { ...freshGame().stats, ...(migrated.stats ?? {}) },
+    guild: { ...freshGame().guild, ...(migrated.guild ?? {}) },
+    missionStats: migrated.missionStats ?? {},
+  };
+  if (formation) hydrateFormation(formation);
+  if (!cloudMode && typeof window !== "undefined") {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+  }
+  subs.forEach((f) => f());
+}
 export function setLanguagePreference(preference: LanguagePreference | null) { set({ languagePreference: preference }); }
 export function setPlayerName(name: string) { set({ playerName: name }); }
 /** Cosmetic only: picks which owned hero decorates the profile banner and avatar. */
-export function setProfileHero(id: string) { if (heroById(id)) set({ profileHeroId: heroById(id)!.id }); }
+export function setProfileHero(id: string) {
+  const h = heroById(id);
+  if (!h) return;
+  set({ profileHeroId: h.id });
+  void commitEconomyOps([{ kind: "set_profile_hero", heroId: h.id }]);
+}
 /** Applies the server-authoritative Wallet balance (after a verified deposit or reserved withdrawal). */
 export function applyWalletBalance(walletNet: number) { set((s) => ({ diamonds: Math.max(0, s.diamonds + walletNet - (s.walletNet ?? 0)), walletNet })); }
 export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
@@ -92,6 +131,12 @@ export function onGameChange(f: () => void) { subs.add(f); return () => { subs.d
 const economyInitData = () => window.Telegram?.WebApp?.initData ?? null;
 
 let economyQueue: Promise<unknown> = Promise.resolve();
+let pendingOps = 0;
+
+/** Waits until all queued cloud operations have finished committing on the server. */
+export function flushCloudEconomy(): Promise<void> {
+  return economyQueue.then(() => undefined, () => undefined);
+}
 
 /** Pulls the authoritative copy back after the server refused an intent. */
 async function resyncFromCloud() {
@@ -102,7 +147,7 @@ async function resyncFromCloud() {
     if (!res.data) return;
     const { formation, ...game } = JSON.parse(res.data) as Partial<GameState> & { formation?: Formation };
     replaceGame(game);
-    if (formation) saveFormation(formation);
+    if (formation) hydrateFormation(formation);
   } catch { /* offline: the next sync reconciles */ }
 }
 
@@ -110,22 +155,42 @@ async function resyncFromCloud() {
  * Sends the player's intent to the server, which recomputes every amount.
  * Commits are serialised so two taps cannot race over the same save.
  */
-function commitEconomyOps(ops: EconomyOp[]): Promise<EconomyResult | null> {
+function commitEconomyOps(ops: EconomyOp[]): Promise<EconomyCommitResponse | null> {
   const initData = economyInitData();
   if (!initData) return Promise.resolve(null); // outside Telegram the save is device-only
   const requestId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  pendingOps += 1;
   const run = economyQueue.then(async () => {
     try {
       const res = await commitEconomy({ data: { initData, requestId, ops } });
-      if (!res) return null;
-      if (!res.ok) await resyncFromCloud();
-      else set({ gold: res.balances.gold, diamonds: res.balances.diamonds, exp: res.balances.exp });
+      pendingOps = Math.max(0, pendingOps - 1);
+      if (!res) { await resyncFromCloud(); return null; }
+      const parsed = res.stateJson ? (JSON.parse(res.stateJson) as Partial<GameState> & { formation?: Formation }) : null;
+      if (!res.ok) {
+        if (parsed && Object.keys(parsed).length && pendingOps === 0) {
+          replaceGame(parsed);
+        } else {
+          await resyncFromCloud();
+        }
+      } else if (parsed && Object.keys(parsed).length && pendingOps === 0) {
+        replaceGame(parsed);
+      } else {
+        set({ gold: res.balances.gold, diamonds: res.balances.diamonds, exp: res.balances.exp });
+      }
       return res;
-    } catch { return null; }
+    } catch {
+      pendingOps = Math.max(0, pendingOps - 1);
+      await resyncFromCloud();
+      return null;
+    }
   });
   economyQueue = run;
   return run;
 }
+
+onFormationChange((formation) => {
+  void commitEconomyOps([{ kind: "set_formation", formation }]);
+});
 
 export const heroLevel = (id: string) => getGame().heroLevels[id] ?? 1;
 /** Permanent stats only; Temple resonance never changes this stored level. */
@@ -201,12 +266,13 @@ export const actions = {
     const mine = st.gearOn[heroId]?.[SLOT_OF[g.type]] === gearId;
     if (!mine && used >= (st.gearInv[gearId] ?? 0)) return "Você não tem este item livre";
     set((s) => ({ gearOn: { ...s.gearOn, [heroId]: { ...s.gearOn[heroId], [SLOT_OF[g.type]]: gearId } } }));
+    void commitEconomyOps([{ kind: "equip_gear", heroId, gearId }]);
     return null;
   },
   unequipGear(heroId: string, slot: EquipSlot) {
     set((s) => { const on = { ...s.gearOn[heroId] }; delete on[slot]; return { gearOn: { ...s.gearOn, [heroId]: on } }; });
+    void commitEconomyOps([{ kind: "unequip_gear", heroId, slot }]);
   },
-  grantGear(gearId: string, n = 1) { set((s) => ({ gearInv: { ...s.gearInv, [gearId]: (s.gearInv[gearId] ?? 0) + n } })); },
   /** Free and reversible: only temporary resonance membership is stored. */
   setResonance(heroIds: string[], teamIds: string[]) {
     const valid = new Set(ALL_HEROES.map((h) => h.id));
@@ -223,7 +289,13 @@ export const actions = {
     void commitEconomyOps([{ kind: "afk" }]);
     return l;
   },
-  spendEnergy(n: number) { if (getGame().energy < n) return false; window.__lovableEvents?.track?.("project.resource_spent", { resource: "energy", amount: n, reason: "campaign" }); set((s) => ({ energy: s.energy - n, energyAt: s.energy >= ENERGY_MAX ? Date.now() : s.energyAt })); return true; },
+  spendEnergy(n: number) {
+    if (getGame().energy < n) return false;
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "energy", amount: n, reason: "campaign" });
+    set((s) => ({ energy: s.energy - n, energyAt: s.energy >= ENERGY_MAX ? Date.now() : s.energyAt }));
+    void commitEconomyOps([{ kind: "spend_energy", amount: n }]);
+    return true;
+  },
   winStage() {
     const stage = getGame().stage; const r = stageRewards(stage);
     window.__lovableEvents?.track?.("project.campaign_battle", { stage, result: "win" });
@@ -231,9 +303,11 @@ export const actions = {
     void commitEconomyOps([{ kind: "stage_win" }]);
     return r;
   },
-  lose() { window.__lovableEvents?.track?.("project.campaign_battle", { stage: getGame().stage, result: "loss" }); set((s) => ({ stats: { ...s.stats, battles: s.stats.battles + 1 } })); },
-  addGold: (n: number) => set((s) => ({ gold: s.gold + n })),
-  addDiamonds: (n: number) => set((s) => ({ diamonds: s.diamonds + n })),
+  lose() {
+    window.__lovableEvents?.track?.("project.campaign_battle", { stage: getGame().stage, result: "loss" });
+    set((s) => ({ stats: { ...s.stats, battles: s.stats.battles + 1 } }));
+    void commitEconomyOps([{ kind: "battle_loss" }]);
+  },
   buy(cost: number, give: Partial<Pick<GameState, "gold" | "energy">>) {
     if (getGame().diamonds < cost) return false;
     set((s) => ({ diamonds: s.diamonds - cost, gold: s.gold + (give.gold ?? 0), energy: Math.min(ENERGY_MAX * 2, s.energy + (give.energy ?? 0)) }));
@@ -308,7 +382,7 @@ export const actions = {
   async summon(): Promise<HeroDef | null> {
     if (getGame().diamonds < SUMMON_COST) return null;
     if (!economyInitData()) return localSummon();
-    const res = await commitEconomyOps([{ kind: "summon" }]);
+    const res = await commitEconomyOps([{ kind: "summon", count: 1 }]);
     const id = res?.ok ? res.grants[0]?.heroId : undefined;
     const h = id ? heroById(id) ?? null : null;
     if (h) {
@@ -325,7 +399,10 @@ export const actions = {
       for (let i = 0; i < count; i++) { const h = localSummon(); if (h) out.push(h); }
       return out;
     }
-    const res = await commitEconomyOps(Array.from({ length: count }, () => ({ kind: "summon" as const })));
+    const ops: EconomyOp[] = count === 1 || count === 10 || count === 100
+      ? [{ kind: "summon", count }]
+      : Array.from({ length: Math.min(20, Math.max(1, count)) }, () => ({ kind: "summon" as const, count: 1 as const }));
+    const res = await commitEconomyOps(ops);
     if (!res?.ok) return [];
     const heroes = res.grants.map((g) => (g.heroId ? heroById(g.heroId) : null)).filter((h): h is HeroDef => !!h);
     if (heroes.length) window.__lovableEvents?.track?.("project.summon", { count: heroes.length });
@@ -353,6 +430,7 @@ export const actions = {
     const s = getGame();
     set((current) => ({ guild: { wins: current.guild.wins + (win ? 1 : 0), losses: current.guild.losses + (win ? 0 : 1), points: guildScore(current.guild.points, win) } }));
     window.__lovableEvents?.track?.("project.campaign_guild_battle", { guild_id: guildId, result: win ? "win" : "loss", stage: s.stage, points: guildScore(s.guild.points, win) });
+    void commitEconomyOps([{ kind: "guild_battle", win }]);
   },
   /** Records guild mission progress after a server-confirmed guild action. */
   guildProgress(kind: "war" | "boss", win: boolean, damage = 0) {

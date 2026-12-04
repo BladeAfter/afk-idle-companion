@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_LIMITS, applyEconomyOps, preserveServerEconomy } from "./economy-policy";
+import { DAILY_LIMITS, applyEconomyOps, economyOpSchema, initialCloudSave, preserveServerEconomy } from "./economy-policy";
+import { ENERGY_MAX, STAGE_ENERGY_COST, SUMMON_COST } from "@/game/core/economy";
+import { GEAR, canEquip } from "@/game/equipment/catalog";
+import { ALL_HEROES } from "@/game/heroes";
 
 const NOW = Date.UTC(2026, 11, 3, 12, 0, 0);
 const DAY = "2026-12-03";
@@ -135,5 +138,74 @@ describe("server-authoritative economy", () => {
     expect(result.grants).toEqual([{ slot: 0, label: "Herói SSR", heroId: "bc-noelle" }]);
     expect(data["shards"]).toEqual({ "bc-noelle": 10 });
     expect(data["fortuneSpins"]).toBe(1);
+    expect(result.state["fortuneSpins"]).toBe(1);
+    expect(result.state["shards"]).toEqual({ "bc-noelle": 10 });
+  });
+
+  it("validates summon (1, 10, 100) and fortune (1, 10) through the runtime schema", () => {
+    expect(economyOpSchema.safeParse({ kind: "summon", count: 1 }).success).toBe(true);
+    expect(economyOpSchema.safeParse({ kind: "summon", count: 10 }).success).toBe(true);
+    expect(economyOpSchema.safeParse({ kind: "summon", count: 100 }).success).toBe(true);
+    expect(economyOpSchema.safeParse({ kind: "summon", count: 50 }).success).toBe(false);
+    expect(economyOpSchema.safeParse({ kind: "fortune", count: 1 }).success).toBe(true);
+    expect(economyOpSchema.safeParse({ kind: "fortune", count: 10 }).success).toBe(true);
+    expect(economyOpSchema.safeParse({ kind: "fortune", count: 5 }).success).toBe(false);
+  });
+
+  it("executes a 100-pull summon atomically on the server and returns full state", () => {
+    const startDiamonds = SUMMON_COST * 100 + 500;
+    const { data, result } = applyEconomyOps({ ...base(), diamonds: startDiamonds }, [{ kind: "summon", count: 100 }], "req-sum-100", NOW, () => 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.balances.diamonds).toBe(500);
+    expect(result.grants).toHaveLength(100);
+    expect((data["stats"] as Record<string, number>)["summons"]).toBe(100);
+    expect((result.state["shards"] as Record<string, number>)["bc-asta"]).toBe(1000);
+  });
+
+  it("regenerates and deducts campaign energy on the server using the shared rules", () => {
+    const tenMinsAgo = NOW - 10 * 60_000;
+    const { data, result } = run({ ...base(), energy: 50, energyAt: tenMinsAgo }, [{ kind: "spend_energy", amount: STAGE_ENERGY_COST }], "req-en-1");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    // 50 + 10 regenerated - 6 spent = 54
+    expect(data["energy"]).toBe(54);
+    expect(result.state["energy"]).toBe(54);
+    const tooLow = run({ ...base(), energy: 2, energyAt: NOW }, [{ kind: "spend_energy", amount: STAGE_ENERGY_COST }], "req-en-2");
+    expect(tooLow.result.ok).toBe(false);
+  });
+
+  it("validates gear ownership and class compatibility on the server", () => {
+    const hero = ALL_HEROES[0]!;
+    const validGear = GEAR.find((g) => canEquip(g, hero))!;
+    const invalidGear = GEAR.find((g) => !canEquip(g, hero));
+    const noItem = run({ ...base(), gearInv: {} }, [{ kind: "equip_gear", heroId: hero.id, gearId: validGear.id }], "req-eq-0");
+    expect(noItem.result.ok).toBe(false);
+    const equipped = run({ ...base(), gearInv: { [validGear.id]: 1 } }, [{ kind: "equip_gear", heroId: hero.id, gearId: validGear.id }], "req-eq-1");
+    expect(equipped.result.ok).toBe(true);
+    if (invalidGear) {
+      const wrongClass = run({ ...base(), gearInv: { [invalidGear.id]: 1 } }, [{ kind: "equip_gear", heroId: hero.id, gearId: invalidGear.id }], "req-eq-2");
+      expect(wrongClass.result.ok).toBe(false);
+    }
+  });
+
+  it("saves unique validated formation and profile hero on the server and protects vip/playerLevel", () => {
+    const { data, result } = run(base(), [
+      { kind: "set_formation", formation: ["bc-asta", "bc-asta", "bc-yuno", null, "unknown-hero"] },
+      { kind: "set_profile_hero", heroId: "bc-yuno" },
+    ], "req-form-1");
+    expect(result.ok).toBe(true);
+    expect(data["formation"]).toEqual(["bc-asta", null, "bc-yuno", null, null]);
+    expect(data["profileHeroId"]).toBe("bc-yuno");
+
+    const guarded = preserveServerEconomy(
+      { vip: 15, playerLevel: 999, gearOn: { "bc-asta": { weapon: "fake" } }, formation: ["bc-noelle", null, null, null, null] },
+      { ...initialCloudSave(NOW), vip: 0, playerLevel: 1, gearOn: {}, formation: ["bc-asta", null, null, null, null] },
+    );
+    expect(guarded["vip"]).toBe(0);
+    expect(guarded["playerLevel"]).toBe(1);
+    expect(guarded["gearOn"]).toEqual({});
+    expect(guarded["formation"]).toEqual(["bc-asta", null, null, null, null]);
+    expect(guarded["energy"]).toBe(ENERGY_MAX);
   });
 });

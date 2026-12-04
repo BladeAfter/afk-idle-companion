@@ -2,7 +2,7 @@ import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { actions, replaceGame, useGame } from "@/game/core/store";
+import { actions, flushCloudEconomy, replaceGame, useGame } from "@/game/core/store";
 import { MARKET_OFFERS, canBuyMarketOffer, marketTotal, type MarketOffer } from "@/game/core/market";
 import { purchaseMarketOfferCloud } from "@/lib/market.functions";
 import { compact } from "@/lib/format";
@@ -73,6 +73,7 @@ export function MarketScreen() {
     try {
       const initData = window.Telegram?.WebApp?.initData;
       if (initData) {
+        await flushCloudEconomy();
         const result = await cloudPurchase({ data: { initData, offerId: selected.id, quantity, requestId: requestId.current } });
         replaceGame(JSON.parse(result.data) as Record<string, unknown>);
       } else {

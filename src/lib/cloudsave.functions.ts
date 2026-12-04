@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { displayName, verifyInitData } from "./telegram.server";
 import { preserveServerAscension } from "./cloudsave-policy";
+import { clientGameSnapshot, initialCloudSave, ownsEconomy, syncServerEnergy } from "./economy-policy";
 
 async function auth(initData: string) {
   const token = process.env["TELEGRAM_BOT_TOKEN"];
@@ -20,9 +21,26 @@ export const loadCloudSave = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin.from("game_saves").select("data").eq("telegram_id", user.id).maybeSingle();
     if (error) throw new Error("Load failed");
-    await supabaseAdmin.from("game_saves").upsert({ telegram_id: user.id, player_name: name, ...(row ? {} : { data: {} }), updated_at: new Date().toISOString() });
     const saved = row?.data as Record<string, unknown> | undefined;
-    return { name, data: saved && Object.keys(saved).length ? JSON.stringify(saved) : null };
+    const now = Date.now();
+    if (!row || !saved || !Object.keys(saved).length) {
+      const initial = initialCloudSave(now, name);
+      const { error: upErr } = await supabaseAdmin
+        .from("game_saves")
+        .upsert({ telegram_id: user.id, player_name: name, data: initial as never, updated_at: new Date(now).toISOString() });
+      if (upErr) throw new Error("Load failed");
+      return { name, data: JSON.stringify(clientGameSnapshot(initial)) };
+    }
+    const { updateGameSaveJson } = await import("./game-save-json.server");
+    const merged = await updateGameSaveJson(
+      user.id,
+      (current) => {
+        const synced = syncServerEnergy(current, now);
+        return ownsEconomy(synced) ? { ...synced, playerName: name } : { ...synced, playerName: name, economyOwned: true };
+      },
+      name,
+    );
+    return { name, data: JSON.stringify(clientGameSnapshot(merged)) };
   });
 
 export const writeCloudSave = createServerFn({ method: "POST" })

@@ -11,7 +11,7 @@ import resetArt from "@/assets/temple/reset.webp.asset.json";
 import inheritanceArt from "@/assets/temple/inheritance.webp.asset.json";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
 import { emptyFormation, loadFormation, type Formation } from "@/game/heroes/formation";
-import { actions, permanentHero, previewHeroStars, replaceGame, useGame, type GameState } from "@/game/core/store";
+import { actions, flushCloudEconomy, permanentHero, previewHeroStars, replaceGame, useGame, type GameState } from "@/game/core/store";
 import { normalizeResonance, resonanceReferenceLevel, resonanceTeam } from "@/game/core/resonance";
 import { RARITY, currentRarity } from "@/game/core/rarity";
 import { MAX_HERO_STARS, currentStars, starAscensionCost } from "@/game/core/stars";
@@ -104,6 +104,7 @@ export function TempleScreen() {
     try {
       const initData = window.Telegram?.WebApp?.initData;
       if (initData) {
+        await flushCloudEconomy();
         const result = await cloudResonance({ data: { initData, heroIds, teamIds } });
         replaceGame(JSON.parse(result.data) as Partial<GameState>);
       } else {
@@ -138,6 +139,7 @@ export function TempleScreen() {
     try {
       const initData = window.Telegram?.WebApp?.initData;
       if (initData) {
+        await flushCloudEconomy();
         requestId.current ??= crypto.randomUUID();
         const result = await cloudAscend({ data: { initData, heroId: base.id, expectedStars: stars, requestId: requestId.current } });
         replaceGame(JSON.parse(result.data) as Partial<GameState>);

@@ -84,8 +84,6 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
       return (
         <Modal title={title} onClose={onClose}>
           {list.map((r, i) => <Row key={r.n}><b className="w-6 text-gold">{i + 1}</b><span className="flex-1 text-sm">{r.n}</span><span className="flex items-center gap-1 text-xs text-gold-soft"><Res name="swords" />{fmt(r.p)}</span></Row>)}
-          {id === "friends" && <GoldBtn onClick={() => { actions.addGold(5000); flash("Enviou e recebeu presentes: +5,000 gold"); }}>{uiT("ui.exchange_gifts")}</GoldBtn>}
-          {id !== "ranking" && id !== "friends" && <GoldBtn onClick={() => { actions.addGold(20_000); flash("Contribuição feita: +20,000 gold"); }}>{uiT("ui.guild_checkin")}</GoldBtn>}<Note />
         </Modal>);
     }
     case "guide": return (
