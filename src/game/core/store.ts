@@ -2,7 +2,11 @@ import type { LanguagePreference } from "@/i18n/locales";
 import { migrateRoster } from "@/game/heroes/migrateRoster";
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
-import { loadFormation } from "@/game/heroes/formation";
+import { loadFormation, saveFormation, type Formation } from "@/game/heroes/formation";
+import { commitEconomy } from "@/lib/economy.functions";
+import { loadCloudSave } from "@/lib/cloudsave.functions";
+import type { EconomyOp, EconomyResult } from "@/lib/economy-policy";
+import { offerByCost } from "@/game/core/inbox";
 import { applyGear, canEquip, gearById, SLOT_OF, STARTER_GEAR, type GearOn } from "@/game/equipment/catalog";
 import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, type Equip, type EquipSlot, type SkillLv } from "./progression";
 import { ENERGY_MAX, SUMMON_COST, UPGRADE_COST, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
@@ -77,6 +81,52 @@ export function setProfileHero(id: string) { if (heroById(id)) set({ profileHero
 export function applyWalletBalance(walletNet: number) { set((s) => ({ diamonds: Math.max(0, s.diamonds + walletNet - (s.walletNet ?? 0)), walletNet })); }
 export function onGameChange(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 
+/* ------------------------------------------------------------------ *
+ * Server-authoritative economy
+ *
+ * Everything in this file is only the player's *preview*: each earn or spend
+ * is recomputed by the server from its own copy of the save, and that answer
+ * is what the cloud keeps. Editing localStorage, this file or the DOM cannot
+ * mint gold, gems, XP or hero levels — the next commit overwrites the value.
+ * ------------------------------------------------------------------ */
+const economyInitData = () => window.Telegram?.WebApp?.initData ?? null;
+
+let economyQueue: Promise<unknown> = Promise.resolve();
+
+/** Pulls the authoritative copy back after the server refused an intent. */
+async function resyncFromCloud() {
+  const initData = economyInitData();
+  if (!initData) return;
+  try {
+    const res = await loadCloudSave({ data: { initData } });
+    if (!res.data) return;
+    const { formation, ...game } = JSON.parse(res.data) as Partial<GameState> & { formation?: Formation };
+    replaceGame(game);
+    if (formation) saveFormation(formation);
+  } catch { /* offline: the next sync reconciles */ }
+}
+
+/**
+ * Sends the player's intent to the server, which recomputes every amount.
+ * Commits are serialised so two taps cannot race over the same save.
+ */
+function commitEconomyOps(ops: EconomyOp[]): Promise<EconomyResult | null> {
+  const initData = economyInitData();
+  if (!initData) return Promise.resolve(null); // outside Telegram the save is device-only
+  const requestId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const run = economyQueue.then(async () => {
+    try {
+      const res = await commitEconomy({ data: { initData, requestId, ops } });
+      if (!res) return null;
+      if (!res.ok) await resyncFromCloud();
+      else set({ gold: res.balances.gold, diamonds: res.balances.diamonds, exp: res.balances.exp });
+      return res;
+    } catch { return null; }
+  });
+  economyQueue = run;
+  return run;
+}
+
 export const heroLevel = (id: string) => getGame().heroLevels[id] ?? 1;
 /** Permanent stats only; Temple resonance never changes this stored level. */
 export function permanentHero(h: HeroDef, lvl = heroLevel(h.id)): HeroDef {
@@ -107,6 +157,40 @@ export const teamPower = () => battleTeam().reduce((s, h) => s + power(h), 0);
 /** One cosmetic selection for both the main HUD and the player profile. */
 export const profileHero = () => heroById(getGame().profileHeroId) ?? battleTeam()[0] ?? ALL_HEROES[0]!;
 
+/** Device-only roll (no Telegram session): the same rules, applied locally. */
+function localSummon(): HeroDef | null {
+  if (getGame().diamonds < SUMMON_COST) return null;
+  const h = ALL_HEROES[Math.floor(Math.random() * ALL_HEROES.length)]!;
+  set((s) => ({ diamonds: s.diamonds - SUMMON_COST, shards: { ...s.shards, [h.id]: (s.shards[h.id] ?? 0) + 10 }, stats: { ...s.stats, summons: s.stats.summons + 1 }, missionStats: addMissionProgress(s.missionStats, "summons") }));
+  window.__lovableEvents?.track?.("project.summon", { hero_id: h.id });
+  window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: SUMMON_COST, reason: "summon" });
+  return h;
+}
+
+/** Device-only Fortuna roll: the same approved odds, applied locally. */
+function localFortune(count: 1 | 10): { slot: number; label: string; heroId?: string; milestone?: number }[] | null {
+  const cost = fortuneCost(count);
+  if (getGame().diamonds < cost) return null;
+  const before = getGame().fortuneSpins;
+  const out: { slot: number; label: string; heroId?: string; milestone?: number }[] = [];
+  const prizes: { prize: FortunePrize; label: string; slot: number; milestone?: number }[] = [];
+  for (let i = 0; i < count; i++) { const slot = pickFortuneSlot(Math.random()); prizes.push({ prize: FORTUNE_SLOTS[slot]!.prize, label: FORTUNE_SLOTS[slot]!.label, slot }); }
+  for (const m of reachedMilestones(before, before + count)) prizes.push({ prize: m.prize, label: `Marco ${m.spins}: ${m.label}`, slot: -1, milestone: m.spins });
+  set((s) => {
+    let { gold, exp, energy } = s; const shards = { ...s.shards }; const gearInv = { ...s.gearInv };
+    for (const p of prizes) {
+      const pr = p.prize; let heroId: string | undefined;
+      if (pr.kind === "gold") gold += pr.amount; else if (pr.kind === "exp") exp += pr.amount; else if (pr.kind === "energy") energy += pr.amount;
+      else if (pr.kind === "gear") { const g = GEAR[Math.floor(Math.random() * GEAR.length)]!; gearInv[g.id] = (gearInv[g.id] ?? 0) + 1; }
+      else if (pr.kind === "hero" || pr.kind === "shards") { const rar = pr.rarity; const pool = ALL_HEROES.filter((h) => h.rarity === rar); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
+      out.push({ slot: p.slot, label: p.label, ...(heroId ? { heroId } : {}), ...(p.milestone ? { milestone: p.milestone } : {}) });
+    }
+    return { diamonds: s.diamonds - cost, gold, exp, energy, shards, gearInv, fortuneSpins: s.fortuneSpins + count };
+  });
+  window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: "fortune" });
+  return out;
+}
+
 export const actions = {
   /** Equip an owned Arsenal item; returns an error message or null. Swaps out whatever was in that slot. */
   equipGear(heroId: string, gearId: string): string | null {
@@ -136,6 +220,7 @@ export const actions = {
   claimIdle() {
     const l = actions.pendingIdle();
     set((s) => ({ gold: s.gold + l.gold, exp: s.exp + l.exp, diamonds: s.diamonds + l.diamonds, idleSince: Date.now(), stats: { ...s.stats, idleClaims: s.stats.idleClaims + 1 }, missionStats: addMissionProgress(s.missionStats, "idleClaims") }));
+    void commitEconomyOps([{ kind: "afk" }]);
     return l;
   },
   spendEnergy(n: number) { if (getGame().energy < n) return false; window.__lovableEvents?.track?.("project.resource_spent", { resource: "energy", amount: n, reason: "campaign" }); set((s) => ({ energy: s.energy - n, energyAt: s.energy >= ENERGY_MAX ? Date.now() : s.energyAt })); return true; },
@@ -143,6 +228,7 @@ export const actions = {
     const stage = getGame().stage; const r = stageRewards(stage);
     window.__lovableEvents?.track?.("project.campaign_battle", { stage, result: "win" });
     set((s) => ({ stage: s.stage + 1, gold: s.gold + r.gold, exp: s.exp + r.exp, diamonds: s.diamonds + r.diamonds, stats: { ...s.stats, stagesWon: s.stats.stagesWon + 1, battles: s.stats.battles + 1 }, missionStats: addMissionProgress(s.missionStats, "stagesWon") }));
+    void commitEconomyOps([{ kind: "stage_win" }]);
     return r;
   },
   lose() { window.__lovableEvents?.track?.("project.campaign_battle", { stage: getGame().stage, result: "loss" }); set((s) => ({ stats: { ...s.stats, battles: s.stats.battles + 1 } })); },
@@ -152,6 +238,8 @@ export const actions = {
     if (getGame().diamonds < cost) return false;
     set((s) => ({ diamonds: s.diamonds - cost, gold: s.gold + (give.gold ?? 0), energy: Math.min(ENERGY_MAX * 2, s.energy + (give.energy ?? 0)) }));
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: give.gold ? "buy_gold" : "buy_energy" });
+    const offer = offerByCost(cost);
+    if (offer) void commitEconomyOps([{ kind: "buy", offer: offer.id }]);
     return true;
   },
   upgrade(id: string) {
@@ -160,6 +248,7 @@ export const actions = {
     set((s) => { const calculated = { ...s.calculatedStats }; delete calculated[id]; return { gold: s.gold - cost, heroLevels: { ...s.heroLevels, [id]: lvl + 1 }, calculatedStats: calculated, stats: { ...s.stats, upgrades: s.stats.upgrades + 1 }, missionStats: addMissionProgress(s.missionStats, "upgrades") }; });
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: cost, reason: "hero_level" });
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "level", level: lvl + 1 });
+    void commitEconomyOps([{ kind: "upgrade_hero", heroId: id }]);
     return true;
   },
   upgradeEquip(id: string, slot: EquipSlot) {
@@ -168,6 +257,7 @@ export const actions = {
     set((s) => { const calculated = { ...s.calculatedStats }; delete calculated[id]; return { gold: s.gold - cost, equip: { ...s.equip, [id]: { ...e, [slot]: lvl + 1 } }, calculatedStats: calculated }; });
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: cost, reason: "equipment" });
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: slot, level: lvl + 1 });
+    void commitEconomyOps([{ kind: "upgrade_equip", heroId: id, slot }]);
     return true;
   },
   upgradeSkill(id: string, which: keyof SkillLv) {
@@ -176,6 +266,7 @@ export const actions = {
     set((s) => ({ exp: s.exp - cost, skills: { ...s.skills, [id]: { ...k, [which]: lvl + 1 } } }));
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "exp", amount: cost, reason: "skill" });
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: which, level: lvl + 1 });
+    void commitEconomyOps([{ kind: "upgrade_skill", heroId: id, which }]);
     return true;
   },
   /** Spend fragments and gold to permanently raise evolution stars, never base rarity. */
@@ -200,47 +291,54 @@ export const actions = {
     if (cost === null || (s.shards[id] ?? 0) < cost) return false;
     set((st) => ({ shards: { ...st.shards, [id]: (st.shards[id] ?? 0) - cost }, ascend: { ...st.ascend, [id]: (st.ascend[id] ?? 0) + 1 } }));
     window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "rarity", level: rarityRank(cur) + 2 });
+    void commitEconomyOps([{ kind: "ascend_rarity", heroId: id }]);
     return true;
   },
-  /** Fortuna: spend diamonds, roll approved odds, apply prizes + milestones. Returns results or null. */
-  spinFortune(count: 1 | 10): { slot: number; label: string; heroId?: string; milestone?: number }[] | null {
+  /** Fortuna: the server rolls the wheel, charges the gems and pays the prizes. */
+  async spinFortune(count: 1 | 10): Promise<{ slot: number; label: string; heroId?: string; milestone?: number }[] | null> {
     const cost = fortuneCost(count);
     if (getGame().diamonds < cost) return null;
-    const before = getGame().fortuneSpins;
-    const out: { slot: number; label: string; heroId?: string; milestone?: number }[] = [];
-    const prizes: { prize: FortunePrize; label: string; slot: number; milestone?: number }[] = [];
-    for (let i = 0; i < count; i++) { const slot = pickFortuneSlot(Math.random()); prizes.push({ prize: FORTUNE_SLOTS[slot]!.prize, label: FORTUNE_SLOTS[slot]!.label, slot }); }
-    for (const m of reachedMilestones(before, before + count)) prizes.push({ prize: m.prize, label: `Marco ${m.spins}: ${m.label}`, slot: -1, milestone: m.spins });
-    set((s) => {
-      let { gold, exp, energy } = s; const shards = { ...s.shards }; const gearInv = { ...s.gearInv };
-      for (const p of prizes) {
-        const pr = p.prize; let heroId: string | undefined;
-        if (pr.kind === "gold") gold += pr.amount; else if (pr.kind === "exp") exp += pr.amount; else if (pr.kind === "energy") energy += pr.amount;
-        else if (pr.kind === "gear") { const g = GEAR[Math.floor(Math.random() * GEAR.length)]!; gearInv[g.id] = (gearInv[g.id] ?? 0) + 1; }
-        else if (pr.kind === "hero" || pr.kind === "shards") { const rar = pr.rarity; const pool = ALL_HEROES.filter((h) => h.rarity === rar); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
-        out.push({ slot: p.slot, label: p.label, ...(heroId ? { heroId } : {}), ...(p.milestone ? { milestone: p.milestone } : {}) });
-      }
-      return { diamonds: s.diamonds - cost, gold, exp, energy, shards, gearInv, fortuneSpins: s.fortuneSpins + count };
-    });
+    if (!economyInitData()) return localFortune(count);
+    const res = await commitEconomyOps([{ kind: "fortune", count }]);
+    if (!res?.ok) return null;
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: "fortune" });
-    return out;
+    return res.grants.map((g) => ({ slot: g.slot ?? -1, label: g.label ?? "", ...(g.heroId ? { heroId: g.heroId } : {}), ...(g.milestone ? { milestone: g.milestone } : {}) }));
   },
-  summon(): HeroDef | null {
+  /** The server rolls the hero and charges the gems; outside Telegram the roll stays on the device. */
+  async summon(): Promise<HeroDef | null> {
     if (getGame().diamonds < SUMMON_COST) return null;
-    const h = ALL_HEROES[Math.floor(Math.random() * ALL_HEROES.length)]!;
-    set((s) => ({ diamonds: s.diamonds - SUMMON_COST, shards: { ...s.shards, [h.id]: (s.shards[h.id] ?? 0) + 10 }, stats: { ...s.stats, summons: s.stats.summons + 1 }, missionStats: addMissionProgress(s.missionStats, "summons") }));
-    window.__lovableEvents?.track?.("project.summon", { hero_id: h.id });
-    window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: SUMMON_COST, reason: "summon" });
+    if (!economyInitData()) return localSummon();
+    const res = await commitEconomyOps([{ kind: "summon" }]);
+    const id = res?.ok ? res.grants[0]?.heroId : undefined;
+    const h = id ? heroById(id) ?? null : null;
+    if (h) {
+      window.__lovableEvents?.track?.("project.summon", { hero_id: h.id });
+      window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: SUMMON_COST, reason: "summon" });
+    }
     return h;
   },
-  claimDaily() { if (getGame().lastDaily === today()) return false; const hero = ALL_HEROES[new Date().getUTCDate() % ALL_HEROES.length]!; set((s) => ({ lastDaily: today(), gold: s.gold + 50_000, diamonds: s.diamonds + 100, energy: Math.min(ENERGY_MAX * 2, s.energy + 60), shards: { ...s.shards, [hero.id]: (s.shards[hero.id] ?? 0) + 10 } })); return true; },
+  /** A multi-pull is one commit: the server rolls every hero in it. */
+  async summonMany(count: number): Promise<HeroDef[]> {
+    if (getGame().diamonds < SUMMON_COST * count) return [];
+    if (!economyInitData()) {
+      const out: HeroDef[] = [];
+      for (let i = 0; i < count; i++) { const h = localSummon(); if (h) out.push(h); }
+      return out;
+    }
+    const res = await commitEconomyOps(Array.from({ length: count }, () => ({ kind: "summon" as const })));
+    if (!res?.ok) return [];
+    const heroes = res.grants.map((g) => (g.heroId ? heroById(g.heroId) : null)).filter((h): h is HeroDef => !!h);
+    if (heroes.length) window.__lovableEvents?.track?.("project.summon", { count: heroes.length });
+    return heroes;
+  },
+  claimDaily() { if (getGame().lastDaily === today()) return false; const hero = ALL_HEROES[new Date().getUTCDate() % ALL_HEROES.length]!; set((s) => ({ lastDaily: today(), gold: s.gold + 50_000, diamonds: s.diamonds + 100, energy: Math.min(ENERGY_MAX * 2, s.energy + 60), shards: { ...s.shards, [hero.id]: (s.shards[hero.id] ?? 0) + 10 } })); void commitEconomyOps([{ kind: "daily" }]); return true; },
   signIn() {
     const s = getGame(); if (s.signinLast === today()) return null;
     const day = (s.signinDay % 7) + 1; const dia = day === 7 ? 500 : 50 * day;
-    set({ signinDay: day, signinLast: today(), diamonds: s.diamonds + dia }); return dia;
+    set({ signinDay: day, signinLast: today(), diamonds: s.diamonds + dia }); void commitEconomyOps([{ kind: "signin" }]); return dia;
   },
-  claimMail(id: string, diamonds: number, gold: number) { if (getGame().mailClaimed.includes(id)) return; set((s) => ({ mailClaimed: [...s.mailClaimed, id], diamonds: s.diamonds + diamonds, gold: s.gold + gold })); },
-  claimQuest(id: string, diamonds: number) { if (getGame().questsClaimed.includes(id)) return; set((s) => ({ questsClaimed: [...s.questsClaimed, id], diamonds: s.diamonds + diamonds })); },
+  claimMail(id: string, diamonds: number, gold: number) { if (getGame().mailClaimed.includes(id)) return; set((s) => ({ mailClaimed: [...s.mailClaimed, id], diamonds: s.diamonds + diamonds, gold: s.gold + gold })); void commitEconomyOps([{ kind: "mail", id }]); },
+  claimQuest(id: string, diamonds: number) { if (getGame().questsClaimed.includes(id)) return; set((s) => ({ questsClaimed: [...s.questsClaimed, id], diamonds: s.diamonds + diamonds })); void commitEconomyOps([{ kind: "quest", id }]); },
   claimMission(id: string) {
     const mission = MISSIONS.find((item) => item.id === id); if (!mission) return false;
     const s = getGame(); const claimId = missionClaimId(mission);
@@ -248,6 +346,7 @@ export const actions = {
     const fragmentHero = missionFragmentHero(mission);
     set((current) => ({ gold: current.gold + mission.rewards.gold, diamonds: current.diamonds + mission.rewards.diamonds, exp: current.exp + mission.rewards.exp, shards: { ...current.shards, [fragmentHero.id]: (current.shards[fragmentHero.id] ?? 0) + mission.rewards.fragments }, questsClaimed: [...current.questsClaimed, claimId], ...(mission.rewards.gear ? { gearInv: { ...current.gearInv, [mission.rewards.gear]: (current.gearInv[mission.rewards.gear] ?? 0) + 1 } } : {}) }));
     window.__lovableEvents?.track?.("project.campaign_mission_completed", { mission_id: mission.id, period: mission.period, stage: s.stage, reward_gold: mission.rewards.gold, reward_diamonds: mission.rewards.diamonds, reward_exp: mission.rewards.exp, reward_fragments: mission.rewards.fragments, hero_id: fragmentHero.id });
+    void commitEconomyOps([{ kind: "mission", id }]);
     return true;
   },
   guildBattle(win: boolean, guildId: string) {
@@ -264,7 +363,7 @@ export const actions = {
       return { missionStats: m };
     });
   },
-  winTower() { set((s) => ({ towerFloor: s.towerFloor + 1, diamonds: s.diamonds + 30, gold: s.gold + 10_000 * s.towerFloor })); },
-  arena(win: boolean) { set((s) => ({ arenaPoints: Math.max(0, s.arenaPoints + (win ? 25 : -15)), gold: s.gold + (win ? 20_000 : 2_000) })); },
+  winTower() { set((s) => ({ towerFloor: s.towerFloor + 1, diamonds: s.diamonds + 30, gold: s.gold + 10_000 * s.towerFloor })); void commitEconomyOps([{ kind: "tower" }]); },
+  arena(win: boolean) { set((s) => ({ arenaPoints: Math.max(0, s.arenaPoints + (win ? 25 : -15)), gold: s.gold + (win ? 20_000 : 2_000) })); void commitEconomyOps([{ kind: "arena", win }]); },
   isToday: (d: string) => d === today(),
 };

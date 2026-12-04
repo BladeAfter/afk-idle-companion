@@ -107,7 +107,7 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
       <Modal title={uiT("summon.summon")} onClose={onClose}>
         {pulled && <img src={pulled.portraitAsset} alt={pulled.name} className="animate-fade-up mx-auto mb-2 w-48 rounded-xl" />}
         {pulled && <p className="mb-2 text-center text-sm text-gold-soft">{pulled.name}{" · +10 "+uiT("ui.shards")}</p>}
-        <GoldBtn onClick={() => { const h = actions.summon(); if (h) setPulled(h); else flash(uiT("server.m22")); }}>{uiT("nav.summon")+" · "}<Res name="diamond" /> {SUMMON_COST}</GoldBtn><Note />
+        <GoldBtn onClick={async () => { const h = await actions.summon(); if (h) setPulled(h); else flash(uiT("server.m22")); }}>{uiT("nav.summon")+" · "}<Res name="diamond" /> {SUMMON_COST}</GoldBtn><Note />
       </Modal>);
     case "tower": {
       const go = () => {

@@ -1,5 +1,5 @@
 import { useI18n as useInterfaceLanguage } from "@/i18n";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { actions, useGame } from "@/game/core/store";
 import { FORTUNE_COST_1, FORTUNE_COST_10, FORTUNE_MILESTONES, FORTUNE_SLOTS, type FortunePrize } from "@/game/core/fortune";
@@ -77,9 +77,9 @@ export function FortuneScreen() {
   const [error, setError] = useState("");
   const spins = hydrated ? g.fortuneSpins ?? 0 : 0;
 
-  const spin = (count: 1 | 10) => {
+  const spin = async (count: 1 | 10) => {
     if (spinning) return;
-    const res = actions.spinFortune(count);
+    const res = await actions.spinFortune(count);
     if (!res) { setError(t("common.no_diamonds")); return; }
     setError(""); setResults(null); setSpinning(true);
     const target = res.find((r) => r.slot >= 0)?.slot ?? 0;
@@ -96,7 +96,7 @@ export function FortuneScreen() {
 
         <header className="ftn2-top">
           <Link to="/" className="ftn2-nav" aria-label={t("common.back_home")}><GameArt name="back" className="h-full w-full" /></Link>
-          <div className="ftn2-title">
+          <div className="ftn2-title" style={{ "--ftn-title-len": t("fortune.title").length } as CSSProperties}>
             <img src={titlePlaque.url} alt="" aria-hidden className="ftn2-title-plaque" />
             <img src={crest.url} alt="" aria-hidden className="ftn2-crest" />
             <h1>{t("fortune.title")}</h1>

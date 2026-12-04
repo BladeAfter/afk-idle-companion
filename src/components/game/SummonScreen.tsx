@@ -37,7 +37,7 @@ export function SummonScreen() {
     if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
 
-  const perform = (count: 1 | 10 | 100) => {
+  const perform = async (count: 1 | 10 | 100) => {
     if (casting) return;
     if (activeType !== "heroic") {
       setMessage(t("summon.sealed"));
@@ -48,11 +48,7 @@ export function SummonScreen() {
       setMessage(t("summon.no_diamonds", { n: compact(total - g.diamonds) }));
       return;
     }
-    const heroes: HeroDef[] = [];
-    for (let i = 0; i < count; i += 1) {
-      const hero = actions.summon();
-      if (hero) heroes.push(hero);
-    }
+    const heroes = await actions.summonMany(count);
     if (!heroes.length) {
       setMessage(t("summon.failed"));
       return;

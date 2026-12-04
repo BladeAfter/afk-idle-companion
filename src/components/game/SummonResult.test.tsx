@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { heroById } from "@/game/heroes";
 import { setLocale } from "@/i18n";
 import { SummonResult } from "./SummonResult";
@@ -18,7 +18,8 @@ const state = vi.hoisted(() => ({
   starAscend: {},
 }));
 const summon = vi.hoisted(() => vi.fn());
-vi.mock("@/game/core/store", () => ({ useGame: () => state, actions: { summon } }));
+const summonMany = vi.hoisted(() => vi.fn((n: number) => Array.from({ length: n }, () => summon()).filter(Boolean)));
+vi.mock("@/game/core/store", () => ({ useGame: () => state, actions: { summon, summonMany } }));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -49,18 +50,18 @@ describe("summon result presentation", () => {
     expect(screen.getAllByRole("button")).toHaveLength(1);
   });
 
-  it("returns to the summon menu without invoking again or changing the delivered batch", () => {
+  it("returns to the summon menu without invoking again or changing the delivered batch", async () => {
     summon.mockReturnValue(heroById("bc-noelle"));
     render(<SummonScreen />);
     fireEvent.click(screen.getByRole("button", { name: /Pular/ }));
     fireEvent.click(screen.getByText("Convocar 10"));
-    expect(summon).toHaveBeenCalledTimes(10);
-    expect(screen.getAllByRole("listitem")).toHaveLength(10);
+    await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(10));
+    expect(summonMany).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Convocar 100")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "OK" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByText("Convocar 100")).toBeInTheDocument();
-    expect(summon).toHaveBeenCalledTimes(10);
+    expect(summonMany).toHaveBeenCalledTimes(1);
   });
 
   it("respects the selected language", async () => {

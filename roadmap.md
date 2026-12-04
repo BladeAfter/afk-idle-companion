@@ -17,3 +17,5 @@
 - [x] 13. Perfil/Progresso: afastar o herói do banner e do medalhão VIP para evitar cortes em heróis mais largos.
 - [x] 14. Detalhes do Herói: centralizar toda a tela vertical, impedir corte dos recursos no topo e ajustar as abas inferiores (Informação, Habilidades, Equipamento) dentro das molduras.
 - [x] 15. Campanha AFK: reduzir o tamanho dos heróis e inimigos na cena de combate automático.
+- [x] 16. Fortuna: centralizar a placa do título e o texto "Fortuna" na tela vertical.
+- [x] 17. Autoridade do servidor sobre Gemas, Ouro, XP e Heróis: valores salvos na nuvem e validados no servidor, ignorando edições feitas via inspecionar elemento no cliente.

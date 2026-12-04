@@ -1,4 +1,6 @@
 /** Star ascension is authoritative only through the atomic server RPC, never a general save write. */
+import { preserveServerEconomy } from "./economy-policy";
+
 const num = (v: unknown) => (typeof v === "number" && Number.isSafeInteger(v) ? v : 0);
 /** Wallet credits/debits are applied server-side and tracked in walletNet; a stale client save keeps them instead of erasing them. */
 export function reconcileWallet(incoming: Record<string, unknown>, current: Record<string, unknown>) {
@@ -8,7 +10,7 @@ export function reconcileWallet(incoming: Record<string, unknown>, current: Reco
   return out;
 }
 export function preserveServerAscension(incoming: Record<string, unknown>, current: Record<string, unknown>): Record<string, unknown> {
-  return {
+  return preserveServerEconomy({
     ...reconcileWallet(incoming, current),
     languagePreference: current["languagePreference"] ?? null,
     virtualCurrencyHistory: current["virtualCurrencyHistory"] ?? [],
@@ -17,5 +19,5 @@ export function preserveServerAscension(incoming: Record<string, unknown>, curre
     ascensionHistory: current["ascensionHistory"] ?? [],
     resonance: current["resonance"] ?? { heroIds: [], teamIds: [] },
     marketHistory: current["marketHistory"] ?? [],
-  };
+  }, current);
 }

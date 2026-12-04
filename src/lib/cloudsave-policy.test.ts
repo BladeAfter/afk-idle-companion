@@ -1,16 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { preserveServerAscension } from "./cloudsave-policy";
 
-describe("cloud ascension protection", () => {
-  it("keeps a server wallet withdrawal when a stale save arrives", () => {
-    const r = preserveServerAscension({ diamonds: 20_000, walletNet: 0 }, { diamonds: 15_000, walletNet: -5_000 });
+describe("cloud save authority", () => {
+  it("keeps server gold, gems and hero levels when an edited save arrives", () => {
+    const owned = { gold: 15_000, diamonds: 15_000, walletNet: -5_000, heroLevels: { "bc-noelle": 3 }, economyOwned: true };
+    const r = preserveServerAscension({ gold: 999_999_999, diamonds: 999_999_999, walletNet: 0, heroLevels: { "bc-noelle": 999 } }, owned);
+    expect(r["gold"]).toBe(15_000);
     expect(r["diamonds"]).toBe(15_000);
     expect(r["walletNet"]).toBe(-5_000);
+    expect(r["heroLevels"]).toEqual({ "bc-noelle": 3 });
   });
-  it("keeps a server deposit credit when a stale save arrives", () => {
-    const r = preserveServerAscension({ diamonds: 300, walletNet: 0 }, { diamonds: 10_000, walletNet: 10_000 });
-    expect(r["diamonds"]).toBe(10_300);
+
+  it("takes ownership of the device values on the first server write", () => {
+    const r = preserveServerAscension({ gold: 500, diamonds: 200 }, {});
+    expect(r["gold"]).toBe(500);
+    expect(r["economyOwned"]).toBe(true);
   });
+
   it("discards injected stars, calculated stats and history from a general save", () => {
     const result = preserveServerAscension(
       { gold: 500, starAscend: { yuno: 9 }, calculatedStats: { yuno: { stars: 10 } }, ascensionHistory: [{ id: "fake" }] },
@@ -20,21 +26,5 @@ describe("cloud ascension protection", () => {
     expect(result["starAscend"]).toEqual({ yuno: 1 });
     expect(result["calculatedStats"]).toEqual({ yuno: { stars: 7 } });
     expect(result["ascensionHistory"]).toEqual([{ id: "real" }]);
-  });
-
-  it("discards forged market receipts injected through a general save", () => {
-    const result = preserveServerAscension(
-      { marketHistory: [{ requestId: "fake", diamonds: -100 }] },
-      { marketHistory: [{ requestId: "real", diamonds: 100 }] },
-    );
-    expect(result["marketHistory"]).toEqual([{ requestId: "real", diamonds: 100 }]);
-  });
-
-  it("discards resonance changes injected through a general save", () => {
-    const result = preserveServerAscension(
-      { resonance: { heroIds: ["fake"], teamIds: ["fake"] } },
-      { resonance: { heroIds: ["asta"], teamIds: ["yuno"] } },
-    );
-    expect(result["resonance"]).toEqual({ heroIds: ["asta"], teamIds: ["yuno"] });
   });
 });

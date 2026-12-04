@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import { DAILY_LIMITS, applyEconomyOps, preserveServerEconomy } from "./economy-policy";
+
+const NOW = Date.UTC(2026, 11, 3, 12, 0, 0);
+const DAY = "2026-12-03";
+const base = () => ({
+  gold: 1000, diamonds: 500, exp: 200, stage: 1, idleSince: NOW - 3_600_000,
+  heroLevels: {} as Record<string, number>, shards: {} as Record<string, number>, stats: {} as Record<string, number>,
+});
+
+const run = (data: Record<string, unknown>, ops: Parameters<typeof applyEconomyOps>[1], id = "req-1") =>
+  applyEconomyOps(data, ops, id, NOW);
+
+describe("server-authoritative economy", () => {
+  it("computes the AFK payout from the server's own stage and clock", () => {
+    const { result } = run(base(), [{ kind: "afk" }]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.balances).toEqual({ gold: 4600, diamonds: 503, exp: 2000 });
+  });
+
+  it("computes a stage win from the server's stage and advances it", () => {
+    const { data, result } = run(base(), [{ kind: "stage_win" }]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.balances.gold).toBe(3000);
+    expect(result.balances.exp).toBe(700);
+    expect(result.balances.diamonds).toBe(510);
+    expect(data["stage"]).toBe(2);
+  });
+
+  it("rejects a hero upgrade the server balance cannot pay for and changes nothing", () => {
+    const { data, result } = run({ ...base(), gold: 100 }, [{ kind: "upgrade_hero", heroId: "bc-noelle" }]);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toBe("Not enough gold");
+    expect(data["gold"]).toBe(100);
+    expect(data["heroLevels"]).toEqual({});
+  });
+
+  it("charges the server's own upgrade cost and raises the hero level", () => {
+    const { data, result } = run({ ...base(), gold: 5000 }, [{ kind: "upgrade_hero", heroId: "bc-noelle" }]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.balances.gold).toBe(4000);
+    expect(data["heroLevels"]).toEqual({ "bc-noelle": 2 });
+  });
+
+  it("pays the daily reward once and refuses a second claim the same day", () => {
+    const first = run(base(), [{ kind: "daily" }], "req-a");
+    expect(first.result.ok).toBe(true);
+    if (!first.result.ok) return;
+    expect(first.result.balances.gold).toBe(51000);
+    expect(first.result.balances.diamonds).toBe(600);
+    const second = run(first.data, [{ kind: "daily" }], "req-b");
+    expect(second.result.ok).toBe(false);
+    if (second.result.ok) return;
+    expect(second.result.error).toBe("Already claimed today");
+    expect(second.result.balances.gold).toBe(51000);
+  });
+
+  it("applies the same request id only once", () => {
+    const first = run(base(), [{ kind: "afk" }], "same");
+    const again = run(first.data, [{ kind: "afk" }], "same");
+    expect(again.result.ok).toBe(true);
+    if (!again.result.ok) return;
+    expect(again.result.balances.gold).toBe(4600);
+  });
+
+  it("blocks AFK claims past the daily limit", () => {
+    let data: Record<string, unknown> = base();
+    for (let i = 0; i < DAILY_LIMITS.afk; i++) {
+      const r = run(data, [{ kind: "afk" }], `afk-${i}`);
+      expect(r.result.ok).toBe(true);
+      data = r.data;
+    }
+    const over = run(data, [{ kind: "afk" }], "afk-over");
+    expect(over.result.ok).toBe(false);
+    if (over.result.ok) return;
+    expect(over.result.error).toBe("AFK limit reached for today");
+  });
+
+  it("never lets a save write set gold, gems, XP or hero levels", () => {
+    const owned = {
+      gold: 15_000, diamonds: 15_000, exp: 900, heroLevels: { "bc-noelle": 3 }, stage: 7,
+      walletNet: -5_000, economyOwned: true,
+    };
+    const r = preserveServerEconomy(
+      { gold: 999_999_999, diamonds: 999_999_999, exp: 999_999_999, heroLevels: { "bc-noelle": 999 }, stage: 999, walletNet: 0 },
+      owned,
+    );
+    expect(r["gold"]).toBe(15_000);
+    expect(r["diamonds"]).toBe(15_000);
+    expect(r["exp"]).toBe(900);
+    expect(r["heroLevels"]).toEqual({ "bc-noelle": 3 });
+    expect(r["stage"]).toBe(7);
+    expect(r["walletNet"]).toBe(-5_000);
+    expect(r["economyOwned"]).toBe(true);
+  });
+
+  it("adopts the device values the first time the server takes ownership", () => {
+    const r = preserveServerEconomy({ gold: 5000, diamonds: 300 }, {});
+    expect(r["gold"]).toBe(5000);
+    expect(r["diamonds"]).toBe(300);
+    expect(r["economyOwned"]).toBe(true);
+  });
+
+  it("keeps the daily bucket on the server day it was earned", () => {
+    const { data } = run(base(), [{ kind: "daily" }], "req-day");
+    expect(data["lastDaily"]).toBe(DAY);
+  });
+
+  it("rolls the summon on the server and charges the summon cost", () => {
+    const { data, result } = applyEconomyOps({ ...base(), diamonds: 500 }, [{ kind: "summon" }], "req-sum", NOW, () => 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.balances.diamonds).toBe(200);
+    expect(result.grants).toEqual([{ heroId: "bc-asta" }]);
+    expect(data["shards"]).toEqual({ "bc-asta": 10 });
+  });
+
+  it("refuses a summon the server balance cannot pay for", () => {
+    const { result } = applyEconomyOps({ ...base(), diamonds: 100 }, [{ kind: "summon" }], "req-sum2", NOW, () => 0);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toBe("Not enough gems");
+    expect(result.balances.diamonds).toBe(100);
+  });
+
+  it("rolls Fortuna server-side and pays the prize it rolled", () => {
+    const { data, result } = applyEconomyOps({ ...base(), diamonds: 500 }, [{ kind: "fortune", count: 1 }], "req-fort", NOW, () => 0);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.balances.diamonds).toBe(400);
+    expect(result.grants).toEqual([{ slot: 0, label: "Herói SSR", heroId: "bc-noelle" }]);
+    expect(data["shards"]).toEqual({ "bc-noelle": 10 });
+    expect(data["fortuneSpins"]).toBe(1);
+  });
+});
