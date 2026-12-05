@@ -33,3 +33,4 @@
 - [x] Opção de 100 convocações removida da Invocação e da Convocação Amiga; preços e custos existentes preservados.
 - [x] Convocação Amiga aberta dentro da mesma tela de invocação: coração com brilho e faíscas no lugar do círculo, saldo de corações no topo e amigos/pedidos em janela; Básica e Heroica inalteradas.
 - [x] 27. Wallet reconstruída como Cofre do Multiverso: patrimônio unificado, conexão TON personalizada sem endereço visível, abas compactas e histórico com detalhes; regras financeiras preservadas. Build, tipagem e 19 testes passaram; Chromium verificou 390×844, 320×568 e 902×610 e o seletor oficial TON, sem overflow ou erros. Transações reais e Telegram Android não testados.
+- [x] 28. Foto de perfil do bot @IdleMultiversebot definida pelo Telegram (método oficial setMyProfilePhoto, Bot API 9.4); JPG de 1024×1024 enviado e confirmado com ok:true. Telegram Android não verificado.
