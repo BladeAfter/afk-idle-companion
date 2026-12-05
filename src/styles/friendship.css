@@ -63,7 +63,7 @@
 .friend-balance-pill strong {font-size:3.2cqw;font-variant-numeric:tabular-nums;}
 .friend-balance-pill button {width:6cqw;height:6cqw;color:var(--friend-gold);}
 .friend-balance-pill button svg {width:3.6cqw;height:3.6cqw;}
-.summon-resources > .summon-friend-resource { grid-column:span 2; overflow:visible; }
+.summon-resources > .summon-friend-resource { grid-column:auto; overflow:visible; }
 .summon-resources .friend-balance-pill {
   position:static;
   inset:auto;
