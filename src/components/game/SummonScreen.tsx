@@ -11,6 +11,7 @@ import ringInner from "@/assets/landscape/summon-ring-inner.png.asset.json";
 import { SummonResult } from "./SummonResult";
 import { LandscapeStage } from "./LandscapeStage";
 import { useI18n } from "@/i18n";
+import { FriendshipSummon } from "./FriendshipSummon";
 
 type SummonType = "basic" | "heroic" | "friendship";
 
@@ -70,7 +71,7 @@ export function SummonScreen() {
 
   const selectType = (type: SummonType) => {
     setActiveType(type);
-    setMessage(type === "heroic" ? "" : t("summon.soon"));
+    setMessage(type === "heroic" || type === "friendship" ? "" : t("summon.soon"));
   };
 
   const toggleSkip = () => {
@@ -88,6 +89,8 @@ export function SummonScreen() {
   if (results?.length) {
     return <SummonResult heroes={results} ascensions={g.ascend ?? {}} starAscensions={g.starAscend ?? {}} onConfirm={() => setResults(null)} />;
   }
+
+  if (activeType === "friendship") return <FriendshipSummon onSelect={selectType} />;
 
   return (
     <LandscapeStage scene="summonPortrait" portraitScene="summonPortrait" resources={false} label={t("summon.title")} portrait stageClassName="summon-portrait-stage">

@@ -92,6 +92,13 @@
       "when": 1796495867667,
       "tag": "0012_ambassador_daily_mission",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796496546170,
+      "tag": "0013_friendship_summoning",
+      "breakpoints": true
     }
   ]
 }

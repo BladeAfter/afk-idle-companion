@@ -28,4 +28,4 @@
 - [x] 23. Embaixador implementado com API oficial e crédito atômico de 2.000 ouros; duplicidade testada na nuvem sem manter dados de teste. Verificação com perfil Telegram real não disponível neste ambiente.
 - [x] 24. Nome Inventário aplicado e verificado na Home.
 - [x] 25. Ascender removido do menu de Equipamento; ascensão no Templo preservada.
-- [ ] 26. Implementar somente Convocação Amiga e sistema social real de amigos/corações conforme anexo; preservar integralmente Básica/Heroica e demais modalidades.
+- [x] 26. Convocação Amiga isolada com amigos/corações privados, custos 100/1.000/10.000 e chances N/R/SR/SSR 55/30/12/3; Básica/Heroica preservadas. 21 testes e verificações atômicas na nuvem passaram; tela em 390×844, 320×568, 902×610 sem cortes. Fluxo entre contas Telegram reais não verificado (sem sessões disponíveis).

@@ -127,6 +127,177 @@ export type Database = {
         }
         Relationships: []
       }
+      friend_requests: {
+        Row: {
+          created_at: string
+          receiver_id: number
+          sender_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          receiver_id: number
+          sender_id: number
+        }
+        Update: {
+          created_at?: string
+          receiver_id?: number
+          sender_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_requests_receiver_id_fkey"
+            columns: ["receiver_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+          {
+            foreignKeyName: "friend_requests_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      friendship_gifts: {
+        Row: {
+          claimed: boolean
+          day: string
+          receiver_id: number
+          sender_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          claimed?: boolean
+          day: string
+          receiver_id: number
+          sender_id: number
+        }
+        Update: {
+          claimed?: boolean
+          day?: string
+          receiver_id?: number
+          sender_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendship_gifts_receiver_id_fkey"
+            columns: ["receiver_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+          {
+            foreignKeyName: "friendship_gifts_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      friendship_summons: {
+        Row: {
+          cost: number
+          count: number
+          created_at: string
+          hero_ids: NonNullable<Json>
+          request_id: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          cost: number
+          count: number
+          created_at?: string
+          hero_ids: NonNullable<Json>
+          request_id: string
+          telegram_id: number
+        }
+        Update: {
+          cost?: number
+          count?: number
+          created_at?: string
+          hero_ids?: NonNullable<Json>
+          request_id?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendship_summons_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      friendship_wallets: {
+        Row: {
+          collected_day: string | null
+          collected_today: number
+          hearts: number
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          collected_day?: string | null
+          collected_today?: number
+          hearts?: number
+          telegram_id: number
+        }
+        Update: {
+          collected_day?: string | null
+          collected_today?: number
+          hearts?: number
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendship_wallets_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: true
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          created_at: string
+          high_id: number
+          low_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          high_id: number
+          low_id: number
+        }
+        Update: {
+          created_at?: string
+          high_id?: number
+          low_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_high_id_fkey"
+            columns: ["high_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+          {
+            foreignKeyName: "friendships_low_id_fkey"
+            columns: ["low_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
       game_saves: {
         Row: {
           data: NonNullable<Json>
@@ -472,6 +643,19 @@ export type Database = {
       claim_referral: {
         Args: { p_code: string; p_invitee: number }
         Returns: string
+      }
+      friendship_action: {
+        Args: { p_action: string; p_target?: number; p_user: number }
+        Returns: Json
+      }
+      friendship_summon: {
+        Args: {
+          p_count: number
+          p_heroes: Json
+          p_request: string
+          p_user: number
+        }
+        Returns: Json
       }
       purchase_market_offer: {
         Args: {
