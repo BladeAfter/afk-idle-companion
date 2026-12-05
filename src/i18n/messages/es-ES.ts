@@ -187,6 +187,7 @@ const messages: Record<string, string> = {
   "nav.wallet": "Wallet",
   "nav.arena": "Arena",
   "nav.campaign": "Campa\u00f1a",
+  "nav.tower": "Torre",
   "wallet.virtual_resources": "Recursos virtuales del juego",
   "wallet.gold_balance": "SALDO DE ORO",
   "wallet.gem_balance": "SALDO DE GEMAS",

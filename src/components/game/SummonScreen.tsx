@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
 import { actions, useGame } from "@/game/core/store";
 import { HEROIC_SUMMON_SINGLE_DIAMONDS, summonPrice } from "@/game/core/economy";
 import { friendshipCost } from "@/game/core/friendship";
+import { GameArt } from "./GameArt";
 import { HeroStars } from "./HeroStars";
 import { compact } from "@/lib/format";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
@@ -29,7 +29,7 @@ const TYPES: { id: SummonType; name: string; shortName: string; tiers: string; a
 
 export function SummonScreen() {
   const g = useGame();
-  const { t, locale } = useI18n();
+  const { t, n, locale } = useI18n();
   const featured = ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0];
   const [activeType, setActiveType] = useState<SummonType>("heroic");
   const [results, setResults] = useState<HeroDef[] | null>(null);

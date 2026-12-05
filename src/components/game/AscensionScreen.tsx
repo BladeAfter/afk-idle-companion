@@ -90,18 +90,18 @@ export function AscensionScreen({ heroId }: { heroId: string }) {
           <div className="aw-evo"><Stars n={stars} color={tier.color} /><i>»»</i>{max ? <strong>{uiT("hd.max")}</strong> : <Stars n={next} color={starTier(next).color} />}</div>
           <h4>{uiT("ui.awaken_bonus")}</h4>
           <div className="aw-table">
-            <StatRow art="swords" label="Poder" current={power(hero)} next={max ? null : power(nextHero)} />
-            <StatRow art="amulet" label="Vida" current={hero.maxHp} next={max ? null : nextHero.maxHp} />
-            <StatRow art="weapon" label="Ataque" current={hero.attack} next={max ? null : nextHero.attack} />
-            <StatRow art="armor" label="Defesa" current={hero.defense} next={max ? null : nextHero.defense} />
-            <StatRow art="boots" label="Velocidade" current={hero.speed} next={max ? null : nextHero.speed} />
+            <StatRow art="swords" label={uiT("tower.team_power")} current={power(hero)} next={max ? null : power(nextHero)} />
+            <StatRow art="amulet" label={uiT("tower.hp")} current={hero.maxHp} next={max ? null : nextHero.maxHp} />
+            <StatRow art="weapon" label={uiT("hd.attack")} current={hero.attack} next={max ? null : nextHero.attack} />
+            <StatRow art="armor" label={uiT("hd.defense")} current={hero.defense} next={max ? null : nextHero.defense} />
+            <StatRow art="boots" label={uiT("hd.speed")} current={hero.speed} next={max ? null : nextHero.speed} />
           </div>
           <h4>{uiT("temple.materials")}</h4>
           <div className="aw-mats">
-            <div><img src={base.portraitAsset} alt="Fragmentos" /><span className={cost && fragments >= cost.fragments ? "ok" : "no"}>{compact(fragments)}/{cost ? compact(cost.fragments) : "—"}</span></div>
+            <div><img src={base.portraitAsset} alt={uiT("ui.shards")} /><span className={cost && fragments >= cost.fragments ? "ok" : "no"}>{compact(fragments)}/{cost ? compact(cost.fragments) : "—"}</span></div>
             <div><GameArt name="gold" /><span className={cost && g.gold >= cost.gold ? "ok" : "no"}>{cost ? compact(cost.gold) : "—"}</span></div>
           </div>
-          <button type="button" className="aw-go" disabled={!enough || pending} onClick={ascend}><span aria-hidden className="aw-up">⬆</span>{pending ? "DESPERTANDO..." : max ? "SUPREMO" : uiT("ui.awaken")}</button>
+          <button type="button" className="aw-go" disabled={!enough || pending} onClick={ascend}><span aria-hidden className="aw-up">⬆</span>{pending ? uiT("temple.ascending") : max ? uiT("temple.max_stars") : uiT("ui.awaken")}</button>
           {message && <p className="aw-msg" role="status">{message}</p>}
         </section>
         {burst > 0 && <div key={burst} className="ascension-success" aria-hidden><span>{stars}★</span><strong>{uiT("ui.awaken")}</strong></div>}

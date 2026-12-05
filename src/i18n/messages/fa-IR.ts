@@ -187,6 +187,7 @@ const messages: Record<string, string> = {
   "nav.wallet": "Wallet",
   "nav.arena": "\u0645\u06cc\u062f\u0627\u0646",
   "nav.campaign": "\u06a9\u0627\u0631\u0632\u0627\u0631",
+  "nav.tower": "\u0628\u0631\u062c",
   "wallet.virtual_resources": "منابع مجازی بازی",
   "wallet.gold_balance": "موجودی طلا",
   "wallet.gem_balance": "موجودی جواهر",

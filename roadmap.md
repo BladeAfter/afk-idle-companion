@@ -34,3 +34,9 @@
 - [x] Convocação Amiga aberta dentro da mesma tela de invocação: coração com brilho e faíscas no lugar do círculo, saldo de corações no topo e amigos/pedidos em janela; Básica e Heroica inalteradas.
 - [x] 27. Wallet reconstruída como Cofre do Multiverso: patrimônio unificado, conexão TON personalizada sem endereço visível, abas compactas e histórico com detalhes; regras financeiras preservadas. Build, tipagem e 19 testes passaram; Chromium verificou 390×844, 320×568 e 902×610 e o seletor oficial TON, sem overflow ou erros. Transações reais e Telegram Android não testados.
 - [x] 28. Foto de perfil do bot @IdleMultiversebot definida pelo Telegram (método oficial setMyProfilePhoto, Bot API 9.4); JPG de 1024×1024 enviado e confirmado com ok:true. Telegram Android não verificado.
+- [ ] 29. Criar fotos premium oficiais para @IdleMultiverseNews, @IdleMultiversePayouts e @IdleMultiverseChat e aplicar via bot administrador no Telegram.
+- [x] 30. Remover a exibição de Ouro na tela Wallet.
+- [x] 31. Refazer o botão Inventário na barra inferior da Home com arte de mochila premium e texto limpo sem sobreposição.
+- [x] 32. Remover os dígitos "0" indesejados que aparecem nos textos.
+- [x] 33. Deixar os cards da Invocação mais premium sem ícones genéricos (usando arte ilustrada de coração) e exibir o card compacto premium de Ouro na Convocação Básica e de Gemas na Convocação Heroica.
+- [x] 34. Garantir que, ao trocar o idioma, todos os textos das telas, placas e ícones da Home mudem para o idioma escolhido.

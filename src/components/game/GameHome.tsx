@@ -7,16 +7,37 @@ import { actions, useGame, profileHero } from "@/game/core/store";
 import { ResourceCard } from "./ResourceCard";
 import { HomePanel } from "./HomePanels";
 import { BattleView, type BattleSetup } from "./BattleView";
-import homeArt from "@/assets/landscape/home-vertical-wallet.webp.asset.json";
+import homeArt from "@/assets/landscape/home-vertical-clean.webp.asset.json";
 import { PORTRAIT_SPOTS } from "./homeLayout";
 import profileFrame from "@/assets/hud/profile.webp.asset.json";
 import { useServerFn } from "@tanstack/react-start";
 import { claimReferral } from "@/lib/referral.functions";
 import { tgInitData } from "./GuildOnline";
 
+const HOME_PLAQUE_LABELS = [
+  { id: "arena", key: "nav.arena", x: 11.73, y: 22.59, w: 12.77, h: 2.06, variant: "" },
+  { id: "tower", key: "nav.tower", x: 81.68, y: 22.59, w: 12.57, h: 2.06, variant: "" },
+  { id: "events", key: "fortune.title", x: 11.1, y: 39.71, w: 13.61, h: 1.94, variant: "" },
+  { id: "campaign", key: "nav.campaign", x: 43.56, y: 37.52, w: 18.64, h: 2.19, variant: "is-featured" },
+  { id: "nav-guild", key: "guild.title", x: 82.09, y: 40.32, w: 13.4, h: 1.94, variant: "" },
+  { id: "welfare", key: "temple.title", x: 12.15, y: 54.64, w: 13.19, h: 2.06, variant: "" },
+  { id: "nav-summon", key: "summon.title", x: 39.16, y: 57.19, w: 28.9, h: 2.19, variant: "is-wide" },
+  { id: "nav-heroes", key: "nav.heroes", x: 81.88, y: 57.19, w: 13.19, h: 2.06, variant: "" },
+  { id: "nav-market", key: "market.title", x: 14.66, y: 72.98, w: 15.92, h: 2.19, variant: "" },
+  { id: "invites", key: "ui.invite_short", x: 74.55, y: 77.23, w: 18.43, h: 2.31, variant: "" },
+] as const;
+
+const HOME_BAR_LABELS = [
+  { id: "nav-battle", key: "nav.campaign", left: 4.3, width: 18.2, isHome: false },
+  { id: "nav-wallet", key: "nav.wallet", left: 23.1, width: 16.8, isHome: false },
+  { id: "nav-home", key: "nav.home", left: 42.8, width: 14.5, isHome: true },
+  { id: "quests", key: "missions.title", left: 60.4, width: 16.8, isHome: false },
+  { id: "nav-bag", key: "inventory.title", left: 77.9, width: 18.2, isHome: false },
+] as const;
+
 export function GameHome() {
   const {t:uiT}=useInterfaceLanguage();
-  const homeLabel = (id:string) => uiT(({arena:"nav.arena",campaign:"nav.campaign",tower:"tower.title",events:"fortune.title","nav-guild":"guild.title",welfare:"temple.title","nav-summon":"nav.summon","nav-heroes":"nav.heroes","nav-wallet":"nav.wallet","nav-market":"market.title",invites:"ui.invites","nav-battle":"nav.battle","nav-home":"nav.home",quests:"missions.title","nav-bag":"inventory.title"} as Record<string,string>)[id] ?? "nav.home");
+  const homeLabel = (id:string) => uiT(({arena:"nav.arena",campaign:"nav.campaign",tower:"nav.tower",events:"fortune.title","nav-guild":"guild.title",welfare:"temple.title","nav-summon":"summon.title","nav-heroes":"nav.heroes","nav-wallet":"nav.wallet","nav-market":"market.title",invites:"ui.invite_short","nav-battle":"nav.campaign","nav-home":"nav.home",quests:"missions.title","nav-bag":"inventory.title"} as Record<string,string>)[id] ?? "nav.home");
 
   const g = useGame();
   const avatar = profileHero();
@@ -68,10 +89,25 @@ export function GameHome() {
       <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
       <main ref={stage} className="portrait-stage home-stage" aria-label="Idle Multiverse">
         <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        {HOME_PLAQUE_LABELS.map((item) => {
+          const pos = homeProjection({ id: item.id, label: item.id, x: item.x, y: item.y, w: item.w, h: item.h }, size.width, size.height);
+          return (
+            <span key={item.id} aria-hidden className={`home-plaque-label ${item.variant}`} style={{ left: `${pos.left}%`, top: `${pos.top}%`, width: `${pos.width}%`, height: `${pos.height}%` }}>
+              {uiT(item.key)}
+            </span>
+          );
+        })}
         <div className="home-footer-art" aria-hidden style={{backgroundImage:`url(${homeArt.url})`}} />
+        <div className="home-footer-labels" aria-hidden>
+          {HOME_BAR_LABELS.map((item) => (
+            <span key={item.id} className={`home-bar-label${item.isHome ? " is-home" : ""}`} style={{ left: `${item.left}%`, width: `${item.width}%` }}>
+              {uiT(item.key)}
+            </span>
+          ))}
+        </div>
         {PORTRAIT_SPOTS.map((s) => (
           <button key={s.label} type="button" data-hotspot={s.id} onClick={() => open(s.id)} aria-label={homeLabel(s.id)} className="portrait-spot"
-            style={{ left: `${homeProjection(s,size.width,size.height).left}%`, top: `${homeProjection(s,size.width,size.height).top}%`, width: `${homeProjection(s,size.width,size.height).width}%`, height: `${homeProjection(s,size.width,size.height).height}%` }}>{s.id === "nav-bag" && <span className="home-inventory-label">{uiT("inventory.title")}</span>}</button>
+            style={{ left: `${homeProjection(s,size.width,size.height).left}%`, top: `${homeProjection(s,size.width,size.height).top}%`, width: `${homeProjection(s,size.width,size.height).width}%`, height: `${homeProjection(s,size.width,size.height).height}%` }} />
         ))}
         <header className="portrait-top hud2">
           <button type="button" onClick={() => open("profile")} className="hud2-profile" aria-label={uiT("ui.open_profile")}>

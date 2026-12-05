@@ -1,9 +1,10 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, Heart, History, LoaderCircle, Search, Send, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { Check, History, LoaderCircle, Search, Send, UserMinus, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FRIEND_LIMIT, FRIEND_ODDS } from "@/game/core/friendship";
 import { compact } from "@/lib/format";
 import type { FriendPlayer } from "@/lib/friendship.functions";
+import heartAsset from "@/assets/summon/friend-heart.png.asset.json";
 import type { FriendshipState } from "./useFriendship";
 
 /** Friends, requests, search, odds and history panel for the friendship summon. */
@@ -19,7 +20,7 @@ export function FriendshipDialog({ f }: { f: FriendshipState }) {
       </div>
       <div className="friend-player-actions">
         {kind === "friend" ? <>
-          <Button size="icon" variant="ghost" disabled={busy || row.sent} title={t("friend.send")} aria-label={t("friend.send")} onClick={() => void run("send", row.id)}>{row.sent ? <Check /> : <Heart />}</Button>
+          <Button size="icon" variant="ghost" disabled={busy || row.sent} title={t("friend.send")} aria-label={t("friend.send")} onClick={() => void run("send", row.id)}>{row.sent ? <Check /> : <img src={heartAsset.url} alt="" className="friend-inline-heart" />}</Button>
           <Button size="icon" variant="ghost" disabled={busy} title={t("friend.remove")} aria-label={t("friend.remove")} onClick={() => { if (window.confirm(t("friend.remove_confirm", { name: row.name }))) void run("remove", row.id); }}><UserMinus /></Button>
         </> : kind === "incoming" ? <>
           <Button size="icon" variant="ghost" disabled={busy} title={t("friend.accept")} aria-label={t("friend.accept")} onClick={() => void run("accept", row.id)}><Check /></Button>
@@ -48,7 +49,7 @@ export function FriendshipDialog({ f }: { f: FriendshipState }) {
               {FRIEND_ODDS.map((entry) => <p key={entry.rarity}><b>{entry.rarity.toUpperCase()}</b><strong>{entry.chance}%</strong></p>)}
               <p>{t("friend.rules")}</p>
               <h3><History />{t("friend.history")}</h3>
-              {data?.history.map((row, index) => <p key={index}><span>{row.count} × · {row.cost.toLocaleString(locale)} <Heart /></span><time>{new Date(row.at).toLocaleDateString(locale)}</time></p>)}
+              {data?.history.map((row, index) => <p key={index}><span>{row.count} × · {row.cost.toLocaleString(locale)} <img src={heartAsset.url} alt="" className="friend-inline-heart" /></span><time>{new Date(row.at).toLocaleDateString(locale)}</time></p>)}
             </div>
           ) : <>
             <nav className="friend-tabs">
@@ -75,7 +76,7 @@ export function FriendshipDialog({ f }: { f: FriendshipState }) {
               <small>{t("friend.daily", { n: data?.collected ?? 0 })}</small>
               <div>
                 <Button disabled={busy || !data?.players.some((row) => !row.sent)} onClick={() => void run("send_all")}><Send />{t("friend.send_all")}</Button>
-                <Button disabled={busy || !data?.pending} onClick={() => void run("collect_all")}><Heart />{t("friend.collect_all")} {data?.pending || ""}</Button>
+                <Button disabled={busy || !data?.pending} onClick={() => void run("collect_all")}><img src={heartAsset.url} alt="" className="friend-inline-heart" />{t("friend.collect_all")} {data?.pending || ""}</Button>
               </div>
               <p role="status">{f.message}</p>
             </footer>
@@ -86,14 +87,15 @@ export function FriendshipDialog({ f }: { f: FriendshipState }) {
   );
 }
 
-/** Heart balance pill shown in the summon topbar while the friendship mode is selected. */
+/** Compact premium heart balance card shown in the summon topbar while friendship mode is selected. */
 export function FriendshipBalance({ f }: { f: FriendshipState }) {
   const { t, locale, data, busy, setModal, run } = f;
   return (
-    <div className="summon-reference-diamonds friend-balance-pill" aria-label={t("friend.hearts")}>
-      <Heart className="friend-balance-heart" /><strong>{(data?.hearts ?? 0).toLocaleString(locale)}</strong>
+    <div className="summon-balance is-hearts" aria-label={t("friend.hearts")}>
+      <img src={heartAsset.url} alt="" className="summon-balance-art is-heart" />
+      <b dir="ltr">{(data?.hearts ?? 0).toLocaleString(locale)}</b>
       <span className="sr-only">{t("friend.hearts")}</span>
-      <Button size="icon" variant="ghost" title={t("friend.friends")} aria-label={t("friend.friends")} disabled={busy} onClick={() => { setModal("friends"); void run("list"); }}><Users /></Button>
+      <button type="button" className="summon-friends-btn" title={t("friend.friends")} aria-label={t("friend.friends")} disabled={busy} onClick={() => { setModal("friends"); void run("list"); }}>{t("friend.friends")}</button>
     </div>
   );
 }

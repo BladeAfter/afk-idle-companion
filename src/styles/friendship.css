@@ -47,6 +47,7 @@
 .friend-dialog footer button {white-space:normal;font-size:12px;padding:6px;background:var(--friend-gold-fill);color:var(--friend-night);height:42px;}
 .friend-dialog footer>p,.friend-list>p {font-size:12px;text-align:center;}
 .friend-dialog svg {width:17px;height:17px;}
+.friend-inline-heart {width:18px;height:18px;object-fit:contain;display:inline-block;vertical-align:middle;flex-shrink:0;}
 .friend-info {overflow:auto;font-size:13px;}
 .friend-info h3 {display:flex;align-items:center;gap:8px;color:var(--friend-gold);font-size:14px;}
 .friend-info p {display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.5;}

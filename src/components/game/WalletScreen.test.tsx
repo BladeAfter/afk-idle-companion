@@ -54,6 +54,9 @@ describe("Wallet TON connection and transaction details", () => {
 
   it("opens the official wallet selector from the custom connection control", async () => {
     render(<WalletScreen />);
+    expect(screen.getByText("245,886")).toBeVisible();
+    expect(screen.queryByText("Gold")).not.toBeInTheDocument();
+    expect(screen.queryByText("12,729,550")).not.toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Connect wallet" })[0]!);
     await waitFor(() => expect(ton.ui.openModal).toHaveBeenCalledTimes(1));
     expect(ton.ui.disconnect).not.toHaveBeenCalled();

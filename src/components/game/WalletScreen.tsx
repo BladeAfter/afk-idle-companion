@@ -95,10 +95,6 @@ export function WalletScreen() {
             </div>
             <strong className="wallet-gem-total">{n(game.diamonds)}</strong>
             <p className="wallet-ton-equivalent">{t("wallet.gems")} · ≈ {ton(BigInt(game.diamonds) * 100_000n)} TON</p>
-            <div className="wallet-gold-row">
-              <span className="wallet-gold-label"><GameArt name="gold" className="wallet-resource-icon is-gold" />{t("wallet.gold")}</span>
-              <strong>{n(game.gold)}</strong>
-            </div>
             <p className="wallet-rate">{t("wallet.fixed_rate", { n: n(GEMS_PER_TON) })}</p>
           </section>
 

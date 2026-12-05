@@ -57,22 +57,22 @@ export function TowerScreen() {
   const inRegion = ((floor - 1) % 10) + 1;
 
   const rewards: Info[] = [
-    { title: t("tower.diamonds"), sub: "Recompensa do andar", art: "", rows: [["Quantidade", "30"]], text: "30 diamantes pagos por vitória neste andar." },
-    { title: t("tower.gold"), sub: "Recompensa do andar", art: "", rows: [["Quantidade", compact(10_000 * floor)]], text: `10.000 de ouro multiplicados pelo andar atual (${floor}).` },
-    { title: t("tower.next"), sub: "Progresso da torre", art: "", rows: [["Andar", `${floor} ~ ${floor + 1}`]], text: "Vencer libera o andar seguinte e o próximo mundo da torre." },
+    { title: t("tower.diamonds"), sub: t("tower.reward_floor"), art: "", rows: [[t("tower.quantity"), "30"]], text: t("tower.diamond_reward_text") },
+    { title: t("tower.gold"), sub: t("tower.reward_floor"), art: "", rows: [[t("tower.quantity"), compact(10_000 * floor)]], text: t("tower.gold_reward_text", { floor }) },
+    { title: t("tower.next"), sub: t("tower.progress_short"), art: "", rows: [[t("tower.floor_range"), `${floor} ~ ${floor + 1}`]], text: t("tower.next_reward_text") },
   ];
 
   const enemyInfo = (e: HeroDef): Info => ({
     title: e.name,
-    sub: `${RARITY[e.rarity].label} · ${ELEMENTS[e.element as ElementId].name} · ${uiT(`class.${combatClass(e)}`)} · Lv.${floor}`,
+    sub: `${RARITY[e.rarity].label} · ${t(`element.${e.element}`)} · ${uiT(`class.${combatClass(e)}`)} · ${t("tower.level", { floor })}`,
     art: e.portraitAsset,
-    rows: [["Vida", e.maxHp.toLocaleString("pt-BR")], ["Ataque", e.attack.toLocaleString("pt-BR")], ["Defesa", e.defense.toLocaleString("pt-BR")], ["Velocidade", String(e.speed)]],
+    rows: [[t("tower.hp"), e.maxHp.toLocaleString()], [t("tower.attack"), e.attack.toLocaleString()], [t("tower.defense"), e.defense.toLocaleString()], [t("tower.speed"), String(e.speed)]],
     text: e.skills.map((s) => s.name).join(" · "),
   });
 
   const challenge = () => {
     const seed = 1000 + floor;
-    setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: `Torre · Andar ${floor}${boss ? ` · ${boss.name}` : ""}` });
+    setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: t("battle.tower_title", { floor, boss: boss ? ` · ${boss.name}` : "" }) });
   };
 
   return (
