@@ -4,6 +4,11 @@ import { guildScore } from "@/game/core/guild";
 import { addMissionProgress, type MissionStats } from "@/game/core/missions";
 import { clientGameSnapshot } from "./economy-policy";
 import { displayName, verifyInitData } from "./telegram.server";
+import {
+  canEditGuildNotice, emptyGuildEconomy, GUILD_DONATION_LIMIT, GUILD_DONATIONS, GUILD_NOTICE_LIMIT,
+  GUILD_OFFERS, GUILD_SHOP_LIMIT, guildDailyUsage, type GuildEconomy,
+} from "@/game/core/guildEconomy";
+import { isVirtualBalance } from "@/game/core/economyReference";
 
 const init = z.string().min(1).max(4096);
 async function auth(initData: string) {
@@ -30,10 +35,29 @@ export interface GuildInfo {
 export interface GuildView {
   me: { guildId: string | null; role: string | null; warsLeft: number; hitsLeft: number; pending: string[] };
   guild: GuildInfo | null;
-  members: { name: string; role: string; contribution: number; me: boolean }[];
+  members: { name: string; role: string; contribution: number; me: boolean; manageId: number | null }[];
+  requests: { id: string; name: string }[];
   ranking: GuildInfo[];
   bossDamage: number;
   save?: string;
+  bossRanking: { name: string; damage: number }[];
+}
+
+async function membership(tgId: number) {
+  const db = await admin();
+  const { data, error } = await db.from("guild_members").select("guild_id, role").eq("telegram_id", tgId).maybeSingle();
+  assertGuildSuccess(error);
+  return data;
+}
+
+async function requireMembership(tgId: number, guildId: string) {
+  const member = await membership(tgId);
+  if (!member || member.guild_id !== guildId) throw new Error("guild.no_membership");
+  return member;
+}
+
+function assertGuildSuccess(error: unknown) {
+  if (error) throw new Error("guild.operation_failed");
 }
 
 type GuildRow = {
@@ -55,7 +79,7 @@ function info(g: GuildRow, members: number, power: number): GuildInfo {
 async function view(tgId: number): Promise<GuildView> {
   const db = await admin();
   const today = new Date().toISOString().slice(0, 10);
-  const { data: m } = await db.from("guild_members").select("guild_id, role").eq("telegram_id", tgId).maybeSingle();
+  const m = await membership(tgId);
   const [{ data: rank }, { data: contribs }, { data: reqs }] = await Promise.all([
     db.from("guilds").select("id, name, points, wins, losses, emblem, description, language, entry, min_level").order("points", { ascending: false }).limit(30),
     db.from("guild_members").select("guild_id, contribution"),
@@ -70,7 +94,7 @@ async function view(tgId: number): Promise<GuildView> {
   const pending = (reqs ?? []).map((r) => r.guild_id);
   const ranking = (rank ?? []).map((g) => info(g as GuildRow, countBy.get(g.id) ?? 0, powerBy.get(g.id) ?? 0));
 
-  if (!m) return { me: { guildId: null, role: null, warsLeft: 0, hitsLeft: 0, pending }, guild: null, members: [], ranking, bossDamage: 0 };
+  if (!m) return { me: { guildId: null, role: null, warsLeft: 0, hitsLeft: 0, pending }, guild: null, members: [], requests: [], ranking, bossDamage: 0, bossRanking: [] };
 
   const [{ data: g }, { data: mem }, { count: wars }, { data: hits }] = await Promise.all([
     db.from("guilds").select("id, name, points, wins, losses, emblem, description, language, entry, min_level").eq("id", m.guild_id).single(),
@@ -78,12 +102,45 @@ async function view(tgId: number): Promise<GuildView> {
     db.from("guild_wars").select("id", { count: "exact", head: true }).eq("telegram_id", tgId).eq("day", today),
     db.from("guild_boss_hits").select("telegram_id, damage").eq("guild_id", m.guild_id).eq("day", today),
   ]);
-  const myHits = (hits ?? []).filter((h) => h.telegram_id === tgId).length;
+  const roster = mem ?? [];
+  const [saved, requests] = await Promise.all([
+    roster.length
+      ? db.from("game_saves").select("telegram_id, contributions:data->guildEconomy->contribution").in("telegram_id", roster.map((item) => item.telegram_id))
+      : Promise.resolve({ data: [], error: null }),
+    m.role === "leader"
+      ? db.from("guild_requests").select("id, player_name").eq("guild_id", m.guild_id).order("created_at")
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  assertGuildSuccess(saved.error ?? requests.error);
+  const donated = new Map((saved.data ?? []).map((item) => {
+    const contributions = item.contributions as Record<string, number> | null;
+    return [item.telegram_id, contributions?.[m.guild_id] ?? 0] as const;
+  }));
+  const members = roster.map((item) => ({
+    name: item.player_name,
+    role: item.role,
+    contribution: item.contribution + (donated.get(item.telegram_id) ?? 0),
+    me: item.telegram_id === tgId,
+    manageId: m.role === "leader" && item.telegram_id !== tgId && item.role !== "leader" ? item.telegram_id : null,
+  })).sort((a, b) => b.contribution - a.contribution);
+  const guild = g ? info(g as GuildRow, members.length, members.reduce((sum, item) => sum + item.contribution, 0)) : null;
+  const todayHits = hits ?? [];
+  const myHits = todayHits.filter((hit) => hit.telegram_id === tgId).length;
+  const damageByPlayer = new Map<number, number>();
+  for (const hit of todayHits) {
+    damageByPlayer.set(hit.telegram_id, (damageByPlayer.get(hit.telegram_id) ?? 0) + Number(hit.damage));
+  }
+  const bossRanking = roster
+    .map((item) => ({ name: item.player_name, damage: damageByPlayer.get(item.telegram_id) ?? 0 }))
+    .filter((item) => item.damage > 0)
+    .sort((a, b) => b.damage - a.damage)
+    .slice(0, 5);
   return {
     me: { guildId: m.guild_id, role: m.role, warsLeft: Math.max(0, 5 - (wars ?? 0)), hitsLeft: Math.max(0, 3 - myHits), pending },
-    guild: g ? info(g as GuildRow, (mem ?? []).length, (mem ?? []).reduce((a, x) => a + x.contribution, 0)) : null,
-    members: (mem ?? []).map((x) => ({ name: x.player_name, role: x.role, contribution: x.contribution, me: x.telegram_id === tgId })),
-    ranking, bossDamage: (hits ?? []).reduce((a, h) => a + Number(h.damage), 0),
+    guild, members, requests: (requests.data ?? []).map((item) => ({ id: item.id, name: item.player_name })),
+    ranking: ranking.map((item) => item.id === guild?.id ? guild : item),
+    bossDamage: todayHits.reduce((sum, hit) => sum + Number(hit.damage), 0),
+    bossRanking,
   };
 }
 
@@ -125,7 +182,9 @@ export const joinGuild = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: g } = await db.from("guilds").select("entry, min_level").eq("id", data.guildId).single();
     if (!g) throw new Error("Guilda não encontrada");
-    const { count } = await db.from("guild_members").select("telegram_id", { count: "exact", head: true }).eq("guild_id", data.guildId);
+    if (await membership(u.id)) throw new Error("Você já está em uma guilda");
+    const { count, error: countError } = await db.from("guild_members").select("telegram_id", { count: "exact", head: true }).eq("guild_id", data.guildId);
+    assertGuildSuccess(countError);
     if ((count ?? 0) >= GUILD_LIMIT) throw new Error("Guilda cheia");
     if (g.entry === "approval") {
       const { error } = await db.from("guild_requests").insert({ guild_id: data.guildId, telegram_id: u.id, player_name: displayName(u).slice(0, 64) });
@@ -138,7 +197,7 @@ export const joinGuild = createServerFn({ method: "POST" })
     if (lvl < g.min_level) throw new Error(`Requer nível ${g.min_level} para entrar`);
     const { error } = await db.from("guild_members").insert({ telegram_id: u.id, guild_id: data.guildId, player_name: displayName(u).slice(0, 64) });
     if (error) throw new Error(error.code === "23505" ? "Você já está em uma guilda" : "Não foi possível entrar");
-    await db.from("guild_requests").delete().eq("guild_id", data.guildId).eq("telegram_id", u.id);
+    await db.from("guild_requests").delete().eq("telegram_id", u.id);
     return view(u.id);
   });
 
@@ -162,11 +221,135 @@ export const leaveGuild = createServerFn({ method: "POST" })
     if (m) {
       await db.from("guild_members").delete().eq("telegram_id", u.id);
       await db.from("guild_requests").delete().eq("telegram_id", u.id);
-      const { data: rest } = await db.from("guild_members").select("telegram_id").eq("guild_id", m.guild_id).order("contribution", { ascending: false }).limit(1);
+      const { data: rest, error } = await db.from("guild_members").select("telegram_id, role").eq("guild_id", m.guild_id).order("contribution", { ascending: false }).limit(GUILD_LIMIT);
+      assertGuildSuccess(error);
       if (!rest?.length) await db.from("guilds").delete().eq("id", m.guild_id);
-      else if (m.role === "leader") await db.from("guild_members").update({ role: "leader" }).eq("telegram_id", rest[0]!.telegram_id);
+      else if (m.role === "leader") {
+        const successor = rest.find((item) => item.role === "deputy") ?? rest[0]!;
+        await db.from("guild_members").update({ role: "leader" }).eq("guild_id", m.guild_id).eq("telegram_id", successor.telegram_id);
+      }
     }
     return view(u.id);
+  });
+
+const guildAction = z.object({ initData: init, guildId: z.string().uuid() });
+
+export const saveGuildNotice = createServerFn({ method: "POST" })
+  .inputValidator((input) => guildAction.extend({ notice: z.string().trim().max(GUILD_NOTICE_LIMIT) }).parse(input))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    const member = await requireMembership(user.id, data.guildId);
+    if (!canEditGuildNotice(member.role)) throw new Error("guild.permission_denied");
+    const db = await admin();
+    const { error } = await db.from("guilds").update({ description: data.notice }).eq("id", data.guildId);
+    assertGuildSuccess(error);
+    return view(user.id);
+  });
+
+export const manageGuildMember = createServerFn({ method: "POST" })
+  .inputValidator((input) => guildAction.extend({
+    memberId: z.number().int().positive().safe(),
+    action: z.enum(["promote", "demote", "remove"]),
+  }).parse(input))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    const member = await requireMembership(user.id, data.guildId);
+    if (member.role !== "leader" || user.id === data.memberId) throw new Error("guild.permission_denied");
+    const db = await admin();
+    const target = db.from("guild_members");
+    const change = data.action === "remove" ? target.delete() : target.update({ role: data.action === "promote" ? "deputy" : "member" });
+    const { data: changed, error } = await change.eq("guild_id", data.guildId).eq("telegram_id", data.memberId).neq("role", "leader").select("telegram_id");
+    assertGuildSuccess(error);
+    if (!changed?.length) throw new Error("guild.operation_failed");
+    return view(user.id);
+  });
+
+export const reviewGuildRequest = createServerFn({ method: "POST" })
+  .inputValidator((input) => guildAction.extend({ requestId: z.string().uuid(), approve: z.boolean() }).parse(input))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    const member = await requireMembership(user.id, data.guildId);
+    if (member.role !== "leader") throw new Error("guild.permission_denied");
+    const db = await admin();
+    const { data: request, error } = await db.from("guild_requests").select("telegram_id, player_name").eq("id", data.requestId).eq("guild_id", data.guildId).maybeSingle();
+    assertGuildSuccess(error);
+    if (!request) return view(user.id);
+    if (data.approve) {
+      const [count, settings, save, alreadyMember] = await Promise.all([
+        db.from("guild_members").select("telegram_id", { count: "exact", head: true }).eq("guild_id", data.guildId),
+        db.from("guilds").select("min_level").eq("id", data.guildId).single(),
+        db.from("game_saves").select("data").eq("telegram_id", request.telegram_id).maybeSingle(),
+        membership(request.telegram_id),
+      ]);
+      assertGuildSuccess(count.error ?? settings.error ?? save.error);
+      if (alreadyMember && alreadyMember.guild_id !== data.guildId) throw new Error("guild.request_already_joined");
+      if (!alreadyMember) {
+        if ((count.count ?? 0) >= GUILD_LIMIT) throw new Error("Guilda cheia");
+        const progress = save.data?.data as { playerLevel?: number; level?: number } | undefined;
+        if ((progress?.playerLevel ?? progress?.level ?? 1) < (settings.data?.min_level ?? 1)) throw new Error("guild.request_min_level");
+        const joined = await db.from("guild_members").insert({
+          guild_id: data.guildId, telegram_id: request.telegram_id, player_name: request.player_name,
+        });
+        assertGuildSuccess(joined.error);
+      }
+    }
+    const removed = await (data.approve
+      ? db.from("guild_requests").delete().eq("telegram_id", request.telegram_id)
+      : db.from("guild_requests").delete().eq("id", data.requestId).eq("guild_id", data.guildId));
+    assertGuildSuccess(removed.error);
+    return view(user.id);
+  });
+
+export const transactGuildEconomy = createServerFn({ method: "POST" })
+  .inputValidator((input) => guildAction.extend({
+    kind: z.enum(["donation", "purchase"]), itemId: z.string().max(40), requestId: z.string().uuid(),
+  }).parse(input))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    await requireMembership(user.id, data.guildId);
+    const { updateGameSaveJson } = await import("./game-save-json.server");
+    const now = new Date().toISOString();
+    const day = now.slice(0, 10);
+    const donation = GUILD_DONATIONS.find((item) => item.id === data.itemId);
+    const offer = GUILD_OFFERS.find((item) => item.id === data.itemId);
+    if (data.kind === "donation" ? !donation : !offer) throw new Error("guild.operation_failed");
+
+    const saved = await updateGameSaveJson(user.id, (current) => {
+      const economy = (current["guildEconomy"] as GuildEconomy | undefined) ?? emptyGuildEconomy();
+      const previous = economy.history.find((entry) => entry.requestId === data.requestId);
+      if (previous) {
+        if (previous.kind !== data.kind || previous.itemId !== data.itemId || previous.guildId !== data.guildId) {
+          throw new Error("guild.operation_failed");
+        }
+        return current;
+      }
+
+      const newEconomy = { ...economy };
+      const next = { ...current, guildEconomy: newEconomy };
+      let coins: number;
+      if (data.kind === "donation" && donation) {
+        if (guildDailyUsage(economy, "donation", day) >= GUILD_DONATION_LIMIT) throw new Error("guild.donation_limit");
+        const balance = current[donation.currency];
+        if (!isVirtualBalance(balance) || balance < donation.cost) throw new Error("guild.insufficient_resources");
+        Object.assign(next, { [donation.currency]: balance - donation.cost });
+        coins = donation.coins;
+        newEconomy.contribution = { ...economy.contribution, [data.guildId]: (economy.contribution[data.guildId] ?? 0) + coins };
+      } else if (offer) {
+        if (guildDailyUsage(economy, "purchase", day, offer.id) >= GUILD_SHOP_LIMIT) throw new Error("guild.purchase_limit");
+        if (economy.coins < offer.coins) throw new Error("guild.insufficient_resources");
+        const inventory = (current["gearInv"] as Record<string, number> | undefined) ?? {};
+        Object.assign(next, { gearInv: { ...inventory, [offer.id]: (inventory[offer.id] ?? 0) + 1 } });
+        coins = -offer.coins;
+      } else {
+        throw new Error("guild.operation_failed");
+      }
+      newEconomy.coins += coins;
+      newEconomy.history = [...economy.history, {
+        at: now, kind: data.kind, itemId: data.itemId, coins, requestId: data.requestId, guildId: data.guildId,
+      }].slice(-40);
+      return next;
+    });
+    return { save: JSON.stringify(clientGameSnapshot(saved)) };
   });
 
 export const reportGuildWar = createServerFn({ method: "POST" })

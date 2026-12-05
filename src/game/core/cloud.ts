@@ -15,7 +15,7 @@ export const cloudStatus = () => status;
 export const onCloudStatus = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 
 let started = false;
-/** Inside Telegram: verify the player, pull name + progress from the cloud, then autosave changes. */
+/** Inside Telegram, verify the player and pull the authoritative cloud save. */
 export async function startCloudSync() {
   if (started || typeof window === "undefined") return;
   const tg = window.Telegram?.WebApp;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ALL_HEROES, heroById } from "@/game/heroes";
-import { ENERGY_MAX, MAX_HERO_LEVEL, SUMMON_COST, UPGRADE_COST, idleLoot, regenEnergy, stageRewards } from "@/game/core/economy";
+import { ENERGY_MAX, MAX_HERO_LEVEL, UPGRADE_COST, idleLoot, regenEnergy, stageRewards, summonPrice } from "@/game/core/economy";
 import { MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost } from "@/game/core/progression";
 import { currentStars, starAscensionCost } from "@/game/core/stars";
 import { ascendCost, currentRarity } from "@/game/core/rarity";
@@ -53,7 +53,11 @@ export const economyOpSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("unequip_gear"), heroId: heroIdSchema, slot: equipSlotSchema }),
   z.object({ kind: z.literal("set_formation"), formation: z.array(heroIdSchema.nullable()).length(5) }),
   z.object({ kind: z.literal("set_profile_hero"), heroId: heroIdSchema }),
-  z.object({ kind: z.literal("summon"), count: z.union([z.literal(1), z.literal(10), z.literal(100)]).optional() }),
+  z.object({
+    kind: z.literal("summon"),
+    mode: z.enum(["basic", "heroic"]).optional(),
+    count: z.union([z.literal(1), z.literal(5), z.literal(10), z.literal(100)]).optional(),
+  }),
   z.object({ kind: z.literal("fortune"), count: z.union([z.literal(1), z.literal(10)]) }),
 ]);
 
@@ -442,9 +446,17 @@ export function applyEconomyOps(
       }
       case "summon": {
         const pulls = op.count ?? 1;
-        if (!spend(SUMMON_COST * pulls, "diamonds")) return fail(data, "Not enough gems");
+        const mode = op.mode ?? "heroic";
+        const price = summonPrice(mode, pulls);
+        if (!price) return fail(data, "Invalid summon quantity");
+        if (!spend(price.cost, price.currency)) return fail(data, price.currency === "gold" ? "Not enough gold" : "Not enough gems");
+        const pool = mode === "basic" ? ALL_HEROES.filter((hero) => {
+          const rarity = currentRarity(hero.rarity, (data["ascend"] as Record<string, number> | undefined)?.[hero.id] ?? 0);
+          return rarity === "n" || rarity === "r" || rarity === "sr";
+        }) : ALL_HEROES;
+        if (!pool.length) return fail(data, "No eligible heroes");
         for (let i = 0; i < pulls; i++) {
-          const h = ALL_HEROES[Math.floor(random() * ALL_HEROES.length) % ALL_HEROES.length] ?? ALL_HEROES[0]!;
+          const h = pool[Math.floor(random() * pool.length) % pool.length] ?? pool[0]!;
           shards = { ...shards, [h.id]: num(shards[h.id]) + 10 };
           grants.push({ heroId: h.id });
         }

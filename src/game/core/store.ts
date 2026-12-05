@@ -9,12 +9,13 @@ import type { EconomyOp } from "@/lib/economy-policy";
 import { offerByCost } from "@/game/core/inbox";
 import { applyGear, canEquip, gearById, SLOT_OF, STARTER_GEAR, type GearOn } from "@/game/equipment/catalog";
 import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, type Equip, type EquipSlot, type SkillLv } from "./progression";
-import { ENERGY_MAX, SUMMON_COST, UPGRADE_COST, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
+import { ENERGY_MAX, UPGRADE_COST, summonPrice, type SummonMode, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
 
 import { ascendCost, currentRarity, rarityRank } from "./rarity";
 import { currentStars, starAscensionCost, type AscensionHistoryEntry, type HeroStarStats } from "./stars";
 import { addMissionProgress, MISSIONS, missionClaimId, missionFragmentHero, missionProgress, type MissionStats } from "./missions";
 import { guildScore } from "./guild";
+import { emptyGuildEconomy, type GuildEconomy } from "./guildEconomy";
 import { FORTUNE_SLOTS, fortuneCost, pickFortuneSlot, reachedMilestones, type FortunePrize } from "./fortune";
 import { GEAR } from "@/game/equipment/catalog";
 import { effectiveHeroLevel, emptyResonance, normalizeResonance, type ResonanceState } from "./resonance";
@@ -32,6 +33,7 @@ export interface GameState {
   vip: number;
   missionStats: MissionStats;
   guild: { wins: number; losses: number; points: number };
+  guildEconomy: GuildEconomy;
   gearInv: Record<string, number>; gearOn: Record<string, GearOn>;
   resonance: ResonanceState;
   fortuneSpins: number;
@@ -48,7 +50,7 @@ export const freshGame = (): GameState => ({
   stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {}, starAscend: {}, calculatedStats: {}, ascensionHistory: [],
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
-  playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 },
+  playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 }, guildEconomy: emptyGuildEconomy(),
   gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "", walletNet: 0,
 });
 
@@ -133,6 +135,12 @@ const economyInitData = () => window.Telegram?.WebApp?.initData ?? null;
 let economyQueue: Promise<unknown> = Promise.resolve();
 let pendingOps = 0;
 
+export function enqueueCloudEconomy<T>(write: () => Promise<T>): Promise<T> {
+  const run = economyQueue.then(write);
+  economyQueue = run.catch(() => undefined);
+  return run;
+}
+
 /** Waits until all queued cloud operations have finished committing on the server. */
 export function flushCloudEconomy(): Promise<void> {
   return economyQueue.then(() => undefined, () => undefined);
@@ -160,7 +168,7 @@ function commitEconomyOps(ops: EconomyOp[]): Promise<EconomyCommitResponse | nul
   if (!initData) return Promise.resolve(null); // outside Telegram the save is device-only
   const requestId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   pendingOps += 1;
-  const run = economyQueue.then(async () => {
+  return enqueueCloudEconomy(async () => {
     try {
       const res = await commitEconomy({ data: { initData, requestId, ops } });
       pendingOps = Math.max(0, pendingOps - 1);
@@ -184,8 +192,6 @@ function commitEconomyOps(ops: EconomyOp[]): Promise<EconomyCommitResponse | nul
       return null;
     }
   });
-  economyQueue = run;
-  return run;
 }
 
 onFormationChange((formation) => {
@@ -223,13 +229,25 @@ export const teamPower = () => battleTeam().reduce((s, h) => s + power(h), 0);
 export const profileHero = () => heroById(getGame().profileHeroId) ?? battleTeam()[0] ?? ALL_HEROES[0]!;
 
 /** Device-only roll (no Telegram session): the same rules, applied locally. */
-function localSummon(): HeroDef | null {
-  if (getGame().diamonds < SUMMON_COST) return null;
-  const h = ALL_HEROES[Math.floor(Math.random() * ALL_HEROES.length)]!;
-  set((s) => ({ diamonds: s.diamonds - SUMMON_COST, shards: { ...s.shards, [h.id]: (s.shards[h.id] ?? 0) + 10 }, stats: { ...s.stats, summons: s.stats.summons + 1 }, missionStats: addMissionProgress(s.missionStats, "summons") }));
-  window.__lovableEvents?.track?.("project.summon", { hero_id: h.id });
-  window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: SUMMON_COST, reason: "summon" });
-  return h;
+function localSummon(mode: SummonMode, count: number, price: NonNullable<ReturnType<typeof summonPrice>>): HeroDef[] {
+  const game = getGame();
+  const pool = mode === "basic" ? ALL_HEROES.filter((hero) => {
+    const rarity = currentRarity(hero.rarity, game.ascend[hero.id] ?? 0);
+    return rarity === "n" || rarity === "r" || rarity === "sr";
+  }) : ALL_HEROES;
+  if (!pool.length) return [];
+  const heroes = Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]!);
+  set((state) => {
+    const shards = { ...state.shards };
+    for (const hero of heroes) shards[hero.id] = (shards[hero.id] ?? 0) + 10;
+    return {
+      [price.currency]: state[price.currency] - price.cost,
+      shards,
+      stats: { ...state.stats, summons: state.stats.summons + count },
+      missionStats: addMissionProgress(state.missionStats, "summons", count),
+    };
+  });
+  return heroes;
 }
 
 /** Device-only Fortuna roll: the same approved odds, applied locally. */
@@ -378,34 +396,25 @@ export const actions = {
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: "fortune" });
     return res.grants.map((g) => ({ slot: g.slot ?? -1, label: g.label ?? "", ...(g.heroId ? { heroId: g.heroId } : {}), ...(g.milestone ? { milestone: g.milestone } : {}) }));
   },
-  /** The server rolls the hero and charges the gems; outside Telegram the roll stays on the device. */
   async summon(): Promise<HeroDef | null> {
-    if (getGame().diamonds < SUMMON_COST) return null;
-    if (!economyInitData()) return localSummon();
-    const res = await commitEconomyOps([{ kind: "summon", count: 1 }]);
-    const id = res?.ok ? res.grants[0]?.heroId : undefined;
-    const h = id ? heroById(id) ?? null : null;
-    if (h) {
-      window.__lovableEvents?.track?.("project.summon", { hero_id: h.id });
-      window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: SUMMON_COST, reason: "summon" });
-    }
-    return h;
+    return (await actions.summonMany(1))[0] ?? null;
   },
   /** A multi-pull is one commit: the server rolls every hero in it. */
-  async summonMany(count: number): Promise<HeroDef[]> {
-    if (getGame().diamonds < SUMMON_COST * count) return [];
-    if (!economyInitData()) {
-      const out: HeroDef[] = [];
-      for (let i = 0; i < count; i++) { const h = localSummon(); if (h) out.push(h); }
-      return out;
+  async summonMany(count: 1 | 5 | 10 | 100, mode: SummonMode = "heroic"): Promise<HeroDef[]> {
+    const price = summonPrice(mode, count);
+    if (!price || getGame()[price.currency] < price.cost) return [];
+    let heroes: HeroDef[];
+    if (economyInitData()) {
+      const result = await commitEconomyOps([{ kind: "summon", count, mode }]);
+      if (!result?.ok) return [];
+      heroes = result.grants.map((grant) => grant.heroId ? heroById(grant.heroId) : undefined).filter((hero): hero is HeroDef => !!hero);
+    } else {
+      heroes = localSummon(mode, count, price);
     }
-    const ops: EconomyOp[] = count === 1 || count === 10 || count === 100
-      ? [{ kind: "summon", count }]
-      : Array.from({ length: Math.min(20, Math.max(1, count)) }, () => ({ kind: "summon" as const, count: 1 as const }));
-    const res = await commitEconomyOps(ops);
-    if (!res?.ok) return [];
-    const heroes = res.grants.map((g) => (g.heroId ? heroById(g.heroId) : null)).filter((h): h is HeroDef => !!h);
-    if (heroes.length) window.__lovableEvents?.track?.("project.summon", { count: heroes.length });
+    if (heroes.length) {
+      window.__lovableEvents?.track?.("project.summon", { count: heroes.length, mode });
+      window.__lovableEvents?.track?.("project.resource_spent", { resource: price.currency, amount: price.cost, reason: "summon" });
+    }
     return heroes;
   },
   claimDaily() { if (getGame().lastDaily === today()) return false; const hero = ALL_HEROES[new Date().getUTCDate() % ALL_HEROES.length]!; set((s) => ({ lastDaily: today(), gold: s.gold + 50_000, diamonds: s.diamonds + 100, energy: Math.min(ENERGY_MAX * 2, s.energy + 60), shards: { ...s.shards, [hero.id]: (s.shards[hero.id] ?? 0) + 10 } })); void commitEconomyOps([{ kind: "daily" }]); return true; },

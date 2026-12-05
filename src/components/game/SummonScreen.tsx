@@ -1,9 +1,8 @@
-import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { actions, useGame } from "@/game/core/store";
-import { SUMMON_COST } from "@/game/core/economy";
+import { HEROIC_SUMMON_SINGLE_DIAMONDS, summonPrice } from "@/game/core/economy";
 import { friendshipCost } from "@/game/core/friendship";
 import { HeroStars } from "./HeroStars";
 import { compact } from "@/lib/format";
@@ -16,26 +15,29 @@ import { LandscapeStage } from "./LandscapeStage";
 import { useI18n } from "@/i18n";
 import { useFriendship } from "./useFriendship";
 import { FriendshipBalance, FriendshipDialog } from "./FriendshipDialog";
+import { GameArt } from "./GameArt";
 import "@/styles/friendship.css";
 
 type SummonType = "basic" | "heroic" | "friendship";
+type DrawCount = 1 | 5 | 10;
 
-const TYPES: { id: SummonType; name: string; shortName: string; note: string; top: string }[] = [
-  { id: "basic", name: "summon.basic", shortName: "summon.basic_short", note: "", top: "17.5%" },
-  { id: "heroic", name: "summon.heroic", shortName: "summon.heroic_short", note: "summon.per_hero", top: "38%" },
-  { id: "friendship", name: "summon.friend", shortName: "summon.friend_short", note: "", top: "60%" },
+const TYPES: { id: SummonType; name: string; shortName: string; tiers: string; art: HeroDef | undefined }[] = [
+  { id: "basic", name: "summon.basic", shortName: "summon.basic_short", tiers: "N · R · SR", art: ALL_HEROES.find((hero) => hero.rarity === "n") },
+  { id: "heroic", name: "summon.heroic", shortName: "summon.heroic_short", tiers: "SSR · UR · LR", art: ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0] },
+  { id: "friendship", name: "summon.friend", shortName: "summon.friend_short", tiers: "", art: ALL_HEROES.find((hero) => hero.id === "clover-17") ?? ALL_HEROES[1] },
 ];
 
 export function SummonScreen() {
-  const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t, locale } = useI18n();
   const featured = ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0];
   const [activeType, setActiveType] = useState<SummonType>("heroic");
   const [results, setResults] = useState<HeroDef[] | null>(null);
   const [message, setMessage] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [skip, setSkip] = useState(false);
   const [casting, setCasting] = useState(false);
+  const submitting = useRef(false);
   const timer = useRef<number | null>(null);
   const pending = useRef<HeroDef[] | null>(null);
 
@@ -46,29 +48,37 @@ export function SummonScreen() {
     if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
 
-  const perform = async (count: 1 | 10) => {
-    if (casting) return;
-    if (activeType !== "heroic") {
+  const drawOptions: DrawCount[] = activeType === "basic" ? [1, 10] : [1, 5, 10];
+
+  const perform = async (count: DrawCount) => {
+    if (casting || submitting.current) return;
+    if (activeType === "friendship") {
       setMessage(t("summon.sealed"));
       return;
     }
-    const total = SUMMON_COST * count;
-    if (g.diamonds < total) {
-      setMessage(t("summon.no_diamonds", { n: compact(total - g.diamonds) }));
+    const option = summonPrice(activeType, count);
+    if (!option) return;
+    const balance = g[option.currency];
+    if (balance < option.cost) {
+      setMessage(option.currency === "gold" ? t("hd.no_gold") : t("summon.no_diamonds", { n: compact(option.cost - balance) }));
       return;
     }
-    const heroes = await actions.summonMany(count);
+    submitting.current = true;
+    setCasting(true);
+    const heroes = await actions.summonMany(count, activeType).catch(() => []);
+    submitting.current = false;
     if (!heroes.length) {
+      setCasting(false);
       setMessage(t("summon.failed"));
       return;
     }
     setMessage("");
     if (skip) {
+      setCasting(false);
       setResults(heroes);
       return;
     }
     pending.current = heroes;
-    setCasting(true);
     timer.current = window.setTimeout(() => {
       setResults(heroes);
       pending.current = null;
@@ -78,8 +88,9 @@ export function SummonScreen() {
   };
 
   const selectType = (type: SummonType) => {
+    if (casting || friend.casting) return;
     setActiveType(type);
-    setMessage(type === "heroic" || type === "friendship" ? "" : t("summon.soon"));
+    setMessage("");
   };
 
   const toggleSkip = () => {
@@ -104,17 +115,37 @@ export function SummonScreen() {
   }
 
   return (
-    <LandscapeStage scene="summonPortrait" portraitScene="summonPortrait" resources={false} label={t("summon.title")} portrait stageClassName="summon-portrait-stage">
+    <LandscapeStage scene="summonPortrait" portraitScene="summonPortrait" resources={false} label={t("summon.sanctuary")} portrait stageClassName="summon-portrait-stage">
       <div className="summon-portrait-topbar">
-        <Link to="/" aria-label={t("common.back_home")} className="reference-hotspot left-[4.3%] top-[0.8%] h-[10%] w-[6%]"><span className="summon-portrait-control-label">‹</span></Link>
-        {isFriend
-          ? <FriendshipBalance f={friend} />
-          : <div className="summon-reference-diamonds" aria-label={t("summon.diamonds", { n: g.diamonds })}>{compact(g.diamonds)}</div>}
-        <div className="summon-reference-progress-fill" style={{ width: `${((g.stats.summons % 1000) / 1000) * 21.6}%` }} aria-hidden />
-        <div className="summon-reference-progress">{g.stats.summons % 1000}/1000</div>
-        <Link to="/heroes" aria-label={t("summon.collection")} className="reference-hotspot left-[81.8%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">{t("nav.heroes")}</span></Link>
-        <button onClick={() => setMessage(t("summon.info_text", { n: SUMMON_COST }))} aria-label={t("summon.info")} className="reference-hotspot left-[86.9%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">{uiT("hd.info")}</span></button>
-        <button onClick={() => (isFriend ? friend.setModal("info") : setMessage(t("summon.help_text")))} aria-label={isFriend ? t("friend.info") : t("summon.help")} className="reference-hotspot left-[92%] top-[0.8%] h-[10%] w-[5%]"><span className="summon-portrait-control-label">{t("summon.help_short")}</span></button>
+        <Link to="/" aria-label={t("common.back_home")} className="summon-header-back">‹</Link>
+        <h1>{t("summon.sanctuary")}</h1>
+        <div className="summon-header-menu">
+          <button type="button" className="summon-menu-trigger" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen((open) => !open)}>{t("summon.menu")} <span aria-hidden>⌄</span></button>
+          {menuOpen && <div className="summon-menu-popover" role="menu">
+            <Link to="/heroes" role="menuitem" onClick={() => setMenuOpen(false)}>{t("nav.heroes")}</Link>
+            <button type="button" role="menuitem" onClick={() => {
+              setMenuOpen(false);
+              if (isFriend) friend.setModal("info");
+              else setMessage(t("summon.info_text", { n: HEROIC_SUMMON_SINGLE_DIAMONDS }));
+            }}>{t("summon.info")}</button>
+            <button type="button" role="menuitem" onClick={() => {
+              setMenuOpen(false);
+              if (isFriend) friend.setModal("info");
+              else setMessage(t("summon.help_text"));
+            }}>{t("summon.help_short")}</button>
+          </div>}
+        </div>
+        <div className="summon-resources" aria-label={t("summon.resources")}>
+          {isFriend ? (
+            <span className="summon-friend-resource"><FriendshipBalance f={friend} /></span>
+          ) : (
+            <>
+              <span><GameArt name="gold" /><b>{compact(g.gold)}</b></span>
+              <span><GameArt name="diamond" /><b>{compact(g.diamonds)}</b></span>
+            </>
+          )}
+          <span className="summon-counter"><i style={{ width: ((g.stats.summons % 1000) / 10) + "%" }} aria-hidden /><b>{g.stats.summons % 1000}/1000</b></span>
+        </div>
       </div>
 
       <div className="summon-reference-types">
@@ -123,13 +154,13 @@ export function SummonScreen() {
             key={type.id}
             type="button"
             onClick={() => selectType(type.id)}
+            aria-label={t(type.name)}
             aria-pressed={activeType === type.id}
-            className="summon-reference-type"
-            style={{ top: type.top }}
+            className={`summon-reference-type is-${type.id}`}
+            data-type={type.id}
           >
-            <strong><span className="summon-type-full-name">{t(type.name)}</span><span className="summon-type-short-name">{t(type.shortName)}</span></strong>
-            <span className="summon-reference-counter">0</span>
-            {type.note && <small>{t(type.note, { n: SUMMON_COST })}</small>}
+            <span className="summon-type-copy"><strong>{t(type.shortName)}</strong>{type.tiers && <small>{type.tiers}</small>}</span>
+            {type.art && <img src={type.art.summonAsset ?? type.art.portraitAsset} alt="" aria-hidden className="summon-type-hero" />}
           </button>
         ))}
       </div>
@@ -165,26 +196,20 @@ export function SummonScreen() {
         <span aria-hidden>{skip ? "✓" : ""}</span><strong>{t("summon.skip")}</strong>
       </button>
 
-      <div className="summon-portrait-actions">
-        {isFriend ? (
-          <>
-            <button type="button" disabled={friend.busy || friend.casting} onClick={() => void friend.summon(1)} className="summon-reference-action left-[36.8%]">
-              <strong>{t("summon.summon")}</strong><span><Heart />{friendshipCost(1).toLocaleString(locale)}</span>
-            </button>
-            <button type="button" disabled={friend.busy || friend.casting} onClick={() => void friend.summon(10)} className="summon-reference-action left-[55%]">
-              <strong>{t("summon.summon_n", { n: 10 })}</strong><span><Heart />{friendshipCost(10).toLocaleString(locale)}</span>
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" disabled={casting} onClick={() => perform(1)} className="summon-reference-action left-[36.8%]">
-              <strong>{t("summon.summon")}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST) })}</span>
-            </button>
-            <button type="button" disabled={casting} onClick={() => perform(10)} className="summon-reference-action left-[55%]">
-              <strong>{t("summon.summon_n", { n: 10 })}</strong><span>{t("summon.diamonds", { n: compact(SUMMON_COST * 10) })}</span>
-            </button>
-          </>
-        )}
+      <div className={isFriend || drawOptions.length === 2 ? "summon-portrait-actions has-two" : "summon-portrait-actions"} style={{ gridTemplateColumns: "repeat(" + (isFriend ? 2 : drawOptions.length) + ", minmax(0, 1fr))" }}>
+        {isFriend ? ([1, 10] as const).map((count) => (
+          <button key={count} type="button" disabled={friend.busy || friend.casting} onClick={() => void friend.summon(count)} className="summon-reference-action">
+            <strong>{count === 1 ? t("summon.summon") : t("summon.summon_n", { n: count })}</strong>
+            <span><Heart />{friendshipCost(count).toLocaleString(locale)}</span>
+          </button>
+        )) : drawOptions.map((count) => {
+          const option = summonPrice(activeType === "basic" ? "basic" : "heroic", count);
+          if (!option) return null;
+          return <button key={count} type="button" disabled={casting} onClick={() => void perform(count)} className="summon-reference-action">
+            <strong>{count === 1 ? t("summon.summon") : t("summon.summon_n", { n: count })}</strong>
+            <span><GameArt name={option.currency === "gold" ? "gold" : "diamond"} />{t(option.currency === "gold" ? "guild.gold_count" : "summon.diamonds", { n: option.cost.toLocaleString(locale) })}</span>
+          </button>;
+        })}
       </div>
 
       {message && <p role="status" className="summon-reference-message">{message}</p>}

@@ -3,7 +3,22 @@ export const ENERGY_MAX = 240;
 export const ENERGY_REGEN_MS = 60_000; // +1 energy per minute
 export const STAGE_ENERGY_COST = 6;
 export const IDLE_CAP_MS = 12 * 3600_000; // AFK chest fills for up to 12h
-export const SUMMON_COST = 300;
+export const BASIC_SUMMON_SINGLE_GOLD = 100_000;
+export const BASIC_SUMMON_TEN_GOLD = 900_000;
+export const HEROIC_SUMMON_SINGLE_DIAMONDS = 10_000;
+export const HEROIC_SUMMON_FIVE_DIAMONDS = 45_000;
+export const HEROIC_SUMMON_TEN_DIAMONDS = 85_000;
+/** Legacy single-pull reference used by quick-summon entry points. */
+export const SUMMON_COST = HEROIC_SUMMON_SINGLE_DIAMONDS;
+export const basicSummonCost = (count: 1 | 10) => count === 1 ? BASIC_SUMMON_SINGLE_GOLD : BASIC_SUMMON_TEN_GOLD;
+export const heroicSummonCost = (count: 1 | 5 | 10) => count === 1 ? HEROIC_SUMMON_SINGLE_DIAMONDS : count === 5 ? HEROIC_SUMMON_FIVE_DIAMONDS : HEROIC_SUMMON_TEN_DIAMONDS;
+export type SummonMode = "basic" | "heroic";
+export function summonPrice(mode: SummonMode, count: number) {
+  if (mode === "basic") return count === 1 || count === 10 ? { currency: "gold" as const, cost: basicSummonCost(count) } : null;
+  if (count === 1 || count === 5 || count === 10) return { currency: "diamonds" as const, cost: heroicSummonCost(count) };
+  // Compatibility for older clients. The present screen only offers 1, 5 and 10.
+  return count === 100 ? { currency: "diamonds" as const, cost: SUMMON_COST * count } : null;
+}
 export const UPGRADE_COST = (level: number) => Math.round(1000 * Math.pow(1.15, level - 1));
 export const MAX_HERO_LEVEL = 200;
 

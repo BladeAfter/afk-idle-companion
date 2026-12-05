@@ -114,7 +114,7 @@ describe("server-authoritative economy", () => {
   });
 
   it("rolls the summon on the server and charges the summon cost", () => {
-    const { data, result } = applyEconomyOps({ ...base(), diamonds: 500 }, [{ kind: "summon" }], "req-sum", NOW, () => 0);
+    const { data, result } = applyEconomyOps({ ...base(), diamonds: SUMMON_COST + 200 }, [{ kind: "summon" }], "req-sum", NOW, () => 0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.balances.diamonds).toBe(200);

@@ -1,3 +1,5 @@
+import { journalCurrencySnapshot } from "@/game/core/currencyLedger";
+
 /** Optimistic JSON update: retry against the latest progress instead of overwriting a concurrent save. */
 export async function updateGameSaveJson(
   telegramId: number,
@@ -35,4 +37,3 @@ export async function updateGameSaveJson(
   }
   throw new Error("Save failed");
 }
-import { journalCurrencySnapshot } from "@/game/core/currencyLedger";

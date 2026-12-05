@@ -1,3 +1,5 @@
+import { emptyGuildEconomy, type GuildEconomy } from "@/game/core/guildEconomy";
+
 /** Star ascension is authoritative only through the atomic server RPC, never a general save write. */
 import { preserveServerEconomy } from "./economy-policy";
 
@@ -10,8 +12,10 @@ export function reconcileWallet(incoming: Record<string, unknown>, current: Reco
   return out;
 }
 export function preserveServerAscension(incoming: Record<string, unknown>, current: Record<string, unknown>): Record<string, unknown> {
+  const guildEconomy = (current["guildEconomy"] as GuildEconomy | undefined) ?? emptyGuildEconomy();
   return preserveServerEconomy({
     ...reconcileWallet(incoming, current),
+    guildEconomy,
     languagePreference: current["languagePreference"] ?? null,
     virtualCurrencyHistory: current["virtualCurrencyHistory"] ?? [],
     starAscend: current["starAscend"] ?? {},

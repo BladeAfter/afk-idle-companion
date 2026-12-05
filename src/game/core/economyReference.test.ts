@@ -9,7 +9,7 @@ describe("virtual balance reference", () => {
     expect(referenceValue(1, "gold")).toBe(0.0001);
     expect(referenceValue(1, "gems")).toBe(0.0001);
     expect(referenceValue(10000, "gold")).toBe(1);
-    expect(SUMMON_COST).toBe(300);
+    expect(SUMMON_COST).toBe(10_000);
     expect(stageRewards(1).diamonds).toBe(10);
     expect(idleLoot(1, 60000).gold).toBe(60);
   });

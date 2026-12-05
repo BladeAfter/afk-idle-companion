@@ -8,28 +8,32 @@ import { GoldBtn, Modal } from "./Modal";
 import { useI18n } from "@/i18n";
 
 export function GuildWarPanel({ onClose, onChallenge }: { onClose: () => void; onChallenge: (guild: GuildOpponent) => void }) {
-  const g = useGame();
-  const { t, n } = useI18n();
-  const ranking = guildRanking(g.guild.points);
+  const game = useGame();
+  const { t } = useI18n();
+  const ranking = guildRanking(game.guild.points);
   return (
-    <Modal title={t("guild.war")} onClose={onClose}>
-      <div className="mb-3 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-xl bg-panel p-2"><p className="text-[9px] uppercase text-ink-dim">{t("guild.wins")}</p><b className="font-display text-lg text-gold-soft">{g.guild.wins}</b></div>
-        <div className="rounded-xl bg-panel p-2"><p className="text-[9px] uppercase text-ink-dim">{t("guild.losses")}</p><b className="font-display text-lg text-gold-soft">{g.guild.losses}</b></div>
-        <div className="rounded-xl bg-panel p-2"><p className="text-[9px] uppercase text-ink-dim">{t("guild.points")}</p><b className="font-display text-lg text-gold-soft">{g.guild.points}</b></div>
+    <Modal title={t("guild.war")} onClose={onClose} variant="guild">
+      <div className="gd-war-summary gd-campaign-war-summary">
+        <div><small>{t("guild.wins")}</small><b>{game.guild.wins}</b></div>
+        <span className="gd-war-vs">VS</span>
+        <div><small>{t("guild.losses")}</small><b>{game.guild.losses}</b></div>
+        <div className="gd-war-available"><small>{t("guild.points")}</small><b>{game.guild.points}</b></div>
       </div>
-      <p className="mb-2 text-center text-[10px] uppercase tracking-widest text-ink-dim">{t("guild.ranking")}</p>
-      <div className="space-y-2">
+      <p className="gd-list-title">{t("guild.ranking")}</p>
+      <div className="gd-rival-list gd-campaign-rivals">
         {ranking.map((guild, index) => {
           const opponent = GUILD_OPPONENTS.find((item) => item.id === guild.id);
           const power = opponent ? teamUnitPower(enemyTeam(opponent.seed), opponent.enemyScale) : 0;
           return (
-            <div key={guild.id} className={`flex items-center gap-2 rounded-xl border p-2 ${guild.player ? "border-gold bg-gold/10" : "border-gold-deep/40 bg-panel"}`}>
-              <span className="w-6 text-center font-display text-lg font-black text-gold-soft">{t("arena.rank", { n: index + 1 })}</span>
-              <GameArt name={guild.player ? "heroes" : "swords"} className="h-9 w-9" />
-              <div className="min-w-0 flex-1"><p className="truncate font-display text-xs font-bold">{guild.name}</p><p className="text-[10px] text-ink-dim">{t("guild.rank_points", { points: guild.points })}{opponent ? ` · ${t("guild.power", { power: compact(power) })}` : ""}</p></div>
-              {opponent && <GoldBtn onClick={() => onChallenge(opponent)}>{t("guild.challenge")}</GoldBtn>}
-            </div>
+            <article key={guild.id} className={guild.player ? "gd-rival is-player" : "gd-rival"}>
+              <span className="gd-rival-rank">{t("arena.rank", { n: index + 1 })}</span>
+              <span className="gd-rival-crest"><GameArt name={guild.player ? "heroes" : "swords"} /></span>
+              <div className="gd-rival-copy">
+                <h3>{guild.name}</h3>
+                <p>{t("guild.rank_points", { points: guild.points })}{opponent ? " · " + t("guild.power", { power: compact(power) }) : ""}</p>
+              </div>
+              {opponent && <GoldBtn variant="guild" onClick={() => onChallenge(opponent)}>{t("guild.challenge")}</GoldBtn>}
+            </article>
           );
         })}
       </div>
