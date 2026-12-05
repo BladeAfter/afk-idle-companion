@@ -336,7 +336,7 @@
   z-index: 20;
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
-  grid-template-rows: 38px 26px;
+  grid-template-rows: 38px auto;
   grid-template-areas: "back title menu" "resources resources resources";
   gap: 2px 5px;
   min-width: 0;
@@ -410,38 +410,43 @@
 .summon-resources {
   grid-area: resources;
   display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(92px,1.1fr);
-  gap: 0;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+  gap: 6px;
   min-width: 0;
-  height: 26px;
-  overflow: hidden;
-  border: 1px solid #95805b99;
-  border-radius: 999px;
-  background: linear-gradient(110deg,#171329f5,#171421eF);
-  box-shadow: inset 0 1px #ffffff17, 0 2px 7px #0007;
+  align-items: stretch;
 }
 .summon-resources > span {
   position: relative;
   display: flex;
   min-width: 0;
+  min-height: 32px;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   overflow: hidden;
-  padding: 0 7px;
-  border: 0;
-  border-radius: 0;
-  color: #f5e5c1;
-  background: transparent;
-  box-shadow: none;
-  font: 800 10px/1 var(--font-ui);
-  text-shadow: 0 1px 2px #000;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in oklab, var(--gold) 65%, var(--panel-strong));
+  border-radius: 9px;
+  color: var(--parchment-light);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--panel) 94%, var(--arcane) 10%), var(--panel-strong));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--gold-soft) 24%, transparent), 0 2px 7px oklch(0 0 0 / 0.42);
+  font: 800 12px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px oklch(0 0 0 / 0.7);
   white-space: nowrap;
 }
-.summon-resources > span + span { border-left: 1px solid #a891633d; }
-.summon-resources > span img { width: 16px; height: 16px; object-fit: contain; }
+.summon-resources > .summon-res-card { justify-content: space-between; padding: 2px 10px 2px 7px; }
+.summon-resources > .summon-res-card.is-gold { border-color: color-mix(in oklab, var(--gold) 78%, var(--panel-strong)); background: linear-gradient(180deg, color-mix(in oklab, var(--panel) 92%, var(--gold) 10%), var(--panel-strong)); }
+.summon-resources > .summon-res-card.is-diamond { border-color: color-mix(in oklab, var(--azure) 75%, var(--panel-strong)); background: linear-gradient(180deg, color-mix(in oklab, var(--panel) 92%, var(--azure) 12%), var(--panel-strong)); }
+.summon-resources > .summon-friend-resource { grid-column: auto; padding: 0; border: 0; background: none; box-shadow: none; }
+.summon-balance.is-hearts { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 32px; padding: 2px 5px 2px 7px; border: 1px solid color-mix(in oklab, var(--friend-pink) 72%, var(--panel-strong)); border-radius: 9px; background: linear-gradient(180deg, color-mix(in oklab, var(--panel) 92%, var(--friend-pink) 10%), var(--panel-strong)); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--friend-pink) 30%, transparent), 0 2px 7px oklch(0 0 0 / 0.42); }
+.summon-balance.is-hearts > b { flex: 1; min-width: 0; text-align: start; color: var(--parchment-light); font: 800 12px/1 var(--font-ui); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.summon-balance-art { width: 20px; height: 20px; flex: 0 0 auto; object-fit: contain; filter: drop-shadow(0 1px 3px oklch(0 0 0 / 0.55)); }
+.summon-balance-art.is-heart { width: 22px; height: 22px; }
+.summon-friends-btn { flex: 0 0 auto; height: 22px; padding: 0 8px; border: 1px solid var(--gold-soft); border-radius: 6px; background: var(--gradient-gold); color: var(--wood-dark); font: 900 9.5px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; box-shadow: 0 1px 0 var(--gold-deep); cursor: pointer; }
+.summon-resources > span img { width: 20px; height: 20px; object-fit: contain; }
 .summon-resources > span b { overflow: hidden; text-overflow: ellipsis; }
-.summon-resources .summon-counter { border-color: #67829e99; color: #d7e9fb; }
+.summon-resources .summon-counter { border-color: color-mix(in oklab, var(--gold) 65%, var(--panel-strong)); color: var(--gold-soft); }
 .summon-counter > i { position: absolute; inset: auto auto 0 0; height: 2px; border-radius: 999px; background: linear-gradient(90deg,#51bdf3,#b2e7ff); box-shadow: 0 0 7px #52bcff; }
 .summon-counter > b { position: relative; z-index: 1; }
 .summon-reference-types {

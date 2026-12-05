@@ -15,7 +15,6 @@ import { LandscapeStage } from "./LandscapeStage";
 import { useI18n } from "@/i18n";
 import { useFriendship } from "./useFriendship";
 import { FriendshipBalance, FriendshipDialog } from "./FriendshipDialog";
-import { GameArt } from "./GameArt";
 import "@/styles/friendship.css";
 
 type SummonType = "basic" | "heroic" | "friendship";
@@ -138,11 +137,16 @@ export function SummonScreen() {
         <div className="summon-resources" aria-label={t("summon.resources")}>
           {isFriend ? (
             <span className="summon-friend-resource"><FriendshipBalance f={friend} /></span>
+          ) : activeType === "basic" ? (
+            <span className="summon-res-card is-gold" title={t("temple.gold")} aria-label={`${t("temple.gold")}: ${n(g.gold)}`}>
+              <GameArt name="gold" className="summon-balance-art" />
+              <b dir="ltr">{n(g.gold)}</b>
+            </span>
           ) : (
-            <>
-              <span><GameArt name="gold" /><b>{compact(g.gold)}</b></span>
-              <span><GameArt name="diamond" /><b>{compact(g.diamonds)}</b></span>
-            </>
+            <span className="summon-res-card is-diamond" title={t("temple.diamonds")} aria-label={t("summon.diamonds", { n: g.diamonds })}>
+              <GameArt name="diamond" className="summon-balance-art" />
+              <b dir="ltr">{n(g.diamonds)}</b>
+            </span>
           )}
           <span className="summon-counter"><i style={{ width: ((g.stats.summons % 1000) / 10) + "%" }} aria-hidden /><b>{g.stats.summons % 1000}/1000</b></span>
         </div>
@@ -198,16 +202,16 @@ export function SummonScreen() {
 
       <div className={isFriend || drawOptions.length === 2 ? "summon-portrait-actions has-two" : "summon-portrait-actions"} style={{ gridTemplateColumns: "repeat(" + (isFriend ? 2 : drawOptions.length) + ", minmax(0, 1fr))" }}>
         {isFriend ? ([1, 10] as const).map((count) => (
-          <button key={count} type="button" disabled={friend.busy || friend.casting} onClick={() => void friend.summon(count)} className="summon-reference-action">
+          <button key={count} type="button" disabled={friend.busy || friend.casting} onClick={() => void friend.summon(count)} className="summon-reference-action is-friend">
             <strong>{count === 1 ? t("summon.summon") : t("summon.summon_n", { n: count })}</strong>
-            <span><Heart />{friendshipCost(count).toLocaleString(locale)}</span>
+            <span className="summon-action-cost"><img src={heartAsset.url} alt="" className="summon-cost-art is-heart" /><b>{friendshipCost(count).toLocaleString(locale)}</b></span>
           </button>
         )) : drawOptions.map((count) => {
           const option = summonPrice(activeType === "basic" ? "basic" : "heroic", count);
           if (!option) return null;
           return <button key={count} type="button" disabled={casting} onClick={() => void perform(count)} className="summon-reference-action">
             <strong>{count === 1 ? t("summon.summon") : t("summon.summon_n", { n: count })}</strong>
-            <span><GameArt name={option.currency === "gold" ? "gold" : "diamond"} />{t(option.currency === "gold" ? "guild.gold_count" : "summon.diamonds", { n: option.cost.toLocaleString(locale) })}</span>
+            <span className="summon-action-cost"><GameArt name={option.currency === "gold" ? "gold" : "diamond"} className="summon-cost-art" /><b>{option.cost.toLocaleString(locale)}</b></span>
           </button>;
         })}
       </div>
