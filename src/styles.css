@@ -399,6 +399,30 @@
   border-radius: 999px;
   box-shadow: 0 0 0 0.2cqw var(--gold-deep), 0 0.4cqw 0.8cqw oklch(0 0 0 / 0.35);
 }
+.hero-details-stage .hero-details-resources > .hero-balance {
+  --balance-accent: var(--gold);
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  width: 112px;
+  height: 28px;
+  padding: 0 7px 0 4px;
+  gap: 4px;
+  border: 1px solid color-mix(in oklab, var(--balance-accent) 65%, var(--panel-strong));
+  border-radius: 6px;
+  background: var(--gradient-panel);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--balance-accent) 22%, transparent);
+  color: var(--ink);
+  text-shadow: none;
+  font: 800 11px/1 var(--font-ui);
+}
+.hero-details-stage .hero-details-resources > .hero-balance.is-diamond { --balance-accent: var(--azure); }
+.hero-details-stage .hero-balance img { width: 20px; height: 20px; object-fit: contain; }
+.hero-details-stage .hero-balance b { min-width: 0; text-align: end; font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 360px) {
+  .hero-details-stage .hero-details-resources > .hero-balance { width: 96px; font-size: 10px; }
+}
 .reference-panel {
   color: var(--wood-dark);
   background: linear-gradient(135deg, var(--parchment-light), var(--parchment) 55%, color-mix(in oklab, var(--parchment) 84%, var(--gold-deep)));

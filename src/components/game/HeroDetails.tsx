@@ -65,8 +65,8 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
         {tab !== "Equipment" && <button onClick={onClose} aria-label={t("hd.close")} className="reference-circle-button absolute left-[2%] top-[3%] z-40 grid h-[4.5cqw] w-[4.5cqw] place-items-center text-[3cqw] font-black">‹</button>
         }
         {tab !== "Equipment" && <div className="hero-details-resources">
-          <span className="reference-resource"><GameArt name="gold" />{n(g.gold)}</span>
-          <span className="reference-resource"><GameArt name="diamond" />{n(g.diamonds)}</span>
+          <span className="hero-balance is-gold" title={t("temple.gold")} aria-label={`${t("temple.gold")}: ${n(g.gold)}`}><GameArt name="gold" /><b dir="ltr">{n(g.gold)}</b></span>
+          <span className="hero-balance is-diamond" title={t("temple.diamonds")} aria-label={`${t("temple.diamonds")}: ${n(g.diamonds)}`}><GameArt name="diamond" /><b dir="ltr">{n(g.diamonds)}</b></span>
         </div>}
 
         <section className="hero-details-showcase" aria-label={t("hd.showcase", { name: hero.name })}>
