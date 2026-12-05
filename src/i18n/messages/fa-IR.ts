@@ -1,4 +1,17 @@
 const messages: Record<string, string> = {
+  "missions.resets_in": "بازنشانی در",
+  "missions.claim_all": "دریافت همه",
+  "missions.claiming": "در حال دریافت…",
+  "missions.redeem": "دریافت",
+  "missions.retry": "تأیید همه پاداش‌ها ممکن نشد. دوباره تلاش کنید.",
+  "missions.ambassador": "سفیر چندجهانی",
+  "missions.ambassador_objective": "به نام Telegram خود #IdleMultiverse اضافه کنید.",
+  "missions.verify": "بررسی",
+  "missions.verifying": "در حال بررسی…",
+  "missions.hashtag_missing": "به نام نمایه Telegram خود #IdleMultiverse اضافه کنید و دوباره بررسی کنید.",
+  "missions.telegram_unavailable": "تأیید نام به‌روز Telegram ممکن نشد. دوباره تلاش کنید.",
+  "missions.telegram_required": "برای بررسی نمایه، بازی را در Telegram باز کنید.",
+  "missions.completed": "تکمیل‌شده",
   "inventory.previous": "صفحه قبل",
   "inventory.next": "صفحه بعد",
 

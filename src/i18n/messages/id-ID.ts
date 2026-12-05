@@ -1,4 +1,17 @@
 const messages: Record<string, string> = {
+  "missions.resets_in": "Reset dalam",
+  "missions.claim_all": "Ambil semua",
+  "missions.claiming": "Mengambil…",
+  "missions.redeem": "Ambil",
+  "missions.retry": "Tidak semua hadiah dapat dikonfirmasi. Coba lagi.",
+  "missions.ambassador": "Duta Multiverse",
+  "missions.ambassador_objective": "Tambahkan #IdleMultiverse ke nama Telegram Anda.",
+  "missions.verify": "Verifikasi",
+  "missions.verifying": "Memverifikasi…",
+  "missions.hashtag_missing": "Tambahkan #IdleMultiverse ke nama profil Telegram Anda dan verifikasi lagi.",
+  "missions.telegram_unavailable": "Nama Telegram terbaru Anda tidak dapat dikonfirmasi. Coba lagi.",
+  "missions.telegram_required": "Buka game di Telegram untuk memverifikasi profil Anda.",
+  "missions.completed": "Selesai",
   "inventory.previous": "Halaman sebelumnya",
   "inventory.next": "Halaman berikutnya",
 

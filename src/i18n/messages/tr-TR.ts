@@ -1,4 +1,17 @@
 const messages: Record<string, string> = {
+  "missions.resets_in": "Yenilenmesine",
+  "missions.claim_all": "Tümünü al",
+  "missions.claiming": "Alınıyor…",
+  "missions.redeem": "Al",
+  "missions.retry": "Tüm ödüller doğrulanamadı. Tekrar deneyin.",
+  "missions.ambassador": "Çoklu Evren Elçisi",
+  "missions.ambassador_objective": "Telegram adınıza #IdleMultiverse ekleyin.",
+  "missions.verify": "Doğrula",
+  "missions.verifying": "Doğrulanıyor…",
+  "missions.hashtag_missing": "Telegram profil adınıza #IdleMultiverse ekleyip tekrar doğrulayın.",
+  "missions.telegram_unavailable": "Güncel Telegram adınız doğrulanamadı. Tekrar deneyin.",
+  "missions.telegram_required": "Profilinizi doğrulamak için oyunu Telegram’da açın.",
+  "missions.completed": "Tamamlandı",
   "inventory.previous": "Önceki sayfa",
   "inventory.next": "Sonraki sayfa",
 

@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      ambassador_claims: {
+        Row: {
+          created_at: string
+          day: string
+          gold: number
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day?: string
+          gold?: number
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          gold?: number
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ambassador_claims_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
       arena_battles: {
         Row: {
           attacker_id: number
@@ -438,6 +468,7 @@ export type Database = {
         }
         Returns: Json
       }
+      claim_ambassador_daily: { Args: { p_telegram_id: number }; Returns: Json }
       claim_referral: {
         Args: { p_code: string; p_invitee: number }
         Returns: string

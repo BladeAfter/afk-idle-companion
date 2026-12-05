@@ -24,3 +24,8 @@
 - [x] 17. Autoridade do servidor sobre Gemas, Ouro, XP e Heróis: valores salvos na nuvem e validados no servidor, ignorando edições feitas via inspecionar elemento no cliente.
 - [x] 18. Todo o jogo na nuvem: Invocação (1x/10x/100x), Fortuna (1x/10x), energia/batalhas da Campanha, equipamentos do Arsenal, formação, herói do perfil, missões da Guilda, VIP/nível e inicialização confirmada sem armazenamento local de progresso no Telegram.
 - [x] 19. Renderização dos ataques (AFK e batalha 5v5): movida a animação AFK para fora do clipPath de GroundedArt e elevada a camada (z-index) do atacante durante avanço, golpe e retorno sem alterar movimentação ou lógica.
+- [x] 22. Missões reconstruídas, contagem e resgate coletivo verificados em 390×844, 320×568 e 902×610; 46 testes passaram. Resgate real do Telegram não verificado.
+- [x] 23. Embaixador implementado com API oficial e crédito atômico de 2.000 ouros; duplicidade testada na nuvem sem manter dados de teste. Verificação com perfil Telegram real não disponível neste ambiente.
+- [x] 24. Nome Inventário aplicado e verificado na Home.
+- [x] 25. Ascender removido do menu de Equipamento; ascensão no Templo preservada.
+- [ ] 26. Implementar somente Convocação Amiga e sistema social real de amigos/corações conforme anexo; preservar integralmente Básica/Heroica e demais modalidades.

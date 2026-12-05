@@ -85,6 +85,13 @@
       "when": 1796337702272,
       "tag": "0011_wallet_withdrawal_id_var",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796495867667,
+      "tag": "0012_ambassador_daily_mission",
+      "breakpoints": true
     }
   ]
 }

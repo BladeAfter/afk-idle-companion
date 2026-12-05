@@ -31,6 +31,8 @@ use the editor.
 
 - Game UI lives in src/components/game/; the home screen is a fixed-aspect stage (scene image + UI overlay image) with clickable hotspots defined in homeLayout.ts in source-image pixels, so buttons get behaviour later without touching the art.
 - Home currency cards use ResourceCard with decorative transparent art and live DOM values/actions; this keeps resource updates independent of artwork and economy logic.
+- Missions use a dedicated portrait journal dialog with separate decorative assets and live DOM; missionPresentation mirrors UTC/ISO resets and bulk collection awaits each existing cloud action without defining rewards.
+- Ambassador verification uses fresh server-side Telegram getChat on each verify/claim; a server-only atomic RPC locks game_saves and records a unique account/day claim so concurrent economy saves cannot erase or duplicate its credit.
 - Inventory is a dedicated portrait route backed by a read-only core/inventory projection of the existing GameState; navigation-only item actions preserve cloud authority and all economic mechanics.
 - Heroes live in src/game/heroes/ as data (HeroDef per universe file, registered in index.ts); battle units render via BattleSprite, which uses per-state animation assets when present and a marked placeholder otherwise.
 - Game rules are pure functions in src/game/core/ (economy.ts, battle.ts, tested); inside Telegram all game state and formation live exclusively in Lovable Cloud (server-authoritative via economy.functions.ts, cloudsave.functions.ts, guild.functions.ts and atomic RPCs) with in-memory store reconciliation, while outside Telegram core/store.ts keeps local preview fallback.

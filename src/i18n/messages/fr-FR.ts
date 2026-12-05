@@ -1,4 +1,17 @@
 const messages: Record<string, string> = {
+  "missions.resets_in": "Réinitialisation dans",
+  "missions.claim_all": "Tout récupérer",
+  "missions.claiming": "Récupération…",
+  "missions.redeem": "Récupérer",
+  "missions.retry": "Impossible de confirmer toutes les récompenses. Réessayez.",
+  "missions.ambassador": "Ambassadeur du Multivers",
+  "missions.ambassador_objective": "Ajoutez #IdleMultiverse à votre nom Telegram.",
+  "missions.verify": "Vérifier",
+  "missions.verifying": "Vérification…",
+  "missions.hashtag_missing": "Ajoutez #IdleMultiverse à votre nom de profil Telegram et vérifiez à nouveau.",
+  "missions.telegram_unavailable": "Impossible de confirmer votre nom Telegram actuel. Réessayez.",
+  "missions.telegram_required": "Ouvrez le jeu dans Telegram pour vérifier votre profil.",
+  "missions.completed": "Terminée",
   "inventory.previous": "Page précédente",
   "inventory.next": "Page suivante",
 

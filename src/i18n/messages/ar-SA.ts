@@ -1,4 +1,17 @@
 const messages: Record<string, string> = {
+  "missions.resets_in": "التجديد خلال",
+  "missions.claim_all": "استلام الكل",
+  "missions.claiming": "جارٍ الاستلام…",
+  "missions.redeem": "استلام",
+  "missions.retry": "تعذر تأكيد جميع المكافآت. حاول مجددًا.",
+  "missions.ambassador": "سفير الأكوان",
+  "missions.ambassador_objective": "أضف #IdleMultiverse إلى اسمك في Telegram.",
+  "missions.verify": "تحقق",
+  "missions.verifying": "جارٍ التحقق…",
+  "missions.hashtag_missing": "أضف #IdleMultiverse إلى اسم ملفك في Telegram وتحقق مجددًا.",
+  "missions.telegram_unavailable": "تعذر تأكيد اسمك الحالي في Telegram. حاول مجددًا.",
+  "missions.telegram_required": "افتح اللعبة في Telegram للتحقق من ملفك.",
+  "missions.completed": "مكتملة",
   "inventory.previous": "الصفحة السابقة",
   "inventory.next": "الصفحة التالية",
 

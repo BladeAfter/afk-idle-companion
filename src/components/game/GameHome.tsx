@@ -16,7 +16,7 @@ import { tgInitData } from "./GuildOnline";
 
 export function GameHome() {
   const {t:uiT}=useInterfaceLanguage();
-  const homeLabel = (id:string) => uiT(({arena:"nav.arena",campaign:"nav.campaign",tower:"tower.title",events:"fortune.title","nav-guild":"guild.title",welfare:"temple.title","nav-summon":"nav.summon","nav-heroes":"nav.heroes","nav-wallet":"nav.wallet","nav-market":"market.title",invites:"ui.invites","nav-battle":"nav.battle","nav-home":"nav.home",quests:"missions.title","nav-bag":"market.bundle"} as Record<string,string>)[id] ?? "nav.home");
+  const homeLabel = (id:string) => uiT(({arena:"nav.arena",campaign:"nav.campaign",tower:"tower.title",events:"fortune.title","nav-guild":"guild.title",welfare:"temple.title","nav-summon":"nav.summon","nav-heroes":"nav.heroes","nav-wallet":"nav.wallet","nav-market":"market.title",invites:"ui.invites","nav-battle":"nav.battle","nav-home":"nav.home",quests:"missions.title","nav-bag":"inventory.title"} as Record<string,string>)[id] ?? "nav.home");
 
   const g = useGame();
   const avatar = profileHero();
@@ -71,7 +71,7 @@ export function GameHome() {
         <div className="home-footer-art" aria-hidden style={{backgroundImage:`url(${homeArt.url})`}} />
         {PORTRAIT_SPOTS.map((s) => (
           <button key={s.label} type="button" data-hotspot={s.id} onClick={() => open(s.id)} aria-label={homeLabel(s.id)} className="portrait-spot"
-            style={{ left: `${homeProjection(s,size.width,size.height).left}%`, top: `${homeProjection(s,size.width,size.height).top}%`, width: `${homeProjection(s,size.width,size.height).width}%`, height: `${homeProjection(s,size.width,size.height).height}%` }} />
+            style={{ left: `${homeProjection(s,size.width,size.height).left}%`, top: `${homeProjection(s,size.width,size.height).top}%`, width: `${homeProjection(s,size.width,size.height).width}%`, height: `${homeProjection(s,size.width,size.height).height}%` }}>{s.id === "nav-bag" && <span className="home-inventory-label">{uiT("inventory.title")}</span>}</button>
         ))}
         <header className="portrait-top hud2">
           <button type="button" onClick={() => open("profile")} className="hud2-profile" aria-label={uiT("ui.open_profile")}>
