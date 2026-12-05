@@ -20,3 +20,4 @@
 - [x] 16. Fortuna: centralizar a placa do título e o texto "Fortuna" na tela vertical.
 - [x] 17. Autoridade do servidor sobre Gemas, Ouro, XP e Heróis: valores salvos na nuvem e validados no servidor, ignorando edições feitas via inspecionar elemento no cliente.
 - [x] 18. Todo o jogo na nuvem: Invocação (1x/10x/100x), Fortuna (1x/10x), energia/batalhas da Campanha, equipamentos do Arsenal, formação, herói do perfil, missões da Guilda, VIP/nível e inicialização confirmada sem armazenamento local de progresso no Telegram.
+- [x] 19. Renderização dos ataques (AFK e batalha 5v5): movida a animação AFK para fora do clipPath de GroundedArt e elevada a camada (z-index) do atacante durante avanço, golpe e retorno sem alterar movimentação ou lógica.

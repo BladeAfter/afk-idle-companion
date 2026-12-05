@@ -46,6 +46,11 @@ export function BattleUnit({
               ? "unit-idle"
               : "";
   const id = combatId ?? hero.id + ":" + side;
+  const activeAttack = anim === "attack" || anim === "skill" || moving;
+  const depthZ =
+    anim === "death"
+      ? Math.max(10, Math.round(y * 10) - 200)
+      : Math.round(y * 10) + (activeAttack ? 500 : 0);
   return (
     <div
       data-combat-unit={id}
@@ -61,7 +66,8 @@ export function BattleUnit({
         width: "auto",
         aspectRatio: "1",
         transform: "translate(-50%,-100%)",
-        zIndex: Math.round(y * 10),
+        zIndex: depthZ,
+        overflow: "visible",
         transition: moving
           ? `left ${moveDuration}ms cubic-bezier(.3,.7,.4,1), top ${moveDuration}ms cubic-bezier(.3,.7,.4,1)`
           : `left ${moveDuration}ms ease-in-out, top ${moveDuration}ms ease-in-out`,
@@ -100,12 +106,13 @@ export function BattleUnit({
         style={{
           position: "absolute",
           inset: 0,
+          overflow: "visible",
           transform: side === "enemy" && hero.universe !== "monsters" ? "scaleX(-1)" : undefined,
         }}
       >
         <div
           className={cls}
-          style={{ position: "absolute", inset: 0, transformOrigin: "50% 100%" }}
+          style={{ position: "absolute", inset: 0, overflow: "visible", transformOrigin: "50% 100%" }}
         >
           {hero.battleAsset ? (
             hero.combatRig ? (

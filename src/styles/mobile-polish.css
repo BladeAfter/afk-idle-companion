@@ -67,7 +67,7 @@ body {
 }
 .campaign-portrait-stage .campaign-idle-scene {
   inset: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 .campaign-afk-frame-img {
   display: none;
@@ -88,6 +88,14 @@ body {
   height: min(44%, 14.5cqw);
   aspect-ratio: 1;
   transform: translate(-50%, -100%);
+  overflow: visible;
+}
+.campaign-idle-scene .afk-preview-unit.is-ally {
+  animation: afk-attack-layer 1.8s ease-in-out infinite;
+}
+@keyframes afk-attack-layer {
+  0%, 55%, 100% { z-index: 15; }
+  10%, 45% { z-index: 30; }
 }
 .afk-preview-shadow {
   position: absolute;
@@ -98,6 +106,28 @@ body {
   border-radius: 50%;
   background: #10101960;
   filter: blur(1px);
+}
+.afk-preview-motion {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.35cqw 0.3cqw color-mix(in oklab, var(--wood-dark) 55%, transparent));
+}
+.afk-preview-motion.is-ally {
+  animation: idle-attack-ally 1.8s ease-in-out infinite;
+}
+.afk-preview-motion.is-enemy {
+  transform: scaleX(-1);
+  animation: idle-hit-enemy 1.8s ease-in-out infinite;
+}
+.afk-preview-motion.is-enemy.is-monster {
+  transform: none;
+  animation: idle-hit-monster 1.8s ease-in-out infinite;
+}
+.campaign-idle-scene .campaign-idle-slash {
+  z-index: 40;
 }
 .afk-preview-raw {
   display: block;
@@ -111,6 +141,15 @@ body {
   height: 100%;
   max-height: none;
   object-fit: contain;
+  animation: none !important;
+  transform: none !important;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .campaign-idle-scene .afk-preview-unit.is-ally,
+  .campaign-idle-scene .afk-preview-motion {
+    animation: none;
+  }
 }
 
 /* Hero details: compact information, space for the full original character. */
