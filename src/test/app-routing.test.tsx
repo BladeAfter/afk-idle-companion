@@ -25,4 +25,8 @@ describe("App routing", () => {
 
     expect(router.matchRoutes("/market").at(-1)?.routeId).toBe("/market");
   });
+  it("matches the Inventory route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/inventory").at(-1)?.routeId).toBe("/inventory");
+  });
 });

@@ -45,7 +45,7 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
   if (id === "quests") return <MissionsPanel onClose={onClose} />;
   switch (id) {
     case "profile": return <ProfilePanel onClose={onClose} />;
-    case "gold": case "diamonds": case "energy": case "nav-market": return (
+    case "energy": case "nav-market": return (
       <Modal title={uiT("market.title")} onClose={onClose}>
         <Row><span className="flex-1"><Res name="gold" />{uiT("fortune.prize_gold",{n:100000})}</span><GoldBtn onClick={() => flash(actions.buy(100, { gold: 100_000 }) ? "+100,000 gold" : uiT("server.m22"))}><Res name="diamond" /> 100</GoldBtn></Row>
         <Row><span className="flex-1"><Res name="gold" />{uiT("fortune.prize_gold",{n:1200000})}</span><GoldBtn onClick={() => flash(actions.buy(1000, { gold: 1_200_000 }) ? "+1,200,000 gold" : uiT("server.m22"))}><Res name="diamond" /> 1000</GoldBtn></Row>
@@ -88,17 +88,14 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
     }
     case "guide": return (
       <Modal title={uiT("ui.guide")} onClose={onClose}><ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink-dim"><li>{uiT("ui.guide_team")}</li><li>{uiT("ui.guide_campaign")}</li><li>{uiT("ui.guide_idle")}</li><li>{uiT("ui.guide_upgrade")}</li><li>{uiT("ui.guide_tower")}</li></ol></Modal>);
-    case "adventure": case "nav-bag": {
+    case "adventure": {
       const p = actions.pendingIdle(); const r = idleRatePerMin(g.stage);
       return (
-        <Modal title={id === "nav-bag" ? "Bag" : "Adventure · AFK Rewards"} onClose={onClose}>
-          {id === "nav-bag" ? (<>
-            <Row><span className="flex-1"><Res name="gold" />{uiT("temple.gold")}</span><b>{fmt(g.gold)}</b></Row><Row><span className="flex-1"><Res name="diamond" />{uiT("temple.diamonds")}</span><b>{fmt(g.diamonds)}</b></Row><Row><span className="flex-1"><Res name="energy" />{uiT("ui.energy")}</span><b>{g.energy}</b></Row><Row><span className="flex-1"><Res name="exp" />{uiT("ui.hero_exp")}</span><b>{fmt(g.exp)}</b></Row>
-            {Object.entries(g.shards).map(([hid, n]) => <Row key={hid}><span className="flex-1 text-sm">{ALL_HEROES.find((h) => h.id === hid)?.name}{uiT("ui.shards")}</span><b>{n}</b></Row>)}
-          </>) : (<>
+        <Modal title="Adventure · AFK Rewards" onClose={onClose}>
+          <>
             <p className="mb-2 text-xs text-ink-dim">{uiT("ui.per_minute")}<Res name="gold" /> {fmt(r.gold)} · <Res name="exp" /> {fmt(r.exp)} (máx. 12h)</p>
             <Row><span className="flex-1"><Res name="gold" /> {fmt(p.gold)} · <Res name="exp" /> {fmt(p.exp)} · <Res name="diamond" /> {p.diamonds}</span><GoldBtn onClick={() => { const l = actions.claimIdle(); flash(`+${fmt(l.gold)} gold`); }}>{uiT("missions.collect")}</GoldBtn></Row>
-          </>)}<Note />
+          </><Note />
         </Modal>);
     }
     case "summon": case "nav-summon": return (

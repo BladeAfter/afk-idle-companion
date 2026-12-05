@@ -55,6 +55,7 @@ export function GameHome() {
     if (id === "welfare") { navigate({ to: "/temple" }); return; }
     if (id === "events") { navigate({ to: "/fortune" }); return; }
     if (id === "nav-market") { navigate({ to: "/market" }); return; }
+    if (id === "nav-bag") { navigate({ to: "/inventory" }); return; }
     if (id === "nav-wallet") { navigate({ to: "/wallet" }); return; }
     if (id === "nav-heroes") { navigate({ to: "/heroes" }); return; }
     if (id === "nav-summon") { navigate({ to: "/summon" }); return; }
@@ -79,8 +80,8 @@ export function GameHome() {
             <b className="hud2-name">{g.playerName ?? "Viajante"}</b>
             <span className="hud2-lv">{uiT("temple.lv")}{g.playerLevel}<em>VIP {g.vip ?? 0}</em></span>
           </button>
-          <ResourceCard resource="gold" value={g.gold} onClick={() => open("gold")} />
-          <ResourceCard resource="diamonds" value={g.diamonds} onClick={() => open("diamonds")} />
+          <ResourceCard resource="gold" value={g.gold} />
+          <ResourceCard resource="diamonds" value={g.diamonds} />
         </header>
       {panel && <HomePanel id={panel} onClose={() => setPanel(null)} startBattle={(setup, onResult) => { setBattle(setup); setOnBattleResult(() => onResult); setPanel(null); }} />}
       {battle && (

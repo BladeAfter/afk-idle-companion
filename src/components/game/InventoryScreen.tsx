@@ -1,0 +1,101 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ArrowDownWideNarrow, ArrowUpDown, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useGame } from "@/game/core/store";
+import { heroById } from "@/game/heroes";
+import { gearArt, gearById } from "@/game/equipment/catalog";
+import { RARITY } from "@/game/core/rarity";
+import { inventoryItems, organizeInventory, INVENTORY_CATEGORIES, type InventoryItem, type InventoryCategory } from "@/game/core/inventory";
+import { useI18n } from "@/i18n";
+import { gearName } from "@/i18n/gameText";
+import { GameArt, type GameArtName } from "./GameArt";
+import vault from "@/assets/inventory/vault.webp.asset.json";
+import fragment from "@/assets/market/items/fragment.webp.asset.json";
+import gold from "@/assets/ui/gold.webp.asset.json";
+import diamonds from "@/assets/ui/diamond.webp.asset.json";
+import energy from "@/assets/ui/energy.webp.asset.json";
+import exp from "@/assets/ui/exp.webp.asset.json";
+import "./inventory.css";
+
+const RESOURCE_ART: Record<string, string> = { gold: gold.url, diamonds: diamonds.url, energy: energy.url, exp: exp.url };
+const RESOURCE_KEYS: Record<string, string> = { gold: "temple.gold", diamonds: "temple.diamonds", energy: "ui.energy", exp: "ui.hero_exp" };
+const CATEGORY_ART: Record<InventoryCategory, GameArtName> = { all: "home", resources: "gold", consumables: "energy", fragments: "heroes", special: "amulet", chests: "chest" };
+const PAGE_SIZE = 6;
+function itemArt(item: InventoryItem) {
+  if (item.kind === "resource") return RESOURCE_ART[item.sourceId] ?? fragment.url;
+  if (item.kind === "fragment") return heroById(item.sourceId)?.portraitAsset ?? fragment.url;
+  const gear = gearById(item.sourceId);
+  return (gear && gearArt(gear)) || fragment.url;
+}
+
+export function InventoryScreen() {
+  const g = useGame();
+  const { t, n } = useI18n();
+  const [category, setCategory] = useState<InventoryCategory>("all");
+  const [sort, setSort] = useState<"rarity" | "quantity">("quantity");
+  const [page, setPage] = useState(0);
+  const [selectedId, setSelectedId] = useState("gold");
+  const [newItems, setNewItems] = useState<Set<string>>(new Set());
+  const previous = useRef<Map<string, number> | null>(null);
+  const items = inventoryItems(g);
+  const signature = JSON.stringify(items.map(i => [i.id, i.quantity]));
+  useEffect(() => {
+    const quantities = new Map<string, number>(JSON.parse(signature));
+    const prior = previous.current;
+    if (prior) {
+      const increased = [...quantities].filter(([id, quantity]) => quantity > (prior.get(id) ?? 0)).map(([id]) => id);
+      if (increased.length) setNewItems(current => new Set([...current, ...increased]));
+    }
+    previous.current = quantities;
+  }, [signature]);
+  const list = organizeInventory(items, category, sort);
+  const total = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const currentPage = Math.min(page, total - 1);
+  const visible = list.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const selected = list.find(i => i.id === selectedId) ?? list[0];
+  const name = (item: InventoryItem) => {
+    if (item.kind === "resource") return t(RESOURCE_KEYS[item.sourceId] ?? "inventory.resource");
+    if (item.kind === "fragment") return t("inventory.fragment_name", { hero: heroById(item.sourceId)?.name ?? item.sourceId });
+    const gear = gearById(item.sourceId);
+    return gear ? gearName(gear, t) : item.sourceId;
+  };
+  const choose = (item: InventoryItem) => {
+    setSelectedId(item.id);
+    setNewItems(current => { const next = new Set(current); next.delete(item.id); return next; });
+  };
+  const action = (item: InventoryItem) => {
+    const label = item.kind === "fragment" ? "view_temple" : item.kind === "gear" ? "view_arsenal" : ({ gold: "view_market", diamonds: "view_wallet", energy: "view_campaign", exp: "view_heroes" } as Record<string, string>)[item.sourceId];
+    if (item.kind === "fragment") {
+      const hero = heroById(item.sourceId);
+      return hero ? <Button asChild className="inv-action"><Link to="/ascension/$heroId" params={{ heroId: hero.id }}>{t("inventory.view_temple")}</Link></Button> : <Button asChild className="inv-action"><Link to="/temple">{t("inventory.view_temple")}</Link></Button>;
+    }
+    const to = item.kind === "gear" ? "/arsenal" : item.sourceId === "gold" ? "/market" : item.sourceId === "diamonds" ? "/wallet" : item.sourceId === "energy" ? "/campaign" : "/heroes";
+    return <Button asChild className="inv-action"><Link to={to}>{t(`inventory.${label}`)}</Link></Button>;
+  };
+  return <div className="reference-viewport inv-viewport">
+    <main className="reference-stage inv-stage" aria-label={t("inventory.title")}>
+      <img className="inv-scenery" src={vault.url} alt="" aria-hidden />
+      <div className="inv-layout">
+        <header className="inv-header"><GameArt name="chest" className="inv-emblem" /><h1>{t("inventory.title")}</h1><Button asChild variant="ghost" size="icon" className="inv-close" title={t("common.close")}><Link to="/" aria-label={t("common.close")}><X /></Link></Button></header>
+        <nav className="inv-categories" aria-label={t("inventory.title")}>
+          {INVENTORY_CATEGORIES.map(cat => <Button key={cat} variant="ghost" className={`inv-tab${category === cat ? " is-active" : ""}`} aria-pressed={category === cat} onClick={() => { setCategory(cat); setPage(0); }}><GameArt name={CATEGORY_ART[cat]} className="inv-tab-icon" /><span>{t(`inventory.${cat}`)}</span></Button>)}
+        </nav>
+        <div className="inv-toolbar"><span>{t("inventory.items", { n: list.length })}</span><div><Button variant="ghost" size="icon" title={t("inventory.sort_rarity")} aria-label={t("inventory.sort_rarity")} aria-pressed={sort === "rarity"} onClick={() => { setSort("rarity"); setPage(0); }}><ArrowUpDown /></Button><Button variant="ghost" size="icon" title={t("inventory.sort_quantity")} aria-label={t("inventory.sort_quantity")} aria-pressed={sort === "quantity"} onClick={() => { setSort("quantity"); setPage(0); }}><ArrowDownWideNarrow /></Button></div></div>
+        <section className="inv-grid" aria-label={t(`inventory.${category}`)}>
+          {visible.map(item => <Button key={item.id} variant="ghost" data-inventory-id={item.id} data-rarity={item.rarity} className={`inv-item${selected?.id === item.id ? " is-selected" : ""}`} aria-pressed={selected?.id === item.id} aria-label={`${name(item)}: ${n(item.quantity)}`} title={name(item)} onClick={() => choose(item)}>
+            <span className="inv-item-art"><img src={itemArt(item)} alt="" draggable={false} />{item.kind === "fragment" && <img className="inv-shard-mark" src={fragment.url} alt="" />}</span>
+            {item.kind !== "resource" && <small className="inv-rarity">{RARITY[item.rarity].label}</small>}
+            {newItems.has(item.id) && <span className="inv-new" aria-label={t("inventory.new")} title={t("inventory.new")} />}
+            <span className="inv-item-name">{name(item)}</span><b className="inv-item-quantity" dir="ltr">{n(item.quantity)}</b>
+          </Button>)}
+          {!list.length && <div className="inv-empty"><GameArt name={CATEGORY_ART[category]} className="inv-empty-art" /><p>{t("inventory.empty")}</p></div>}
+        </section>
+        <nav className="inv-pagination" aria-label={t("inventory.title")}><Button variant="ghost" size="icon" aria-label={t("inventory.previous")} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft /></Button><span dir="ltr">{t("inventory.page", { page: currentPage + 1, total })}</span><Button variant="ghost" size="icon" aria-label={t("inventory.next")} disabled={currentPage >= total - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight /></Button></nav>
+        <aside className="inv-details" aria-label={t("inventory.details")}>
+          {selected ? <><div className="inv-detail-top"><img src={itemArt(selected)} alt={name(selected)} /><div><small>{selected.kind === "resource" ? t("inventory.resource") : `${t("inventory.rarity")} · ${RARITY[selected.rarity].label}`}</small><h2>{name(selected)}</h2><p>{selected.kind === "resource" ? t(`inventory.${selected.sourceId}_desc`) : selected.kind === "fragment" ? t("inventory.fragment_desc", { hero: heroById(selected.sourceId)?.name ?? selected.sourceId }) : t("inventory.gear_desc")}</p></div></div><div className="inv-detail-quantity"><span>{t("inventory.quantity")}</span><strong dir="ltr">{n(selected.quantity)}</strong></div>{action(selected)}</> : <p className="inv-detail-empty">{t("inventory.empty")}</p>}
+        </aside>
+      </div>
+    </main>
+  </div>;
+}

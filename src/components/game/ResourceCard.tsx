@@ -6,10 +6,9 @@ import goldFrame from "@/assets/hud/gold-reference.webp.asset.json";
 import diamondFrame from "@/assets/hud/diamond-reference.webp.asset.json";
 
 /** Artwork is decorative; balances and actions remain live DOM controls. */
-export function ResourceCard({ resource, value, onClick }: {
+export function ResourceCard({ resource, value }: {
   resource: "gold" | "diamonds";
   value: number;
-  onClick: () => void;
 }) {
   const { t } = useI18n();
   const previous = useRef(value);
@@ -25,7 +24,7 @@ export function ResourceCard({ resource, value, onClick }: {
   const label = t(resource === "gold" ? "tower.gold" : "tower.diamonds");
   const formatted = resourceBalance(value);
   return (
-    <Button variant="ghost" className="hud-resource" onClick={onClick}
+    <Button variant="ghost" className="hud-resource"
       aria-label={`${label}: ${formatted}`} title={label} data-resource={resource}>
       <img src={resource === "gold" ? goldFrame.url : diamondFrame.url} alt="" aria-hidden className="hud-resource-frame" />
       <span className={`hud-resource-value${received ? " is-received" : ""}`} aria-live="polite" aria-atomic="true">{formatted}</span>

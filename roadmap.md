@@ -1,5 +1,8 @@
 # Roadmap — Correção Global Interface Vertical Premium
 
+- [x] 20. Remover a janela de Mercado dos cards de ouro e gemas; preservar saldos e Mercado (cliques verificados no navegador).
+- [x] 21. Substituir BAG por inventário premium vertical com categorias, detalhes, ordenação, paginação e recursos reais, sem alterações econômicas; 22 testes passaram e navegação verificada em 390×844, 320×568 e 902×610. Telegram real não testado.
+
 - [x] Redesign exclusivamente visual da tela AFK da Campanha: cenário compacto, molduras, cabeçalho, poder, recompensas e cinco botões; lógica preservada, animações/coleta/entrada na batalha verificadas no navegador (Telegram real não testado).
 
 - [x] 1. Sistema de Batalha (Crítico): eliminar tela branca nos ataques (Phaser Canvas 2D + remoção de 10 contextos WebGL simultâneos em ImportedActor), corrigir heróis invisíveis na transformação SSJ, centralizar equipes e truncar cabeçalho longo.
