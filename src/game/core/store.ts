@@ -1,5 +1,9 @@
 import type { LanguagePreference } from "@/i18n/locales";
 import { migrateRoster } from "@/game/heroes/migrateRoster";
+import { ownedHeroes } from "./heroOwnership";
+import { applyTutorialIntent, initialTutorial, syncTutorial, type TutorialIntent, type TutorialMode, type TutorialState } from "./tutorial";
+import { tutorialAction } from "@/lib/tutorial.functions";
+import { summonPool } from "./summonPool";
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
 import { hydrateFormation, loadFormation, onFormationChange, type Formation } from "@/game/heroes/formation";
@@ -20,6 +24,9 @@ import { FORTUNE_SLOTS, fortuneCost, pickFortuneSlot, reachedMilestones, type Fo
 import { GEAR } from "@/game/equipment/catalog";
 import { effectiveHeroLevel, emptyResonance, normalizeResonance, type ResonanceState } from "./resonance";
 export interface GameState {
+  heroOwnership: "earned" | "legacy";
+  ownedHeroIds: string[];
+  tutorial: TutorialState | null;
   languagePreference: LanguagePreference | null;
   gold: number; diamonds: number; energy: number; energyAt: number; exp: number;
   stage: number; idleSince: number; towerFloor: number; arenaPoints: number;
@@ -45,8 +52,10 @@ export interface GameState {
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
 export const freshGame = (): GameState => ({
+  heroOwnership: "earned", ownedHeroIds: [],
+  tutorial: initialTutorial(),
   languagePreference: null,
-  gold: 12_580_000, diamonds: 356_000, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
+  gold: 0, diamonds: 0, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
   stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {}, starAscend: {}, calculatedStats: {}, ascensionHistory: [],
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
@@ -76,7 +85,10 @@ function load() {
 }
 function set(patch: Partial<GameState> | ((s: GameState) => Partial<GameState>)) {
   load();
+  const previousOwned = ownedHeroes(state).map((hero) => hero.id);
   state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
+  if (state.heroOwnership === "earned") state.ownedHeroIds = [...new Set([...previousOwned, ...ownedHeroes(state).map((hero) => hero.id)])];
+  if (!cloudMode) state = syncTutorial({ ...state }) as unknown as GameState;
   if (!cloudMode && typeof window !== "undefined") {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
   }
@@ -110,11 +122,23 @@ export function replaceGame(next: Partial<GameState> & { formation?: Formation }
   subs.forEach((f) => f());
 }
 export function setLanguagePreference(preference: LanguagePreference | null) { set({ languagePreference: preference }); }
+export async function performTutorialAction(intent: TutorialIntent, mode?: TutorialMode) {
+  const initData = economyInitData();
+  if (initData) {
+    await flushCloudEconomy();
+    const result = await tutorialAction({ data: { initData, intent, ...(mode ? { mode } : {}) } });
+    replaceGame(JSON.parse(result.stateJson) as Partial<GameState>);
+  } else {
+    const next = applyTutorialIntent({ ...getGame(), formation: loadFormation() }, intent, mode);
+    replaceGame(next as Partial<GameState>);
+  }
+  return getGame().tutorial;
+}
 export function setPlayerName(name: string) { set({ playerName: name }); }
 /** Cosmetic only: picks which owned hero decorates the profile banner and avatar. */
 export function setProfileHero(id: string) {
   const h = heroById(id);
-  if (!h) return;
+  if (!h || !ownedHeroes(getGame()).some((hero) => hero.id === h.id)) return;
   set({ profileHeroId: h.id });
   void commitEconomyOps([{ kind: "set_profile_hero", heroId: h.id }]);
 }
@@ -195,6 +219,7 @@ function commitEconomyOps(ops: EconomyOp[]): Promise<EconomyCommitResponse | nul
 }
 
 onFormationChange((formation) => {
+  if (!cloudMode) set(syncTutorial({ ...getGame(), formation }) as Partial<GameState>);
   void commitEconomyOps([{ kind: "set_formation", formation }]);
 });
 
@@ -220,21 +245,19 @@ export function previewHeroStars(h: HeroDef, stars: number, lvl?: number): HeroD
 }
 export function battleTeam(): HeroDef[] {
   const f = loadFormation();
-  const ids = f.filter(Boolean) as string[];
-  const team = ids.length ? ids.map((id) => heroById(id)!).filter(Boolean) : [...ALL_HEROES].sort((a, b) => power(scaledHero(b)) - power(scaledHero(a))).slice(0, 5);
+  const owned = ownedHeroes(getGame());
+  const ids = f.filter((id): id is string => typeof id === "string" && owned.some((hero) => hero.id === id));
+  const team = ids.length ? owned.filter((hero) => ids.includes(hero.id)).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)) : [...owned].sort((a, b) => power(scaledHero(b)) - power(scaledHero(a))).slice(0, 5);
   return team.map((h) => scaledHero(h));
 }
 export const teamPower = () => battleTeam().reduce((s, h) => s + power(h), 0);
 /** One cosmetic selection for both the main HUD and the player profile. */
-export const profileHero = () => heroById(getGame().profileHeroId) ?? battleTeam()[0] ?? ALL_HEROES[0]!;
+export const profileHero = () => ownedHeroes(getGame()).find((hero) => hero.id === getGame().profileHeroId) ?? battleTeam()[0];
 
 /** Device-only roll (no Telegram session): the same rules, applied locally. */
 function localSummon(mode: SummonMode, count: number, price: NonNullable<ReturnType<typeof summonPrice>>): HeroDef[] {
   const game = getGame();
-  const pool = mode === "basic" ? ALL_HEROES.filter((hero) => {
-    const rarity = currentRarity(hero.rarity, game.ascend[hero.id] ?? 0);
-    return rarity === "n" || rarity === "r" || rarity === "sr";
-  }) : ALL_HEROES;
+  const pool = summonPool(mode, game.ascend);
   if (!pool.length) return [];
   const heroes = Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]!);
   set((state) => {

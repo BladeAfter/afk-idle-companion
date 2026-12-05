@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { actions, useGame } from "@/game/core/store";
+import { actions, performTutorialAction, useGame } from "@/game/core/store";
+import { heroById } from "@/game/heroes";
+import { Button } from "@/components/ui/button";
 import { HEROIC_SUMMON_SINGLE_DIAMONDS, summonPrice } from "@/game/core/economy";
 import { friendshipCost } from "@/game/core/friendship";
 import { GameArt } from "./GameArt";
@@ -30,7 +32,10 @@ export function SummonScreen() {
   const g = useGame();
   const { t, n, locale } = useI18n();
   const featured = ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0];
-  const [activeType, setActiveType] = useState<SummonType>("heroic");
+  const [activeType, setActiveType] = useState<SummonType>(g.tutorial && !g.tutorial.starterClaimedAt ? "basic" : "heroic");
+  const [starterBusy, setStarterBusy] = useState(false);
+  const [starterReveal, setStarterReveal] = useState(false);
+  const showStarter = activeType === "basic" && g.tutorial && (g.tutorial.starterClaimedAt === null || (!g.tutorial.completed.includes("formation") && !starterReveal));
   const [results, setResults] = useState<HeroDef[] | null>(null);
   const [message, setMessage] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -42,6 +47,10 @@ export function SummonScreen() {
 
   const friend = useFriendship({ enabled: activeType === "friendship", skip });
   const isFriend = activeType === "friendship";
+
+  useEffect(() => {
+    if (g.tutorial && !g.tutorial.completed.includes("formation")) setActiveType("basic");
+  }, [g.tutorial?.starterClaimedAt, g.tutorial?.completed]);
 
   useEffect(() => () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
@@ -200,8 +209,16 @@ export function SummonScreen() {
         <span aria-hidden>{skip ? "✓" : ""}</span><strong>{t("summon.skip")}</strong>
       </button>
 
-      <div className={isFriend || drawOptions.length === 2 ? "summon-portrait-actions has-two" : "summon-portrait-actions"} style={{ gridTemplateColumns: "repeat(" + (isFriend ? 2 : drawOptions.length) + ", minmax(0, 1fr))" }}>
-        {isFriend ? ([1, 10] as const).map((count) => (
+      <div className={isFriend || drawOptions.length === 2 ? "summon-portrait-actions has-two" : "summon-portrait-actions"} style={{ gridTemplateColumns: "repeat(" + (showStarter ? 1 : isFriend ? 2 : drawOptions.length) + ", minmax(0, 1fr))" }}>
+        {showStarter ? <Button variant="ghost" data-tutorial="starter-summon" className="summon-reference-action" disabled={starterBusy} onClick={async () => {
+          setStarterBusy(true);
+          try {
+            const tutorial = await performTutorialAction("starter");
+            const heroes = (tutorial?.starterHeroIds ?? []).flatMap(id => { const hero = heroById(id); return hero ? [hero] : []; });
+            if (heroes.length === 5) { setStarterReveal(true); setResults(heroes); }
+          } catch { setMessage(t("tutorial.failed")); }
+          finally { setStarterBusy(false); }
+        }}><strong>{t(starterBusy ? "tutorial.pending" : g.tutorial?.starterClaimedAt ? "tutorial.replay" : "tutorial.free")}</strong><span className="summon-action-cost">{t("tutorial.gift")}</span></Button> : isFriend ? ([1, 10] as const).map((count) => (
           <button key={count} type="button" disabled={friend.busy || friend.casting} onClick={() => void friend.summon(count)} className="summon-reference-action is-friend">
             <strong>{count === 1 ? t("summon.summon") : t("summon.summon_n", { n: count })}</strong>
             <span className="summon-action-cost"><img src={heartAsset.url} alt="" className="summon-cost-art is-heart" /><b>{friendshipCost(count).toLocaleString(locale)}</b></span>

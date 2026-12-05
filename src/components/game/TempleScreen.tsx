@@ -32,6 +32,7 @@ import menuReset from "@/assets/temple/ui/menu_reset.webp.asset.json";
 import menuInheritance from "@/assets/temple/ui/menu_inheritance.webp.asset.json";
 import { HeroStars } from "./HeroStars";
 import { ElementIcon } from "./ElementIcon";
+import { ownedHeroes } from "@/game/core/heroOwnership";
 
 type TempleTab = "ascension" | "transcendence" | "resonance" | "reset" | "inheritance";
 const FEATURES: { id: TempleTab; label: string; art: string; title: string; description: string }[] = [
@@ -71,12 +72,16 @@ export function TempleScreen() {
   useEffect(() => setFormation(loadFormation()), []);
   if (!hydrated) return <div className="reference-viewport" aria-label={uiT("ui.loading_temple")} />;
 
-  const validIds = new Set(ALL_HEROES.map((hero) => hero.id));
+  const roster = ownedHeroes(g);
+  if (!roster.length) return <div className="reference-viewport"><main className="reference-stage temple" aria-label={t("temple.sacred")}><img src={templeScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" /><header className="temple-top"><div className="temple-titlebar"><Link to="/" className="temple-back" aria-label={t("common.back_home")}><GameArt name="back" /></Link><h1><img src={titleTempleIcon.url} alt="" aria-hidden />{t("temple.title")}</h1></div></header><section className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4"><p className="temple-message">{t("heroes.empty")}</p><Link to="/summon" className="integrated-art-button">{t("summon.title")}</Link></section></main></div>;
+
+  const validIds = new Set(roster.map((hero) => hero.id));
   const saved = normalizeResonance(g.resonance, validIds);
   const currentTeam = resonanceTeam(g.heroLevels, formation, [...validIds]);
   const referenceTeam = saved.teamIds.length ? saved.teamIds : currentTeam;
   const referenceLevel = resonanceReferenceLevel({ heroIds: saved.heroIds, teamIds: referenceTeam }, g.heroLevels);
-  const base = heroById(heroId) ?? ALL_HEROES[0]!;
+  const base = roster.find((hero) => hero.id === heroId) ?? roster[0];
+  if (!base) return null;
   const feature = FEATURES.find((item) => item.id === tab)!;
   const permanentLevel = Math.max(1, g.heroLevels[base.id] ?? 1);
   const previewLevel = tab === "resonance" ? Math.max(permanentLevel, referenceLevel) : permanentLevel;
@@ -91,9 +96,9 @@ export function TempleScreen() {
   const fragments = g.shards[base.id] ?? 0;
   const enough = !!cost && fragments >= cost.fragments && g.gold >= cost.gold;
   const rarity = currentRarity(base.rarity, g.ascend[base.id] ?? 0);
-  const index = ALL_HEROES.findIndex((hero) => hero.id === base.id);
-  const previous = ALL_HEROES[(index - 1 + ALL_HEROES.length) % ALL_HEROES.length]!;
-  const next = ALL_HEROES[(index + 1) % ALL_HEROES.length]!;
+  const index = roster.findIndex((hero) => hero.id === base.id);
+  const previous = roster[(index - 1 + roster.length) % roster.length] ?? base;
+  const next = roster[(index + 1) % roster.length] ?? base;
   const skill = base.skills[0];
 
   const commit = async (heroIds: string[]) => {
@@ -236,7 +241,7 @@ export function TempleScreen() {
             <header><div><h2>{tab === "ascension" ? t("temple.ascension.title") : t("temple.resonance.label")}</h2><p>{tab === "ascension" ? t("temple.pick_asc_d") : <>{t("temple.max_team_level")} <strong>{referenceLevel}</strong> · {t("temple.no_cost")}</>}</p></div><button type="button" onClick={() => setPicker(false)} aria-label={t("temple.close_pick")}>×</button></header>
             <div className="temple-filters"><label className="temple-search"><span>{t("temple.search")}</span><input value={query} onChange={(event) => setQuery(event.target.value.slice(0, 60))} placeholder={t("temple.type_name")} /></label><label>{t("heroes.sort_rarity")}<select value={rarityFilter} onChange={(e) => setRarityFilter(e.target.value)}><option value="all">{t("temple.all_f")}</option>{Object.keys(RARITY).map((r) => <option key={r} value={r}>{r}</option>)}</select></label><label>{t("heroes.sort_element")}<select value={elementFilter} onChange={(e) => setElementFilter(e.target.value)}><option value="all">{t("heroes.all")}</option>{["fire","ice","nature","lightning","dark","light"].map((e) => <option key={e} value={e}>{t(`element.${e}`)}</option>)}</select></label></div>
             <div className="temple-roster">
-              {ALL_HEROES.filter((hero) => hero.name.toLowerCase().includes(query.trim().toLowerCase()) && (rarityFilter === "all" || currentRarity(hero.rarity, g.ascend[hero.id] ?? 0) === rarityFilter) && (elementFilter === "all" || hero.element === elementFilter)).map((hero) => {
+              {roster.filter((hero) => hero.name.toLowerCase().includes(query.trim().toLowerCase()) && (rarityFilter === "all" || currentRarity(hero.rarity, g.ascend[hero.id] ?? 0) === rarityFilter) && (elementFilter === "all" || hero.element === elementFilter)).map((hero) => {
                 const chosen = draft.includes(hero.id);
                 const heroStars = currentStars(hero.stars, g.starAscend[hero.id]);
                 const heroCost = starAscensionCost(heroStars);

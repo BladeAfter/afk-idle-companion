@@ -27,9 +27,11 @@ export const loadCloudSave = createServerFn({ method: "POST" })
       const initial = initialCloudSave(now, name);
       const { error: upErr } = await supabaseAdmin
         .from("game_saves")
-        .upsert({ telegram_id: user.id, player_name: name, data: initial as never, updated_at: new Date(now).toISOString() });
+        .upsert({ telegram_id: user.id, player_name: name, data: initial as never, updated_at: new Date(now).toISOString() }, { onConflict: "telegram_id", ignoreDuplicates: true });
       if (upErr) throw new Error("Load failed");
-      return { name, data: JSON.stringify(clientGameSnapshot(initial)) };
+      const { data: created, error: readErr } = await supabaseAdmin.from("game_saves").select("data").eq("telegram_id", user.id).single();
+      if (readErr || !created) throw new Error("Load failed");
+      return { name, data: JSON.stringify(clientGameSnapshot(created.data as Record<string, unknown>)) };
     }
     const { updateGameSaveJson } = await import("./game-save-json.server");
     const merged = await updateGameSaveJson(

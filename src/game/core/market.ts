@@ -16,6 +16,9 @@ export const MARKET_OFFERS: MarketOffer[] = [
   { id: "energy-240", name: "Reserva de Energia", description: "Recupera 240 de energia, até o limite de 480.", diamonds: 180, gold: 0, energy: 240, category: "outros" },
 ];
 
+/** Display-only special bundle; buying stays unavailable until its reward rules are approved. */
+export const FRAGMENT_BUNDLE = { diamonds: 100_000, available: false } as const;
+
 export const marketOffer = (id: string) => MARKET_OFFERS.find((offer) => offer.id === id);
 export const marketTotal = (offer: MarketOffer, quantity: number) => offer.diamonds * quantity;
 export const canBuyMarketOffer = (offer: MarketOffer, quantity: number, diamonds: number) =>

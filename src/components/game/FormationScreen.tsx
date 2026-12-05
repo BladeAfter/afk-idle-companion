@@ -12,6 +12,7 @@ import { ElementIcon } from "./ElementIcon";
 import { GameArt } from "./GameArt";
 import { AdvisorPanel } from "./AdvisorPanel";
 import { LandscapeStage } from "./LandscapeStage";
+import { ownedHeroes } from "@/game/core/heroOwnership";
 
 const SLOT_POSITIONS: Record<number, { left: number; top: number }> = {
   0: { left: 20, top: 19.2 },
@@ -88,7 +89,7 @@ export function FormationScreen() {
       </div>
       <h2 className="formation-reference-collection-heading">{t("formation.collection_power", { n: n(total) })}</h2>
       <section className="formation-reference-grid" aria-label={t("formation.collection")}>
-        {ALL_HEROES.map((h) => <HeroCard key={h.id} hero={h} dim={f.includes(h.id)} onClick={() => { const n = placeHero(f, slot, h.id); setF(n); const e = n.findIndex((x) => !x); if (e >= 0) setSlot(e); }} />)}
+        {ownedHeroes(g).map((h) => <HeroCard key={h.id} hero={h} dim={f.includes(h.id)} onClick={() => { const n = placeHero(f, slot, h.id); setF(n); const e = n.findIndex((x) => !x); if (e >= 0) setSlot(e); }} />)}
       </section>
       {advisor && <AdvisorPanel onClose={() => setAdvisor(false)} onApply={(n) => { setF(n); saveFormation(n); }} />}
     </LandscapeStage>

@@ -10,6 +10,9 @@ import { FORTUNE_SLOTS, fortuneCost, pickFortuneSlot, reachedMilestones } from "
 import { GEAR, SLOT_OF, STARTER_GEAR, canEquip, gearById, type GearOn } from "@/game/equipment/catalog";
 import { guildScore } from "@/game/core/guild";
 import { emptyResonance } from "@/game/core/resonance";
+import { ownedHeroes } from "@/game/core/heroOwnership";
+import { initialTutorial, syncTutorial } from "@/game/core/tutorial";
+import { summonPool } from "@/game/core/summonPool";
 
 /**
  * Server-authoritative economy.
@@ -24,6 +27,8 @@ export const ECONOMY_FIELDS = [
   "lastDaily", "signinDay", "signinLast", "mailClaimed", "questsClaimed", "gearInv", "gearOn",
   "fortuneSpins", "walletNet", "missionStats", "energy", "energyAt",
   "playerLevel", "vip", "guild", "profileHeroId", "formation",
+  "heroOwnership", "ownedHeroIds",
+  "tutorial",
 ] as const;
 
 const heroIdSchema = z.string().min(1).max(64);
@@ -90,9 +95,12 @@ export function clientGameSnapshot(data: Record<string, unknown>): Record<string
 /** Authoritative starting save for a brand-new Telegram account (VIP 0, all heroes level 1). */
 export function initialCloudSave(nowMs = Date.now(), playerName = "Dragonia"): Record<string, unknown> {
   return {
+    heroOwnership: "earned",
+    ownedHeroIds: [],
+    tutorial: initialTutorial(),
     languagePreference: null,
-    gold: 12_580_000,
-    diamonds: 356_000,
+    gold: 0,
+    diamonds: 0,
     energy: ENERGY_MAX,
     energyAt: nowMs,
     exp: 0,
@@ -161,6 +169,9 @@ export function preserveServerEconomy(incoming: Record<string, unknown>, current
   if (!ownsEconomy(current)) return takeEconomyOwnership(incoming);
   const out: Record<string, unknown> = { ...incoming };
   for (const field of ECONOMY_FIELDS) if (field in current) out[field] = current[field];
+  out["heroOwnership"] = current["heroOwnership"] ?? "legacy";
+  out["ownedHeroIds"] = ownedHeroes(current).map((hero) => hero.id);
+  out["tutorial"] = current["tutorial"] ?? null;
   out["economyOwned"] = true;
   out["economyCounters"] = current["economyCounters"] ?? {};
   out["economyApplied"] = current["economyApplied"] ?? [];
@@ -193,6 +204,7 @@ export function applyEconomyOps(
   }
 
   const data: Record<string, unknown> = { ...syncServerEnergy(current, nowMs) };
+  const previousOwned = ownedHeroes(current).map((hero) => hero.id);
   const day = dayOf(nowMs);
   const nowDate = new Date(nowMs);
   let gold = num(data["gold"]), diamonds = num(data["diamonds"]), exp = num(data["exp"]);
@@ -211,6 +223,8 @@ export function applyEconomyOps(
   const addStat = (k: string, n = 1) => { stats = { ...stats, [k]: num(stats[k]) + n }; };
 
   for (const op of ops) {
+    const owned = ownedHeroes({ ...data, heroLevels, shards });
+    if ("heroId" in op && !owned.some((hero) => hero.id === op.heroId)) return fail(data, "Unknown hero");
     switch (op.kind) {
       case "afk": {
         if (count(data, `afk:${day}`, day) >= DAILY_LIMITS.afk) return fail(data, "AFK limit reached for today");
@@ -431,7 +445,7 @@ export function applyEconomyOps(
         const normalized = op.formation.map((id) => {
           if (!id) return null;
           const h = heroById(id);
-          if (!h || seen.has(h.id)) return null;
+          if (!h || seen.has(h.id) || !owned.some((hero) => hero.id === h.id)) return null;
           seen.add(h.id);
           return h.id;
         });
@@ -450,10 +464,7 @@ export function applyEconomyOps(
         const price = summonPrice(mode, pulls);
         if (!price) return fail(data, "Invalid summon quantity");
         if (!spend(price.cost, price.currency)) return fail(data, price.currency === "gold" ? "Not enough gold" : "Not enough gems");
-        const pool = mode === "basic" ? ALL_HEROES.filter((hero) => {
-          const rarity = currentRarity(hero.rarity, (data["ascend"] as Record<string, number> | undefined)?.[hero.id] ?? 0);
-          return rarity === "n" || rarity === "r" || rarity === "sr";
-        }) : ALL_HEROES;
+        const pool = summonPool(mode, rec(data["ascend"]));
         if (!pool.length) return fail(data, "No eligible heroes");
         for (let i = 0; i < pulls; i++) {
           const h = pool[Math.floor(random() * pool.length) % pool.length] ?? pool[0]!;
@@ -502,10 +513,12 @@ export function applyEconomyOps(
 
   data["gold"] = gold; data["diamonds"] = diamonds; data["exp"] = exp;
   data["heroLevels"] = heroLevels; data["shards"] = shards; data["stats"] = stats;
+  if (data["heroOwnership"] === "earned") data["ownedHeroIds"] = [...new Set([...previousOwned, ...ownedHeroes(data).map((hero) => hero.id)])];
   data["missionStats"] = missionStats;
   data["economyApplied"] = [...applied.slice(-49), requestId];
   data["economyOwned"] = true;
-  return { data, result: { ok: true, balances: { gold, diamonds, exp }, grants, state: clientGameSnapshot(data) } };
+  const synced = syncTutorial(data);
+  return { data: synced, result: { ok: true, balances: { gold, diamonds, exp }, grants, state: clientGameSnapshot(synced) } };
 }
 
 function fail(data: Record<string, unknown>, error: string): { data: Record<string, unknown>; result: EconomyResult } {

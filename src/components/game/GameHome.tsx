@@ -13,6 +13,7 @@ import profileFrame from "@/assets/hud/profile.webp.asset.json";
 import { useServerFn } from "@tanstack/react-start";
 import { claimReferral } from "@/lib/referral.functions";
 import { tgInitData } from "./GuildOnline";
+import { GameArt } from "./GameArt";
 
 const HOME_PLAQUE_LABELS = [
   { id: "arena", key: "nav.arena", x: 11.73, y: 22.59, w: 12.77, h: 2.06, variant: "" },
@@ -112,7 +113,7 @@ export function GameHome() {
         <header className="portrait-top hud2">
           <button type="button" onClick={() => open("profile")} className="hud2-profile" aria-label={uiT("ui.open_profile")}>
             <img src={profileFrame.url} alt="" aria-hidden className="hud2-frame" />
-            <span className="hud2-avatar"><img key={avatar.id} src={avatar.portraitAsset} alt={avatar.name} /></span>
+            <span className="hud2-avatar">{avatar ? <img key={avatar.id} src={avatar.portraitAsset} alt={avatar.name} /> : <GameArt name="home" />}</span>
             <b className="hud2-name">{g.playerName ?? "Viajante"}</b>
             <span className="hud2-lv">{uiT("temple.lv")}{g.playerLevel}<em>VIP {g.vip ?? 0}</em></span>
           </button>

@@ -131,15 +131,24 @@ describe("server-authoritative economy", () => {
   });
 
   it("rolls Fortuna server-side and pays the prize it rolled", () => {
-    const { data, result } = applyEconomyOps({ ...base(), diamonds: 500 }, [{ kind: "fortune", count: 1 }], "req-fort", NOW, () => 0);
+    const { data, result } = applyEconomyOps({ ...base(), diamonds: 10_500 }, [{ kind: "fortune", count: 1 }], "req-fort", NOW, () => 0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.balances.diamonds).toBe(400);
+    expect(result.balances.diamonds).toBe(500);
     expect(result.grants).toEqual([{ slot: 0, label: "Herói SSR", heroId: "bc-noelle" }]);
     expect(data["shards"]).toEqual({ "bc-noelle": 10 });
     expect(data["fortuneSpins"]).toBe(1);
     expect(result.state["fortuneSpins"]).toBe(1);
     expect(result.state["shards"]).toEqual({ "bc-noelle": 10 });
+  });
+
+  it("charges exactly 85000 gems for ten Fortuna spins and rejects 84999", () => {
+    const paid = run({ ...base(), diamonds: 85_500 }, [{ kind: "fortune", count: 10 }], "ten-fortune");
+    expect(paid.result.ok).toBe(true);
+    expect(paid.result.balances.diamonds).toBe(500);
+    const insufficient = run({ ...base(), diamonds: 84_999 }, [{ kind: "fortune", count: 10 }], "ten-fortune-low");
+    expect(insufficient.result.ok).toBe(false);
+    expect(insufficient.result.balances.diamonds).toBe(84_999);
   });
 
   it("validates summon (1, 10, 100) and fortune (1, 10) through the runtime schema", () => {

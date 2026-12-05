@@ -20,6 +20,7 @@ import type { Formation } from "@/game/heroes/formation";
 import { GameArt } from "./GameArt";
 import { LOCALES, useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
+import { ownedHeroes } from "@/game/core/heroOwnership";
 
 export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onApply: (f: Formation) => void; onClose: () => void; stage?: number }) {
   const g = useGame();
@@ -36,7 +37,7 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
 
   const run = async () => {
     setBusy(true); setErr(null); setRes(null);
-    const heroes = (picked.length ? picked : ALL_HEROES.map((h) => h.id)).map((id) => {
+    const heroes = (picked.length ? picked : ownedHeroes(g).map((h) => h.id)).map((id) => {
       const h = scaledHero(heroById(id)!);
       const sk = (k: string) => h.skills.find((s) => s.kind === k)?.description ?? "";
       return { id: h.id, name: h.name, element: h.element, role: h.class, level: h.level, hp: h.maxHp, atk: h.attack, def: h.defense, spd: h.speed, skill: sk("skill"), ultimate: sk("ultimate") };
@@ -64,7 +65,7 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
           </label>
         )}
         <div className="grid grid-cols-5 gap-1.5">
-          {ALL_HEROES.map((h) => (
+          {ownedHeroes(g).map((h) => (
             <button key={h.id} onClick={() => toggle(h.id)} className={`overflow-hidden rounded-md border-2 ${picked.includes(h.id) ? "border-gold glow-gold" : "border-transparent opacity-60"}`}>
               <img src={h.portraitAsset} alt={h.name} className="aspect-[3/4] w-full object-cover" />
             </button>
@@ -72,7 +73,7 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
         </div>
         <input value={opponent} onChange={(e) => setOpponent(e.target.value)} maxLength={300} placeholder={t("advisor.opponent_ph")} className="w-full rounded-lg bg-panel px-3 py-2 text-sm text-ink outline-none ring-gold/40 focus:ring-2" />
         <input value={objective} onChange={(e) => setObjective(e.target.value)} maxLength={300} placeholder={t("advisor.objective_ph")} className="w-full rounded-lg bg-panel px-3 py-2 text-sm text-ink outline-none ring-gold/40 focus:ring-2" />
-        <button disabled={busy || !opponent.trim() || !objective.trim()} onClick={run} className="bg-gold-gradient w-full rounded-lg py-2 font-display text-sm font-bold uppercase text-panel-strong disabled:opacity-40">{busy ? t("advisor.analyzing") : t("advisor.recommend")}</button>
+        <button disabled={busy || !ownedHeroes(g).length || !opponent.trim() || !objective.trim()} onClick={run} className="bg-gold-gradient w-full rounded-lg py-2 font-display text-sm font-bold uppercase text-panel-strong disabled:opacity-40">{busy ? t("advisor.analyzing") : t("advisor.recommend")}</button>
         {err && <p className="text-center text-xs text-destructive">{err}</p>}
         {res && (
           <div className="space-y-2 rounded-lg bg-panel p-3">

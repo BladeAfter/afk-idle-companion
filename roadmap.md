@@ -1,5 +1,13 @@
 # Roadmap — Correção Global Interface Vertical Premium
 
+- [x] 35. Novas contas sem Ouro, Gemas ou heróis; contas antigas preservadas, coleção/formação vazias verificadas em 390×844 e 902×610.
+- [ ] 36. Tutorial interativo e Jornada do Invocador conforme arquivo; chances iniciais N55/R30/SR15 aprovadas, sem painel administrativo conforme resposta; recompensas opcionais de sete dias não ativadas.
+- [x] 37. Pacote de Fragmentos indicado no Mercado alterado para 100.000 Gemas, sem desconto inventado e sem habilitar compra; testes e navegador confirmados.
+- [ ] 38. Fortuna: 1 giro por 10.000 Diamantes e 10 por 85.000; manter prêmios, chances e marcos e validar cobrança.
+- [ ] 39. Auditar fontes/consumos, saldos/histórico, obrigações TON e reservas reais; comparar economia atual e proposta em 1/7/30/90/180 dias, sem ativar valores nem alterar direitos existentes.
+- [ ] 40. Preparar rebalanceamento do Templo, lojas, convocação básica e produção somente em teste; painel Economia do Multiverso exige conta administradora autorizada e aprovação após relatório.
+- [ ] 41. Restringir Heroica de Gemas a SSR/UR/LR, mantendo Básica e sorteio gratuito; relatório econômico sem painel conforme escolha.
+
 - [x] 20. Remover a janela de Mercado dos cards de ouro e gemas; preservar saldos e Mercado (cliques verificados no navegador).
 - [x] 21. Substituir BAG por inventário premium vertical com categorias, detalhes, ordenação, paginação e recursos reais, sem alterações econômicas; 22 testes passaram e navegação verificada em 390×844, 320×568 e 902×610. Telegram real não testado.
 

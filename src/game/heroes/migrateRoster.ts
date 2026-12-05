@@ -3,6 +3,7 @@ export const rosterId = (id: string) => (aliases as Record<string, string>)[id] 
 /** Re-key collection progress without touching currencies or server contracts. */
 export function migrateRoster<T extends object>(save: T): T {
   const next = { ...save } as Record<string, unknown>;
+  if (!("heroOwnership" in next)) { next["heroOwnership"] = "legacy"; next["tutorial"] = null; }
   for (const key of [
     "heroLevels",
     "equip",

@@ -1,6 +1,6 @@
 /** Fortuna wheel — prizes, odds and milestones approved by the player (see project memory). Pure + testable. */
-export const FORTUNE_COST_1 = 100;
-export const FORTUNE_COST_10 = 900;
+export const FORTUNE_COST_1 = 10_000;
+export const FORTUNE_COST_10 = 85_000;
 export type FortunePrize =
   | { kind: "hero"; rarity: "ssr" }
   | { kind: "shards"; rarity: "ssr" | "sr"; amount: number }

@@ -29,6 +29,7 @@ import campaignAfkCss from "../styles/campaign-afk.css?url";
 import mobilePolishCss from "../styles/mobile-polish.css?url";
 import guildPremiumCss from "../styles/guild-premium.css?url";
 import { LoadingScreen } from "@/components/game/LoadingScreen";
+import { TutorialGuide } from "@/components/game/tutorial/TutorialGuide";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -171,7 +172,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <TonConnectUIProvider manifestUrl={TON_CONNECT_MANIFEST_URL}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <LanguageGate ready={bootReady}><Outlet /></LanguageGate>
+        <LanguageGate ready={bootReady}><Outlet /><TutorialGuide /></LanguageGate>
         <RotateOverlay />
         <LoadingScreen onComplete={onBootComplete} />
       </TonConnectUIProvider>

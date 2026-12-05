@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { heroById } from "@/game/heroes";
+import { initialCloudSave, preserveServerEconomy } from "@/lib/economy-policy";
+import { applyTutorialIntent, rollStarterHeroes, STARTER_ODDS, syncTutorial, tutorialState } from "./tutorial";
+
+describe("initial tutorial rules", () => {
+  it("grants exactly five distinct existing heroes without charging gold or gems", () => {
+    const result = applyTutorialIntent(initialCloudSave(1000), "starter", undefined, 2000, () => 0);
+    const tutorial = tutorialState(result["tutorial"]);
+    expect(tutorial?.starterHeroIds).toHaveLength(5);
+    expect(new Set(tutorial?.starterHeroIds).size).toBe(5);
+    expect(tutorial?.starterHeroIds.every((id) => heroById(id))).toBe(true);
+    expect(result["gold"]).toBe(0);
+    expect(result["diamonds"]).toBe(0);
+    expect(Object.values(result["heroLevels"] as Record<string, number>)).toEqual([1, 1, 1, 1, 1]);
+  });
+  it("uses only the approved N55 R30 SR15 tiers with no higher or guaranteed SR", () => {
+    expect(STARTER_ODDS).toEqual([{ rarity: "n", weight: 55 }, { rarity: "r", weight: 30 }, { rarity: "sr", weight: 15 }]);
+    for (const [value, rarity] of [[0, "n"], [0.55, "r"]] as const) {
+      expect(rollStarterHeroes(() => value).map((id) => heroById(id)?.rarity)).toEqual(Array(5).fill(rarity));
+    }
+    const exhaustedSr = rollStarterHeroes(() => 0.99);
+    expect(exhaustedSr.map(id => heroById(id)?.rarity)).toEqual(["sr", "sr", "sr", "r", "r"]);
+    expect(new Set(exhaustedSr).size).toBe(5);
+  });
+  it("never rerolls or grants again after a restart or a repeated claim", () => {
+    const once = applyTutorialIntent(initialCloudSave(1000), "starter", undefined, 2000, () => 0);
+    const again = applyTutorialIntent(JSON.parse(JSON.stringify(once)), "starter", undefined, 3000, () => { throw new Error("must not reroll"); });
+    expect(again).toEqual(once);
+  });
+  it("cannot advance formation, battle or upgrading from a dialogue click", () => {
+    const once = applyTutorialIntent(initialCloudSave(1000), "starter", undefined, 2000, () => 0);
+    expect(tutorialState(applyTutorialIntent(once, "continue")["tutorial"])?.step).toBe("formation");
+    const ids = tutorialState(once["tutorial"])?.starterHeroIds ?? [];
+    expect(tutorialState(syncTutorial({ ...once, formation: ids })["tutorial"])?.step).toBe("battle");
+    expect(tutorialState(syncTutorial({ ...once, formation: ids, stats: { battles: 1 } })["tutorial"])?.step).toBe("upgrade");
+  });
+  it("preserves progress while pausing/resuming and never enrolls legacy accounts", () => {
+    const initial = initialCloudSave(1000);
+    const paused = applyTutorialIntent(initial, "pause");
+    expect(tutorialState(paused["tutorial"])?.paused).toBe(true);
+    expect(tutorialState(applyTutorialIntent(paused, "resume")["tutorial"])?.step).toBe("welcome");
+    expect(applyTutorialIntent({ gold: 1234 }, "starter")).toEqual({ gold: 1234 });
+  });
+  it("protects starter claim and learning state against client save tampering", () => {
+    const initial = initialCloudSave(1000);
+    const result = preserveServerEconomy({ ...initial, tutorial: { finished: true, starterClaimedAt: null } }, initial);
+    expect(result["tutorial"]).toEqual(initial["tutorial"]);
+  });
+});

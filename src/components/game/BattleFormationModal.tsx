@@ -8,13 +8,14 @@ import { compact } from "@/lib/format";
 import { HeroStars } from "./HeroStars";
 import { ElementIcon } from "./ElementIcon";
 import { GameArt } from "./GameArt";
+import { ownedHeroes } from "@/game/core/heroOwnership";
 
 const AURA: [number, number][] = [[50, 18.5], [75.9, 31.7], [74.7, 54.2], [50, 64.6], [25.4, 54.2], [24.3, 31.7]];
 
 /** Seleção 5v5 antes da batalha, com duas vagas na frente e três no fundo. */
 export function BattleFormationModal({ onClose, onFight }: { onClose: () => void; onFight: () => void }) {
   const g = useGame();
-  const strongest = () => [...ALL_HEROES]
+  const strongest = () => [...ownedHeroes(g)]
     .sort((a, b) => power(scaledHero(b)) - power(scaledHero(a)))
     .slice(0, 5)
     .map((h) => h.id);
@@ -34,7 +35,7 @@ export function BattleFormationModal({ onClose, onFight }: { onClose: () => void
     if (free >= 0) update(placeHero(f, free, id));
   };
   const total = f.reduce((s, id) => { const h = id && heroById(id); return h ? s + power(scaledHero(h)) : s; }, 0);
-  const roster = [...ALL_HEROES].sort((a, b) => power(scaledHero(b)) - power(scaledHero(a)));
+  const roster = [...ownedHeroes(g)].sort((a, b) => power(scaledHero(b)) - power(scaledHero(a)));
   const count = f.filter(Boolean).length;
 
   const Slot = ({ i }: { i: number }) => {

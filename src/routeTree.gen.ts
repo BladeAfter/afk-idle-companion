@@ -19,6 +19,7 @@ import { Route as GuildRouteImport } from './routes/guild'
 import { Route as HeroesRouteImport } from './routes/heroes'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as InvitesRouteImport } from './routes/invites'
+import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as MarketRouteImport } from './routes/market'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as SummonRouteImport } from './routes/summon'
@@ -77,6 +78,11 @@ const InvitesRoute = InvitesRouteImport.update({
   path: '/invites',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JourneyRoute = JourneyRouteImport.update({
+  id: '/journey',
+  path: '/journey',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketRoute = MarketRouteImport.update({
   id: '/market',
   path: '/market',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/heroes': typeof HeroesRoute
   '/inventory': typeof InventoryRoute
   '/invites': typeof InvitesRoute
+  '/journey': typeof JourneyRoute
   '/market': typeof MarketRoute
   '/progress': typeof ProgressRoute
   '/summon': typeof SummonRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/heroes': typeof HeroesRoute
   '/inventory': typeof InventoryRoute
   '/invites': typeof InvitesRoute
+  '/journey': typeof JourneyRoute
   '/market': typeof MarketRoute
   '/progress': typeof ProgressRoute
   '/summon': typeof SummonRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/heroes': typeof HeroesRoute
   '/inventory': typeof InventoryRoute
   '/invites': typeof InvitesRoute
+  '/journey': typeof JourneyRoute
   '/market': typeof MarketRoute
   '/progress': typeof ProgressRoute
   '/summon': typeof SummonRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/heroes'
     | '/inventory'
     | '/invites'
+    | '/journey'
     | '/market'
     | '/progress'
     | '/summon'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/heroes'
     | '/inventory'
     | '/invites'
+    | '/journey'
     | '/market'
     | '/progress'
     | '/summon'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/heroes'
     | '/inventory'
     | '/invites'
+    | '/journey'
     | '/market'
     | '/progress'
     | '/summon'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   HeroesRoute: typeof HeroesRoute
   InventoryRoute: typeof InventoryRoute
   InvitesRoute: typeof InvitesRoute
+  JourneyRoute: typeof JourneyRoute
   MarketRoute: typeof MarketRoute
   ProgressRoute: typeof ProgressRoute
   SummonRoute: typeof SummonRoute
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvitesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/journey': {
+      id: '/journey'
+      path: '/journey'
+      fullPath: '/journey'
+      preLoaderRoute: typeof JourneyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/market': {
       id: '/market'
       path: '/market'
@@ -386,6 +406,7 @@ const rootRouteChildren: RootRouteChildren = {
   HeroesRoute: HeroesRoute,
   InventoryRoute: InventoryRoute,
   InvitesRoute: InvitesRoute,
+  JourneyRoute: JourneyRoute,
   MarketRoute: MarketRoute,
   ProgressRoute: ProgressRoute,
   SummonRoute: SummonRoute,

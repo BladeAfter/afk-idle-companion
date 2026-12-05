@@ -1,0 +1,41 @@
+:root {
+  --tutorial-panel: oklch(0.2 0.055 298);
+  --tutorial-border: oklch(0.76 0.12 82);
+  --tutorial-text: oklch(0.96 0.025 85);
+  --tutorial-muted: oklch(0.82 0.035 290);
+  --tutorial-shade: oklch(0.08 0.025 290 / .5);
+  --tutorial-shadow: 0 8px 28px oklch(0.05 0.015 290 / .7);
+}
+.tutorial-focus { position: fixed; z-index: 210; pointer-events: none; outline: 3px solid var(--tutorial-border); outline-offset: 3px; border-radius: 6px; box-shadow: 0 0 0 150vmax var(--tutorial-shade); animation: tutorial-pulse 1.8s ease-in-out infinite; }
+.tutorial-guide { position: fixed; z-index: 220; width: min(94vw, 440px); left: 50%; transform: translateX(-50%); pointer-events: none; display: flex; align-items: flex-end; padding-inline-start: 58px; }
+.tutorial-guide.is-bottom { bottom: max(90px, env(safe-area-inset-bottom)); }
+.tutorial-guide.is-top { top: max(88px, env(safe-area-inset-top)); }
+.tutorial-astra { position: absolute; width: 120px; height: 210px; object-fit: contain; object-position: bottom; inset-inline-start: -12px; bottom: 0; pointer-events: none; }
+.tutorial-dialogue { position: relative; pointer-events: auto; width: 100%; min-width: 0; border: 1px solid var(--tutorial-border); border-radius: 8px; padding: 9px 12px; background: var(--tutorial-panel); color: var(--tutorial-text); box-shadow: var(--tutorial-shadow); }
+.tutorial-caption { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--tutorial-border); font: 700 10px Nunito, sans-serif; }
+.tutorial-caption button { width: 24px; height: 24px; color: var(--tutorial-muted); }
+.tutorial-dialogue h2 { font: 800 15px Cinzel, serif; margin: 0 0 5px; }
+.tutorial-dialogue p { font: 600 12px/1.45 Nunito, sans-serif; margin: 0 0 8px; }
+.tutorial-controls { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.tutorial-controls button { font: 800 10px Nunito, sans-serif; height: auto; min-height: 30px; white-space: normal; padding: 5px 8px; color: var(--tutorial-text); }
+.tutorial-controls button:last-child { background: var(--tutorial-border); color: var(--tutorial-panel); border-color: var(--tutorial-border); }
+.journey-launch { position: fixed; z-index: 80; right: max(10px, calc((100vw - 480px)/2 + 10px)); bottom: 104px; width: 48px; height: 56px; padding: 0; overflow: hidden; border: 1px solid var(--tutorial-border); background: var(--tutorial-panel); }
+.journey-launch img { position: absolute; width: 60px; max-width: none; top: 0; }
+.journey-launch svg { position: absolute; bottom: 2px; right: 2px; color: var(--tutorial-border); }
+.journey-stage { color: var(--tutorial-text); background: var(--tutorial-panel); padding: 18px; overflow-y: auto; }
+.journey-header { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.journey-header h1 { font: 800 19px Cinzel,serif; }
+.journey-art { height: 170px; width: 100%; object-fit: contain; }
+.journey-progress { color: var(--tutorial-border); font: 800 14px Nunito,sans-serif; text-align: center; margin: 8px 0; }
+.journey-chapters { list-style: none; padding: 0; margin: 0; }
+.journey-chapters li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; border-bottom: 1px solid var(--tutorial-border); padding: 12px 0; }
+.journey-chapters h2 { font: 800 13px Cinzel,serif; margin: 0 0 3px; }
+.journey-chapters p { font: 600 11px/1.4 Nunito,sans-serif; color: var(--tutorial-muted); margin: 0; }
+.journey-chapters svg { color: var(--tutorial-border); }
+.journey-actions { display: flex; gap: 8px; justify-content: center; padding: 14px 0; }
+.journey-contexts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; padding: 12px 0; }
+.journey-contexts button { min-height: 52px; height: auto; white-space: normal; font: 800 11px Nunito,sans-serif; border-color: var(--tutorial-border); color: var(--tutorial-text); }
+.journey-context-description { padding: 12px 0; font: 600 13px/1.5 Nunito,sans-serif; }
+@keyframes tutorial-pulse { 50% { outline-offset: 6px; } }
+@media (max-width: 350px) { .tutorial-guide { padding-inline-start: 40px; } .tutorial-astra { width: 95px; } .tutorial-dialogue { padding: 8px; } .tutorial-dialogue p { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .tutorial-focus { animation: none; } }

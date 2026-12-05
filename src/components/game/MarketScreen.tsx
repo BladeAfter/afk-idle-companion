@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { actions, flushCloudEconomy, replaceGame, useGame } from "@/game/core/store";
-import { MARKET_OFFERS, canBuyMarketOffer, marketTotal, type MarketOffer } from "@/game/core/market";
+import { FRAGMENT_BUNDLE, MARKET_OFFERS, canBuyMarketOffer, marketTotal, type MarketOffer } from "@/game/core/market";
 import { purchaseMarketOfferCloud } from "@/lib/market.functions";
 import { compact } from "@/lib/format";
 import { useHydrated } from "@/lib/useHydrated";
@@ -135,8 +135,7 @@ export function MarketScreen() {
               <span><img src={awakenArt.url} alt="" /><i>x20</i></span>
               <span><img src={bookArt.url} alt="" /><i>x10</i></span>
             </div>
-            <p className="mk2-old"><GameArt name="diamond" /><s>3.000</s><em>-30%</em></p>
-            <button className="mk2-buy" onClick={() => soon(t("market.bundle"))}><GameArt name="diamond" />2.100</button>
+            <button className="mk2-buy" onClick={() => soon(t("market.bundle"))}><GameArt name="diamond" />{fmt(FRAGMENT_BUNDLE.diamonds)}</button>
           </aside>
           <div className="mk2-timer"><span className="mk2-hourglass" aria-hidden /><p>{t("market.refresh")}<b>{hhmmss}</b></p></div>
         </> : <MarketInactive tab={tab} />}
