@@ -12,15 +12,13 @@ import { gearName } from "@/i18n/gameText";
 import { GameArt, type GameArtName } from "./GameArt";
 import vault from "@/assets/inventory/vault.webp.asset.json";
 import fragment from "@/assets/market/items/fragment.webp.asset.json";
-import gold from "@/assets/ui/gold.webp.asset.json";
-import diamonds from "@/assets/ui/diamond.webp.asset.json";
 import energy from "@/assets/ui/energy.webp.asset.json";
 import exp from "@/assets/ui/exp.webp.asset.json";
 import "./inventory.css";
 
-const RESOURCE_ART: Record<string, string> = { gold: gold.url, diamonds: diamonds.url, energy: energy.url, exp: exp.url };
-const RESOURCE_KEYS: Record<string, string> = { gold: "temple.gold", diamonds: "temple.diamonds", energy: "ui.energy", exp: "ui.hero_exp" };
-const CATEGORY_ART: Record<InventoryCategory, GameArtName> = { all: "home", resources: "gold", consumables: "energy", fragments: "heroes", special: "amulet", chests: "chest" };
+const RESOURCE_ART: Record<string, string> = { energy: energy.url, exp: exp.url };
+const RESOURCE_KEYS: Record<string, string> = { energy: "ui.energy", exp: "ui.hero_exp" };
+const CATEGORY_ART: Record<InventoryCategory, GameArtName> = { all: "home", resources: "exp", consumables: "energy", fragments: "heroes", special: "amulet", chests: "chest" };
 const PAGE_SIZE = 6;
 function itemArt(item: InventoryItem) {
   if (item.kind === "resource") return RESOURCE_ART[item.sourceId] ?? fragment.url;
@@ -35,7 +33,7 @@ export function InventoryScreen() {
   const [category, setCategory] = useState<InventoryCategory>("all");
   const [sort, setSort] = useState<"rarity" | "quantity">("quantity");
   const [page, setPage] = useState(0);
-  const [selectedId, setSelectedId] = useState("gold");
+  const [selectedId, setSelectedId] = useState("energy");
   const [newItems, setNewItems] = useState<Set<string>>(new Set());
   const previous = useRef<Map<string, number> | null>(null);
   const items = inventoryItems(g);
@@ -65,12 +63,12 @@ export function InventoryScreen() {
     setNewItems(current => { const next = new Set(current); next.delete(item.id); return next; });
   };
   const action = (item: InventoryItem) => {
-    const label = item.kind === "fragment" ? "view_temple" : item.kind === "gear" ? "view_arsenal" : ({ gold: "view_market", diamonds: "view_wallet", energy: "view_campaign", exp: "view_heroes" } as Record<string, string>)[item.sourceId];
+    const label = item.kind === "fragment" ? "view_temple" : item.kind === "gear" ? "view_arsenal" : ({ energy: "view_campaign", exp: "view_heroes" } as Record<string, string>)[item.sourceId];
     if (item.kind === "fragment") {
       const hero = heroById(item.sourceId);
       return hero ? <Button asChild className="inv-action"><Link to="/ascension/$heroId" params={{ heroId: hero.id }}>{t("inventory.view_temple")}</Link></Button> : <Button asChild className="inv-action"><Link to="/temple">{t("inventory.view_temple")}</Link></Button>;
     }
-    const to = item.kind === "gear" ? "/arsenal" : item.sourceId === "gold" ? "/market" : item.sourceId === "diamonds" ? "/wallet" : item.sourceId === "energy" ? "/campaign" : "/heroes";
+    const to = item.kind === "gear" ? "/arsenal" : item.sourceId === "energy" ? "/campaign" : "/heroes";
     return <Button asChild className="inv-action"><Link to={to}>{t(`inventory.${label}`)}</Link></Button>;
   };
   return <div className="reference-viewport inv-viewport">

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { inventoryItems, organizeInventory, type InventorySnapshot } from "./inventory";
-const snapshot: InventorySnapshot = { gold: 12824797, diamonds: 351887, energy: 240, exp: 66684, shards: { "bc-luck": 20, frost: 10, unknown: 7 }, gearInv: { "sword-n-1": 2 } };
+const snapshot: InventorySnapshot = { energy: 240, exp: 66684, shards: { "bc-luck": 20, frost: 10, unknown: 7 }, gearInv: { "sword-n-1": 2 } };
 describe("read-only inventory", () => {
-  it("preserves exact gold, diamonds, energy and hero EXP", () => {
-    expect(inventoryItems(snapshot).filter(i => i.kind === "resource").map(i => [i.id, i.quantity])).toEqual([["gold",12824797],["diamonds",351887],["energy",240],["exp",66684]]);
+  it("shows only energy and hero EXP as resources, never gold or diamonds", () => {
+    const items = inventoryItems(snapshot);
+    expect(items.filter(i => i.kind === "resource").map(i => [i.id, i.quantity])).toEqual([["energy",240],["exp",66684]]);
+    expect(items.some(i => i.id === "gold" || i.id === "diamonds")).toBe(false);
   });
   it("keeps every fragment entry separate including Frost, Luck and unknown ids", () => {
     expect(inventoryItems(snapshot).filter(i => i.kind === "fragment").map(i => [i.sourceId,i.quantity])).toEqual([["bc-luck",20],["frost",10],["unknown",7]]);
@@ -19,6 +21,6 @@ describe("read-only inventory", () => {
     expect(JSON.stringify(snapshot)).toBe(before);
   });
   it("orders quantities descending", () => {
-    expect(organizeInventory(inventoryItems(snapshot), "resources", "quantity").map(i => i.quantity)).toEqual([12824797,351887,66684,240]);
+    expect(organizeInventory(inventoryItems(snapshot), "resources", "quantity").map(i => i.quantity)).toEqual([66684,240]);
   });
 });
