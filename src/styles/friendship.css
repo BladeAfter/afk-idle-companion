@@ -17,7 +17,7 @@
 .friend-controls {grid-row:5;display:grid;gap:3cqw;}
 .friend-skip {display:flex;align-items:center;justify-content:center;gap:2cqw;font-size:3cqw;background:var(--friend-shade);padding:2cqw;}
 .friend-skip input {accent-color:var(--friend-pink);width:5cqw;height:5cqw;}
-.friend-pulls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw;}
+.friend-pulls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw;}
 .friend-pulls button {display:flex;flex-direction:column;gap:2cqw;height:19cqw;padding:2cqw 1cqw;white-space:normal;background:var(--friend-gold-fill);color:var(--friend-night);border:1px solid var(--friend-light);box-shadow:var(--friend-glow);}
 .friend-pulls strong {font-size:3.4cqw;line-height:1.2;}
 .friend-pulls span {display:flex;align-items:center;gap:1cqw;font-size:3.4cqw;font-variant-numeric:tabular-nums;}
@@ -56,3 +56,27 @@
 @keyframes friend-spin {to{transform:rotate(360deg);}}
 @keyframes friend-cast {0%{opacity:0;transform:scale(.5);}50%{opacity:.9;transform:scale(1.2);}100%{opacity:0;transform:scale(1.4);}}
 @media(prefers-reduced-motion:reduce){.friend-spinner,.friend-stage.is-casting .friend-casting-light{animation:none;}}
+/* Friendship heart shown inside the regular summon stage */
+.friend-balance-pill {display:flex;align-items:center;justify-content:center;gap:1.2cqw;}
+.friend-balance-pill .friend-balance-heart {width:4.6cqw;height:4.6cqw;color:var(--friend-pink);fill:var(--friend-pink);}
+.friend-balance-pill strong {font-size:3.2cqw;font-variant-numeric:tabular-nums;}
+.friend-balance-pill button {width:6cqw;height:6cqw;color:var(--friend-gold);}
+.friend-balance-pill button svg {width:3.6cqw;height:3.6cqw;}
+.summon-reference-heart {position:relative;display:grid;place-items:center;width:64cqw;max-width:100%;aspect-ratio:1;}
+.summon-reference-heart-glow {position:absolute;inset:8%;z-index:1;border-radius:50%;background:radial-gradient(circle,var(--friend-pink),transparent 62%);filter:blur(4cqw);opacity:.6;animation:friend-breathe 3.6s ease-in-out infinite;}
+.summon-reference-heart-art {position:relative;z-index:2;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 5cqw oklch(.8 .17 345/.5));animation:friend-float 4.5s ease-in-out infinite;}
+.summon-reference-heart.is-casting .summon-reference-heart-art {animation:friend-heart-cast 1.4s ease-in-out;}
+.summon-reference-heart-sparks {position:absolute;inset:0;z-index:3;pointer-events:none;}
+.summon-reference-heart-sparks i {position:absolute;left:50%;top:52%;width:1.5cqw;height:1.5cqw;border-radius:50%;background:var(--friend-light);box-shadow:0 0 2.2cqw var(--friend-pink);opacity:0;animation:friend-spark 3.2s ease-in-out infinite;}
+.summon-reference-heart-sparks i:nth-child(1) {animation-delay:0s;--dx:-22cqw;--dy:-6cqw;}
+.summon-reference-heart-sparks i:nth-child(2) {animation-delay:.4s;--dx:20cqw;--dy:-9cqw;}
+.summon-reference-heart-sparks i:nth-child(3) {animation-delay:.8s;--dx:-14cqw;--dy:14cqw;}
+.summon-reference-heart-sparks i:nth-child(4) {animation-delay:1.2s;--dx:16cqw;--dy:12cqw;}
+.summon-reference-heart-sparks i:nth-child(5) {animation-delay:1.6s;--dx:-6cqw;--dy:-19cqw;}
+.summon-reference-heart-sparks i:nth-child(6) {animation-delay:2s;--dx:8cqw;--dy:-16cqw;}
+.summon-reference-heart-sparks i:nth-child(7) {animation-delay:2.4s;--dx:-19cqw;--dy:4cqw;}
+.summon-reference-heart-sparks i:nth-child(8) {animation-delay:2.8s;--dx:22cqw;--dy:2cqw;}
+@keyframes friend-float {0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-2.2cqw) scale(1.025);}}
+@keyframes friend-breathe {0%,100%{opacity:.45;transform:scale(.9);}50%{opacity:.9;transform:scale(1.08);}}
+@keyframes friend-heart-cast {0%{transform:scale(.72);filter:brightness(1);}45%{transform:scale(1.14);filter:brightness(2.4);}100%{transform:scale(1);filter:brightness(1);}}
+@keyframes friend-spark {0%{opacity:0;transform:translate(0,0) scale(.3);}20%{opacity:1;}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1);}}

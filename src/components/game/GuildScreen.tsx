@@ -118,9 +118,7 @@ export function GuildScreen() {
           <h1>{t("guild.title")}</h1>
           <button className="tw-round is-small tw-art-button" aria-label={t("common.help")} onClick={() => setNote(t("guild.help_note"))}><GameArt name="help" /></button>
         </header>
-        <div className="tw-res">
-          <span><GameArt name="gold" />{n(g.gold)}<b>+</b></span>
-          <span><GameArt name="diamond" />{n(g.diamonds)}<b>+</b></span>
+        <div className="tw-res is-guild">
           <Link to="/" className="tw-round" aria-label={t("nav.home")}><GameArt name="home" /></Link>
         </div>
         {children}

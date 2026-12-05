@@ -354,7 +354,7 @@
 .summon-portrait-stage .summon-reference-feature > strong { font-size: 2.6cqw; }
 .summon-portrait-stage .summon-reference-skip { position: relative; inset: auto; width: 100%; height: 10cqw; justify-content: center; gap: 2cqw; font-size: 3.4cqw; }
 .summon-portrait-stage .summon-reference-skip > span { width: 5.5cqw; height: 5.5cqw; border-width: 0.5cqw; font-size: 4cqw; }
-.summon-portrait-actions { position: relative; z-index: 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5cqw; }
+.summon-portrait-actions { position: relative; z-index: 13; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5cqw; }
 .summon-portrait-stage .summon-reference-action { position: relative; left: auto !important; top: auto; width: auto; height: auto; min-height: 13.5cqw; padding: 1.6cqw 0.8cqw; border: 0.45cqw solid var(--gold-deep); border-radius: 2.2cqw; background: var(--gradient-gold); }
 .summon-portrait-stage .summon-reference-action strong { font-size: 3.3cqw; }
 .summon-portrait-stage .summon-reference-action span { font-size: 2.4cqw; }

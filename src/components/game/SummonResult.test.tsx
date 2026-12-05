@@ -11,6 +11,17 @@ vi.mock("./battle/ImportedActor", () => ({
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }));
+vi.mock("@tanstack/react-start", () => {
+  const response = { hearts: 0, players: [], incoming: [], outgoing: [], collected: 0, history: [] };
+  const chain: { inputValidator: () => typeof chain; handler: () => (input: unknown) => Promise<typeof response> } = {
+    inputValidator: () => chain,
+    handler: () => async () => response,
+  };
+  return {
+    createServerFn: () => chain,
+    useServerFn: () => async () => response,
+  };
+});
 const state = vi.hoisted(() => ({
   diamonds: 100_000,
   stats: { summons: 0 },
@@ -19,7 +30,12 @@ const state = vi.hoisted(() => ({
 }));
 const summon = vi.hoisted(() => vi.fn());
 const summonMany = vi.hoisted(() => vi.fn((n: number) => Array.from({ length: n }, () => summon()).filter(Boolean)));
-vi.mock("@/game/core/store", () => ({ useGame: () => state, actions: { summon, summonMany } }));
+vi.mock("@/game/core/store", () => ({
+  useGame: () => state,
+  actions: { summon, summonMany },
+  flushCloudEconomy: async () => {},
+  replaceGame: () => {},
+}));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -60,12 +76,29 @@ describe("summon result presentation", () => {
     expect(screen.queryByText("Convocar 100")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "OK" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByText("Convocar 100")).toBeInTheDocument();
+    expect(screen.queryByText("Convocar 100")).not.toBeInTheDocument();
+    expect(screen.getByText("Convocar 10")).toBeInTheDocument();
     expect(summonMany).toHaveBeenCalledTimes(1);
   });
 
-  it("respects the selected language", async () => {
-    await setLocale("es-ES", false);
+  it("keeps the summon stage and shows heart costs when the friendship mode is selected", () => {
+    render(<SummonScreen />);
+    fireEvent.click(screen.getByRole("button", { name: /Amiga/ }));
+    // the same stage stays: mode tabs, skip control and collection link are still there
+    expect(screen.getByRole("button", { name: /Heroica/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Pular/ })).toBeInTheDocument();
+    expect(document.querySelector(".summon-portrait-stage")).not.toBeNull();
+    // the heart crystal replaces the magic circle
+    expect(document.querySelector(".summon-reference-heart")).not.toBeNull();
+    expect(document.querySelector(".summon-reference-circle")).toBeNull();
+    // heart prices instead of diamond prices, and no batch of 100 anywhere
+    expect(screen.getByText("100")).toBeInTheDocument();
+    expect(screen.getByText("1.000")).toBeInTheDocument();
+    expect(screen.queryByText("Convocar 100")).not.toBeInTheDocument();
+    expect(screen.queryByText(/30\.0K/)).not.toBeInTheDocument();
+  });
+
+  it("respects the selected language", async () => {    await setLocale("es-ES", false);
     render(
       <SummonResult
         heroes={[heroById("bc-noelle")!]}

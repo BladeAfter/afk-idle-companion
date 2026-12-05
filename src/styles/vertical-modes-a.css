@@ -18,6 +18,8 @@
   position: relative; inset: auto; width: 100%; height: auto; flex: 0 0 auto;
   display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.8cqw; align-items: center;
 }
+/* The guild keeps only the home control on this row. */
+.tw-res.is-guild { grid-template-columns: 1fr; justify-items: end; }
 .tw-res > span {
   height: 8.8cqw; min-width: 0; padding: 0 8.5cqw 0 2.2cqw; gap: 1.4cqw;
   border-radius: 999px; border-width: 0.35cqw; font-size: 3.3cqw;

@@ -29,3 +29,6 @@
 - [x] 24. Nome Inventário aplicado e verificado na Home.
 - [x] 25. Ascender removido do menu de Equipamento; ascensão no Templo preservada.
 - [x] 26. Convocação Amiga isolada com amigos/corações privados, custos 100/1.000/10.000 e chances N/R/SR/SSR 55/30/12/3; Básica/Heroica preservadas. 21 testes e verificações atômicas na nuvem passaram; tela em 390×844, 320×568, 902×610 sem cortes. Fluxo entre contas Telegram reais não verificado (sem sessões disponíveis).
+- [x] Guilda: cards de ouro e gemas removidos da tela; só o botão de voltar para a Home permanece. Torre intacta.
+- [x] Opção de 100 convocações removida da Invocação e da Convocação Amiga; preços e custos existentes preservados.
+- [x] Convocação Amiga aberta dentro da mesma tela de invocação: coração com brilho e faíscas no lugar do círculo, saldo de corações no topo e amigos/pedidos em janela; Básica e Heroica inalteradas.
