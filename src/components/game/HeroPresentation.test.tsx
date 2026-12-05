@@ -38,7 +38,7 @@ describe("hero presentation audit", () => {
     expect(screen.queryByRole("button", { name: "Fechar detalhes" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Habilidades" })).toBeInTheDocument();
   });
-  it("includes a worn weapon's actual flat bonus at upgrade level zero and counts real equipped slots", async () => {
+  it("shows a worn weapon's actual flat bonus at level zero in the slot dialog", async () => {
     await setLocale("pt-BR", false);
     replaceGame(freshGame());
     const h = heroById("bc-asta")!;
@@ -47,10 +47,10 @@ describe("hero presentation audit", () => {
     )!;
     expect(weapon).toBeTruthy();
     expect(actions.equipGear(h.id, weapon.id)).toBeNull();
-    const view = render(<EquipmentView hero={scaledHero(h)} base={h} onClose={vi.fn()} />);
-    expect(view.container.querySelector(".eqv-rows > div:first-child b")).not.toHaveTextContent(
-      /^\+0$/,
-    );
-    expect(view.container.querySelector(".eqv-set strong")).toHaveTextContent("1/4");
+    render(<EquipmentView hero={scaledHero(h)} base={h} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Lâmina do Conquistador/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.querySelector(".eqv-compare-card.is-current")).toHaveTextContent("+" + weapon.value);
+    expect(dialog.querySelector(".eqv-forge-level")).toHaveTextContent("0/30");
   });
 });

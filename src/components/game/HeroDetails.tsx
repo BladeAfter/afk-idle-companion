@@ -16,7 +16,9 @@ import { fxColor } from "./battle/arenaLayout";
 import { GameArt, type GameArtName } from "./GameArt";
 import { heroScene } from "@/game/heroes/heroScenes";
 import { EquipmentView } from "./EquipmentView";
-import { combatClass } from "@/game/core/heroClasses";
+import { makeUnit } from "@/game/core/battle";
+import { useClassTuning } from "@/game/core/classTuningClient";
+import { ClassBadge } from "./ClassBadge";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
@@ -53,7 +55,10 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
     setNote(t("hd.leveled", { lv: hero.level + 1, p: n(power(next)) }));
     setPulse((n) => n + 1);
   };
-  const stats = [["HP", "HP", hero.maxHp, next.maxHp], ["ATQ", t("hd.attack"), hero.attack, next.attack], ["DEF", t("hd.defense"), hero.defense, next.defense], ["SPD", t("hd.speed"), hero.speed, next.speed]] as const;
+  const tuning = useClassTuning();
+  const present = makeUnit(hero, "ally", 0, 1, tuning);
+  const future = makeUnit(next, "ally", 0, 1, tuning);
+  const stats = [["HP", "HP", present.maxHp, future.maxHp], ["ATQ", t("hd.attack"), present.atk, future.atk], ["DEF", t("hd.defense"), present.def, future.def], ["SPD", t("hd.speed"), present.spd, future.spd]] as const;
   const SKILL_KIND = { basic: t("hd.kind_basic"), skill: t("hd.kind_skill"), ultimate: t("hd.kind_ult") };
   const tabTitle = tab === "info" ? t("hd.info") : tab === "Equipment" ? t("hd.equipment") : t("hd.skills");
 
@@ -90,7 +95,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <div className="reference-panel-inner hero-details-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
             {tab === "info" && <div className="hd-info">
               <header className="hd-head">
-                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}>{RARITY[rarity].label}</span><span className="hd-class-chip">{t(`class.${combatClass(hero)}`)}</span></div>
+                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}>{RARITY[rarity].label}</span><ClassBadge hero={hero} /></div>
                 <div><span className="hd-lv">{t("temple.lv")} <b>{hero.level}</b>/{levelCap}</span><span className="hd-power"><GameArt name="swords" />{n(power(hero))}</span></div>
               </header>
               <div className="hd-section-title"><span>{t("hd.layer")}</span><button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })}>{t("hd.ascend")} ›</button></div>
@@ -126,6 +131,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
               <p className="hero-equipment-hint">{t("hd.equip_hint")}</p>
             </>}
             {tab === "Skills" && <div className="premium-skill-list">
+              <ClassBadge hero={hero} />
               <p>{t("hd.exp_available",{n:n(Math.floor(g.exp))})}</p>
               {hero.skills.map(sk=>{
                 const k=sk.kind, basic=k==="basic", lv=basic?1:(g.skills[base.id]??baseSkills())[k], m=basic?1:k==="skill"?skillMult(lv):ultMult(lv), nextM=basic?1:k==="skill"?skillMult(lv+1):ultMult(lv+1),c=basic?0:skillCost(lv);

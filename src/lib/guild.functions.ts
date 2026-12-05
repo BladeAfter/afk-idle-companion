@@ -20,7 +20,6 @@ async function auth(initData: string) {
 }
 const admin = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 
-export const BOSS_HP = 20_000_000;
 export const GUILD_LIMIT = 30;
 export const EMBLEMS = ["lion", "dragon", "phoenix", "wolf"] as const;
 export const LANGUAGES = ["pt", "en", "es"] as const;
@@ -352,50 +351,74 @@ export const transactGuildEconomy = createServerFn({ method: "POST" })
     return { save: JSON.stringify(clientGameSnapshot(saved)) };
   });
 
-export const reportGuildWar = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ initData: init, opponentId: z.string().uuid(), win: z.boolean() }).parse(d))
+export const resolveGuildBattle = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.discriminatedUnion("mode", [
+    z.object({ initData: init, requestId: z.string().uuid(), mode: z.literal("war"), opponentId: z.string().uuid() }),
+    z.object({ initData: init, requestId: z.string().uuid(), mode: z.literal("raid") }),
+  ]).parse(input))
   .handler(async ({ data }) => {
-    const u = await auth(data.initData);
+    const user = await auth(data.initData);
     const db = await admin();
-    const { error } = await db.rpc("record_guild_war", { p_telegram_id: u.id, p_opponent: data.opponentId, p_win: data.win });
-    if (error) throw new Error(error.message.includes("daily") ? "Limite diário de guerras atingido" : "Não foi possível registrar");
+    const guild = await membership(user.id);
+    if (!guild) throw new Error("guild.no_membership");
     const { updateGameSaveJson } = await import("./game-save-json.server");
+    const { readCombatTuning } = await import("./combat-tuning.server");
+    const { GUILD_BOSS, GUILD_BOSS_HP, runEncounter } = await import("@/game/core/battleEncounter");
+    const tuning = await readCombatTuning();
     const now = new Date();
-    const saved = await updateGameSaveJson(u.id, (current) => {
-      let missionStats = { ...((current["missionStats"] as MissionStats | undefined) ?? {}) };
-      missionStats = addMissionProgress(missionStats, "guildWars", 1, now);
-      if (data.win) missionStats = addMissionProgress(missionStats, "guildWarWins", 1, now);
-      const curGuild = (current["guild"] as { wins?: number; losses?: number; points?: number } | undefined) ?? {};
-      const pts = typeof curGuild.points === "number" && Number.isFinite(curGuild.points) ? curGuild.points : 1000;
+    const day = Number(now.toISOString().slice(0, 10).replace(/-/g, ""));
+    let encounter: import("@/game/core/battleEncounter").Encounter;
+    if (data.mode === "war") {
+      if (guild.guild_id === data.opponentId) throw new Error("guild.operation_failed");
+      const { data: rival, error } = await db.from("guilds").select("points").eq("id", data.opponentId).single();
+      assertGuildSuccess(error);
+      if (!rival) throw new Error("guild.operation_failed");
+      encounter = { mode: "war", opponentId: data.opponentId, points: rival.points };
+    } else {
+      const current = await view(user.id);
+      const remainingHp = Math.max(0, GUILD_BOSS_HP - current.bossDamage);
+      if (remainingHp === 0 || current.me.hitsLeft === 0) throw new Error("guild.operation_failed");
+      encounter = { mode: "raid", day, remainingHp };
+    }
+
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+    const claimed = await updateGameSaveJson(user.id, (current) => {
+      const claims = (current["guildBattleClaims"] as string[] | undefined) ?? [];
+      if (claims.includes(data.requestId)) throw new Error("Esta tentativa já foi usada em outra batalha");
+      return { ...current, guildBattleClaims: [...claims, data.requestId].slice(-100) };
+    });
+    const result = runEncounter(claimed, encounter, seed, tuning);
+    const allied = new Set(result.units.filter((unit) => unit.side === "ally").map((unit) => unit.uid));
+    const bossUid = result.units.find((unit) => unit.side === "enemy" && unit.hero.id === GUILD_BOSS.id)?.uid;
+    const damage = encounter.mode === "raid" ? Math.min(
+      encounter.remainingHp ?? GUILD_BOSS_HP,
+      result.events.reduce((sum, event) => event.target === bossUid && allied.has(event.attacker) ? sum + event.damage : sum, 0),
+    ) : 0;
+    const { error } = data.mode === "war"
+      ? await db.rpc("record_guild_war", { p_telegram_id: user.id, p_opponent: data.opponentId, p_win: result.win })
+      : await db.rpc("record_guild_boss_hit", { p_telegram_id: user.id, p_damage: damage });
+    if (error) {
+      if (error.message.includes("daily")) throw new Error(data.mode === "war" ? "Limite diário de guerras atingido" : "Limite diário de ataques atingido");
+      throw new Error("Não foi possível registrar");
+    }
+    const saved = await updateGameSaveJson(user.id, (current) => {
+      let stats = (current["missionStats"] as MissionStats | undefined) ?? {};
+      if (data.mode === "raid") {
+        stats = addMissionProgress(stats, "guildBossHits", 1, now);
+        stats = addMissionProgress(stats, "guildBossDamage", damage, now);
+        return { ...current, missionStats: stats };
+      }
+      stats = addMissionProgress(stats, "guildWars", 1, now);
+      if (result.win) stats = addMissionProgress(stats, "guildWarWins", 1, now);
+      const guildStats = (current["guild"] as { wins?: number; losses?: number; points?: number } | undefined) ?? {};
       return {
-        ...current,
-        missionStats,
+        ...current, missionStats: stats,
         guild: {
-          wins: (typeof curGuild.wins === "number" ? curGuild.wins : 0) + (data.win ? 1 : 0),
-          losses: (typeof curGuild.losses === "number" ? curGuild.losses : 0) + (data.win ? 0 : 1),
-          points: guildScore(pts, data.win),
+          wins: (guildStats.wins ?? 0) + Number(result.win),
+          losses: (guildStats.losses ?? 0) + Number(!result.win),
+          points: guildScore(guildStats.points ?? 1000, result.win),
         },
       };
-    }).catch(() => null);
-    const nextView = await view(u.id);
-    return saved ? { ...nextView, save: JSON.stringify(clientGameSnapshot(saved)) } : nextView;
-  });
-
-export const reportBossHit = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ initData: init, damage: z.number().int().min(0).max(50_000_000) }).parse(d))
-  .handler(async ({ data }) => {
-    const u = await auth(data.initData);
-    const db = await admin();
-    const { error } = await db.rpc("record_guild_boss_hit", { p_telegram_id: u.id, p_damage: data.damage });
-    if (error) throw new Error(error.message.includes("daily") ? "Limite diário de ataques atingido" : "Não foi possível registrar");
-    const { updateGameSaveJson } = await import("./game-save-json.server");
-    const now = new Date();
-    const saved = await updateGameSaveJson(u.id, (current) => {
-      let missionStats = { ...((current["missionStats"] as MissionStats | undefined) ?? {}) };
-      missionStats = addMissionProgress(missionStats, "guildBossHits", 1, now);
-      missionStats = addMissionProgress(missionStats, "guildBossDamage", data.damage, now);
-      return { ...current, missionStats };
-    }).catch(() => null);
-    const nextView = await view(u.id);
-    return saved ? { ...nextView, save: JSON.stringify(clientGameSnapshot(saved)) } : nextView;
+    });
+    return { ...(await view(user.id)), result, damage, save: JSON.stringify(clientGameSnapshot(saved)) };
   });

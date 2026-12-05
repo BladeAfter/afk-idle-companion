@@ -7,6 +7,7 @@ import { arenaSeason } from "@/game/core/arena";
 import { arenaStrongestIds, arenaTeamFromSave, arenaTeamPower, type ArenaSaveData } from "@/game/core/arenaHero";
 import type { ArenaHistoryEntry, ArenaPlayer, ArenaView } from "@/game/core/arena";
 import { displayName, verifyInitData } from "./telegram.server";
+import { clientGameSnapshot } from "./economy-policy";
 
 const init = z.string().min(1).max(4096);
 const requestId = z.string().regex(/^[a-zA-Z0-9-]{8,80}$/);
@@ -50,8 +51,8 @@ function player(row: Profile, rank: number): ArenaPlayer {
 
 async function readSave(db: Admin, id: number): Promise<ArenaSaveData & { arenaPoints?: number }> {
   const { data, error } = await db.from("game_saves").select("data").eq("telegram_id", id).maybeSingle();
-  if (error) throw new Error("Não foi possível ler o progresso");
-  return (data?.data ?? {}) as ArenaSaveData & { arenaPoints?: number };
+  if (error || !data) throw new Error("Não foi possível ler o progresso");
+  return (data.data ?? {}) as ArenaSaveData & { arenaPoints?: number };
 }
 
 async function ensureProfile(db: Admin, id: number, name: string, save: ArenaSaveData & { arenaPoints?: number }) {
@@ -117,7 +118,9 @@ async function prepare(db: Admin, id: number, name: string, defenseIds?: string[
   await ensureProfile(db, id, name, save);
   const { data: profile } = await db.from("arena_profiles").select("defense").eq("telegram_id", id).single();
   if (!snapshots(profile?.defense ?? []).length) {
-    await updateDefense(db, id, name, defenseIds?.length ? defenseIds : arenaStrongestIds(save), save);
+    const chosen = arenaTeamFromSave(defenseIds ?? [], save).map((hero) => hero.id);
+    const ids = chosen.length ? chosen : arenaStrongestIds(save);
+    if (ids.length) await updateDefense(db, id, name, ids, save);
   }
   return save;
 }
@@ -144,10 +147,13 @@ export const saveArenaDefense = createServerFn({ method: "POST" })
     return loadView(db, user.id);
   });
 
-function seedFromRequest(id: string) {
-  let hash = 2166136261;
-  for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 16777619);
-  return (hash >>> 0) % 2_147_483_647 || 1;
+async function seedFromRequest(attacker: number, defender: number, id: string) {
+  const secret = process.env["TELEGRAM_BOT_TOKEN"];
+  if (!secret) throw new Error("Telegram not configured");
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const bytes = await crypto.subtle.sign("HMAC", key, encoder.encode(`arena:${attacker}:${defender}:${id}`));
+  return new DataView(bytes).getUint32(0) % 2_147_483_647 || 1;
 }
 
 export const challengeArena = createServerFn({ method: "POST" })
@@ -164,14 +170,18 @@ export const challengeArena = createServerFn({ method: "POST" })
 
     const { data: opponent, error: opponentError } = await db.from("arena_profiles").select("*").eq("telegram_id", data.opponentId).single();
     if (opponentError || !opponent) throw new Error("Oponente não encontrado");
-    const enemies = snapshots(opponent.defense);
+    const defense = snapshots(opponent.defense);
+    const defenderSave = await readSave(db, data.opponentId);
+    const enemies = arenaTeamFromSave(defense.map((hero) => hero.id), defenderSave);
     if (!enemies.length) throw new Error("Este oponente ainda não salvou uma defesa");
 
-    const seed = seedFromRequest(data.requestId);
+    const seed = await seedFromRequest(user.id, data.opponentId, data.requestId);
+    const { readCombatTuning } = await import("./combat-tuning.server");
+    const tuning = await readCombatTuning();
     const result: BattleResult = simulate(
-      allies.map((hero, index) => makeUnit(hero, "ally", index, 1)),
-      enemies.map((hero, index) => makeUnit(hero, "enemy", index, 1)),
-      seed,
+      allies.map((hero, index) => makeUnit(hero, "ally", index, 1, tuning)),
+      enemies.map((hero, index) => makeUnit(hero, "enemy", index, 1, tuning)),
+      seed, 15, tuning,
     );
     const { data: receipt, error } = await db.rpc("record_arena_battle", {
       p_attacker_id: user.id,
@@ -192,6 +202,6 @@ export const challengeArena = createServerFn({ method: "POST" })
     return {
       battle: { allies, enemies, seed, result, win: result.win, ratingDelta: reward.delta, gold: reward.gold },
       view,
-      save: updatedSave,
+      save: JSON.stringify(clientGameSnapshot({ ...updatedSave })),
     };
   });

@@ -124,7 +124,7 @@ export function ArenaScreen() {
         teamIds: ids,
         requestId: globalThis.crypto.randomUUID(),
       } });
-      replaceGame(response.save);
+      replaceGame(JSON.parse(response.save));
       const payload = response.battle;
       setFight({
         payload,

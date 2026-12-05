@@ -3,12 +3,11 @@ import { towerWorld, stageForScene } from "@/game/core/scenes";
 import { towerAtmosphere } from "@/game/core/ambience";
 import { isBossFloor, towerEnemyTeam, worldBoss } from "@/game/core/towerBosses";
 import { RARITY } from "@/game/core/rarity";
-import { ELEMENTS, type ElementId } from "@/game/core/elements";
 import type { HeroDef } from "@/game/heroes/types";
 import towerEmblem from "@/assets/landscape/tw-tower-emblem.webp";
 import nextFloorCrystals from "@/assets/tower/next-floor-crystals.webp";
 import lockEmblem from "@/assets/landscape/tw-lock-emblem.webp";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/landscape/tower-scene.webp.asset.json";
 import challengePanel from "@/assets/tower/challenge-panel-royal.webp.asset.json";
@@ -23,6 +22,11 @@ import { useI18n } from "@/i18n";
 import { GameArt } from "./GameArt";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { combatClass } from "@/game/core/heroClasses";
+import { launchPve, playLocalEncounter } from "@/game/core/launchPve";
+import { towerScale } from "@/game/core/battleEncounter";
+import { ClassBadge, ClassMark } from "./ClassBadge";
+import { officialClass } from "@/game/core/classCatalog";
+import { useClassTuning } from "@/game/core/classTuningClient";
 
 const TOWERS = [
   { id: "main", name: "tower.main", open: true },
@@ -31,21 +35,24 @@ const TOWERS = [
   { id: "elements", name: "tower.elements", open: false, isNew: true },
   { id: "infinite", name: "tower.infinite", open: false },
 ] as const;
-const towerScale = (floor: number) => 0.7 * Math.pow(1.12, floor - 1);
 
 const CLASS_COLOR: Record<string, string> = {
   Fighter: "#d0563a", Tank: "#4a7fd0", Assassin: "#8a3ad0",
   Mage: "#2fb8c8", Warrior: "#d0a24a", Support: "#3ac06a", Healer: "#34bb91", Controller: "#b059d1",
 };
 
-type Info = { title: string; sub: string; art: string; rows: [string, string][]; text: string };
+type Info = { title: string; sub: string; art: string; rows: [string, string][]; text: string; hero?: HeroDef };
 
 export function TowerScreen() {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t, n } = useI18n();
+  const tuning = useClassTuning();
   const floor = g.towerFloor;
   const [battle, setBattle] = useState<BattleSetup | null>(null);
+  const launching = useRef(false);
+  const [playedFloor, setPlayedFloor] = useState(floor);
+  const [verified, setVerified] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const enemies = useMemo(() => towerEnemyTeam(floor), [floor]);
@@ -64,15 +71,28 @@ export function TowerScreen() {
 
   const enemyInfo = (e: HeroDef): Info => ({
     title: e.name,
+    hero: e,
     sub: `${RARITY[e.rarity].label} · ${t(`element.${e.element}`)} · ${uiT(`class.${combatClass(e)}`)} · ${t("tower.level", { floor })}`,
     art: e.portraitAsset,
     rows: [[t("tower.hp"), e.maxHp.toLocaleString()], [t("tower.attack"), e.attack.toLocaleString()], [t("tower.defense"), e.defense.toLocaleString()], [t("tower.speed"), String(e.speed)]],
     text: e.skills.map((s) => s.name).join(" · "),
   });
 
-  const challenge = () => {
+  const challenge = async () => {
+    if (battle || launching.current) return;
+    launching.current = true;
     const seed = 1000 + floor;
-    setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: t("battle.tower_title", { floor, boss: boss ? ` · ${boss.name}` : "" }) });
+    const encounter = { mode: "tower" as const, index: floor };
+    try {
+      const receipt = await launchPve(encounter);
+      setPlayedFloor(floor);
+      setVerified(!!receipt);
+      setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: t("battle.tower_title", { floor, boss: boss ? " ? " + boss.name : "" }), result: receipt?.result ?? playLocalEncounter(encounter, seed) });
+    } catch {
+      setNote(t("class.battle_changed"));
+    } finally {
+      launching.current = false;
+    }
   };
 
   return (
@@ -145,6 +165,7 @@ export function TowerScreen() {
               >
                 <img className="tw-enemy-frame" src={enemyCardFrame.url} alt="" aria-hidden />
                 <img className="tw-enemy-portrait" src={e.portraitAsset} alt={e.name} />
+                <ClassMark role={officialClass(e, tuning)} className="class-card-mark" />
                 <ElementIcon element={e.element} className="tw-el" />
                 <b className="tw-rar">{RARITY[e.rarity].label}</b>
                 <span className="tw-lv">{uiT("temple.lv")}{floor}</span>
@@ -182,6 +203,7 @@ export function TowerScreen() {
               {info.art ? <img src={info.art} alt="" /> : <GameArt name="oracle" className="h-16 w-16" />}
               <h4>{info.title}</h4>
               <p className="tw-modal-sub">{info.sub}</p>
+              {info.hero && <ClassBadge hero={info.hero} />}
               <dl className="tw-modal-rows">
                 {info.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
               </dl>
@@ -191,7 +213,7 @@ export function TowerScreen() {
           </div>
         )}
 
-        {battle && <BattleView setup={battle} onEnd={(win) => { if (win) { actions.winTower(); setNote(t("tower.cleared", { n: floor, amount: 30 })); } else setNote(t("tower.defeat")); setBattle(null); }} />}
+        {battle && <BattleView setup={battle} onEnd={(win) => { if (win) { if (!verified) actions.winTower(); setNote(t("tower.cleared", { n: playedFloor, amount: 30 })); } else setNote(t("tower.defeat")); setBattle(null); }} />}
       </main>
     </div>
   );

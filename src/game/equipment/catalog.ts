@@ -46,7 +46,7 @@ import type { HeroDef } from "@/game/heroes/types";
 export const SLOT_OF: Record<GearType, EquipSlot> = { sword: "weapon", staff: "weapon", armor: "armor", boots: "boots", amulet: "accessory" };
 export const gearById = (id: string) => GEAR.find((g) => g.id === id);
 export type GearOn = Partial<Record<EquipSlot, string>>;
-export const canEquip = (g: Gear, h: Pick<HeroDef, "class">) => g.classes.includes(h.class);
+export const canEquip = (g: Gear, h: Pick<HeroDef, "class" | "gearClass">) => g.classes.includes(h.gearClass ?? h.class);
 /** Flat stat bonus from equipped Arsenal items, applied after level/star/upgrade scaling. */
 export function applyGear<T extends HeroDef>(h: T, on: GearOn = {}): T {
   const out = { ...h };

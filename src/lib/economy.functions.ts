@@ -26,6 +26,9 @@ export const commitEconomy = createServerFn({ method: "POST" })
     if (!token) throw new Error("Telegram not configured");
     const user = await verifyInitData(data.initData, token);
     if (!user) throw new Error("Invalid Telegram session");
+    if (data.ops.some((op) => ["stage_win", "battle_loss", "tower", "guild_battle", "arena"].includes(op.kind))) {
+      throw new Error("class.battle_changed");
+    }
 
     const { updateGameSaveJson } = await import("./game-save-json.server");
     let result: EconomyResult | null = null;

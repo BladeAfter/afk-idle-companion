@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ALL_HEROES, type HeroClass, type HeroDef } from "@/game/heroes";
+import { ALL_HEROES, heroById } from "@/game/heroes";
+import { MONSTERS } from "./monsters";
+import { classAssignment, OFFICIAL_CLASSES, unitCategory } from "./classCatalog";
+import { GUILD_BOSS, GUILD_BOSS_HP, runEncounter } from "./battleEncounter";
+import { arenaStrongestIds, arenaTeamFromSave } from "./arenaHero";
+import type { HeroClass, HeroDef } from "@/game/heroes";
 import { combatClass, hasClassSynergy } from "./heroClasses";
 import { makeUnit, simulate } from "./battle";
 
@@ -25,11 +30,61 @@ function unit(id: string, heroClass: HeroClass, side: "ally" | "enemy", slot: nu
 
 describe("hero combat classes", () => {
   it("resolves the new roles while keeping legacy Fighter as Warrior", () => {
-    expect(combatClass({ id: "clover-8", class: "Fighter" })).toBe("Tank");
-    expect(combatClass({ id: "clover-23", class: "Support" })).toBe("Healer");
-    expect(combatClass({ id: "clover-73", class: "Support" })).toBe("Controller");
+    expect(combatClass(heroById("clover-8")!)).toBe("Tank");
+    expect(combatClass(heroById("clover-23")!)).toBe("Support");
+    expect(combatClass(heroById("clover-73")!)).toBe("Support");
     expect(combatClass({ id: "other-fighter", class: "Fighter" })).toBe("Warrior");
     expect(combatClass({ id: "other-support", class: "Support" })).toBe("Support");
+  });
+
+  it("assigns an official class and a technique-based reason to every catalog unit", () => {
+    expect(ALL_HEROES).toHaveLength(126);
+    expect(MONSTERS).toHaveLength(130);
+    expect(MONSTERS.filter((hero) => unitCategory(hero) === "boss")).toHaveLength(30);
+    expect(MONSTERS.filter((hero) => unitCategory(hero) === "elite")).toHaveLength(5);
+    const all = [...ALL_HEROES, ...MONSTERS];
+    expect(new Set(all.map((hero) => hero.id)).size).toBe(all.length);
+    for (const hero of all) {
+      expect(OFFICIAL_CLASSES).toContain(hero.class);
+      expect(classAssignment(hero).reason).not.toMatch(/registrada|Compatibilidade/);
+      expect(hero.gearClass).toBeDefined();
+    }
+  });
+
+  it("replays authoritative encounters with the saved slots, levels and remaining raid health", () => {
+    const save = {
+      formation: ["bc-asta", null, "bc-noelle", null, "bc-asta"],
+      heroLevels: { "bc-noelle": 21 },
+    };
+    const encounter = { mode: "raid", day: 20261205, remainingHp: 500_000 } as const;
+    const result = runEncounter(save, encounter, 49);
+    expect(result).toEqual(runEncounter(save, encounter, 49));
+    const team = result.units.filter((unit) => unit.side === "ally");
+    expect(team.map((unit) => unit.slot)).toEqual([0, 2]);
+    expect(team[1]?.hero.level).toBe(21);
+    expect(result.units.find((unit) => unit.hero.id === GUILD_BOSS.id)).toMatchObject({
+      maxHp: GUILD_BOSS_HP, hp: 500_000,
+    });
+  });
+
+  it("uses only unlocked heroes for PvE encounters and Arena teams on earned saves", () => {
+    const save = { heroOwnership: "earned", ownedHeroIds: ["bc-asta"], formation: ["bc-yuno", null, "bc-asta"] };
+    const result = runEncounter(save, { mode: "campaign", index: 1 }, 49);
+    expect(result.units.filter((unit) => unit.side === "ally").map((unit) => [unit.hero.id, unit.slot])).toEqual([["bc-asta", 2]]);
+    expect(arenaTeamFromSave(["bc-yuno", "bc-asta"], save).map((hero) => hero.id)).toEqual(["bc-asta"]);
+    expect(arenaStrongestIds(save)).toEqual(["bc-asta"]);
+  });
+
+  it("uses magic damage, applies periodic damage and honors class tuning in the simulation", () => {
+    const caster = makeUnit(heroById("bc-magna")!, "ally", 2, 1);
+    const target = unit("guard", "Tank", "enemy", 0, { maxHp: 300_000, attack: 1, speed: 1 });
+    const tuning = { units: { "bc-magna": { effects: [{ kind: "burn" as const, chance: 1, strength: .1, duration: 2 }] } } };
+    const result = simulate([caster], [target], 19, 6, tuning);
+    expect(result.events.some((event) => event.attacker === caster.uid && event.damageType === "magic" && event.damage > 0)).toBe(true);
+    expect(result.events.some((event) => event.kind === "effect" && event.effect?.type === "burn" && event.damage > 0)).toBe(true);
+    const tuned = simulate([caster], [target], 19, 6, { units: { "bc-magna": { class: "Ranger", effects: [] } } });
+    expect(tuned.events.some((event) => event.attacker === caster.uid && event.damageType === "physical")).toBe(true);
+    expect(tuned.events.some((event) => event.effect?.type === "burn")).toBe(false);
   });
 
   it("makes tanks mitigate damage, taunt attackers and share capped shields", () => {

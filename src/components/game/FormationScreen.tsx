@@ -2,7 +2,7 @@ import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n";
 import { Link } from "@tanstack/react-router";
-import { ALL_HEROES, heroById, power } from "@/game/heroes";
+import { heroById, power } from "@/game/heroes";
 import { scaledHero, useGame } from "@/game/core/store";
 import { BACK_SLOTS, FRONT_SLOTS, emptyFormation, loadFormation, placeHero, removeHero, saveFormation, type Formation } from "@/game/heroes/formation";
 import { compact } from "@/lib/format";
@@ -13,6 +13,9 @@ import { GameArt } from "./GameArt";
 import { AdvisorPanel } from "./AdvisorPanel";
 import { LandscapeStage } from "./LandscapeStage";
 import { ownedHeroes } from "@/game/core/heroOwnership";
+import { ClassMark } from "./ClassBadge";
+import { officialClass, recommendedRow } from "@/game/core/classCatalog";
+import { useClassTuning } from "@/game/core/classTuningClient";
 
 const SLOT_POSITIONS: Record<number, { left: number; top: number }> = {
   0: { left: 20, top: 19.2 },
@@ -25,6 +28,7 @@ const SLOT_POSITIONS: Record<number, { left: number; top: number }> = {
 export function FormationScreen() {
   const g = useGame();
   const { t, n } = useI18n();
+  const tuning = useClassTuning();
   const [f, setF] = useState<Formation>(emptyFormation);
   const [slot, setSlot] = useState(0);
   const [saved, setSaved] = useState(false);
@@ -48,6 +52,7 @@ export function FormationScreen() {
         {h ? (
           <>
             <ElementIcon element={h.element} className="formation-slot-el" />
+            <ClassMark role={officialClass(h, tuning)} className="class-card-mark" />
             <b className="formation-slot-lv">{uiT("temple.lv")}{level}</b>
             <img src={h.portraitAsset} alt={h.name} className="formation-slot-img" />
             <HeroStars baseStars={h.stars} ascension={asc} className="formation-slot-stars" />
@@ -83,6 +88,10 @@ export function FormationScreen() {
           <div className="formation-portrait-slots">{BACK_SLOTS.map((i) => <Slot key={i} i={i} />)}</div>
         </div>
       </section>
+      {f.some((id, i) => {
+        const hero = id && heroById(id);
+        return hero && recommendedRow(hero, tuning) !== (i < 2 ? "front" : "back");
+      }) && <p className="class-formation-tip">{t("class.formation_hint")}</p>}
       <div className="formation-portrait-actions">
         <button onClick={() => setAdvisor(true)} className="integrated-art-button formation-reference-action is-advisor">{t("formation.ai")}</button>
         <button onClick={() => { saveFormation(f); setSaved(true); setTimeout(() => setSaved(false), 1200); }} className="integrated-art-button formation-reference-action is-save">{saved ? t("formation.saved") : t("formation.save")}</button>

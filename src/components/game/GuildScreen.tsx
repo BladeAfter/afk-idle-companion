@@ -1,8 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import guildHall from "@/assets/guild/guild-hall.webp";
-import { battleTeam, enqueueCloudEconomy, replaceGame } from "@/game/core/store";
-import { enemyTeam } from "@/game/core/enemies";
+import { enqueueCloudEconomy, replaceGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
 import { GameArt, type GameArtName } from "./GameArt";
 import { BattleView, type BattleSetup } from "./BattleView";
@@ -11,13 +10,12 @@ import {
   GuildRankingPanel, GuildSearchModal, LANGUAGE_NAMES, tgInitData, useGuild,
 } from "./GuildOnline";
 import { useI18n } from "@/i18n";
-import { reportBossHit, reportGuildWar } from "@/lib/guild.functions";
+import { resolveGuildBattle } from "@/lib/guild.functions";
 import type { GuildInfo } from "@/lib/guild.functions";
 import { canEditGuildNotice } from "@/game/core/guildEconomy";
 import { GuildEconomyPanel, GuildNoticeEditor } from "./GuildActions";
 
 type GuildTab = "overview" | "members" | "boss" | "missions" | "donations" | "shop" | "war";
-type Fight = { setup: BattleSetup; kind: "war"; id: string } | { setup: BattleSetup; kind: "boss" };
 
 const MENU: { id: GuildTab; name: string; art: GameArtName }[] = [
   { id: "overview", name: "guild.overview", art: "home" },
@@ -34,7 +32,8 @@ export function GuildScreen() {
   const ctl = useGuild();
   const [active, setActive] = useState<GuildTab>("overview");
   const [modal, setModal] = useState<"create" | "search" | "notice" | null>(null);
-  const [battle, setBattle] = useState<Fight | null>(null);
+  const [battle, setBattle] = useState<BattleSetup | null>(null);
+  const launching = useRef(false);
   const [note, setNote] = useState<string | null>(null);
   const [entering, setEntering] = useState(false);
 
@@ -53,49 +52,29 @@ export function GuildScreen() {
     setActive(id);
     setNote(null);
   };
-  const seedOf = (id: string) => [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 100_000;
-  const challenge = (id: string, name: string, points: number) => {
-    setBattle({
-      kind: "war",
-      id,
-      setup: {
-        allies: battleTeam(),
-        enemies: enemyTeam(seedOf(id)),
-        enemyScale: Math.min(2, Math.max(0.7, points / 1200)),
-        seed: seedOf(id) + Date.now() % 1000,
-        title: t("guild.war_title", { name }),
-      },
-    });
-  };
-  const fightBoss = () => {
-    const day = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ""));
-    setBattle({
-      kind: "boss",
-      setup: {
-        allies: battleTeam(),
-        enemies: enemyTeam(day % 997),
-        enemyScale: 1.8,
-        seed: day + Date.now() % 1000,
-        title: t("guild.boss"),
-      },
-    });
-  };
-  const ended = (win: boolean, damageTotal: number) => {
-    const result = battle;
-    if (!result) return;
-    setBattle(null);
-    const initData = tgInitData();
-    void ctl.run(() => enqueueCloudEconomy(async () => {
-      const damage = Math.round(Math.min(50_000_000, damageTotal));
-      const next = result.kind === "war"
-        ? await reportGuildWar({ data: { initData, opponentId: result.id, win } })
-        : await reportBossHit({ data: { initData, damage } });
-      if (next.save) replaceGame(JSON.parse(next.save));
-      setNote(result.kind === "war"
-        ? t(win ? "guild.win_note" : "guild.loss_note")
-        : t("guild.boss_damage_note", { damage }));
-      return next;
-    }));
+  const fight = async (opponent?: { id: string; name: string }) => {
+    if (launching.current || battle) return;
+    launching.current = true;
+    setNote(null);
+    try {
+      await ctl.run(() => enqueueCloudEconomy(async () => {
+        const request = { initData: tgInitData(), requestId: crypto.randomUUID() };
+        const receipt = await resolveGuildBattle({
+          data: opponent ? { ...request, mode: "war", opponentId: opponent.id } : { ...request, mode: "raid" },
+        });
+        if (receipt.save) replaceGame(JSON.parse(receipt.save));
+        setBattle({
+          allies: receipt.result.units.filter((unit) => unit.side === "ally").map((unit) => unit.hero),
+          enemies: receipt.result.units.filter((unit) => unit.side === "enemy").map((unit) => unit.hero),
+          enemyScale: 1, seed: 1, result: receipt.result,
+          title: opponent ? t("guild.war_title", { name: opponent.name }) : t("guild.boss"),
+        });
+        setNote(opponent ? t(receipt.result.win ? "guild.win_note" : "guild.loss_note") : t("guild.boss_damage_note", { damage: receipt.damage }));
+        return receipt;
+      }));
+    } finally {
+      launching.current = false;
+    }
   };
 
   const shell = (children: ReactNode, label: string) => (
@@ -178,15 +157,15 @@ export function GuildScreen() {
             onEdit={canEditGuildNotice(v.me.role) ? () => setModal("notice") : undefined} onNavigate={navigate} t={t} />
         )}
         {active === "members" && <GuildMembersPanel ctl={ctl} onClose={() => navigate("overview")} />}
-        {active === "boss" && <GuildBossPanel ctl={ctl} onClose={() => navigate("overview")} onFight={fightBoss} />}
+        {active === "boss" && <GuildBossPanel ctl={ctl} onClose={() => navigate("overview")} onFight={() => void fight()} />}
         {active === "missions" && <GuildMissionsPanel onClose={() => navigate("overview")} />}
-        {active === "war" && <GuildRankingPanel ctl={ctl} onClose={() => navigate("overview")} onChallenge={challenge} />}
+        {active === "war" && <GuildRankingPanel ctl={ctl} onClose={() => navigate("overview")} onChallenge={(id, name) => void fight({ id, name })} />}
         {active === "donations" && <GuildEconomyPanel kind="donation" guildId={guild.id} ctl={ctl} onBack={() => navigate("overview")} />}
         {active === "shop" && <GuildEconomyPanel kind="purchase" guildId={guild.id} ctl={ctl} onBack={() => navigate("overview")} />}
       </div>
 
       {modal === "notice" && canEditGuildNotice(v.me.role) && <GuildNoticeEditor guildId={guild.id} value={guild.description} ctl={ctl} onClose={() => setModal(null)} />}
-      {battle && <BattleView setup={battle.setup} onEnd={(win, summary) => ended(win, summary.allyDamage)} />}
+      {battle && <BattleView setup={battle} onEnd={() => setBattle(null)} />}
     </div>,
     t("guild.fortress"),
   );

@@ -7,10 +7,12 @@ import { gearArt, gearById } from "@/game/equipment/catalog";
 import { RARITY } from "@/game/core/rarity";
 import { compact } from "@/lib/format";
 import {
-  BOSS_HP, createGuild, getGuild, joinGuild, leaveGuild, manageGuildMember, reviewGuildRequest, searchGuilds,
+  createGuild, getGuild, joinGuild, leaveGuild, manageGuildMember, reviewGuildRequest, searchGuilds,
   type GuildInfo, type GuildView,
 } from "@/lib/guild.functions";
 import { GameArt, type GameArtName } from "./GameArt";
+import { ClassBadge } from "./ClassBadge";
+import { GUILD_BOSS, GUILD_BOSS_HP as BOSS_HP } from "@/game/core/battleEncounter";
 import { Modal } from "./Modal";
 import lionArt from "@/assets/guild/emblems/lion.webp.asset.json";
 import dragonArt from "@/assets/guild/emblems/dragon.webp.asset.json";
@@ -368,6 +370,7 @@ export function GuildBossPanel({ ctl, onClose, onFight }: { ctl: GuildCtl; onClo
   return (
     <section className="gd-sheet gd-subpage gd-boss-page">
       <GuildSectionHeader title={t("guild.boss")} art="swords" onBack={onClose} />
+      <ClassBadge hero={GUILD_BOSS} />
       <div className="gd-boss-stage">
         <span className="gd-boss-halo" aria-hidden />
         <img className="gd-boss-dragon" src={abyssalDragon} alt={t("guild.abyssal_dragon")} />
@@ -382,7 +385,7 @@ export function GuildBossPanel({ ctl, onClose, onFight }: { ctl: GuildCtl; onClo
         <span><small>{t("guild.attempts_remaining")}</small><b>{view.me.hitsLeft}/3</b></span>
       </div>
       {ctl.error && <p className="gd-inline-note is-error" role="alert">{ctl.error}</p>}
-      <button type="button" className="gd-action gd-action-primary gd-boss-attack" disabled={view.me.hitsLeft <= 0} onClick={onFight}>
+      <button type="button" className="gd-action gd-action-primary gd-boss-attack" disabled={remaining === 0 || view.me.hitsLeft <= 0} onClick={onFight}>
         <GameArt name="swords" />{t("guild.attack_today", { n: view.me.hitsLeft })}
       </button>
       <p className="gd-reset">{t("guild.daily_reset")}</p>

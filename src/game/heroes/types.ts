@@ -1,5 +1,5 @@
 export type Rarity = "n" | "r" | "sr" | "ssr" | "ur" | "lr";
-export type HeroClass = "Warrior" | "Mage" | "Support" | "Fighter" | "Assassin" | "Tank" | "Healer" | "Controller";
+export type HeroClass = "Warrior" | "Mage" | "Support" | "Fighter" | "Assassin" | "Tank" | "Healer" | "Controller" | "Ranger";
 export type AnimState = "idle" | "attack" | "skill" | "ultimate" | "hit" | "victory" | "defeat";
 export const ANIM_STATES: AnimState[] = ["idle", "attack", "skill", "ultimate", "hit", "victory", "defeat"];
 
@@ -19,6 +19,10 @@ export interface HeroDef {
   rarity: Rarity;
   element: string;
   class: HeroClass;
+  /** Existing equipment restrictions are preserved when a legacy class is reclassified. */
+  gearClass?: HeroClass;
+  boss?: boolean;
+  elite?: boolean;
   stars: number;
   level: number;
   maxHp: number;

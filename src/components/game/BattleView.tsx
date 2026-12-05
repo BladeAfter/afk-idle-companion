@@ -97,14 +97,17 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     const a = byId.get(e.attacker)!, t = byId.get(e.target)!;
     if (e.effect) {
       const point = where(t);
-      if (e.effect.type === "heal") setHp((current) => new Map(current).set(t.uid, e.targetHp));
-      if (e.effect.type === "shield") setShields((current) => new Map(current).set(t.uid, e.shieldRemaining ?? 0));
+      if (e.effect.type === "heal" || e.damage > 0) setHp((current) => new Map(current).set(t.uid, e.targetHp));
+      if (e.effect.type === "shield" || e.absorbed) setShields((current) => new Map(current).set(t.uid, e.shieldRemaining ?? 0));
+      if (e.damage > 0 && e.targetHp <= 0) setAnim((current) => ({ ...current, [t.uid]: "death" }));
       if (e.effect.type === "energy" && e.effect.energyAfter !== undefined) setEnergy((current) => ({ ...current, [t.uid]: e.effect!.energyAfter! }));
       const effectLabel: Record<BattleEffect["type"], string> = {
         heal: tr("battle.fx.heal"), shield: tr("battle.fx.shield"), taunt: tr("battle.fx.taunt"),
         buff: tr("battle.fx.buff"), energy: tr("battle.fx.energy"), slow: tr("battle.fx.slow"),
         "attack-down": tr("battle.fx.attackDown"), stun: tr("battle.fx.stun"), silence: tr("battle.fx.silence"),
         cleanse: tr("battle.fx.cleanse"), guard: tr("battle.fx.guard"),
+        burn: tr("class.fx.burn"), poison: tr("class.fx.poison"), bleed: tr("class.fx.bleed"),
+        freeze: tr("class.fx.freeze"), "defense-down": tr("class.fx.defense-down"),
       };
       const amount = e.effect.amount ?? 0;
       const isNumeric = e.effect.type === "heal" || e.effect.type === "shield" || e.effect.type === "energy";
@@ -117,7 +120,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         later(1000, () => setDmg((current) => current.filter((item) => item.id !== damageId)));
         setBanner({ id: uid.current++, duration: 680, text: effectLabel[e.effect.type], color });
       }
-      later(450, () => setIdx((current) => current + 1));
+      later((e.damage > 0 ? 220 : 320) / speed, () => setIdx((current) => current + 1));
       return;
     }
     const sequence=result.events.slice(0,idx).filter(event=>event.attacker===a.uid&&(event.kind==="skill"||event.kind==="ultimate")&&event.primary!==false).length;
@@ -157,14 +160,14 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     later(D * 0.45, () => {
       setHp((m) => new Map(m).set(t.uid, e.targetHp));
       setShields((current) => new Map(current).set(t.uid, e.shieldRemaining ?? 0));
-      setAnim((s) => ({ ...s, [t.uid]: e.targetHp <= 0 ? "death" : "hit" }));
+      if (!e.missed) setAnim((s) => ({ ...s, [t.uid]: e.targetHp <= 0 ? "death" : "hit" }));
       const fid = uid.current++, did = uid.current++;
       const extra = melee && e.kind !== "attack" ? [{ id: uid.current++, kind: "burst" as const, targetId:t.uid, element:a.hero.element, signature:a.hero.id, x: tp.x, y: tp.y, color, big: e.kind === "ultimate" }] : [];
       if(!dragonSpecial) setFx((f) => [...f, { id: fid, kind: melee ? "slash" : "burst", targetId:t.uid, element:a.hero.element, signature:e.kind!=="attack"?a.hero.id:undefined, x: tp.x, y: tp.y, color, big: e.kind === "ultimate" }, ...extra]);
       later(650, () => setFx((f) => f.filter((x) => !extra.some((y) => y.id === x.id))));
       const field = arenaRef.current, bounds = field?.getBoundingClientRect(), target = field && actorGeometry(field,t.uid);
       const damagePoint = target && bounds ? percent({x:target.feet.x,y:torso(target).y-target.height*.65},bounds) : tp;
-      if (e.damage > 0) setDmg((current) => [...current, { id: did, x: damagePoint.x, y: damagePoint.y, value: e.damage, kind: "damage", label: `−${n(e.damage)}`, crit: e.kind !== "attack", side: t.side, tag: e.element, detail: `ATK ${n(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${n(e.defense)}` }]);
+      if (e.damage > 0 || e.missed) setDmg((current) => [...current, { id: did, x: damagePoint.x, y: damagePoint.y, value: e.damage, kind: e.missed ? "guard" : "damage", label: e.missed ? tr("class.fx.miss") : `−${n(e.damage)}`, crit: e.critical ?? false, side: t.side, tag: e.element, detail: e.missed ? "" : `ATK ${n(e.attack)} × ${e.multiplier.toFixed(1)} vs DEF ${n(e.defense)}` }]);
       if (e.absorbed && e.absorbed > 0) {
         const shieldDamageId = uid.current++;
         setDmg((current) => [...current, { id: shieldDamageId, x: damagePoint.x + 3, y: damagePoint.y, value: e.absorbed!, kind: "shield", label: `−${n(e.absorbed!)}`, crit: false, side: t.side, detail: "" }]);

@@ -1,10 +1,11 @@
 import { elementMultiplier, toElement } from "./elements";
 import type { HeroDef } from "@/game/heroes/types";
 import { skillMult, ultMult } from "./progression";
-import { CLASS_COMBAT_RULES, classSynergyDamageReduction, classSynergyMultiplier, combatClass, type CombatClass, type ClassSynergy } from "./heroClasses";
+import { CLASS_COMBAT_RULES, classSynergyDamageReduction, classSynergyMultiplier, combatRole, type CombatClass, type ClassSynergy } from "./heroClasses";
+import { CLASS_STATS, classAssignment, growthFor, officialClass, unitCategory, unitEffects, unitSpecialty, type CombatTuning, type InflictedEffect } from "./classCatalog";
 
 export interface Unit { uid: string; side: "ally" | "enemy"; hero: HeroDef; hp: number; maxHp: number; atk: number; def: number; spd: number; slot: number }
-export type BattleEffectType = "heal" | "shield" | "taunt" | "buff" | "energy" | "slow" | "attack-down" | "stun" | "silence" | "cleanse" | "guard";
+export type BattleEffectType = "heal" | "shield" | "taunt" | "buff" | "energy" | "slow" | "attack-down" | "stun" | "silence" | "cleanse" | "guard" | InflictedEffect;
 export interface BattleEffect { type: BattleEffectType; amount?: number; duration?: number; energyAfter?: number }
 export interface BattleEvent {
   attacker: string;
@@ -21,6 +22,9 @@ export interface BattleEvent {
   shieldRemaining?: number;
   energyAfter?: number | undefined;
   primary?: boolean | undefined;
+  damageType?: "physical" | "magic";
+  critical?: boolean;
+  missed?: boolean;
 }
 export interface BattleResult { units: Unit[]; events: BattleEvent[]; win: boolean }
 export interface BattleSummary { allyDamage: number; enemyDamage: number; heroes: { id: string; name: string; portrait: string; damage: number; attack: number; defense: number }[] }
@@ -41,12 +45,17 @@ interface RuntimeStatus {
   hotAmount: number;
   hotTurns: number;
   hotSource: string;
+  freezeActions: number;
+  defenseDown: number;
+  defenseDownUntil: number;
+  periodic: Partial<Record<"burn" | "bleed" | "poison", { source: Unit; amount: number; until: number }>>;
 }
 
 const emptyStatus = (): RuntimeStatus => ({
   shield: 0, shieldUntil: -1, tauntUntil: -1, attackBuff: 0, defenseBuff: 0, speedBuff: 0,
   buffUntil: -1, slowUntil: -1, attackDownUntil: -1, stunActions: 0, silenceActions: 0,
   controlApplications: 0, hotAmount: 0, hotTurns: 0, hotSource: "",
+  freezeActions: 0, defenseDown: 0, defenseDownUntil: -1, periodic: {},
 });
 
 const active = (until: number, round: number) => until >= round;
@@ -64,9 +73,12 @@ export function summarizeBattle(result: BattleResult): BattleSummary {
   return { allyDamage: result.units.filter((unit) => unit.side === "ally").reduce((sum, unit) => sum + (damage.get(unit.uid) ?? 0), 0), enemyDamage: result.units.filter((unit) => unit.side === "enemy").reduce((sum, unit) => sum + (damage.get(unit.uid) ?? 0), 0), heroes };
 }
 
-export function makeUnit(hero: HeroDef, side: Unit["side"], slot: number, scale: number): Unit {
-  const hp = Math.round(hero.maxHp * scale);
-  return { uid: `${side}-${slot}`, side, hero, hp, maxHp: hp, atk: Math.round(hero.attack * scale), def: Math.round(hero.defense * scale), spd: hero.speed, slot };
+export function makeUnit(hero: HeroDef, side: Unit["side"], slot: number, scale: number, tuning?: CombatTuning): Unit {
+  const growth = growthFor(hero, tuning);
+  const progress = Math.max(0, hero.level - 1) / (hero.level + 9);
+  const modifier = (coefficient: number) => 1 + (coefficient - 1) * progress;
+  const hp = Math.max(1, Math.round(hero.maxHp * scale * modifier(growth.hp)));
+  return { uid: side + "-" + slot, side, hero, hp, maxHp: hp, atk: Math.round(hero.attack * scale * modifier(growth.attack)), def: Math.round(hero.defense * scale * modifier(growth.defense)), spd: Math.round(hero.speed * (1 + growth.speed * progress)), slot };
 }
 
 /** Power of a unit as it actually fights (after stage/level scaling). Shared by Campaign preview and battle HUD. */
@@ -76,7 +88,7 @@ export const teamUnitPower = (heroes: HeroDef[], scale: number) => heroes.reduce
 /** Deterministic seeded RNG so battles are reproducible. */
 function rng(seed: number) { let state = seed >>> 0 || 1; return () => ((state = (state * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
 
-export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 15): BattleResult {
+export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 15, tuning?: CombatTuning): BattleResult {
   const units = [...allies, ...enemies].map((unit) => ({ ...unit }));
   const start = units.map((unit) => ({ ...unit }));
   const rand = rng(seed);
@@ -86,10 +98,11 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
   const alive = (side: Unit["side"]) => units.filter((unit) => unit.side === side && unit.hp > 0);
   const teamFor = (side: Unit["side"]) => units.filter((unit) => unit.side === side);
   const teamHeroes = (side: Unit["side"]) => teamFor(side).map((unit) => unit.hero);
-  const synergyMultiplier = (side: Unit["side"], synergy: ClassSynergy) => classSynergyMultiplier(teamHeroes(side), synergy);
-  const synergyReduction = (side: Unit["side"], synergy: ClassSynergy) => classSynergyDamageReduction(teamHeroes(side), synergy);
+  const synergyMultiplier = (side: Unit["side"], synergy: ClassSynergy) => classSynergyMultiplier(teamHeroes(side), synergy, tuning);
+  const synergyReduction = (side: Unit["side"], synergy: ClassSynergy) => classSynergyDamageReduction(teamHeroes(side), synergy, tuning);
   const stateOf = (unit: Unit) => statuses.get(unit.uid)!;
-  const roleOf = (unit: Unit): CombatClass => combatClass(unit.hero);
+  const roleOf = (unit: Unit): CombatClass => combatRole(unit.hero, tuning);
+  const statsOf = (unit: Unit) => CLASS_STATS[officialClass(unit.hero, tuning)];
   const effectiveAttack = (unit: Unit, round: number) => {
     const state = stateOf(unit);
     const buff = active(state.buffUntil, round) ? state.attackBuff : 0;
@@ -98,7 +111,9 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
   };
   const effectiveDefense = (unit: Unit, round: number) => {
     const state = stateOf(unit);
-    return Math.max(0, Math.round(unit.def * (1 + (active(state.buffUntil, round) ? state.defenseBuff : 0))));
+    const buff = active(state.buffUntil, round) ? state.defenseBuff : 0;
+    const penalty = active(state.defenseDownUntil, round) ? state.defenseDown : 0;
+    return Math.max(0, Math.round(unit.def * (1 + buff) * (1 - penalty)));
   };
   const effectiveSpeed = (unit: Unit, round: number) => {
     const state = stateOf(unit);
@@ -123,49 +138,61 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
   };
   const isControlled = (unit: Unit, round: number) => {
     const state = stateOf(unit);
-    return state.stunActions > 0 || state.silenceActions > 0 || active(state.slowUntil, round) || active(state.attackDownUntil, round);
+    return state.stunActions > 0 || state.freezeActions > 0 || state.silenceActions > 0 || active(state.slowUntil, round) || active(state.attackDownUntil, round);
   };
-  const chooseTarget = (attacker: Unit, foes: Unit[], round: number) => {
+  const chooseTarget = (attacker: Unit, foes: Unit[], round: number, offensiveSkill: boolean) => {
     const taunts = foes.filter((foe) => active(stateOf(foe).tauntUntil, round));
     if (taunts.length) return taunts.sort((a, b) => stateOf(b).shield - stateOf(a).shield)[0]!;
-    const role = roleOf(attacker);
-    if (role === "Assassin") {
+    const priority = tuning?.units?.[attacker.hero.id]?.priority ?? (roleOf(attacker) === "Controller" ? "threat" : statsOf(attacker).priority);
+    if (priority === "weak") {
       const backline = foes.filter((foe) => foe.slot >= 2);
       const pool = backline.length ? backline : foes;
       const lowest = Math.min(...pool.map((foe) => foe.hp / foe.maxHp));
       return choose(pool.filter((foe) => foe.hp / foe.maxHp <= lowest + 0.0001));
     }
-    if (role === "Mage") {
+    if (priority === "group" && offensiveSkill) {
       const backline = foes.filter((foe) => foe.slot >= 2);
       const frontline = foes.filter((foe) => foe.slot < 2);
       const pool = backline.length >= frontline.length ? backline : frontline;
       return pool.sort((a, b) => a.slot - b.slot)[0] ?? choose(foes);
     }
-    if (role === "Controller") {
+    if (priority === "threat") {
       const available = foes.filter((foe) => !isControlled(foe, round));
       const pool = available.length ? available : foes;
       return pool.sort((a, b) => effectiveAttack(b, round) + b.spd - effectiveAttack(a, round) - a.spd)[0] ?? choose(foes);
     }
+    if (priority === "armored") return [...foes].sort((a, b) => effectiveDefense(b, round) - effectiveDefense(a, round) || a.slot - b.slot)[0]!;
     const front = foes.filter((foe) => foe.slot < 2);
     return choose(front.length ? front : foes);
   };
   const appendDamage = (attacker: Unit, target: Unit, kind: Exclude<BattleEvent["kind"], "effect">, multiplier: number, round: number, primary: boolean, energyAfter?: number) => {
-    if (target.hp <= 0) return;
-    const attackerStatus = stateOf(attacker);
+    if (target.hp <= 0) return false;
     const targetStatus = stateOf(target);
     const attackerClass = roleOf(attacker);
     const targetClass = roleOf(target);
     const element = elementMultiplier(toElement(attacker.hero.element), toElement(target.hero.element));
-    const actionBonus = kind === "attack" ? CLASS_COMBAT_RULES[attackerClass].damage : CLASS_COMBAT_RULES[attackerClass].specialDamage;
+    const attackRules = tuning?.balance?.[officialClass(attacker.hero, tuning)] ?? CLASS_COMBAT_RULES[attackerClass];
+    const actionBonus = kind === "attack" ? attackRules.damage : attackRules.specialDamage;
     const synergyBonus = attackerClass === "Warrior" ? synergyMultiplier(attacker.side, "warrior-support") : 1;
     const assassinRules = CLASS_COMBAT_RULES.Assassin;
     const vulnerable = target.hp / target.maxHp <= (assassinRules.vulnerableHp ?? 0.55) || isControlled(target, round);
     const assassinBonus = attackerClass === "Assassin" && kind !== "attack" && vulnerable ? (assassinRules.vulnerableBonus ?? 1.25) : 1;
     const assassinSynergy = attackerClass === "Assassin" && isControlled(target, round) ? synergyMultiplier(attacker.side, "assassin-controller") : 1;
     const actionMultiplier = multiplier * actionBonus * synergyBonus * assassinBonus * assassinSynergy;
-    const variance = 0.9 + rand() * 0.2;
-    const rawDamage = calculateDamage({ atk: effectiveAttack(attacker, round) }, { def: effectiveDefense(target, round) }, actionMultiplier * element.mult, variance);
-    const mitigation = CLASS_COMBAT_RULES[targetClass].damageReduction + (targetClass === "Tank" ? synergyReduction(target.side, "tank-support") : 0);
+    const attack = effectiveAttack(attacker, round);
+    const strike = rand();
+    const variance = 0.9 + strike * 0.2;
+    const attackerStats = statsOf(attacker);
+    const targetStats = statsOf(target);
+    const hitRate = Math.min(1, Math.max(.7, attackerStats.accuracy - targetStats.evasion));
+    const missed = strike >= hitRate;
+    const critical = !missed && strike < attackerStats.crit;
+    const damageType = classAssignment(attacker.hero).damage ?? (attackerClass === "Mage" || attackerClass === "Controller" ? "magic" : "physical");
+    const penetration = attackerClass === "Ranger" ? (kind === "attack" ? .12 : .25) : 0;
+    const defense = effectiveDefense(target, round) * (1 - penetration) * (damageType === "magic" ? targetStats.magicDefense * .8 : 1);
+    const rawDamage = missed ? 0 : calculateDamage({ atk: attack }, { def: defense }, actionMultiplier * element.mult * (critical ? attackerStats.critDamage : 1), variance);
+    const defenseRules = tuning?.balance?.[officialClass(target.hero, tuning)] ?? CLASS_COMBAT_RULES[targetClass];
+    const mitigation = defenseRules.damageReduction + (targetClass === "Tank" ? synergyReduction(target.side, "tank-support") : 0);
     const mitigatedDamage = Math.max(0, Math.round(rawDamage * (1 - mitigation)));
     const prevented = Math.max(0, rawDamage - mitigatedDamage);
     if (prevented > 0) emitEffect(attacker, target, { type: "guard", amount: prevented }, round);
@@ -176,10 +203,38 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
     target.hp = Math.max(0, target.hp - damage);
     events.push({
       attacker: attacker.uid, target: target.uid, damage, absorbed, kind, targetHp: target.hp,
-      attack: effectiveAttack(attacker, round), defense: effectiveDefense(target, round),
+      attack, defense: Math.round(defense), damageType, critical, missed,
       multiplier: actionMultiplier, element: element.tag, shieldRemaining: targetStatus.shield,
       energyAfter: primary ? energyAfter : undefined, primary,
     });
+    return !missed;
+  };
+
+  const applyInflictedEffects = (attacker: Unit, target: Unit, kind: "skill" | "ultimate", round: number) => {
+    if (target.hp <= 0) return;
+    const status = stateOf(target);
+    const category = unitCategory(target.hero);
+    for (const effect of unitEffects(attacker.hero, tuning)) {
+      if (effect.kind === "freeze" && kind !== "ultimate") continue;
+      const resistance = statsOf(target).resistance + (category === "boss" ? .2 : category === "elite" ? .1 : 0);
+      if (rand() >= effect.chance * (1 - resistance)) continue;
+      const duration = category === "boss" ? Math.min(2, effect.duration) : effect.duration;
+      if (effect.kind === "freeze") {
+        status.freezeActions = Math.max(status.freezeActions, duration);
+      } else if (effect.kind === "defense-down") {
+        status.defenseDown = active(status.defenseDownUntil, round) ? Math.max(status.defenseDown, effect.strength) : effect.strength;
+        status.defenseDownUntil = Math.max(status.defenseDownUntil, round + duration - 1);
+      } else {
+        const amount = Math.min(Math.round(target.maxHp * .05), Math.round(effectiveAttack(attacker, round) * effect.strength));
+        const previous = status.periodic[effect.kind];
+        if (!previous || previous.until <= round || amount >= previous.amount) {
+          status.periodic[effect.kind] = { source: attacker, amount, until: Math.max(previous?.until ?? 0, round + duration) };
+        } else {
+          previous.until = Math.max(previous.until, round + duration);
+        }
+      }
+      emitEffect(attacker, target, { type: effect.kind, duration }, round);
+    }
   };
 
   const applyControl = (controller: Unit, foes: Unit[], kind: "skill" | "ultimate", round: number) => {
@@ -249,18 +304,21 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
         status.hotSource = healer.uid;
       }
     }
-    const cleanseTargets = kind === "ultimate" ? alliesOnSide : alliesOnSide.filter((ally) => {
+    const hasDebuff = (ally: Unit) => {
       const state = stateOf(ally);
-      return active(state.slowUntil, round) || active(state.attackDownUntil, round) || state.stunActions > 0 || state.silenceActions > 0;
-    }).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, 1);
+      return isControlled(ally, round) || active(state.defenseDownUntil, round) || Object.values(state.periodic).some((effect) => active(effect.until, round));
+    };
+    const afflicted = alliesOnSide.filter(hasDebuff).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+    const cleanseTargets = kind === "ultimate" ? afflicted : afflicted.slice(0, 1);
     for (const ally of cleanseTargets) {
       const state = stateOf(ally);
-      const hadDebuff = active(state.slowUntil, round) || active(state.attackDownUntil, round) || state.stunActions > 0 || state.silenceActions > 0;
-      if (!hadDebuff) continue;
       state.slowUntil = -1;
       state.attackDownUntil = -1;
       state.stunActions = 0;
       state.silenceActions = 0;
+      state.freezeActions = 0;
+      state.defenseDownUntil = -1;
+      state.periodic = {};
       emitEffect(healer, ally, { type: "cleanse", amount: 1 }, round);
     }
   };
@@ -278,6 +336,11 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
       status.speedBuff = rules.buffSpeed!;
       status.buffUntil = round + rules.buffDuration! - 1;
       emitEffect(support, ally, { type: "buff", amount: rules.buffAttack!, duration: rules.buffDuration! }, round);
+      if (unitSpecialty(support.hero, tuning) === "ward" && ally.hp < ally.maxHp && status.shield === 0) {
+        status.shield = Math.min(Math.round(ally.maxHp * .12), Math.round(support.atk * .65));
+        status.shieldUntil = round + 1;
+        emitEffect(support, ally, { type: "shield", amount: status.shield, duration: 2 }, round);
+      }
       const before = energy.get(ally.uid) ?? 0;
       const after = Math.min(3, before + rules.energyPerBuff!);
       if (after > before) {
@@ -299,6 +362,17 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
         applyHeal(source, unit, status.hotAmount, round);
         status.hotTurns -= 1;
       }
+      for (const [key, effect] of Object.entries(status.periodic)) {
+        if (!effect || effect.until < round || unit.hp <= 0) continue;
+        const absorbed = Math.min(status.shield, effect.amount);
+        status.shield -= absorbed;
+        const damage = Math.min(unit.hp, effect.amount - absorbed);
+        unit.hp -= damage;
+        events.push({
+          attacker: effect.source.uid, target: unit.uid, kind: "effect", effect: { type: key as InflictedEffect, amount: damage },
+          damage, absorbed, targetHp: unit.hp, attack: effect.source.atk, defense: unit.def, multiplier: 0, shieldRemaining: status.shield,
+        });
+      }
     }
     const order = alive("ally").concat(alive("enemy")).sort((a, b) => effectiveSpeed(b, round) - effectiveSpeed(a, round));
     for (const attacker of order) {
@@ -306,42 +380,49 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
       const foes = alive(attacker.side === "ally" ? "enemy" : "ally");
       if (!foes.length) break;
       const attackerStatus = stateOf(attacker);
-      if (attackerStatus.stunActions > 0) {
-        attackerStatus.stunActions -= 1;
-        emitEffect(attacker, attacker, { type: "stun", duration: 0 }, round);
+      if (attackerStatus.stunActions > 0 || attackerStatus.freezeActions > 0) {
+        const frozen = attackerStatus.freezeActions > 0;
+        if (frozen) attackerStatus.freezeActions -= 1;
+        else attackerStatus.stunActions -= 1;
+        emitEffect(attacker, attacker, { type: frozen ? "freeze" : "stun", duration: 0 }, round);
         continue;
       }
       const currentEnergy = energy.get(attacker.uid) ?? 0;
       let kind: "attack" | "skill" | "ultimate" = currentEnergy >= 3 ? "ultimate" : currentEnergy % 2 === 1 ? "skill" : "attack";
       let energyAfter = kind === "ultimate" ? 0 : Math.min(3, currentEnergy + 1);
-      if (kind === "ultimate" && attackerStatus.silenceActions > 0) {
+      if (attackerStatus.silenceActions > 0) {
         attackerStatus.silenceActions -= 1;
-        kind = "skill";
+        kind = "attack";
+        energyAfter = Math.min(3, currentEnergy + 1);
       }
       energy.set(attacker.uid, energyAfter);
       const skillLevels = attacker.hero.skillLevels ?? { skill: 1, ultimate: 1 };
       const baseMultiplier = kind === "ultimate" ? ultMult(skillLevels.ultimate) : kind === "skill" ? skillMult(skillLevels.skill) : 1;
-      const target = chooseTarget(attacker, foes, round);
-      appendDamage(attacker, target, kind, baseMultiplier, round, true, energyAfter);
       const role = roleOf(attacker);
-      if (kind !== "attack" && (role === "Mage" || role === "Warrior")) {
+      const target = chooseTarget(attacker, foes, round, kind !== "attack");
+      const hit = appendDamage(attacker, target, kind, baseMultiplier, round, true, energyAfter);
+      if (kind !== "attack" && (role === "Mage" || role === "Warrior" || role === "Ranger")) {
         const sameRow = foes.filter((foe) => foe.hp > 0 && foe !== target && (foe.slot < 2) === (target.slot < 2));
         if (role === "Mage") {
           const row = foes.filter((foe) => foe.hp > 0 && (foe.slot < 2) === (target.slot < 2));
           const synergy = synergyMultiplier(attacker.side, "mage-controller");
           for (const extra of row.filter((foe) => foe !== target)) appendDamage(attacker, extra, kind, baseMultiplier * CLASS_COMBAT_RULES.Mage.areaSecondary! * synergy, round, false);
-        } else {
+        } else if (role === "Warrior") {
           const extra = sameRow.sort((a, b) => Math.abs(a.slot - target.slot) - Math.abs(b.slot - target.slot))[0];
           const rules = CLASS_COMBAT_RULES.Warrior;
           if (extra) appendDamage(attacker, extra, kind, baseMultiplier * (kind === "ultimate" ? rules.cleaveUltimate! : rules.cleaveSkill!), round, false);
+        } else {
+          const extra = foes.find((foe) => foe.hp > 0 && foe !== target) ?? (target.hp > 0 ? target : undefined);
+          if (extra) appendDamage(attacker, extra, kind, baseMultiplier * .34, round, false);
         }
       }
       if (kind === "attack") continue;
+      if (hit) applyInflictedEffects(attacker, target, kind, round);
       const alliesOnSide = alive(attacker.side);
       if (role === "Tank") applyTankProtection(attacker, alliesOnSide, kind, round);
       if (role === "Healer") applyHealerSupport(attacker, alliesOnSide, kind, round);
       if (role === "Support") applyBuff(attacker, alliesOnSide, kind, round);
-      if (role === "Controller") applyControl(attacker, foes.filter((foe) => foe.hp > 0), kind, round);
+      if (role === "Controller" || unitSpecialty(attacker.hero, tuning) === "control") applyControl(attacker, foes.filter((foe) => foe.hp > 0), kind, round);
     }
   }
   const win = alive("enemy").length === 0 && alive("ally").length > 0;

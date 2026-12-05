@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { heroById } from "@/game/heroes";
 import { setLocale } from "@/i18n";
 import { SummonResult } from "./SummonResult";
@@ -24,12 +24,13 @@ vi.mock("@tanstack/react-start", () => {
 });
 const state = vi.hoisted(() => ({
   diamonds: 100_000,
+  gold: 0,
   stats: { summons: 0 },
   ascend: {},
   starAscend: {},
 }));
 const summon = vi.hoisted(() => vi.fn());
-const summonMany = vi.hoisted(() => vi.fn((n: number) => Array.from({ length: n }, () => summon()).filter(Boolean)));
+const summonMany = vi.hoisted(() => vi.fn(async (n: number) => Array.from({ length: n }, () => summon()).filter(Boolean)));
 vi.mock("@/game/core/store", () => ({
   useGame: () => state,
   actions: { summon, summonMany },
@@ -51,7 +52,8 @@ describe("summon result presentation", () => {
     expect(within(dialog).getByRole("heading", { name: "Pan" })).toBeVisible();
     expect(within(dialog).getByLabelText("5 ESTRELAS")).toHaveTextContent("★★★★★");
     expect(screen.getByTestId("existing-animation")).toBeInTheDocument();
-    expect(within(dialog).getAllByRole("button")).toHaveLength(1);
+    expect(within(dialog).getByRole("button", { name: "Mago" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(within(dialog).getAllByRole("button", { name: "OK" })).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "OK" }));
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(summon).not.toHaveBeenCalled();
@@ -63,7 +65,7 @@ describe("summon result presentation", () => {
       <SummonResult heroes={heroes} ascensions={{}} starAscensions={{}} onConfirm={vi.fn()} />,
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(100);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "OK" })).toHaveLength(1);
   });
 
   it("returns to the summon menu without invoking again or changing the delivered batch", async () => {
@@ -85,7 +87,7 @@ describe("summon result presentation", () => {
     render(<SummonScreen />);
     fireEvent.click(screen.getByRole("button", { name: /Amiga/ }));
     // the same stage stays: mode tabs, skip control and collection link are still there
-    expect(screen.getByRole("button", { name: /Heroica/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /heroica/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Pular/ })).toBeInTheDocument();
     expect(document.querySelector(".summon-portrait-stage")).not.toBeNull();
     // the heart crystal replaces the magic circle
@@ -98,7 +100,8 @@ describe("summon result presentation", () => {
     expect(screen.queryByText(/30\.0K/)).not.toBeInTheDocument();
   });
 
-  it("respects the selected language", async () => {    await setLocale("es-ES", false);
+  it("respects the selected language", async () => {
+    await act(() => setLocale("es-ES", false));
     render(
       <SummonResult
         heroes={[heroById("bc-noelle")!]}
@@ -108,6 +111,6 @@ describe("summon result presentation", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "Aceptar" })).toBeVisible();
-    await setLocale("pt-BR", false);
+    await act(() => setLocale("pt-BR", false));
   });
 });

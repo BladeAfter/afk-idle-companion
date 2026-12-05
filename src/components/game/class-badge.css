@@ -1,0 +1,28 @@
+.class-mark { position:relative; display:inline-grid; place-items:center; inline-size:1.55rem; block-size:1.55rem; flex:none; border:1px solid color-mix(in srgb, var(--class-color) 70%, #644d35); border-radius:6px; color:var(--class-color); background:radial-gradient(ellipse at top,#263654,#0c1225); box-shadow:inset 0 1px #ffffff30, 0 2px 4px #0008; }
+.class-mark svg { width:68%; height:68%; }
+.class-mark[data-class="Warrior"] { --class-color:#ffd28b; }
+.class-mark[data-class="Tank"] { --class-color:#9bcbff; }
+.class-mark[data-class="Mage"] { --class-color:#d2a9ff; }
+.class-mark[data-class="Assassin"] { --class-color:#ffabbd; }
+.class-mark[data-class="Assassin"] svg { position:absolute; width:52%; height:52%; translate:-12% 0; }
+.class-mark[data-class="Assassin"] svg + svg { transform:scaleX(-1); translate:12% 0; }
+.class-mark[data-class="Ranger"] { --class-color:#c4df8b; }
+.class-mark[data-class="Support"] { --class-color:#a0edda; }
+.class-badge { display:inline-flex; align-items:center; gap:.45rem; min-height:34px; max-width:100%; padding:.125rem .5rem .125rem .2rem; border:1px solid #9f855969; border-radius:8px; color:#ffe7b9; background:#121d35; font:700 .73rem/1.1 var(--font-display,serif); overflow-wrap:anywhere; }
+.class-badge:focus-visible { outline:2px solid #d9bf80; outline-offset:2px; }
+.class-card-mark { position:absolute; z-index:12; inset-block-start:23%; inset-inline-start:3%; width:20%; height:20%; border-radius:4px; }
+.class-stat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.class-stat-grid > div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:3px 8px; min-width:0; padding:6px 8px; border:1px solid #7786a34f; border-radius:8px; background:#101f37; font-size:.76rem; }
+.class-stat-grid dd { color:#f3d68e; font-weight:800; }
+.class-effects-list { list-style:disc inside; color:#c8dcf6; }
+.class-formation-tip { color:inherit; font-size:clamp(10px,2.8cqw,13px); line-height:1.25; }
+.class-filter { display:flex; align-items:center; gap:7px; padding:3px 7px; font-size:clamp(10px,2.8cqw,13px); }
+.class-filter select { min-width:0; max-width:100%; }
+.class-enemies { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.class-admin { display:grid; gap:9px; min-width:0; }
+.class-admin label { display:grid; gap:4px; min-width:0; font-size:.77rem; }
+.class-admin input,.class-admin select { min-width:0; width:100%; min-height:37px; padding:5px; color:#ebf4ff; background:#101d35; border:1px solid #89b0cf70; border-radius:6px; }
+.class-admin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.class-admin fieldset { display:grid; gap:6px; border:1px solid #b79b5d70; border-radius:9px; padding:8px; }
+.class-admin legend { padding:0 4px; color:#f4d797; }
+.class-admin-dist { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:.76rem; }

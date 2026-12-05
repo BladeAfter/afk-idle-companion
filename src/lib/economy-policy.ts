@@ -81,6 +81,7 @@ export { ENERGY_MAX };
 
 const INTERNAL_SERVER_KEYS = new Set([
   "economyOwned", "economyCounters", "economyApplied", "virtualCurrencyHistory", "marketHistory",
+  "pveRequests", "pveReplay", "guildBattleClaims", "combatTuning",
 ]);
 
 /** Strips server-only bookkeeping so the client receives a clean authoritative game state snapshot. */
@@ -166,8 +167,12 @@ export function takeEconomyOwnership(incoming: Record<string, unknown>): Record<
 
 /** Keeps the server's authoritative copy; the client can never write these fields directly. */
 export function preserveServerEconomy(incoming: Record<string, unknown>, current: Record<string, unknown>): Record<string, unknown> {
-  if (!ownsEconomy(current)) return takeEconomyOwnership(incoming);
   const out: Record<string, unknown> = { ...incoming };
+  for (const key of ["pveRequests", "pveReplay", "guildBattleClaims", "combatTuning"]) {
+    delete out[key];
+    if (key in current) out[key] = current[key];
+  }
+  if (!ownsEconomy(current)) return takeEconomyOwnership(out);
   for (const field of ECONOMY_FIELDS) if (field in current) out[field] = current[field];
   out["heroOwnership"] = current["heroOwnership"] ?? "legacy";
   out["ownedHeroIds"] = ownedHeroes(current).map((hero) => hero.id);

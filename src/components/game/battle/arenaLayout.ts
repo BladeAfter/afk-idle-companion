@@ -1,4 +1,5 @@
 import type { HeroDef } from "@/game/heroes";
+import { officialClass } from "@/game/core/classCatalog";
 
 /** Slot positions in % of the arena (feet point). Slots 0-1 front line, 2-4 back line. Enemies mirror on X. */
 const ALLY_SLOTS: [number, number][] = [
@@ -23,7 +24,7 @@ export function slotPos(side: "ally" | "enemy", slot: number, layout:"landscape"
 /** Perspective: units further back (smaller y) are drawn smaller. */
 export const depthScale = (y: number) => 0.88 + ((Math.max(55, Math.min(91, y)) - 55) / 36) * 0.2;
 
-export const isMelee = (h: HeroDef) => h.class === "Warrior" || h.class === "Fighter" || h.class === "Assassin" || h.class === "Tank";
+export const isMelee = (h: HeroDef) => ["Warrior", "Assassin", "Tank"].includes(officialClass(h));
 
 /** Element → VFX colour token. Every hero carries its own element, so new collections plug in here. */
 export function fxColor(element: string): string {

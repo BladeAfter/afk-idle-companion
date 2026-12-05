@@ -4,6 +4,7 @@ import { ALL_HEROES, heroById, power } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
 import { scaledHero, useGame } from "@/game/core/store";
 import { arenaLeague, arenaReward, arenaWinRate, type ArenaView } from "@/game/core/arena";
+import { ownedHeroes } from "@/game/core/heroOwnership";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 import { HeroStars } from "./HeroStars";
@@ -91,15 +92,16 @@ function DefenseEditor({ view, busy, error, onSave }: { view: ArenaView | null; 
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
+  const roster = [...ownedHeroes(g)].sort((a, b) => power(scaledHero(b)) - power(scaledHero(a)));
+  const owned = new Set(roster.map((hero) => hero.id));
   const [selected, setSelected] = useState<string[]>(() => {
-    const saved = view?.me.defense.map((hero) => hero.id).filter(Boolean) ?? [];
+    const saved = view?.me.defense.map((hero) => hero.id).filter((id) => owned.has(id)) ?? [];
     if (saved.length) return saved;
-    return loadFormation().filter((id): id is string => !!id).slice(0, 5);
+    return loadFormation().filter((id): id is string => !!id && owned.has(id)).slice(0, 5);
   });
   const toggle = (id: string) => setSelected((current) => current.includes(id)
     ? current.filter((heroId) => heroId !== id)
     : current.length < 5 ? [...current, id] : current);
-  const roster = [...ALL_HEROES].sort((a, b) => power(scaledHero(b)) - power(scaledHero(a)));
   return <>
     <p className="arn-defense-note">{t("arena.defense_note")}</p>
     <div className="arn-defense-slots">{Array.from({ length: 5 }, (_, index) => {

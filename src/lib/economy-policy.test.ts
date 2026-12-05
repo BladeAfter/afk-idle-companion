@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_LIMITS, applyEconomyOps, economyOpSchema, initialCloudSave, preserveServerEconomy } from "./economy-policy";
+import { DAILY_LIMITS, applyEconomyOps, clientGameSnapshot, economyOpSchema, initialCloudSave, preserveServerEconomy } from "./economy-policy";
 import { ENERGY_MAX, STAGE_ENERGY_COST, SUMMON_COST } from "@/game/core/economy";
 import { GEAR, canEquip } from "@/game/equipment/catalog";
 import { ALL_HEROES } from "@/game/heroes";
@@ -15,6 +15,17 @@ const run = (data: Record<string, unknown>, ops: Parameters<typeof applyEconomyO
   applyEconomyOps(data, ops, id, NOW);
 
 describe("server-authoritative economy", () => {
+  it("keeps combat configuration and reward receipts private during normal save writes", () => {
+    const receipts = {
+      combatTuning: { units: { "bc-asta": { class: "Tank" } } },
+      pveRequests: ["server-reward"], pveReplay: { requestId: "server-reward" }, guildBattleClaims: ["server-war"],
+    };
+    const merged = preserveServerEconomy({ ...base(), combatTuning: {}, pveRequests: [] }, { ...base(), ...receipts });
+    expect(merged).toMatchObject(receipts);
+    expect(merged["heroLevels"]).toEqual(base().heroLevels);
+    for (const key of Object.keys(receipts)) expect(clientGameSnapshot(merged)).not.toHaveProperty(key);
+    expect(preserveServerEconomy({ ...base(), ...receipts }, {})).not.toHaveProperty("combatTuning");
+  });
   it("computes the AFK payout from the server's own stage and clock", () => {
     const { result } = run(base(), [{ kind: "afk" }]);
     expect(result.ok).toBe(true);

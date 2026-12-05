@@ -1,22 +1,18 @@
 import type { HeroClass, HeroDef } from "@/game/heroes/types";
+import { officialClass, unitSpecialty, type CombatTuning } from "./classCatalog";
 
 export type CombatClass = Exclude<HeroClass, "Fighter">;
 
-const ROLE_OVERRIDES: Record<string, CombatClass> = {
-  "clover-8": "Tank",
-  "clover-18": "Tank",
-  "clover-38": "Tank",
-  "clover-48": "Tank",
-  "clover-58": "Tank",
-  "clover-23": "Healer",
-  "clover-53": "Healer",
-  "clover-93": "Healer",
-  "clover-73": "Controller",
-  "clover-83": "Controller",
-};
+export const combatClass = officialClass;
 
-export function combatClass(hero: Pick<HeroDef, "id" | "class">): CombatClass {
-  return ROLE_OVERRIDES[hero.id] ?? (hero.class === "Fighter" ? "Warrior" : hero.class);
+/** Healing and control specialize the official Support class. */
+export function combatRole(hero: HeroDef, tuning?: CombatTuning): CombatClass {
+  const role = officialClass(hero, tuning);
+  if (role !== "Support") return role;
+  const specialty = unitSpecialty(hero, tuning);
+  if (specialty === "healing") return "Healer";
+  if (specialty === "control") return "Controller";
+  return role;
 }
 
 export interface ClassCombatRules {
@@ -57,6 +53,7 @@ export const CLASS_COMBAT_RULES: Record<CombatClass, ClassCombatRules> = {
   Tank: { damage: 0.92, damageReduction: 0.18, specialDamage: 1, tauntDuration: 2, shieldSkill: 0.14, shieldUltimate: 0.1, shieldCap: 0.3 },
   Warrior: { damage: 1.06, damageReduction: 0.04, specialDamage: 1.08, cleaveSkill: 0.42, cleaveUltimate: 0.55 },
   Assassin: { damage: 1, damageReduction: 0, specialDamage: 1.22, vulnerableHp: 0.55, vulnerableBonus: 1.25 },
+  Ranger: { damage: 1.02, damageReduction: 0, specialDamage: 1.06 },
   Mage: { damage: 0.96, damageReduction: 0, specialDamage: 1.04, areaSecondary: 0.48 },
   Healer: { damage: 0.9, damageReduction: 0.02, specialDamage: 0.95, healThreshold: 0.85, healRate: 0.12, healAttackRate: 0.3, healOverTimeRate: 0.035, healOverTimeAttackRate: 0.08, healOverTimeTurns: 2, ultimateHealThreshold: 0.92, ultimateHealRate: 0.1, ultimateHealAttackRate: 0.25 },
   Support: { damage: 0.95, damageReduction: 0.03, specialDamage: 1, buffAttack: 0.1, buffDefense: 0.1, buffSpeed: 0.1, buffDuration: 2, energyPerBuff: 1 },
@@ -73,19 +70,19 @@ export const CLASS_SYNERGIES: { id: ClassSynergy; roles: [CombatClass, CombatCla
   { id: "warrior-support", roles: ["Warrior", "Support"], multiplier: 1.05 },
 ];
 
-export function hasClassSynergy(team: Pick<HeroDef, "id" | "class">[], synergy: ClassSynergy): boolean {
+export function hasClassSynergy(team: HeroDef[], synergy: ClassSynergy, tuning?: CombatTuning): boolean {
   const rule = CLASS_SYNERGIES.find((entry) => entry.id === synergy);
   if (!rule) return false;
-  const classes = new Set(team.map(combatClass));
+  const classes = new Set(team.flatMap((hero) => [combatRole(hero, tuning), officialClass(hero, tuning)]));
   return classes.has(rule.roles[0]) && classes.has(rule.roles[1]);
 }
 
-export function classSynergyMultiplier(team: Pick<HeroDef, "id" | "class">[], synergy: ClassSynergy): number {
+export function classSynergyMultiplier(team: HeroDef[], synergy: ClassSynergy, tuning?: CombatTuning): number {
   const rule = CLASS_SYNERGIES.find((entry) => entry.id === synergy);
-  return rule && hasClassSynergy(team, synergy) ? rule.multiplier : 1;
+  return rule && hasClassSynergy(team, synergy, tuning) ? rule.multiplier : 1;
 }
 
-export function classSynergyDamageReduction(team: Pick<HeroDef, "id" | "class">[], synergy: ClassSynergy): number {
+export function classSynergyDamageReduction(team: HeroDef[], synergy: ClassSynergy, tuning?: CombatTuning): number {
   const rule = CLASS_SYNERGIES.find((entry) => entry.id === synergy);
-  return rule && hasClassSynergy(team, synergy) ? rule.damageReduction ?? 0 : 0;
+  return rule && hasClassSynergy(team, synergy, tuning) ? rule.damageReduction ?? 0 : 0;
 }

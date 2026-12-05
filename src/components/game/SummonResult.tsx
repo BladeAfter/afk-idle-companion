@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n";
 import { GroundedArt } from "./battle/GroundedArt";
 import { ImportedActor } from "./battle/ImportedActor";
 import "./summon-result.css";
+import { ClassBadge } from "./ClassBadge";
 
 type Props = {
   heroes: HeroDef[];
@@ -32,6 +33,7 @@ export function SummonResult({ heroes, ascensions, starAscensions, onConfirm }: 
       <div className="summon-reveal-identity">
         <p className="summon-reveal-rarity">{RARITY[actualRarity].label}</p>
         <h1>{hero.name}</h1>
+        <ClassBadge hero={hero} />
         <div className="summon-reveal-stars" aria-label={t("temple.n_stars_up", { n: stars })}>
           {Array.from({ length: stars }, (_, i) => (
             <span aria-hidden key={i} style={{ "--star-order": i } as CSSProperties}>

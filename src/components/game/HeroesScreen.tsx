@@ -10,20 +10,25 @@ import { rarityVars } from "./RarityBadge";
 import { GameArt } from "./GameArt";
 import { useI18n } from "@/i18n";
 import { ownedHeroes } from "@/game/core/heroOwnership";
+import { OFFICIAL_CLASSES, officialClass, type OfficialClass } from "@/game/core/classCatalog";
+import { useClassTuning } from "@/game/core/classTuningClient";
+import { CombatAdminEntry } from "./CombatAdmin";
 
 type Sort = "power" | "level" | "rarity" | "element" | "stars";
 
 export function HeroesScreen() {
   const g = useGame();
   const { t } = useI18n();
+  const tuning = useClassTuning();
+  const [role, setRole] = useState<OfficialClass | "all">("all");
   const [sel, setSel] = useState<HeroDef | null>(null);
   const [filter, setFilter] = useState<Rarity | "all">("all");
   const [sort, setSort] = useState<Sort>("rarity");
   const list = useMemo(() => {
     const rows = ownedHeroes(g).map((h) => { const s = scaledHero(h, g.heroLevels[h.id] ?? 1); return { h, r: currentRarity(h.rarity, g.ascend?.[h.id] ?? 0), p: power(s), lv: s.level }; });
-    return rows.filter((x) => filter === "all" || x.r === filter).sort((a, b) =>
+    return rows.filter((x) => (filter === "all" || x.r === filter) && (role === "all" || officialClass(x.h, tuning) === role)).sort((a, b) =>
       sort === "power" ? b.p - a.p : sort === "level" ? b.lv - a.lv || b.p - a.p : sort === "element" ? a.h.element.localeCompare(b.h.element) : sort === "stars" ? (g.starAscend[b.h.id] ?? 0) + b.h.stars - ((g.starAscend[a.h.id] ?? 0) + a.h.stars) || b.p - a.p : rarityRank(b.r) - rarityRank(a.r) || b.p - a.p);
-  }, [g, filter, sort]);
+  }, [g, filter, role, sort, tuning]);
 
   return (
     <LandscapeStage scene="forest" title={t("heroes.title")} back resources={false} portrait stageClassName="heroes-portrait-stage">
@@ -32,7 +37,7 @@ export function HeroesScreen() {
       </Link>
       <section className="heroes-panel reference-panel absolute bottom-[5%] left-[13%] top-[10%] flex w-[70%] flex-col p-[1.4%]">
         <div className="heroes-filters mb-[1.2%] flex shrink-0 items-center gap-[0.7%] px-[2%] text-wood-dark">
-          <strong className="font-ui text-[1.35cqw]">{list.length}/100</strong>
+          <strong className="font-ui text-[1.35cqw]">{list.length}/{ALL_HEROES.length}</strong>
           <button onClick={() => setFilter("all")} className={`reference-filter ${filter === "all" ? "is-active" : ""}`}>{t("heroes.all")}</button>
           {RARITIES.map((r) => (
             <button key={r} onClick={() => setFilter(r)} style={rarityVars(r)} className={`reference-filter border-[var(--r)] text-[var(--r)] ${filter === r ? "is-active" : ""}`}>{RARITY[r].label}</button>
@@ -43,6 +48,13 @@ export function HeroesScreen() {
               <option value="rarity">{t("heroes.sort_rarity")}</option><option value="stars">{t("heroes.sort_stars")}</option><option value="power">{t("heroes.sort_power")}</option><option value="level">{t("heroes.sort_level")}</option><option value="element">{t("heroes.sort_element")}</option>
             </select>
           </label>
+        </div>
+        <div className="class-filter">
+          <label>{t("ui.classes")} <select className="reference-select" value={role} onChange={(event) => setRole(event.target.value as OfficialClass | "all")}>
+            <option value="all">{t("heroes.all")}</option>
+            {OFFICIAL_CLASSES.map((item) => <option key={item} value={item}>{t("class." + item)}</option>)}
+          </select></label>
+          <CombatAdminEntry />
         </div>
         <div className="reference-panel-inner min-h-0 flex-1 overflow-y-auto rounded-[2cqw] p-[2%]">
           <div className="heroes-grid grid grid-cols-8 gap-[1.4%]">

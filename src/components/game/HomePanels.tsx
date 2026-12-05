@@ -1,9 +1,11 @@
 import { useI18n as useInterfaceLanguage } from "@/i18n";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 import { SUMMON_COST, idleRatePerMin, stageLabel } from "@/game/core/economy";
 import { actions, battleTeam, teamPower, useGame } from "@/game/core/store";
-import { enemyTeam } from "@/game/core/enemies";
+import { towerEnemyTeam } from "@/game/core/towerBosses";
+import { towerScale } from "@/game/core/battleEncounter";
+import { launchPve, playLocalEncounter } from "@/game/core/launchPve";
 import type { BattleSetup } from "./BattleView";
 import { GoldBtn, Modal, Row } from "./Modal";
 import { GameArt, type GameArtName } from "./GameArt";
@@ -39,6 +41,7 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
   const g = useGame();
   const [msg, setMsg] = useState<string | null>(null);
   const [pulled, setPulled] = useState<HeroDef | null>(null);
+  const launching = useRef(false);
   const flash = (m: string) => setMsg(m);
   const Note = () => (msg ? <p className="mt-2 text-center text-xs text-gold-soft">{msg}</p> : null);
 
@@ -105,16 +108,28 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
         <GoldBtn onClick={async () => { const h = await actions.summon(); if (h) setPulled(h); else flash(uiT("server.m22")); }}>{uiT("nav.summon")+" · "}<Res name="diamond" /> {SUMMON_COST}</GoldBtn><Note />
       </Modal>);
     case "tower": {
-      const go = () => {
+      const go = async () => {
+        if (launching.current) return;
+        launching.current = true;
         const seed = 1000 + g.towerFloor;
-        const scale = 0.7 * Math.pow(1.12, g.towerFloor - 1);
-        startBattle({ allies: battleTeam(), enemies: enemyTeam(seed), enemyScale: scale, seed, title: `Tower · Floor ${g.towerFloor}` }, (win) => { if (win) actions.winTower(); });
+        const encounter = { mode: "tower" as const, index: g.towerFloor };
+        try {
+          const receipt = await launchPve(encounter);
+          startBattle({ allies: battleTeam(), enemies: towerEnemyTeam(g.towerFloor), enemyScale: towerScale(g.towerFloor), seed,
+            title: uiT("tower.floor_title", { n: g.towerFloor }), result: receipt?.result ?? playLocalEncounter(encounter, seed) },
+          (win) => { if (win && !receipt) actions.winTower(); });
+        } catch {
+          flash(uiT("class.battle_changed"));
+        } finally {
+          launching.current = false;
+        }
       };
       return (
         <Modal title={uiT("tower.title")} onClose={onClose}>
           <Row><span className="flex-1">{uiT("ui.current_floor")}{g.towerFloor}</span><span className="flex items-center gap-1 text-xs text-gold-soft"><Res name="swords" />{fmt(teamPower())}</span></Row>
           <p className="mb-3 text-xs text-ink-dim">{uiT("ui.floor_hint")}<Res name="diamond" />{uiT("ui.reward_gold")}</p>
           <GoldBtn onClick={go}>{uiT("formation.fight")}</GoldBtn>
+          <Note />
         </Modal>);
     }
     default: return null;

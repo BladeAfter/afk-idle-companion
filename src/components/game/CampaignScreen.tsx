@@ -14,7 +14,7 @@ import coinArt from "@/assets/ui/campaign-coin.webp.asset.json";
 import gemArt from "@/assets/ui/campaign-gem.webp.asset.json";
 import expArt from "@/assets/ui/campaign-exp.webp.asset.json";
 import { BattleFormationModal } from "./BattleFormationModal";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { IDLE_CAP_MS, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, enemyScale, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
 import { actions, battleTeam, getGame, teamPower, useGame } from "@/game/core/store";
@@ -33,6 +33,7 @@ import { LandscapeStage } from "./LandscapeStage";
 import { GameArt, type GameArtName } from "./GameArt";
 import { useI18n } from "@/i18n";
 import { Button } from "@/components/ui/button";
+import { launchPve, playLocalEncounter } from "@/game/core/launchPve";
 import { Leaf } from "lucide-react";
 import afkBackdrop from "@/assets/afk/afk-backdrop.webp.asset.json";
 import afkArena from "@/assets/afk/afk-arena.webp.asset.json";
@@ -70,6 +71,8 @@ export function CampaignScreen() {
   const [battle, setBattle] = useState<BattleSetup | null>(null);
   const [result, setResult] = useState<null | { win: boolean; summary: BattleSummary; r?: ReturnType<typeof stageRewards> }>(null);
   const [battleGuild, setBattleGuild] = useState<string | null>(null);
+  const [verified, setVerified] = useState<{ rewards: ReturnType<typeof stageRewards> | null } | null>(null);
+  const launching = useRef(false);
   const [missions, setMissions] = useState(false);
   const [guildWar, setGuildWar] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -106,14 +109,28 @@ export function CampaignScreen() {
     window.__lovableEvents?.track?.("project.campaign_stage_selected", { stage: s, state });
   };
   const openPick = () => { if (!isCur) { setSel(g.stage); return; } setPicking(true); };
-  const fight = () => {
+  const fight = async () => {
+    if (launching.current || battle) return;
     setPicking(false);
     if (!isCur) { setSel(g.stage); return; }
-    if (!actions.spendEnergy(STAGE_ENERGY_COST)) { setMsg(t("campaign.no_energy")); return; }
+    if (g.energy < STAGE_ENERGY_COST) { setMsg(t("campaign.no_energy")); return; }
+    const encounter = { mode: "campaign" as const, index: g.stage };
+    const seed = g.stage * 31 + g.stats.battles;
+    launching.current = true;
     setMsg(null);
     setBattleGuild(null);
-    window.__lovableEvents?.track?.("project.campaign_battle_started", { stage: g.stage, energy_cost: STAGE_ENERGY_COST });
-    setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed: g.stage * 31 + g.stats.battles, scene: g.stage, title: `${t("campaign.stage", { s: stageLabel(g.stage) })}${bossKind(g.stage) === "chapter" ? ` · ${t("campaign.big_boss")}` : bossKind(g.stage) ? ` · ${t("campaign.boss")}` : ""}` });
+    try {
+      const receipt = await launchPve(encounter);
+      if (!receipt && !actions.spendEnergy(STAGE_ENERGY_COST)) { setMsg(t("campaign.no_energy")); return; }
+      setVerified(receipt);
+      window.__lovableEvents?.track?.("project.campaign_battle_started", { stage: g.stage, energy_cost: STAGE_ENERGY_COST });
+      const title = t("campaign.stage", { s: stageLabel(g.stage) });
+      setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed, scene: g.stage, title, result: receipt?.result ?? playLocalEncounter(encounter, seed) });
+    } catch (error) {
+      setMsg(error instanceof Error && error.message === "Not enough energy" ? t("campaign.no_energy") : t("class.battle_changed"));
+    } finally {
+      launching.current = false;
+    }
   };
   const collect = () => {
     const l = actions.claimIdle(); setCollecting(true);
@@ -121,9 +138,21 @@ export function CampaignScreen() {
     setMsg(t("campaign.collected", { gold: compact(l.gold), exp: compact(l.exp) }));
     setTimeout(() => setCollecting(false), 600);
   };
-  const challengeGuild = (guild: GuildOpponent) => {
+  const challengeGuild = async (guild: GuildOpponent) => {
+    if (launching.current || battle) return;
+    launching.current = true;
     setGuildWar(false); setResult(null); setBattleGuild(guild.id);
-    setBattle({ allies: battleTeam(), enemies: enemyTeam(guild.seed), enemyScale: guild.enemyScale, seed: guild.seed + g.guild.wins + g.guild.losses, title: t("campaign.guild_battle", { name: guild.name }) });
+    const encounter = { mode: "skirmish" as const, opponentId: guild.id };
+    const seed = guild.seed + g.guild.wins + g.guild.losses;
+    try {
+      const receipt = await launchPve(encounter);
+      setVerified(receipt);
+      setBattle({ allies: battleTeam(), enemies: enemyTeam(guild.seed), enemyScale: guild.enemyScale, seed, title: t("campaign.guild_battle", { name: guild.name }), result: receipt?.result ?? playLocalEncounter(encounter, seed) });
+    } catch {
+      setMsg(t("class.battle_changed"));
+    } finally {
+      launching.current = false;
+    }
   };
 
   return (
@@ -174,7 +203,7 @@ export function CampaignScreen() {
         <Button variant="ghost" onClick={() => setStagePage((p) => p === 0 ? 1 : 0)} className="integrated-art-button campaign-reference-main-action is-map"><img src={afkActionTab.url} alt="" aria-hidden className="campaign-afk-art" /><img src={pinArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.map")}</span></Button>
         <Button variant="ghost" onClick={collect} className="integrated-art-button campaign-reference-main-action is-afk" title={t("campaign.rate", { gold: compact(rate.gold), exp: compact(rate.exp) })}><img src={afkActionTab.url} alt="" aria-hidden className="campaign-afk-art" /><img src={bagArt.url} alt="" className="campaign-bar-art" /><span>{t("campaign.earnings")}</span>{fill > 0 && idle.gold > 0 && <em className="campaign-bar-dot" aria-label={t("campaign.earnings_ready")} />}</Button>
       </div>
-      {picking && <BattleFormationModal onClose={() => setPicking(false)} onFight={fight} />}
+      {picking && <BattleFormationModal onClose={() => setPicking(false)} onFight={fight} enemies={enemies} />}
       {msg && <p className="campaign-reference-message">{msg}</p>}
 
       <nav className="campaign-reference-nav" aria-label={t("campaign.stages")}>
@@ -189,7 +218,8 @@ export function CampaignScreen() {
       {guildWar && <GuildWarPanel onClose={() => setGuildWar(false)} onChallenge={challengeGuild} />}
       {battle && <BattleView setup={battle} overlay={result?.win ? <VictoryScreen stage={stageLabel(Math.max(1, g.stage - (result.r ? 1 : 0)))} rewards={result.r} damage={result.summary.allyDamage} onClose={() => { setResult(null); setBattle(null); }} /> : null} onEnd={(win, summary) => {
         if (!win) setBattle(null);
-        if (battleGuild) { actions.guildBattle(win, battleGuild); setResult({ win, summary }); }
+        if (verified) { setResult({ win, summary, ...(verified.rewards ? { r: verified.rewards } : {}) }); }
+        else if (battleGuild) { actions.guildBattle(win, battleGuild); setResult({ win, summary }); }
         else { setResult({ win, summary, ...(win ? { r: actions.winStage() } : {}) }); if (!win) actions.lose(); }
       }} />}
       {result && !result.win && <Modal title={t("battle.defeat")} onClose={() => setResult(null)}>
