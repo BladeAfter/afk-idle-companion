@@ -1,4 +1,15 @@
 const messages: Record<string, string> = {
+  "potion.consume": "Gunakan ramuan",
+  "potion.shared": "EXP Hero",
+  "potion.custom": "Jumlah khusus",
+  "potion.empty": "Tidak ada ramuan tersedia.",
+  "potion.all_types": "Semua ramuan",
+  "potion.total_count": "{n} ramuan dipilih",
+  "potion.confirm": "Konfirmasi penggunaan",
+  "potion.consume_failed": "Ramuan tidak dapat digunakan. Coba lagi.",
+  "potion.earn_gold": "Dapatkan Emas",
+  "potion.starter_gift": "Hadiah tutorial: 20 ramuan Dasar dan 5 Menengah.",
+
   "level.title": "Peningkatan hero",
   "level.quantity": "Level per peningkatan",
   "level.potions": "Ramuan EXP",

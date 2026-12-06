@@ -1,4 +1,15 @@
 const messages: Record<string, string> = {
+  "potion.consume": "Использовать зелья",
+  "potion.shared": "Опыт героев",
+  "potion.custom": "Своя величина",
+  "potion.empty": "Нет доступных зелий.",
+  "potion.all_types": "Все зелья",
+  "potion.total_count": "Выбрано зелий: {n}",
+  "potion.confirm": "Подтвердить использование",
+  "potion.consume_failed": "Не удалось использовать зелья. Попробуйте снова.",
+  "potion.earn_gold": "Получить золото",
+  "potion.starter_gift": "Подарок обучения: 20 базовых и 5 средних зелий.",
+
   "level.title": "Развитие героя",
   "level.quantity": "Уровней за улучшение",
   "level.potions": "Зелья опыта",

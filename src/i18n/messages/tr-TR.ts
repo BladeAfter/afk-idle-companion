@@ -1,4 +1,15 @@
 const messages: Record<string, string> = {
+  "potion.consume": "İksirleri kullan",
+  "potion.shared": "Kahraman EXP",
+  "potion.custom": "Özel miktar",
+  "potion.empty": "Kullanılabilir iksir yok.",
+  "potion.all_types": "Tüm iksirler",
+  "potion.total_count": "{n} iksir seçildi",
+  "potion.confirm": "Kullanımı onayla",
+  "potion.consume_failed": "İksirler kullanılamadı. Tekrar deneyin.",
+  "potion.earn_gold": "Altın kazan",
+  "potion.starter_gift": "Eğitim hediyesi: 20 Temel ve 5 Orta iksir.",
+
   "level.title": "Kahraman geliştirme",
   "level.quantity": "Geliştirme başına seviye",
   "level.potions": "EXP İksirleri",

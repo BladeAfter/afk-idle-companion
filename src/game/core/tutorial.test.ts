@@ -4,6 +4,15 @@ import { initialCloudSave, preserveServerEconomy } from "@/lib/economy-policy";
 import { applyTutorialIntent, rollStarterHeroes, STARTER_ODDS, syncTutorial, tutorialState } from "./tutorial";
 
 describe("initial tutorial rules", () => {
+  it("grants 20 Basic and 5 Medium potions only on the explicit starter claim", () => {
+    const initial = initialCloudSave(1000);
+    expect(initial["potionInv"] ?? {}).toEqual({});
+    const result = applyTutorialIntent(initial, "starter", undefined, 2000, () => 0);
+    expect(result["potionInv"]).toEqual({ basic: 20, medium: 5 });
+    const replay = applyTutorialIntent(result, "starter", undefined, 3000, () => 0);
+    expect(replay["potionInv"]).toEqual({ basic: 20, medium: 5 });
+    expect(replay["exp"]).toBe(0);
+  });
   it("grants exactly five distinct existing heroes without charging gold or gems", () => {
     const result = applyTutorialIntent(initialCloudSave(1000), "starter", undefined, 2000, () => 0);
     const tutorial = tutorialState(result["tutorial"]);
@@ -27,6 +36,12 @@ describe("initial tutorial rules", () => {
     const once = applyTutorialIntent(initialCloudSave(1000), "starter", undefined, 2000, () => 0);
     const again = applyTutorialIntent(JSON.parse(JSON.stringify(once)), "starter", undefined, 3000, () => { throw new Error("must not reroll"); });
     expect(again).toEqual(once);
+  });
+  it("preserves previous potion stock and does not grant retroactively to claimed accounts", () => {
+    const once = applyTutorialIntent({ ...initialCloudSave(1000), potionInv: { basic: 7, divine: 2 } }, "starter", undefined, 2000, () => 0);
+    expect(once["potionInv"]).toEqual({ basic: 27, medium: 5, divine: 2 });
+    const oldClaim = { ...once, potionInv: { basic: 7, divine: 2 } };
+    expect(applyTutorialIntent(oldClaim, "starter")["potionInv"]).toEqual({ basic: 7, divine: 2 });
   });
   it("cannot advance formation, battle or upgrading from a dialogue click", () => {
     const once = applyTutorialIntent(initialCloudSave(1000), "starter", undefined, 2000, () => 0);

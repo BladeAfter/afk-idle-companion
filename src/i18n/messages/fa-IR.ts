@@ -1,4 +1,15 @@
 const messages: Record<string, string> = {
+  "potion.consume": "استفاده از معجون‌ها",
+  "potion.shared": "تجربه قهرمان",
+  "potion.custom": "تعداد دلخواه",
+  "potion.empty": "معجونی موجود نیست.",
+  "potion.all_types": "همه معجون‌ها",
+  "potion.total_count": "{n} معجون انتخاب شده",
+  "potion.confirm": "تأیید استفاده",
+  "potion.consume_failed": "استفاده از معجون‌ها ممکن نشد. دوباره تلاش کنید.",
+  "potion.earn_gold": "کسب طلا",
+  "potion.starter_gift": "هدیه آموزش: ۲۰ معجون پایه و ۵ متوسط.",
+
   "level.title": "ارتقای قهرمان",
   "level.quantity": "سطح در هر ارتقا",
   "level.potions": "معجون‌های تجربه",

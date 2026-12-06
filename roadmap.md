@@ -1,10 +1,12 @@
 # Roadmap — Correção Global Interface Vertical Premium
+- [x] 55. Poções: seleção ×1/×5/×10/×50/MAX e personalizada, prévia/confirmar XP, consumo coletivo em uma intenção atômica, atalho na evolução e presente único do tutorial (20 Básicas + 5 Médias, sem Ouro); 73 testes e fluxo local em três tamanhos passaram. Telegram real não verificado.
+- [ ] 56. Masmorra EXP: aguardando aprovação do limite diário antes de criar novo modo econômico. Ofertas em Ouro e painel continuam desativados.
 
 - [x] 49. Evolução de níveis: tabela Ouro + EXP aprovada, interpolação proporcional, ×1/×5/×10/MAX, intenção atômica validada, prévia real, poção no inventário/tutorial e dez idiomas. Saldos, níveis e limite 200 preservados; fluxo compra/uso/evolução verificado em três tamanhos. Telegram real não verificado.
 - [x] 50. Hero XP complementar em Campanha/Torre/Arena/Guilda: bases/tetos, participação efetiva, limites e recibos sem duplicação; recompensas antigas intactas. Modos inexistentes não criados. Simulação em docs/economy/hero-exp-simulation.md; validação na nuvem com rollback e 300 testes passaram.
 - [x] 51. Configuração econômica privada guardada na nuvem; painel e acesso administrativo desativados como solicitado.
 - [x] 52. Seis pacotes de poções em Gemas com limites/desbloqueios aprovados, entrega no inventário sem conversão automática e consumo explícito.
-- [ ] 53. Ofertas de poções em Ouro: aguardam aprovação dos preços e limite diário propostos, sem alterar taxas/ofertas antigas.
+- [x] 53. Ofertas de poções em Ouro deixadas desativadas por enquanto, como solicitado; taxas/ofertas antigas preservadas.
 - [ ] 54. Reequilíbrio da EXP antiga avançada: simulação mostra produção excessiva; aguarda autorização para preparar proposta de redução, sem ativação automática.
 
 - [x] 35. Novas contas sem Ouro, Gemas ou heróis; contas antigas preservadas, coleção/formação vazias verificadas em 390×844 e 902×610.

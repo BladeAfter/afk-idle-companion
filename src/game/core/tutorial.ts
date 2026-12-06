@@ -1,4 +1,5 @@
 import { ALL_HEROES, type Rarity } from "@/game/heroes";
+import type { PotionInventory } from "./heroPotions";
 
 export const TUTORIAL_STEPS = ["welcome", "summon", "formation", "battle", "upgrade", "afk", "explore"] as const;
 export type TutorialStep = typeof TUTORIAL_STEPS[number];
@@ -67,7 +68,9 @@ export function applyTutorialIntent(current: Record<string, unknown>, intent: Tu
     const levels = { ...((current["heroLevels"] as Record<string, number> | undefined) ?? {}) };
     for (const id of ids) { shards[id] = (shards[id] ?? 0) + 10; levels[id] = 1; }
     const prior = Array.isArray(current["ownedHeroIds"]) ? current["ownedHeroIds"] : [];
-    return syncTutorial({ ...current, shards, heroLevels: levels, ownedHeroIds: [...new Set([...prior, ...ids])], tutorial: { ...t, starterHeroIds: ids, starterClaimedAt: now } });
+    const potions = (current["potionInv"] as PotionInventory | undefined) ?? {};
+    const potionInv = { ...potions, basic: (potions.basic ?? 0) + 20, medium: (potions.medium ?? 0) + 5 };
+    return syncTutorial({ ...current, potionInv, shards, heroLevels: levels, ownedHeroIds: [...new Set([...prior, ...ids])], tutorial: { ...t, starterHeroIds: ids, starterClaimedAt: now } });
   }
   if (intent === "pause" || intent === "resume") return { ...current, tutorial: { ...t, paused: intent === "pause" } };
   if (intent === "context" && mode) return { ...current, tutorial: { ...t, contexts: [...new Set([...t.contexts, mode])] } };

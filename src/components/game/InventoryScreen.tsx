@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDownWideNarrow, ArrowUpDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { actions, useGame } from "@/game/core/store";
+import { useGame } from "@/game/core/store";
 import { HERO_POTIONS } from "@/game/core/heroPotions";
 import { HERO_POTION_ART } from "./HeroPotionArt";
+import { PotionUseDialog } from "./PotionUseDialog";
 import "./potion-shop.css";
 import { heroById } from "@/game/heroes";
 import { gearArt, gearById } from "@/game/equipment/catalog";
@@ -38,7 +39,7 @@ export function InventoryScreen() {
   const [sort, setSort] = useState<"rarity" | "quantity">("quantity");
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState("energy");
-  const [potionBusy, setPotionBusy] = useState(false);
+  const [potionDialog, setPotionDialog] = useState<"closed" | "all" | typeof HERO_POTIONS[number]["id"]>("closed");
   const [newItems, setNewItems] = useState<Set<string>>(new Set());
   const previous = useRef<Map<string, number> | null>(null);
   const items = inventoryItems(g);
@@ -72,8 +73,7 @@ export function InventoryScreen() {
     if (item.kind === "potion") {
       const potion = HERO_POTIONS.find(p => p.id === item.sourceId);
       if (!potion) return null;
-      const use = async (count: number) => { if (potionBusy) return; setPotionBusy(true); try { await actions.usePotions(potion.id, count); } finally { setPotionBusy(false); } };
-      return <div className="potion-use-actions"><Button variant="ghost" disabled={potionBusy} onClick={() => void use(1)}>{t("potion.use_one")} · +{n(potion.xp)} EXP</Button><Button variant="ghost" disabled={potionBusy} onClick={() => void use(Math.min(item.quantity, 100000))}>{t("potion.use_all")}</Button></div>;
+      return <div className="potion-use-actions"><Button variant="ghost" onClick={() => setPotionDialog(potion.id)}>{t("potion.consume")}</Button><Button variant="ghost" onClick={() => setPotionDialog("all")}>{t("potion.all_types")}</Button></div>;
     }
     const label = item.kind === "fragment" ? "view_temple" : item.kind === "gear" ? "view_arsenal" : ({ energy: "view_campaign", exp: "view_heroes" } as Record<string, string>)[item.sourceId];
     if (item.kind === "fragment") {
@@ -107,5 +107,6 @@ export function InventoryScreen() {
         </aside>
       </div>
     </main>
+    {potionDialog !== "closed" && <PotionUseDialog {...(potionDialog === "all" ? {} : { initialId: potionDialog })} onClose={() => setPotionDialog("closed")} />}
   </div>;
 }

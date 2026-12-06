@@ -1,4 +1,15 @@
 const messages: Record<string, string> = {
+  "potion.consume": "Use potions",
+  "potion.shared": "Hero XP",
+  "potion.custom": "Custom quantity",
+  "potion.empty": "No potions available.",
+  "potion.all_types": "All potions",
+  "potion.total_count": "{n} potions selected",
+  "potion.confirm": "Confirm use",
+  "potion.consume_failed": "Could not use potions. Please try again.",
+  "potion.earn_gold": "Earn Gold",
+  "potion.starter_gift": "Tutorial gift: 20 Basic and 5 Medium potions.",
+
   "level.title": "Hero leveling",
   "level.quantity": "Levels per upgrade",
   "level.potions": "EXP Potions",

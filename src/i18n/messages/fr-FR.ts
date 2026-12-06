@@ -1,4 +1,15 @@
 const messages: Record<string, string> = {
+  "potion.consume": "Utiliser les potions",
+  "potion.shared": "EXP de héros",
+  "potion.custom": "Quantité personnalisée",
+  "potion.empty": "Aucune potion disponible.",
+  "potion.all_types": "Toutes les potions",
+  "potion.total_count": "{n} potions sélectionnées",
+  "potion.confirm": "Confirmer l’utilisation",
+  "potion.consume_failed": "Impossible d’utiliser les potions. Réessayez.",
+  "potion.earn_gold": "Obtenir de l’Or",
+  "potion.starter_gift": "Cadeau du tutoriel : 20 potions Basiques et 5 Moyennes.",
+
   "level.title": "Évolution du héros",
   "level.quantity": "Niveaux par amélioration",
   "level.potions": "Potions d’EXP",

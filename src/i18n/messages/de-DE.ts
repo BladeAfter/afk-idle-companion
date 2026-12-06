@@ -1,4 +1,15 @@
 const messages: Record<string, string> = {
+  "potion.consume": "Tränke verwenden",
+  "potion.shared": "Helden-EP",
+  "potion.custom": "Eigene Menge",
+  "potion.empty": "Keine Tränke verfügbar.",
+  "potion.all_types": "Alle Tränke",
+  "potion.total_count": "{n} Tränke ausgewählt",
+  "potion.confirm": "Verwendung bestätigen",
+  "potion.consume_failed": "Tränke konnten nicht verwendet werden. Bitte erneut versuchen.",
+  "potion.earn_gold": "Gold verdienen",
+  "potion.starter_gift": "Tutorial-Geschenk: 20 einfache und 5 mittlere Tränke.",
+
   "level.title": "Heldenaufstieg",
   "level.quantity": "Stufen pro Aufstieg",
   "level.potions": "EP-Tränke",

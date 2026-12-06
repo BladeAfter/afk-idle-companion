@@ -29,7 +29,7 @@ export function TutorialGuide() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setReady(!document.querySelector('.language-shade, .ld-root') && g.languagePreference !== null);
-      setCovered(Boolean(document.querySelector('.battle-viewport, .summon-result-stage, .bf-backdrop, .summon-result')));
+      setCovered(Boolean(document.querySelector('.battle-viewport, .summon-result-stage, .bf-backdrop, .summon-result, .potion-use-dialog')));
       setPanelMode(document.querySelector('.mission-title') ? "missions" : document.querySelector('.friend-dialog') ? "friendship" : null);
     }, 200);
     return () => window.clearInterval(timer);
@@ -75,6 +75,7 @@ export function TutorialGuide() {
           <div className="tutorial-caption"><span>{t("tutorial.guide")}</span><Button variant="ghost" size="icon" onClick={() => void act(context ? "context" : "pause")} title={t(context ? "tutorial.close" : "tutorial.pause")} aria-label={t(context ? "tutorial.close" : "tutorial.pause")}>{context ? <X /> : <Pause />}</Button></div>
           <h2>{t(`tutorial.${dialogueKey}.title`)}</h2>
           {showText && <p key={dialogueKey}>{t(`tutorial.${dialogueKey}.body`)}</p>}
+          {showText && tutorial?.step === "summon" && !context && <p>{t("potion.starter_gift")}</p>}
           {error && <p role="alert">{t("tutorial.failed")}</p>}
           <div className="tutorial-controls">
             <Button variant="ghost" size="sm" onClick={() => setShowText(value => !value)}>{t("tutorial.skip")}</Button>

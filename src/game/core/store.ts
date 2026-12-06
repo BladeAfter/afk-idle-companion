@@ -16,6 +16,7 @@ import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_
 import { ENERGY_MAX, summonPrice, type SummonMode, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
 import { heroUpgradeQuote, type HeroUpgradeCount } from "./heroLeveling";
 import { HERO_POTIONS, addPotionReward, campaignChapter, campaignXpActivity, towerXpActivity, heroPotionReward, type HeroPotionId, type PotionInventory } from "./heroPotions";
+import { potionConsumptionQuote } from "./potionConsumption";
 import { applyEconomyOps } from "@/lib/economy-policy";
 
 import { ascendCost, currentRarity, rarityRank } from "./rarity";
@@ -431,10 +432,19 @@ export const actions = {
     return true;
   },
   async usePotions(potionId: HeroPotionId, count: number): Promise<boolean> {
-    const potion = HERO_POTIONS.find(item => item.id === potionId);
-    if (!potion || !Number.isSafeInteger(count) || count < 1 || (getGame().potionInv[potionId] ?? 0) < count) return false;
-    if (economyInitData()) return (await commitEconomyOps([{ kind: "use_potions", potionId, count }]))?.ok ?? false;
-    set(s => ({ exp: s.exp + potion.xp * count, potionInv: { ...s.potionInv, [potionId]: (s.potionInv[potionId] ?? 0) - count } }));
+    return actions.consumePotions({ [potionId]: count });
+  },
+  async consumePotions(selected: PotionInventory): Promise<boolean> {
+    const current = getGame();
+    if (!potionConsumptionQuote(current.potionInv, selected, current.exp).valid) return false;
+    const ops: EconomyOp[] = HERO_POTIONS.flatMap(potion => {
+      const count = selected[potion.id] ?? 0;
+      return count > 0 ? [{ kind: "use_potions" as const, potionId: potion.id, count }] : [];
+    });
+    if (economyInitData()) return (await commitEconomyOps(ops))?.ok ?? false;
+    const outcome = applyEconomyOps(current as unknown as Record<string, unknown>, ops, crypto.randomUUID(), Date.now());
+    if (!outcome.result.ok) return false;
+    replaceGame(outcome.data as Partial<GameState>);
     return true;
   },
   upgradeEquip(id: string, slot: EquipSlot) {

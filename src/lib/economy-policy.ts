@@ -43,7 +43,7 @@ const equipSlotSchema = z.enum(["weapon", "armor", "accessory", "boots"]);
 /** Shared runtime validator — client, server function and policy all share this exact contract. */
 export const economyOpSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("purchase_potions"), potionId: z.enum(["basic", "medium", "advanced", "superior", "legendary", "divine"]) }),
-  z.object({ kind: z.literal("use_potions"), potionId: z.enum(["basic", "medium", "advanced", "superior", "legendary", "divine"]), count: z.number().int().min(1).max(100000) }),
+  z.object({ kind: z.literal("use_potions"), potionId: z.enum(["basic", "medium", "advanced", "superior", "legendary", "divine"]), count: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) }),
   z.object({ kind: z.literal("afk") }),
   z.object({ kind: z.literal("stage_win") }),
   z.object({ kind: z.literal("battle_loss") }),
@@ -420,9 +420,9 @@ export function applyEconomyOps(
       case "use_potions": {
         const potion = settings.potions.find(item => item.id === op.potionId);
         const inventory = (data["potionInv"] as PotionInventory | undefined) ?? {};
-        if (!potion || (inventory[op.potionId] ?? 0) < op.count) return fail(data, "potion.insufficient");
+        if (!potion || !Number.isSafeInteger(op.count) || op.count < 1 || (inventory[op.potionId] ?? 0) < op.count) return fail(current, "potion.insufficient");
         const grant = potion.xp * op.count;
-        if (!Number.isSafeInteger(exp + grant)) return fail(data, "potion.invalid");
+        if (!Number.isSafeInteger(grant) || !Number.isSafeInteger(exp + grant)) return fail(current, "potion.invalid");
         data["potionInv"] = { ...inventory, [op.potionId]: (inventory[op.potionId] ?? 0) - op.count };
         exp += grant;
         break;

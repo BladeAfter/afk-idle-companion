@@ -1,4 +1,15 @@
 const messages: Record<string, string> = {
+  "potion.consume": "استخدام الجرعات",
+  "potion.shared": "خبرة البطل",
+  "potion.custom": "كمية مخصصة",
+  "potion.empty": "لا توجد جرعات متاحة.",
+  "potion.all_types": "جميع الجرعات",
+  "potion.total_count": "تم اختيار {n} جرعات",
+  "potion.confirm": "تأكيد الاستخدام",
+  "potion.consume_failed": "تعذر استخدام الجرعات. حاول مرة أخرى.",
+  "potion.earn_gold": "الحصول على الذهب",
+  "potion.starter_gift": "هدية الدليل: 20 جرعة أساسية و5 متوسطة.",
+
   "level.title": "تطوير البطل",
   "level.quantity": "المستويات لكل تطوير",
   "level.potions": "جرعات الخبرة",
