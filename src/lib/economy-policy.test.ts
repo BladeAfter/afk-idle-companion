@@ -15,6 +15,16 @@ const run = (data: Record<string, unknown>, ops: Parameters<typeof applyEconomyO
   applyEconomyOps(data, ops, id, NOW);
 
 describe("server-authoritative economy", () => {
+  it("creates new accounts without acquired or equipped equipment", () => {
+    expect(initialCloudSave(NOW)["gearInv"]).toEqual({});
+    expect(initialCloudSave(NOW)["gearOn"]).toEqual({});
+  });
+  it("summoning grants no automatic equipment", () => {
+    const { data, result } = applyEconomyOps({ ...initialCloudSave(NOW), diamonds: SUMMON_COST + 200 }, [{ kind: "summon" }], "no-summon-gear", NOW, () => 0);
+    expect(result.ok).toBe(true);
+    expect(data["gearInv"]).toEqual({});
+    expect(data["gearOn"]).toEqual({});
+  });
   it("keeps combat configuration and reward receipts private during normal save writes", () => {
     const receipts = {
       combatTuning: { units: { "bc-asta": { class: "Tank" } } },

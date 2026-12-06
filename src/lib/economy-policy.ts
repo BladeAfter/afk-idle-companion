@@ -10,7 +10,7 @@ import { ascendCost, currentRarity } from "@/game/core/rarity";
 import { MISSIONS, addMissionProgress, missionClaimId, missionFragmentHero, missionProgress, type MissionStats } from "@/game/core/missions";
 import { mailById, offerById, questById } from "@/game/core/inbox";
 import { FORTUNE_SLOTS, fortuneCost, pickFortuneSlot, reachedMilestones } from "@/game/core/fortune";
-import { GEAR, SLOT_OF, STARTER_GEAR, canEquip, gearById, type GearOn } from "@/game/equipment/catalog";
+import { GEAR, SLOT_OF, canEquip, gearById, type GearOn } from "@/game/equipment/catalog";
 import { guildScore } from "@/game/core/guild";
 import { emptyResonance } from "@/game/core/resonance";
 import { ownedHeroes } from "@/game/core/heroOwnership";
@@ -144,7 +144,7 @@ export function initialCloudSave(nowMs = Date.now(), playerName = "Dragonia"): R
     vipClaimedGifts: [],
     missionStats: {},
     guild: { wins: 0, losses: 0, points: 1000 },
-    gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])),
+    gearInv: {},
     gearOn: {},
     resonance: emptyResonance(),
     fortuneSpins: 0,

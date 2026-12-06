@@ -1,4 +1,9 @@
 const messages: Record<string, string> = {
+  "arsenal.collection": "مجموعه",
+  "arsenal.available": "در دسترس",
+  "arsenal.equipped": "مجهز",
+  "arsenal.power": "قدرت",
+  "arsenal.unowned": "دریافت نشده",
   "seal.title": "عروج قهرمانانه",
   "seal.0.name": "مهر بیداری",
   "seal.1.name": "مهر قدرت",

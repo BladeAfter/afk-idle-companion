@@ -11,7 +11,7 @@ import { commitEconomy, type EconomyCommitResponse } from "@/lib/economy.functio
 import { loadCloudSave } from "@/lib/cloudsave.functions";
 import type { EconomyOp } from "@/lib/economy-policy";
 import { offerByCost } from "@/game/core/inbox";
-import { applyGear, canEquip, gearById, SLOT_OF, STARTER_GEAR, type GearOn } from "@/game/equipment/catalog";
+import { applyGear, canEquip, gearById, SLOT_OF, type GearOn } from "@/game/equipment/catalog";
 import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, type Equip, type EquipSlot, type SkillLv } from "./progression";
 import { ENERGY_MAX, summonPrice, type SummonMode, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
 import { heroUpgradeQuote, type HeroUpgradeCount } from "./heroLeveling";
@@ -70,7 +70,7 @@ export const freshGame = (): GameState => ({
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, vipExp: 0, vipClaimedGifts: [], missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 }, guildEconomy: emptyGuildEconomy(),
-  gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "", walletNet: 0,
+  gearInv: {}, gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "", walletNet: 0,
 });
 
 let state: GameState = freshGame();

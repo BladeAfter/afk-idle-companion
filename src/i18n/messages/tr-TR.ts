@@ -1,4 +1,9 @@
 const messages: Record<string, string> = {
+  "arsenal.collection": "Koleksiyon",
+  "arsenal.available": "Kullanılabilir",
+  "arsenal.equipped": "Kuşanılmış",
+  "arsenal.power": "Güç",
+  "arsenal.unowned": "Edinilmedi",
   "seal.title": "Kahramanca Yükseliş",
   "seal.0.name": "Uyanış Mührü",
   "seal.1.name": "Güç Mührü",

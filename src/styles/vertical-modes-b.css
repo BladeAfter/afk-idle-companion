@@ -216,6 +216,17 @@
 .ars-el img { width: 4.2cqw; height: 4.2cqw; }
 .ars-stat { font-size: 3.2cqw; }
 .ars-cls { grid-column: 1 / -1; font-size: 2.5cqw; }
+.ars-filters button { height: auto; min-height: 7cqw; }
+.ars-grid { grid-auto-rows: 16.5cqw; scrollbar-width: thin; scrollbar-color: var(--gold-deep) var(--panel-strong); }
+.ars-item { height: auto; padding: 0; min-width: 0; overflow: hidden; }
+.ars-item.is-sel { transform: none; outline-offset: -0.5cqw; }
+.ars-item.is-unowned img { opacity: 0.35; filter: grayscale(1); }
+.ars-quantity { position: absolute; inset-inline: 0; bottom: 0; padding: 0.7cqw 0.3cqw; background: var(--panel-strong); color: var(--ink); font-size: 2.2cqw; line-height: 1.2; white-space: normal; }
+.ars-empty { grid-column: 1 / -1; text-align: center; padding: 8cqw 2cqw; font-size: 3.5cqw; color: var(--ink-dim); }
+.ars-panel h2, .ars-cls { min-width: 0; overflow-wrap: anywhere; }
+.ars-panel h2 { line-height: 1.2; }
+.ars-art { position: relative; aspect-ratio: 1; }
+.ars-art img { position: absolute; inset: 7.5%; width: 85%; height: 85%; object-fit: contain; }
 /* Market cards grow with their content so the price button is never clipped. */
 .mk2-grid { grid-auto-rows: auto !important; }
 .mk2-item { overflow: visible !important; min-height: auto !important; height: auto; justify-content: flex-start; }

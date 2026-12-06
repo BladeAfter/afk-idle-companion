@@ -1,4 +1,9 @@
 const messages: Record<string, string> = {
+  "arsenal.collection": "Koleksi",
+  "arsenal.available": "Tersedia",
+  "arsenal.equipped": "Terpasang",
+  "arsenal.power": "Kekuatan",
+  "arsenal.unowned": "Belum diperoleh",
   "seal.title": "Kenaikan Heroik",
   "seal.0.name": "Segel Kebangkitan",
   "seal.1.name": "Segel Kekuatan",

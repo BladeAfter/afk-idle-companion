@@ -5,9 +5,9 @@ export const Route = createFileRoute("/arsenal")({
   head: () => ({
     meta: [
       { title: "Arsenal — Idle Multiverse" },
-      { name: "description", content: "Explore 200 equipamentos premium por raridade, elemento e classe." },
+      { name: "description", content: "Consulte seus equipamentos conquistados e a coleção de equipamentos por raridade, elemento e classe." },
       { property: "og:title", content: "Arsenal — Idle Multiverse" },
-      { property: "og:description", content: "Explore 200 equipamentos premium por raridade, elemento e classe." },
+      { property: "og:description", content: "Consulte seus equipamentos conquistados e a coleção de equipamentos por raridade, elemento e classe." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

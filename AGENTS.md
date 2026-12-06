@@ -74,3 +74,5 @@ use the editor.
 - Hero potions are inventory consumables; core/heroPotions defines presentation defaults, hero_economy_config supplies server rules, and explicit use credits existing EXP. Battle receipt triggers/wrappers award complementary potions atomically without changing existing rewards; no administrative write endpoint is exposed.
 - Potion consumption uses a shared checked quote and one idempotent economy batch for inventory and hero-level dialogs; every selected count must succeed together so bulk use cannot lose items on partial failure.
 - VIP entry points navigate to the dedicated portrait /vip route; verified Telegram server functions call existing atomic purchase/claim RPCs and reconcile returned snapshots to avoid client-authoritative balances.
+
+- Arsenal counts gearInv, not the catalog.

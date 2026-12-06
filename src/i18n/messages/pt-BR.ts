@@ -1,4 +1,9 @@
 const messages: Record<string, string> = {
+  "arsenal.collection": "Coleção",
+  "arsenal.available": "Disponível",
+  "arsenal.equipped": "Equipado",
+  "arsenal.power": "Poder",
+  "arsenal.unowned": "Não conquistado",
   "seal.title": "Ascensão Heroica",
   "seal.0.name": "Selo do Despertar",
   "seal.1.name": "Selo do Poder",

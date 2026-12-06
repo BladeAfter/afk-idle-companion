@@ -6,6 +6,12 @@ import { ownedHeroes } from "./heroOwnership";
 import { SUMMON_COST } from "./economy";
 
 describe("initial progression", () => {
+  it("starts with zero acquired equipment and empty hero slots locally and in cloud", () => {
+    expect(freshGame().gearInv).toEqual({});
+    expect(freshGame().gearOn).toEqual({});
+    expect(initialCloudSave(1000)["gearInv"]).toEqual({});
+    expect(initialCloudSave(1000)["gearOn"]).toEqual({});
+  });
   it("starts every new account with zero gold locally and in the cloud", () => {
     expect(freshGame().gold).toBe(0);
     expect(initialCloudSave(1000)["gold"]).toBe(0);
