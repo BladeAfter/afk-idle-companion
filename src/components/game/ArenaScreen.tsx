@@ -15,6 +15,8 @@ import { BattleFormationModal } from "./BattleFormationModal";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { ArenaAvatar, ArenaModal, PlayerStats, type ArenaPanel } from "./ArenaPanels";
 import { HeroStars } from "./HeroStars";
+import { VipBadge } from "./VipBadge";
+import { effectiveVipLevel } from "@/game/core/vip";
 
 const ACTIONS: { id: ArenaPanel; name: string }[] = [
   { id: "ranking", name: "arena.ranking" },
@@ -45,7 +47,7 @@ export function ArenaScreen() {
 
   const [localDefense, setLocalDefense] = useState<HeroDef[]>([]);
   const fallback = useMemo<ArenaView>(() => ({
-    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: localDefense[0]?.id ?? "", defense: localDefense },
+    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: localDefense[0]?.id ?? "", defense: localDefense, vip: effectiveVipLevel(g.vip, g.vipExp) },
     opponents: [], ranking: [], history: [], season: arenaSeason(new Date()),
   }), [g.playerName, g.arenaPoints, localPower, localDefense]);
   const current = view ?? fallback;
@@ -183,7 +185,7 @@ export function ArenaScreen() {
 
         <section className="arn-player" aria-label={t("arena.performance")}>
           <ArenaAvatar heroId={current.me.avatarHero} name={current.me.name} />
-          <div className="arn-player-name"><h2>{current.me.name}</h2><p>{uiT("temple.lv")}{g.playerLevel}</p></div>
+          <div className="arn-player-name"><h2 className="inline-flex items-center gap-1">{current.me.name}<VipBadge level={current.me.vip ?? effectiveVipLevel(g.vip, g.vipExp)} clickable /></h2><p>{uiT("temple.lv")}{g.playerLevel}</p></div>
           <PlayerStats view={current} />
           <button className="arn-defense-button" onClick={() => setPanel("defense")}>{t("arena.defense_formation")}</button>
           <ArenaTeam team={current.me.defense} showLevel />
@@ -199,7 +201,7 @@ export function ArenaScreen() {
                 <article className="arn-opponent" key={opponent.id}>
                   <ArenaAvatar heroId={opponent.avatarHero} name={opponent.name} />
                   <div className="arn-opponent-info">
-                    <h3>{opponent.name}</h3>
+                    <h3 className="inline-flex items-center gap-1">{opponent.name}<VipBadge level={opponent.vip} /></h3>
                     <p>{t("arena.rank_label")} <b>{opponent.rank ? t("arena.rank", { n: opponent.rank }) : "—"}</b></p>
                     <p>{t("arena.power")} <b>{n(opponent.defensePower)}</b></p>
                   </div>

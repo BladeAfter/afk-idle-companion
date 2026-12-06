@@ -6,6 +6,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { actions, useGame, profileHero } from "@/game/core/store";
 import { ResourceCard } from "./ResourceCard";
 import { HomePanel } from "./HomePanels";
+import { effectiveVipLevel, vipUnclaimedGiftLevels } from "@/game/core/vip";
 import { BattleView, type BattleSetup } from "./BattleView";
 import homeArt from "@/assets/landscape/home-vertical-clean.webp.asset.json";
 import { PORTRAIT_SPOTS } from "./homeLayout";
@@ -69,6 +70,7 @@ export function GameHome() {
 
   const open = (id: string) => {
     if (id === "nav-home") return;
+    if (id === "vip") { navigate({ to: "/vip" }); return; }
     if (id === "invites") { navigate({ to: "/invites" }); return; }
     if (id === "profile") { navigate({ to: "/progress" }); return; }
     if (id === "tower") { navigate({ to: "/tower" }); return; }
@@ -111,12 +113,24 @@ export function GameHome() {
             style={{ left: `${homeProjection(s,size.width,size.height).left}%`, top: `${homeProjection(s,size.width,size.height).top}%`, width: `${homeProjection(s,size.width,size.height).width}%`, height: `${homeProjection(s,size.width,size.height).height}%` }} />
         ))}
         <header className="portrait-top hud2">
-          <button type="button" onClick={() => open("profile")} className="hud2-profile" aria-label={uiT("ui.open_profile")}>
+          <div className="hud2-profile hud2-profile-wrap">
+            <button type="button" onClick={() => open("profile")} className="hud2-profile-hit" aria-label={uiT("ui.open_profile")} />
             <img src={profileFrame.url} alt="" aria-hidden className="hud2-frame" />
             <span className="hud2-avatar">{avatar ? <img key={avatar.id} src={avatar.portraitAsset} alt={avatar.name} /> : <GameArt name="home" />}</span>
             <b className="hud2-name">{g.playerName ?? "Viajante"}</b>
-            <span className="hud2-lv">{uiT("temple.lv")}{g.playerLevel}<em>VIP {g.vip ?? 0}</em></span>
-          </button>
+            <span className="hud2-lv">
+              {uiT("temple.lv")}{g.playerLevel}
+              <button
+                type="button"
+                className="hud2-vip-btn"
+                onClick={() => open("vip")}
+                aria-label={`${uiT("vip.title")} — VIP ${effectiveVipLevel(g.vip, g.vipExp)}`}
+              >
+                VIP {effectiveVipLevel(g.vip, g.vipExp)}
+                {vipUnclaimedGiftLevels(effectiveVipLevel(g.vip, g.vipExp), g.vipClaimedGifts).length > 0 && <i className="hud2-vip-dot" aria-hidden />}
+              </button>
+            </span>
+          </div>
           <ResourceCard resource="gold" value={g.gold} />
           <ResourceCard resource="diamonds" value={g.diamonds} />
         </header>

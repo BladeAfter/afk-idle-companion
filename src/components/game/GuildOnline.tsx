@@ -12,6 +12,7 @@ import {
 } from "@/lib/guild.functions";
 import { GameArt, type GameArtName } from "./GameArt";
 import { ClassBadge } from "./ClassBadge";
+import { VipBadge } from "./VipBadge";
 import { GUILD_BOSS, GUILD_BOSS_HP as BOSS_HP } from "@/game/core/battleEncounter";
 import { Modal } from "./Modal";
 import lionArt from "@/assets/guild/emblems/lion.webp.asset.json";
@@ -262,7 +263,7 @@ export function GuildMembersPanel({ ctl, onClose }: { ctl: GuildCtl; onClose: ()
               <span className="gd-member-rank">{String(index + 1).padStart(2, "0")}</span>
               <span className="gd-member-avatar">{initial}</span>
               <span className="gd-member-copy">
-                <b>{item.name}</b>
+                <b className="inline-flex items-center gap-1">{item.name}<VipBadge level={item.vip} clickable={item.me} /></b>
                 <small>{t(leader ? "guild.leader" : item.role === "deputy" ? "guild.deputy" : "guild.member")}</small>
               </span>
               <span className="gd-member-contribution">{n(item.contribution)}</span>
@@ -382,7 +383,7 @@ export function GuildBossPanel({ ctl, onClose, onFight }: { ctl: GuildCtl; onClo
       </div>
       <div className="gd-boss-stats">
         <span><small>{t("guild.damage_total")}</small><b>{compact(damage)}</b></span>
-        <span><small>{t("guild.attempts_remaining")}</small><b>{view.me.hitsLeft}/3</b></span>
+        <span><small>{t("guild.attempts_remaining")}</small><b>{view.me.hitsLeft}/{view.me.bossLimit ?? 3}</b></span>
       </div>
       {ctl.error && <p className="gd-inline-note is-error" role="alert">{ctl.error}</p>}
       <button type="button" className="gd-action gd-action-primary gd-boss-attack" disabled={remaining === 0 || view.me.hitsLeft <= 0} onClick={onFight}>
@@ -392,7 +393,7 @@ export function GuildBossPanel({ ctl, onClose, onFight }: { ctl: GuildCtl; onClo
       {view.bossRanking.length > 0 && (
         <section className="gd-economy-history">
           <h3>{t("arena.ranking")}</h3>
-          {view.bossRanking.map((item, index) => <p key={item.name + index}><span>{index + 1}. {item.name}</span><b>{compact(item.damage)}</b></p>)}
+          {view.bossRanking.map((item, index) => <p key={item.name + index}><span className="inline-flex items-center gap-1">{index + 1}. {item.name}<VipBadge level={item.vip} /></span><b>{compact(item.damage)}</b></p>)}
         </section>
       )}
     </section>

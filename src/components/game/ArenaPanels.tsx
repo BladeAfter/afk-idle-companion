@@ -8,6 +8,7 @@ import { ownedHeroes } from "@/game/core/heroOwnership";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 import { HeroStars } from "./HeroStars";
+import { VipBadge } from "./VipBadge";
 import { useI18n } from "@/i18n";
 
 export type ArenaPanel = "ranking" | "rewards" | "history" | "defense" | "shop" | "help";
@@ -59,7 +60,7 @@ function Ranking({ view }: { view: ArenaView | null }) {
     <article key={row.id} className={row.id === view.me.id ? "is-me" : ""}>
       <strong>{t("arena.rank", { n: row.rank })}</strong>
       <ArenaAvatar heroId={row.avatarHero} name={row.name} />
-      <div><b>{row.name}</b><small>{t(`arena.league.${arenaLeague(row.rating)}`)} · {t("arena.wl", { w: row.wins, l: row.losses })}</small></div>
+      <div><b className="inline-flex items-center gap-1">{row.name}<VipBadge level={row.vip} clickable={row.id === view.me.id} /></b><small>{t(`arena.league.${arenaLeague(row.rating)}`)} · {t("arena.wl", { w: row.wins, l: row.losses })}</small></div>
       <span>{t("arena.pts", { n: row.rating })}</span>
     </article>
   ))}</div>;

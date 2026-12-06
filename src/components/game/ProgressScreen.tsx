@@ -1,7 +1,7 @@
 import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { LanguageButton } from "./LanguageSelector";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 import { currentRarity } from "@/game/core/rarity";
 import { stageLabel } from "@/game/core/economy";
@@ -26,6 +26,7 @@ import icStarburst from "@/assets/profile/ic-starburst.webp.asset.json";
 import icCrystal from "@/assets/profile/ic-crystal.webp.asset.json";
 import swords from "@/assets/ui/swords.webp.asset.json";
 import { ownedHeroes } from "@/game/core/heroOwnership";
+import { effectiveVipLevel } from "@/game/core/vip";
 
 /** Visual tier of the VIP frame; derived only from the player's real VIP level. */
 export const vipTier = (vip: number) => (vip <= 0 ? 0 : vip < 5 ? 1 : vip < 10 ? 2 : 3);
@@ -59,8 +60,8 @@ export function ProgressScreen() {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [picking, setPicking] = useState(false);
-  const [vipOpen, setVipOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [guild, setGuild] = useState<string | null | undefined>(undefined);
   const [userId, setUserId] = useState<number | undefined>(undefined);
@@ -79,7 +80,8 @@ export function ProgressScreen() {
   const completedStages = Math.max(0, g.stage - 1);
   const featured = profileHero();
   const featuredArt = featured?.summonAsset ?? featured?.battleAsset ?? featured?.portraitAsset;
-  const tier = vipTier(g.vip);
+  const curVip = effectiveVipLevel(g.vip, g.vipExp);
+  const tier = vipTier(curVip);
 
   const copyId = async () => {
     if (userId === undefined) return;
@@ -102,10 +104,10 @@ export function ProgressScreen() {
           <div className="pf-language-slot" style={{display:"flex",justifyContent:"flex-end",marginBottom:"8px"}}><LanguageButton /></div>
           <section className="pf-banner pf-in">
             {featured && <img key={featured.id} className="pf-hero" src={featuredArt} alt={heroName(featured, t)} />}
-            <button className={`pf-medal is-t${tier}`} onClick={() => setVipOpen(true)} aria-label={`${t("pf.vip_title")}: VIP ${g.vip}`}>
+            <button className={`pf-medal is-t${tier}`} onClick={() => void navigate({ to: "/vip" })} aria-label={`${t("pf.vip_title")}: VIP ${curVip}`}>
               <span className="pf-medal-avatar">{featured ? <img src={featured.portraitAsset} alt="" aria-hidden /> : <GameArt name="home" />}</span>
               <img className="pf-medal-frame" src={vipFrame.url} alt="" aria-hidden />
-              <span className="pf-medal-vip">{"VIP "+uiT("temple.lv")}{g.vip}</span>
+              <span className="pf-medal-vip">{"VIP "+uiT("temple.lv")}{curVip}</span>
             </button>
             <div className="pf-info">
               <div className="pf-name-row">
@@ -124,7 +126,7 @@ export function ProgressScreen() {
 
           <div className="pf-cards pf-in">
             <div className="pf-card is-xp"><img src={icXp.url} alt="" aria-hidden /><span><small>{t("pf.account_level")}</small><b>{uiT("temple.lv")}<Count value={g.playerLevel} /></b></span></div>
-            <button className={`pf-card is-vip is-t${tier}`} onClick={() => setVipOpen(true)}><img src={icCrown.url} alt="" aria-hidden /><span><small>VIP</small><b>{uiT("temple.lv")}<Count value={g.vip} /></b></span></button>
+            <button className={`pf-card is-vip is-t${tier}`} onClick={() => void navigate({ to: "/vip" })}><img src={icCrown.url} alt="" aria-hidden /><span><small>VIP</small><b>{uiT("temple.lv")}<Count value={curVip} /></b></span></button>
             <div className="pf-card is-evo"><img src={icHelmets.url} alt="" aria-hidden /><span><small>{t("pf.evolved")}</small><b><Count value={evolved.length} />/{ALL_HEROES.length}</b></span></div>
           </div>
 
@@ -160,20 +162,6 @@ export function ProgressScreen() {
           </div>
         )}
 
-        {vipOpen && (
-          <div className="pf-modal" onClick={() => setVipOpen(false)}>
-            <div className="pf-modal-box is-vip" onClick={(e) => e.stopPropagation()}>
-              <header><h2>{t("pf.vip_title")}</h2><button onClick={() => setVipOpen(false)} aria-label={t("pf.close")}>✕</button></header>
-              <div className={`pf-medal is-big is-t${tier}`}>
-                <span className="pf-medal-avatar">{featured ? <img src={featured.portraitAsset} alt="" aria-hidden /> : <GameArt name="home" />}</span>
-                <img className="pf-medal-frame" src={vipFrame.url} alt="" aria-hidden />
-                <span className="pf-medal-vip">{"VIP "+uiT("temple.lv")}{g.vip}</span>
-              </div>
-              <p className="pf-vip-current">{t("pf.vip_current", { n: g.vip })}</p>
-              <p>{t("pf.vip_note")}</p>
-            </div>
-          </div>
-        )}
       </main>
     </div>
   );

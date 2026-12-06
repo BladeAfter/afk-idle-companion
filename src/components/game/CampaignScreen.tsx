@@ -16,7 +16,8 @@ import expArt from "@/assets/ui/campaign-exp.webp.asset.json";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { IDLE_CAP_MS, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, enemyScale, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
+import { idleCapMs, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, enemyScale, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
+import { effectiveVipLevel } from "@/game/core/vip";
 import { actions, battleTeam, getGame, teamPower, useGame } from "@/game/core/store";
 import { enemyTeam } from "@/game/core/enemies";
 import { bossKind } from "@/game/core/monsters";
@@ -100,7 +101,7 @@ export function CampaignScreen() {
   const rew = stageRewards(sel);
   const idle = now === 0 ? { gold: 0, exp: 0, diamonds: 0 } : actions.pendingIdle();
   const rate = idleRatePerMin(g.stage);
-  const fill = now === 0 ? 0 : Math.min(1, Math.max(0, now - getGame().idleSince) / IDLE_CAP_MS);
+  const fill = now === 0 ? 0 : Math.min(1, Math.max(0, now - getGame().idleSince) / idleCapMs(effectiveVipLevel(g.vip, g.vipExp)));
   const isCur = sel === g.stage;
   const visibleStages = Array.from({ length: 6 }, (_, i) => chapter * STAGES_PER_CHAPTER + stagePage * 6 + i + 1);
 

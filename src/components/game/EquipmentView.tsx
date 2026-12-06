@@ -153,13 +153,6 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
               {worn && <span style={{ color: RARITY[worn.rarity].color }}>{RARITY[worn.rarity].label} · {STAT_LABEL[worn.stat]} +{n(worn.value)} · {"★".repeat(starsFor(worn.rarity))}</span>}
             </div>
 
-            <div className="eqv-compare-stat">
-              <small>{uiT("ui.base_stats")}</small>
-              <span>{selectedGear ? STAT_LABEL[selectedGear.stat] : STAT_LABEL[info.id === "weapon" ? "attack" : info.id === "armor" ? "defense" : info.id === "boots" ? "speed" : "maxHp"]}</span>
-              <b>{worn ? `+${n(worn.value)}` : "—"}<i aria-hidden>→</i>{selectedGear ? `+${n(selectedGear.value)}` : "—"}</b>
-              {selectedGear && <em className={delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-even"}>{delta > 0 ? "▲" : delta < 0 ? "▼" : "●"} {delta > 0 ? "+" : ""}{n(delta)}</em>}
-            </div>
-
             <div className="eqv-compare-card is-selected">
               <small>{uiT("ui.gear_selected")}</small>
               <div className="eqv-compare-art" style={{ ["--rc" as string]: selectedGear ? RARITY[selectedGear.rarity].color : "#bd8b3d" }}>
@@ -167,6 +160,13 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
               </div>
               <strong>{selectedGear ? gearName(selectedGear, uiT) : uiT("ui.gear_select")}</strong>
               {selectedGear && <span style={{ color: RARITY[selectedGear.rarity].color }}>{RARITY[selectedGear.rarity].label} · {STAT_LABEL[selectedGear.stat]} +{n(selectedGear.value)} · {"★".repeat(starsFor(selectedGear.rarity))}</span>}
+            </div>
+
+            <div className="eqv-compare-stat">
+              <small>{uiT("ui.base_stats")}</small>
+              <span>{selectedGear ? STAT_LABEL[selectedGear.stat] : STAT_LABEL[info.id === "weapon" ? "attack" : info.id === "armor" ? "defense" : info.id === "boots" ? "speed" : "maxHp"]}</span>
+              <b>{worn ? `+${n(worn.value)}` : "—"}<i aria-hidden>→</i>{selectedGear ? `+${n(selectedGear.value)}` : "—"}</b>
+              {selectedGear && <em className={delta > 0 ? "is-up" : delta < 0 ? "is-down" : "is-even"}>{delta > 0 ? "▲" : delta < 0 ? "▼" : "●"} {delta > 0 ? "+" : ""}{n(delta)}</em>}
             </div>
 
             <div className="eqv-forge-level"><span>{uiT("ui.gear_level")}</span><b>{uiT("temple.lv")} {lv}/{MAX_EQUIP_LEVEL} · {stars}★</b></div>
