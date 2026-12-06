@@ -23,6 +23,7 @@ import { emptyGuildEconomy, type GuildEconomy } from "./guildEconomy";
 import { FORTUNE_SLOTS, fortuneCost, pickFortuneSlot, reachedMilestones, type FortunePrize } from "./fortune";
 import { GEAR } from "@/game/equipment/catalog";
 import { effectiveHeroLevel, emptyResonance, normalizeResonance, type ResonanceState } from "./resonance";
+import { effectiveVipLevel, vipDef, vipDirectCost, vipLevelForExp } from "./vip";
 export interface GameState {
   heroOwnership: "earned" | "legacy";
   ownedHeroIds: string[];
@@ -38,6 +39,8 @@ export interface GameState {
   playerName: string;
   playerLevel: number;
   vip: number;
+  vipExp: number;
+  vipClaimedGifts: number[];
   missionStats: MissionStats;
   guild: { wins: number; losses: number; points: number };
   guildEconomy: GuildEconomy;
@@ -59,7 +62,7 @@ export const freshGame = (): GameState => ({
   stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {}, starAscend: {}, calculatedStats: {}, ascensionHistory: [],
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
-  playerLevel: 1, vip: 0, missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 }, guildEconomy: emptyGuildEconomy(),
+  playerLevel: 1, vip: 0, vipExp: 0, vipClaimedGifts: [], missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 }, guildEconomy: emptyGuildEconomy(),
   gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])), gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "", walletNet: 0,
 });
 
@@ -104,9 +107,14 @@ export function replaceGame(next: Partial<GameState> & { formation?: Formation }
   const { formation, ...rest } = next;
   const migrated = migrateRoster(rest);
   load();
+  const nextVipExp = typeof migrated.vipExp === "number" && Number.isFinite(migrated.vipExp) ? Math.max(0, Math.floor(migrated.vipExp)) : 0;
+  const nextVipClaimed = Array.isArray(migrated.vipClaimedGifts) ? migrated.vipClaimedGifts.filter((n): n is number => typeof n === "number" && Number.isInteger(n)) : [];
   state = {
     ...freshGame(),
     ...migrated,
+    vipExp: nextVipExp,
+    vip: effectiveVipLevel(migrated.vip, nextVipExp),
+    vipClaimedGifts: nextVipClaimed,
     resonance: normalizeResonance(migrated.resonance, new Set(ALL_HEROES.map((h) => h.id))),
     starAscend: migrated.starAscend ?? {},
     calculatedStats: migrated.calculatedStats ?? {},
@@ -263,8 +271,12 @@ function localSummon(mode: SummonMode, count: number, price: NonNullable<ReturnT
   set((state) => {
     const shards = { ...state.shards };
     for (const hero of heroes) shards[hero.id] = (shards[hero.id] ?? 0) + 10;
+    const gainedVipExp = price.currency === "diamonds" ? price.cost : 0;
+    const nextVipExp = (state.vipExp ?? 0) + gainedVipExp;
     return {
       [price.currency]: state[price.currency] - price.cost,
+      vipExp: nextVipExp,
+      vip: effectiveVipLevel(state.vip, nextVipExp),
       shards,
       stats: { ...state.stats, summons: state.stats.summons + count },
       missionStats: addMissionProgress(state.missionStats, "summons", count),
@@ -291,7 +303,8 @@ function localFortune(count: 1 | 10): { slot: number; label: string; heroId?: st
       else if (pr.kind === "hero" || pr.kind === "shards") { const rar = pr.rarity; const pool = ALL_HEROES.filter((h) => h.rarity === rar); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
       out.push({ slot: p.slot, label: p.label, ...(heroId ? { heroId } : {}), ...(p.milestone ? { milestone: p.milestone } : {}) });
     }
-    return { diamonds: s.diamonds - cost, gold, exp, energy, shards, gearInv, fortuneSpins: s.fortuneSpins + count };
+    const nextVipExp = (s.vipExp ?? 0) + cost;
+    return { diamonds: s.diamonds - cost, vipExp: nextVipExp, vip: effectiveVipLevel(s.vip, nextVipExp), gold, exp, energy, shards, gearInv, fortuneSpins: s.fortuneSpins + count };
   });
   window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: "fortune" });
   return out;
@@ -323,7 +336,7 @@ export const actions = {
     return resonance;
   },
   tick() { const s = getGame(); const r = regenEnergy(s.energy, s.energyAt, Date.now()); if (r.energy !== s.energy || r.last !== s.energyAt) set({ energy: r.energy, energyAt: r.last }); },
-  pendingIdle() { const s = getGame(); return idleLoot(s.stage, Date.now() - s.idleSince); },
+  pendingIdle() { const s = getGame(); return idleLoot(s.stage, Date.now() - s.idleSince, effectiveVipLevel(s.vip, s.vipExp)); },
   claimIdle() {
     const l = actions.pendingIdle();
     set((s) => ({ gold: s.gold + l.gold, exp: s.exp + l.exp, diamonds: s.diamonds + l.diamonds, idleSince: Date.now(), stats: { ...s.stats, idleClaims: s.stats.idleClaims + 1 }, missionStats: addMissionProgress(s.missionStats, "idleClaims") }));
@@ -351,11 +364,41 @@ export const actions = {
   },
   buy(cost: number, give: Partial<Pick<GameState, "gold" | "energy">>) {
     if (getGame().diamonds < cost) return false;
-    set((s) => ({ diamonds: s.diamonds - cost, gold: s.gold + (give.gold ?? 0), energy: Math.min(ENERGY_MAX * 2, s.energy + (give.energy ?? 0)) }));
+    set((s) => {
+      const nextVipExp = (s.vipExp ?? 0) + cost;
+      return { diamonds: s.diamonds - cost, vipExp: nextVipExp, vip: effectiveVipLevel(s.vip, nextVipExp), gold: s.gold + (give.gold ?? 0), energy: Math.min(ENERGY_MAX * 2, s.energy + (give.energy ?? 0)) };
+    });
     window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: give.gold ? "buy_gold" : "buy_energy" });
     const offer = offerByCost(cost);
     if (offer) void commitEconomyOps([{ kind: "buy", offer: offer.id }]);
     return true;
+  },
+  buyVipDirectLocal(targetLevel: number): string | null {
+    const s = getGame();
+    const cost = vipDirectCost(s.vipExp, targetLevel);
+    if (cost <= 0) return "VIP já desbloqueado";
+    if (s.diamonds < cost) return "Diamantes insuficientes";
+    const targetExp = vipDef(targetLevel).requiredExp;
+    set((cur) => ({ diamonds: cur.diamonds - cost, vipExp: targetExp, vip: Math.max(cur.vip, vipLevelForExp(targetExp)) }));
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "diamonds", amount: cost, reason: "vip_direct" });
+    return null;
+  },
+  claimVipGiftLocal(level: number): string | null {
+    const s = getGame();
+    const curVip = effectiveVipLevel(s.vip, s.vipExp);
+    if (curVip < level) return "Nível VIP insuficiente";
+    if (s.vipClaimedGifts.includes(level)) return "Presente VIP já resgatado";
+    const gift = vipDef(level).gift;
+    if (!gift) return "Nível VIP inválido";
+    set((cur) => ({
+      gold: cur.gold + gift.gold,
+      exp: cur.exp + gift.exp,
+      energy: cur.energy + gift.energy,
+      shards: { ...cur.shards, [gift.heroId]: (cur.shards[gift.heroId] ?? 0) + gift.shards },
+      gearInv: { ...cur.gearInv, [gift.gearId]: (cur.gearInv[gift.gearId] ?? 0) + 1 },
+      vipClaimedGifts: [...new Set([...cur.vipClaimedGifts, level])].sort((a, b) => a - b),
+    }));
+    return null;
   },
   upgrade(id: string) {
     const lvl = heroLevel(id); const cost = UPGRADE_COST(lvl);

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { guildScore } from "@/game/core/guild";
 import { addMissionProgress, type MissionStats } from "@/game/core/missions";
+import { effectiveVipLevel, vipGuildBossLimit } from "@/game/core/vip";
 import { clientGameSnapshot } from "./economy-policy";
 import { displayName, verifyInitData } from "./telegram.server";
 import {
@@ -93,7 +94,7 @@ async function view(tgId: number): Promise<GuildView> {
   const pending = (reqs ?? []).map((r) => r.guild_id);
   const ranking = (rank ?? []).map((g) => info(g as GuildRow, countBy.get(g.id) ?? 0, powerBy.get(g.id) ?? 0));
 
-  if (!m) return { me: { guildId: null, role: null, warsLeft: 0, hitsLeft: 0, pending }, guild: null, members: [], requests: [], ranking, bossDamage: 0, bossRanking: [] };
+  if (!m) return { me: { guildId: null, role: null, warsLeft: 0, hitsLeft: 0, bossLimit: 3, pending }, guild: null, members: [], requests: [], ranking, bossDamage: 0, bossRanking: [] };
 
   const [{ data: g }, { data: mem }, { count: wars }, { data: hits }] = await Promise.all([
     db.from("guilds").select("id, name, points, wins, losses, emblem, description, language, entry, min_level").eq("id", m.guild_id).single(),
@@ -104,7 +105,7 @@ async function view(tgId: number): Promise<GuildView> {
   const roster = mem ?? [];
   const [saved, requests] = await Promise.all([
     roster.length
-      ? db.from("game_saves").select("telegram_id, contributions:data->guildEconomy->contribution").in("telegram_id", roster.map((item) => item.telegram_id))
+      ? db.from("game_saves").select("telegram_id, contributions:data->guildEconomy->contribution, vip:data->vip, vipExp:data->vipExp").in("telegram_id", roster.map((item) => item.telegram_id))
       : Promise.resolve({ data: [], error: null }),
     m.role === "leader"
       ? db.from("guild_requests").select("id, player_name").eq("guild_id", m.guild_id).order("created_at")
@@ -115,9 +116,14 @@ async function view(tgId: number): Promise<GuildView> {
     const contributions = item.contributions as Record<string, number> | null;
     return [item.telegram_id, contributions?.[m.guild_id] ?? 0] as const;
   }));
+  const vipByPlayer = new Map((saved.data ?? []).map((item) => [
+    item.telegram_id,
+    effectiveVipLevel(Number(item.vip ?? 0), Number(item.vipExp ?? 0)),
+  ] as const));
   const members = roster.map((item) => ({
     name: item.player_name,
     role: item.role,
+    vip: vipByPlayer.get(item.telegram_id) ?? 0,
     contribution: item.contribution + (donated.get(item.telegram_id) ?? 0),
     me: item.telegram_id === tgId,
     manageId: m.role === "leader" && item.telegram_id !== tgId && item.role !== "leader" ? item.telegram_id : null,
@@ -125,17 +131,18 @@ async function view(tgId: number): Promise<GuildView> {
   const guild = g ? info(g as GuildRow, members.length, members.reduce((sum, item) => sum + item.contribution, 0)) : null;
   const todayHits = hits ?? [];
   const myHits = todayHits.filter((hit) => hit.telegram_id === tgId).length;
+  const bossLimit = vipGuildBossLimit(vipByPlayer.get(tgId) ?? 0);
   const damageByPlayer = new Map<number, number>();
   for (const hit of todayHits) {
     damageByPlayer.set(hit.telegram_id, (damageByPlayer.get(hit.telegram_id) ?? 0) + Number(hit.damage));
   }
   const bossRanking = roster
-    .map((item) => ({ name: item.player_name, damage: damageByPlayer.get(item.telegram_id) ?? 0 }))
+    .map((item) => ({ name: item.player_name, vip: vipByPlayer.get(item.telegram_id) ?? 0, damage: damageByPlayer.get(item.telegram_id) ?? 0 }))
     .filter((item) => item.damage > 0)
     .sort((a, b) => b.damage - a.damage)
     .slice(0, 5);
   return {
-    me: { guildId: m.guild_id, role: m.role, warsLeft: Math.max(0, 5 - (wars ?? 0)), hitsLeft: Math.max(0, 3 - myHits), pending },
+    me: { guildId: m.guild_id, role: m.role, warsLeft: Math.max(0, 5 - (wars ?? 0)), hitsLeft: Math.max(0, bossLimit - myHits), bossLimit, pending },
     guild, members, requests: (requests.data ?? []).map((item) => ({ id: item.id, name: item.player_name })),
     ranking: ranking.map((item) => item.id === guild?.id ? guild : item),
     bossDamage: todayHits.reduce((sum, hit) => sum + Number(hit.damage), 0),

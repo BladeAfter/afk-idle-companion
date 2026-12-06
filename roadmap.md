@@ -7,6 +7,9 @@
 - [ ] 39. Auditar fontes/consumos, saldos/histórico, obrigações TON e reservas reais; comparar economia atual e proposta em 1/7/30/90/180 dias, sem ativar valores nem alterar direitos existentes.
 - [ ] 40. Preparar rebalanceamento do Templo, lojas, convocação básica e produção somente em teste; painel Economia do Multiverso exige conta administradora autorizada e aprovação após relatório.
 - [ ] 41. Restringir Heroica de Gemas a SSR/UR/LR, mantendo Básica e sorteio gratuito; relatório econômico sem painel conforme escolha.
+- [ ] 42. Tela de Equipamentos dos Heróis: aproveitar espaço vertical, aumentar e pousar personagem sobre a plataforma, distribuir 6 slots, painel compacto de atributos reais e botão "Equipar Melhores Itens" com comparação e tradução nos 10 idiomas.
+- [ ] 43. Ligar o card VIP da Home (e pontos de acesso VIP) à tela dedicada de Privilégios VIP (VIP 1–15) com compra direta, presentes únicos, emblemas AAA e traduções nos 10 idiomas.
+- [ ] 44. Tela Jornada do Invocador (/journey): eliminar fundo branco ilegível nos cards dos 12 sistemas, deixar capítulos e botões mais compactos, escuros, legíveis e com acabamento premium AAA.
 
 - [x] 20. Remover a janela de Mercado dos cards de ouro e gemas; preservar saldos e Mercado (cliques verificados no navegador).
 - [x] 21. Substituir BAG por inventário premium vertical com categorias, detalhes, ordenação, paginação e recursos reais, sem alterações econômicas; 22 testes passaram e navegação verificada em 390×844, 320×568 e 902×610. Telegram real não testado.

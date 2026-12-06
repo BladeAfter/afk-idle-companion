@@ -10,12 +10,15 @@ import { EQUIP_SLOTS, MAX_EQUIP_LEVEL, emptyEquip, equipCost, type EquipSlot } f
 import { GameArt, type GameArtName } from "./GameArt";
 import { GEAR, SLOT_OF, canEquip, gearArt, gearById, type Gear } from "@/game/equipment/catalog";
 import { RARITY } from "@/game/core/rarity";
+import { currentStars } from "@/game/core/stars";
+import { recommendBestEquipment, summarizeHeroEquipment } from "@/game/core/equipmentSummary";
+import { BestEquipModal } from "./BestEquipModal";
 import pickerFrame from "@/assets/ui/equipment-picker-frame.png";
 
 const ART: Record<EquipSlot, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 /** Orbit order around the hero (left column top→bottom, right column top→bottom). */
 const ORBIT: (EquipSlot | "helmet" | "gloves")[] = ["helmet", "weapon", "boots", "armor", "gloves", "accessory"];
-const LOCKED = { helmet: "Elmo", gloves: "Manoplas" } as const;
+const LOCKED_KEYS = { helmet: "equip.helmet", gloves: "equip.gloves" } as const;
 
 function starsFor(rarity: Gear["rarity"]) {
   return Math.min(5, RARITY[rarity].stars);
@@ -31,6 +34,8 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
   const [closing, setClosing] = useState(false);
   const [selectedGearId, setSelectedGearId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [bestOpen, setBestOpen] = useState(false);
+  const [summaryNote, setSummaryNote] = useState<string | null>(null);
   const closeTimer = useRef<number | null>(null);
   const dismissModal = useCallback(() => {
     if (closeTimer.current !== null) return;
@@ -50,6 +55,9 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
   const stars = Math.min(5, 1 + Math.floor(lv / 6));
   const on = g.gearOn[base.id] ?? {};
   const worn = on[sel] ? gearById(on[sel]!) : undefined;
+  const heroStars = currentStars(base.stars, g.starAscend[base.id]);
+  const summary = summarizeHeroEquipment(base, hero.level, heroStars, eq, on);
+  const bestPlan = recommendBestEquipment(base, hero.level, heroStars, eq, g.gearInv, g.gearOn);
   const usedElsewhere = (id: string) => Object.entries(g.gearOn).filter(([heroId, items]) => heroId !== base.id && Object.values(items).includes(id)).length;
   const availableFor = (slot: EquipSlot) => GEAR.filter((item) => SLOT_OF[item.type] === slot && canEquip(item, base) && (g.gearInv[item.id] ?? 0) - usedElsewhere(item.id) > 0);
   const owned = availableFor(sel);
@@ -60,6 +68,12 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
   useEffect(() => {
     return () => { if (closeTimer.current !== null) window.clearTimeout(closeTimer.current); };
   }, []);
+
+  useEffect(() => {
+    if (!summaryNote) return;
+    const id = window.setTimeout(() => setSummaryNote(null), 2600);
+    return () => window.clearTimeout(id);
+  }, [summaryNote]);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -107,6 +121,16 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
     if (!worn) return;
     actions.unequipGear(base.id, sel);
     setNote(uiT("ui.remove"));
+  };
+
+  const confirmBestEquip = () => {
+    let applied = 0;
+    for (const item of bestPlan.changes) {
+      const error = actions.equipGear(base.id, item.recommended.id);
+      if (!error) applied += 1;
+    }
+    setBestOpen(false);
+    if (applied > 0) setSummaryNote(uiT("equip.best_done", { n: applied }));
   };
 
   const modal = modalOpen && typeof document !== "undefined" ? createPortal(
@@ -193,14 +217,54 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
         <img src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className="eqv-hero" />
         {ORBIT.map((id, index) => {
           const pos = `is-p${index}`;
-          if (id === "helmet" || id === "gloves") return <div key={id} className={`eqv-slot is-locked ${pos}`} aria-label={`${LOCKED[id]} bloqueado`}><GameArt name="lock" /><small>{LOCKED[id]}</small></div>;
+          if (id === "helmet" || id === "gloves") {
+            const label = uiT(LOCKED_KEYS[id]);
+            return <div key={id} className={`eqv-slot is-locked ${pos}`} aria-label={uiT("equip.locked_slot", { name: label })}><GameArt name="lock" /><small>{label}</small></div>;
+          }
           return <button key={id} type="button" onClick={() => openSlot(id)} className={`eqv-slot ${pos} ${sel === id ? "is-sel" : ""}`} aria-label={`${uiT(`gear.conqueror.${id}`)} +${eq[id]}`} aria-haspopup="dialog" aria-expanded={modalOpen && sel === id}>
             {on[id] ? <img src={gearArt(gearById(on[id]!)!)} alt="" className="eqv-gear" /> : <GameArt name={ART[id]} />}
             <small>+{eq[id]}</small>
           </button>;
         })}
       </div>
+
+      <section className="eqv-summary" aria-label={uiT("equip.summary_title")}>
+        <div className="eqv-summary-head">
+          <div className="eqv-summary-power">
+            <small>{uiT("equip.gear_power")}</small>
+            <strong>+{n(summary.power)}</strong>
+          </div>
+          <span className="eqv-summary-count">{uiT("equip.equipped_count", { n: summary.equippedCount, total: summary.totalSlots })}</span>
+        </div>
+
+        <div className="eqv-summary-grid">
+          <div className="eqv-stat-chip"><span>ATK</span><b>+{n(summary.attack)}</b></div>
+          <div className="eqv-stat-chip"><span>HP</span><b>+{n(summary.maxHp)}</b></div>
+          <div className="eqv-stat-chip"><span>DEF</span><b>+{n(summary.defense)}</b></div>
+          <div className="eqv-stat-chip"><span>SPD</span><b>+{n(summary.speed)}</b></div>
+        </div>
+
+        {summary.activeSetBonus && (
+          <div className="eqv-summary-set"><span>{uiT("equip.set_bonus")}</span><b>{summary.activeSetBonus}</b></div>
+        )}
+
+        {summaryNote && <p className="eqv-summary-note" role="status">{summaryNote}</p>}
+
+        <button type="button" className="eqv-best-btn" onClick={() => setBestOpen(true)}>
+          <span>{uiT("equip.best_btn")}</span>
+          {bestPlan.changes.length > 0 && <em>+{bestPlan.changes.length}</em>}
+        </button>
+      </section>
+
       {modal}
+      {bestOpen && (
+        <BestEquipModal
+          heroClass={uiT(`class.${base.class}`) || base.class}
+          plan={bestPlan}
+          onClose={() => setBestOpen(false)}
+          onConfirm={confirmBestEquip}
+        />
+      )}
     </div>
   );
 }

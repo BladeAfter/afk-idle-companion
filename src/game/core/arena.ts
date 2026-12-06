@@ -16,6 +16,7 @@ export interface ArenaPlayer {
   defensePower: number;
   avatarHero: string;
   defense: HeroDef[];
+  vip?: number;
 }
 
 export interface ArenaHistoryEntry {

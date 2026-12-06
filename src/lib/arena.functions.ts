@@ -6,6 +6,7 @@ import { makeUnit, simulate, type BattleResult } from "@/game/core/battle";
 import { arenaSeason } from "@/game/core/arena";
 import { arenaStrongestIds, arenaTeamFromSave, arenaTeamPower, type ArenaSaveData } from "@/game/core/arenaHero";
 import type { ArenaHistoryEntry, ArenaPlayer, ArenaView } from "@/game/core/arena";
+import { effectiveVipLevel } from "@/game/core/vip";
 import { displayName, verifyInitData } from "./telegram.server";
 import { clientGameSnapshot } from "./economy-policy";
 
@@ -35,7 +36,7 @@ function snapshots(value: Json): HeroDef[] {
   return valid.slice(0, 5) as unknown as HeroDef[];
 }
 
-function player(row: Profile, rank: number): ArenaPlayer {
+function player(row: Profile, rank: number, vip = 0): ArenaPlayer {
   return {
     id: row.telegram_id,
     name: row.player_name,
@@ -46,6 +47,7 @@ function player(row: Profile, rank: number): ArenaPlayer {
     defensePower: row.defense_power,
     avatarHero: row.avatar_hero,
     defense: snapshots(row.defense),
+    vip,
   };
 }
 
@@ -92,11 +94,17 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
   if (meResult.error || !meResult.data) throw new Error("Perfil da Arena não encontrado");
   const meRating = meResult.data.rating;
   const { count: higher } = await db.from("arena_profiles").select("telegram_id", { count: "exact", head: true }).gt("rating", meRating);
-  const me = player(meResult.data, (higher ?? 0) + 1);
   const rankById = new Map((rankingResult.data ?? []).map((row, index) => [row.telegram_id, index + 1]));
   const candidates = (candidatesResult.data ?? []).sort((a, b) => Math.abs(a.rating - meRating) - Math.abs(b.rating - meRating) || b.rating - a.rating);
-  const opponents = candidates.slice(0, 3).map((row) => player(row, rankById.get(row.telegram_id) ?? 0));
-  const ranking = (rankingResult.data ?? []).map((row, index) => player(row, index + 1));
+  const topOpponents = candidates.slice(0, 3);
+  const allIds = [...new Set([id, ...topOpponents.map((r) => r.telegram_id), ...(rankingResult.data ?? []).map((r) => r.telegram_id)])];
+  const { data: vipRows } = allIds.length
+    ? await db.from("game_saves").select("telegram_id, vip:data->vip, vipExp:data->vipExp").in("telegram_id", allIds)
+    : { data: [] };
+  const vipMap = new Map((vipRows ?? []).map((r) => [r.telegram_id, effectiveVipLevel(Number(r.vip ?? 0), Number(r.vipExp ?? 0))] as const));
+  const me = player(meResult.data, (higher ?? 0) + 1, vipMap.get(id) ?? 0);
+  const opponents = topOpponents.map((row) => player(row, rankById.get(row.telegram_id) ?? 0, vipMap.get(row.telegram_id) ?? 0));
+  const ranking = (rankingResult.data ?? []).map((row, index) => player(row, index + 1, vipMap.get(row.telegram_id) ?? 0));
   const history: ArenaHistoryEntry[] = (historyResult.data ?? []).map((row: BattleRow) => {
     const attacking = row.attacker_id === id;
     return {

@@ -25,6 +25,7 @@ import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as SummonRouteImport } from './routes/summon'
 import { Route as TempleRouteImport } from './routes/temple'
 import { Route as TowerRouteImport } from './routes/tower'
+import { Route as VipRouteImport } from './routes/vip'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as AscensionHeroIdRouteImport } from './routes/ascension.$heroId'
 
@@ -108,6 +109,11 @@ const TowerRoute = TowerRouteImport.update({
   path: '/tower',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VipRoute = VipRouteImport.update({
+  id: '/vip',
+  path: '/vip',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/summon': typeof SummonRoute
   '/temple': typeof TempleRoute
   '/tower': typeof TowerRoute
+  '/vip': typeof VipRoute
   '/wallet': typeof WalletRoute
   '/ascension/$heroId': typeof AscensionHeroIdRoute
 }
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/summon': typeof SummonRoute
   '/temple': typeof TempleRoute
   '/tower': typeof TowerRoute
+  '/vip': typeof VipRoute
   '/wallet': typeof WalletRoute
   '/ascension/$heroId': typeof AscensionHeroIdRoute
 }
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/summon': typeof SummonRoute
   '/temple': typeof TempleRoute
   '/tower': typeof TowerRoute
+  '/vip': typeof VipRoute
   '/wallet': typeof WalletRoute
   '/ascension/$heroId': typeof AscensionHeroIdRoute
 }
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/summon'
     | '/temple'
     | '/tower'
+    | '/vip'
     | '/wallet'
     | '/ascension/$heroId'
   fileRoutesByTo: FileRoutesByTo
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/summon'
     | '/temple'
     | '/tower'
+    | '/vip'
     | '/wallet'
     | '/ascension/$heroId'
   id:
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/summon'
     | '/temple'
     | '/tower'
+    | '/vip'
     | '/wallet'
     | '/ascension/$heroId'
   fileRoutesById: FileRoutesById
@@ -260,6 +272,7 @@ export interface RootRouteChildren {
   SummonRoute: typeof SummonRoute
   TempleRoute: typeof TempleRoute
   TowerRoute: typeof TowerRoute
+  VipRoute: typeof VipRoute
   WalletRoute: typeof WalletRoute
   AscensionHeroIdRoute: typeof AscensionHeroIdRoute
 }
@@ -378,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TowerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vip': {
+      id: '/vip'
+      path: '/vip'
+      fullPath: '/vip'
+      preLoaderRoute: typeof VipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wallet': {
       id: '/wallet'
       path: '/wallet'
@@ -412,6 +432,7 @@ const rootRouteChildren: RootRouteChildren = {
   SummonRoute: SummonRoute,
   TempleRoute: TempleRoute,
   TowerRoute: TowerRoute,
+  VipRoute: VipRoute,
   WalletRoute: WalletRoute,
   AscensionHeroIdRoute: AscensionHeroIdRoute,
 }

@@ -41,6 +41,10 @@ const KEYS: Record<string, string> = {
  "Carteira TON inválida": "server.m36",
  "Não foi possível solicitar o saque": "server.m37",
  "Saques temporariamente indisponíveis": "server.m38"
+ ,"VIP já desbloqueado": "vip.err_already_unlocked"
+ ,"Presente VIP já resgatado": "vip.err_gift_claimed"
+ ,"Nível VIP insuficiente": "vip.err_level_required"
+ ,"Não foi possível resgatar o presente VIP": "vip.err_claim_failed"
 };
 
 export function serverMessage(t: (key: string, vars?: Record<string, string | number>) => string, message: string): string {
