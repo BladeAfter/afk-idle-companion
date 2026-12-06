@@ -1,6 +1,6 @@
 import { useI18n } from "@/i18n";
 import type { VipLedgerRow } from "@/lib/vip.functions";
-import type { VipAdminOverview } from "@/lib/vip-admin.functions";
+import { Button } from "@/components/ui/button";
 
 export function VipGuideModal({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
@@ -9,7 +9,7 @@ export function VipGuideModal({ onClose }: { onClose: () => void }) {
       <div className="vip-modal-card" onClick={(e) => e.stopPropagation()}>
         <header>
           <h2>{t("vip.guide_title")}</h2>
-          <button type="button" onClick={onClose} aria-label={t("pf.close")}>×</button>
+          <Button variant="ghost" type="button" onClick={onClose} aria-label={t("pf.close")}>×</Button>
         </header>
         <div className="vip-modal-body">
           <p>{t("vip.guide_1")}</p>
@@ -37,7 +37,7 @@ export function VipHistoryModal({
       <div className="vip-modal-card" onClick={(e) => e.stopPropagation()}>
         <header>
           <h2>{t("vip.history_title")}</h2>
-          <button type="button" onClick={onClose} aria-label={t("pf.close")}>×</button>
+          <Button variant="ghost" type="button" onClick={onClose} aria-label={t("pf.close")}>×</Button>
         </header>
         <div className="vip-modal-body">
           {loading ? (
@@ -65,42 +65,3 @@ export function VipHistoryModal({
   );
 }
 
-export function VipAdminModal({
-  overview,
-  loading,
-  onClose,
-}: {
-  overview: VipAdminOverview | null;
-  loading: boolean;
-  onClose: () => void;
-}) {
-  const { t, n } = useI18n();
-  return (
-    <div className="vip-modal" role="dialog" aria-modal="true" aria-label={t("vip.admin_title")} onClick={onClose}>
-      <div className="vip-modal-card" onClick={(e) => e.stopPropagation()}>
-        <header>
-          <h2>{t("vip.admin_title")}</h2>
-          <button type="button" onClick={onClose} aria-label={t("pf.close")}>×</button>
-        </header>
-        <div className="vip-modal-body">
-          {loading || !overview ? (
-            <p className="vip-muted">{t("vip.loading")}</p>
-          ) : (
-            <>
-              <div className="vip-admin-kpis">
-                <div><small>{t("vip.admin_players")}</small><b>{n(overview.totalPlayers)}</b></div>
-                <div><small>{t("vip.admin_spent")}</small><b>{n(overview.totalDiamondsConsumed)}</b></div>
-              </div>
-              <div className="vip-admin-dist">
-                {overview.distribution.filter((d) => d.count > 0 || d.level <= 3).map((d) => (
-                  <span key={d.level}>VIP {d.level}: <b>{d.count}</b></span>
-                ))}
-              </div>
-              <p className="vip-muted">{t("vip.admin_sources")}: {overview.eligibleSources.join(", ")}</p>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}

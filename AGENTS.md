@@ -66,3 +66,5 @@ use the editor.
 - Tutorials use core/tutorial.ts for pure validated state transitions, tutorial.functions.ts for verified Telegram CAS updates, and stable existing selectors for overlays; starter results persist in game_saves JSON and CAS retries reuse server entropy, preventing duplicate grants without resetting legacy saves.
 - core/economyProposal.ts is audit-only and must not be imported into live resource handlers; proposed changes remain inactive until simulation, six-tier mapping, atomic RPC conformance and financial review are approved.
 - Local and cloud summons share core/summonPool.ts so eligible tiers cannot diverge between display and authoritative rolls.
+- Equipment summaries and recommendations are read-only projections in core/equipmentSummary.ts; confirmation uses existing equip actions and excludes copies worn by other heroes to preserve inventory authority.
+- VIP entry points navigate to the dedicated portrait /vip route; verified Telegram server functions call existing atomic purchase/claim RPCs and reconcile returned snapshots to avoid client-authoritative balances.

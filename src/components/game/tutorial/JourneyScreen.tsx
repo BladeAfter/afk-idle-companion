@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Circle, Play } from "lucide-react";
@@ -32,7 +33,7 @@ export function JourneyScreen() {
             <p className="journey-progress">{t("tutorial.progress", { n: finishedChapters, total: 6 })}</p>
             <div className="journey-bar"><i style={{ width: `${pct}%` }} /></div>
             {tutorial && !tutorial.finished && (
-              <button
+              <Button variant="ghost"
                 type="button"
                 className="journey-pause-btn"
                 disabled={busy}
@@ -42,7 +43,7 @@ export function JourneyScreen() {
                 }}
               >
                 {t(tutorial.paused ? "tutorial.resume" : "tutorial.pause")}
-              </button>
+              </Button>
             )}
           </div>
         </section>
@@ -72,7 +73,7 @@ export function JourneyScreen() {
 
         <section className="journey-contexts">
           {TUTORIAL_MODES.map((mode) => (
-            <button
+            <Button variant="ghost"
               key={mode}
               type="button"
               className={`journey-mode-btn ${selected === mode ? "is-selected" : ""}`}
@@ -80,7 +81,7 @@ export function JourneyScreen() {
               aria-pressed={selected === mode}
             >
               {t(`tutorial.context.${mode}.title`)}
-            </button>
+            </Button>
           ))}
         </section>
 
@@ -88,7 +89,7 @@ export function JourneyScreen() {
           <section className="journey-context-description">
             <header>
               <h2>{t(`tutorial.context.${selected}.title`)}</h2>
-              <button type="button" onClick={() => setSelected(null)} aria-label={t("tutorial.close")}>×</button>
+              <Button variant="ghost" type="button" onClick={() => setSelected(null)} aria-label={t("tutorial.close")}>×</Button>
             </header>
             <p>{t(`tutorial.context.${selected}.body`)}</p>
           </section>

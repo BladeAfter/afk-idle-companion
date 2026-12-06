@@ -19,7 +19,7 @@ import "./inventory.css";
 const RESOURCE_ART: Record<string, string> = { energy: energy.url, exp: exp.url };
 const RESOURCE_KEYS: Record<string, string> = { energy: "ui.energy", exp: "ui.hero_exp" };
 const CATEGORY_ART: Record<InventoryCategory, GameArtName> = { all: "home", resources: "exp", consumables: "energy", fragments: "heroes", special: "amulet", chests: "chest" };
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 12;
 function itemArt(item: InventoryItem) {
   if (item.kind === "resource") return RESOURCE_ART[item.sourceId] ?? fragment.url;
   if (item.kind === "fragment") return heroById(item.sourceId)?.portraitAsset ?? fragment.url;
@@ -81,11 +81,11 @@ export function InventoryScreen() {
         </nav>
         <div className="inv-toolbar"><span>{t("inventory.items", { n: list.length })}</span><div><Button variant="ghost" size="icon" title={t("inventory.sort_rarity")} aria-label={t("inventory.sort_rarity")} aria-pressed={sort === "rarity"} onClick={() => { setSort("rarity"); setPage(0); }}><ArrowUpDown /></Button><Button variant="ghost" size="icon" title={t("inventory.sort_quantity")} aria-label={t("inventory.sort_quantity")} aria-pressed={sort === "quantity"} onClick={() => { setSort("quantity"); setPage(0); }}><ArrowDownWideNarrow /></Button></div></div>
         <section className="inv-grid" aria-label={t(`inventory.${category}`)}>
-          {visible.map(item => <Button key={item.id} variant="ghost" data-inventory-id={item.id} data-rarity={item.rarity} className={`inv-item${selected?.id === item.id ? " is-selected" : ""}`} aria-pressed={selected?.id === item.id} aria-label={`${name(item)}: ${n(item.quantity)}`} title={name(item)} onClick={() => choose(item)}>
+          {visible.map(item => <Button key={item.id} variant="ghost" data-inventory-id={item.id} data-rarity={item.rarity} data-kind={item.kind} className={`inv-item${selected?.id === item.id ? " is-selected" : ""}`} aria-pressed={selected?.id === item.id} aria-label={`${name(item)}: ${n(item.quantity)}`} title={name(item)} onClick={() => choose(item)}>
             <span className="inv-item-art"><img src={itemArt(item)} alt="" draggable={false} />{item.kind === "fragment" && <img className="inv-shard-mark" src={fragment.url} alt="" />}</span>
             {item.kind !== "resource" && <small className="inv-rarity">{RARITY[item.rarity].label}</small>}
             {newItems.has(item.id) && <span className="inv-new" aria-label={t("inventory.new")} title={t("inventory.new")} />}
-            <span className="inv-item-name">{name(item)}</span><b className="inv-item-quantity" dir="ltr">{n(item.quantity)}</b>
+            <b className="inv-item-quantity" dir="ltr">{n(item.quantity)}</b>
           </Button>)}
           {!list.length && <div className="inv-empty"><GameArt name={CATEGORY_ART[category]} className="inv-empty-art" /><p>{t("inventory.empty")}</p></div>}
         </section>

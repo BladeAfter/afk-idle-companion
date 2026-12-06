@@ -13,14 +13,14 @@ import {
 import { heroById } from "@/game/heroes";
 import { gearArt, gearById } from "@/game/equipment/catalog";
 import { buyVipDirectCloud, claimVipGiftCloud, getVipHistory, type VipLedgerRow } from "@/lib/vip.functions";
-import { canManageVip, getVipAdminOverview, type VipAdminOverview } from "@/lib/vip-admin.functions";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 import { gearName, heroName } from "@/i18n/gameText";
 import { serverMessage } from "@/i18n/serverMessages";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 import { VIP_TIER_ART } from "./VipBadge";
-import { VipAdminModal, VipGuideModal, VipHistoryModal } from "./VipExtrasModal";
+import { VipGuideModal, VipHistoryModal } from "./VipExtrasModal";
 import vipBg from "@/assets/vip/vip-bg.webp.asset.json";
 
 const LEVELS = Array.from({ length: VIP_MAX_LEVEL }, (_, i) => i + 1);
@@ -36,10 +36,6 @@ export function VipScreen() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyRows, setHistoryRows] = useState<VipLedgerRow[]>([]);
   const [historyBusy, setHistoryBusy] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [adminData, setAdminData] = useState<VipAdminOverview | null>(null);
-  const [adminBusy, setAdminBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -48,15 +44,6 @@ export function VipScreen() {
   const buyDirectFn = useServerFn(buyVipDirectCloud);
   const claimGiftFn = useServerFn(claimVipGiftCloud);
   const historyFn = useServerFn(getVipHistory);
-  const canAdminFn = useServerFn(canManageVip);
-  const adminOverviewFn = useServerFn(getVipAdminOverview);
-
-  useEffect(() => {
-    const init = window.Telegram?.WebApp?.initData;
-    if (!init) return;
-    canAdminFn({ data: { initData: init } }).then((res) => setIsAdmin(res.allowed)).catch(() => setIsAdmin(false));
-  }, [canAdminFn]);
-
   useEffect(() => {
     if (!note) return;
     const id = window.setTimeout(() => setNote(null), 2800);
@@ -90,16 +77,6 @@ export function VipScreen() {
       setHistoryRows(res.entries);
     } catch { setHistoryRows([]); }
     finally { setHistoryBusy(false); }
-  };
-
-  const openAdmin = async () => {
-    const init = window.Telegram?.WebApp?.initData;
-    if (!init) return;
-    setAdminOpen(true);
-    setAdminBusy(true);
-    try { setAdminData(await adminOverviewFn({ data: { initData: init } })); }
-    catch { setAdminData(null); }
-    finally { setAdminBusy(false); }
   };
 
   const unlockSelected = async () => {
@@ -172,9 +149,8 @@ export function VipScreen() {
           <Link to="/" className="vip-circle-btn" aria-label={t("pf.back")}><GameArt name="back" className="h-full w-full" /></Link>
           <h1>{t("vip.title")}</h1>
           <div className="vip-top-tools">
-            <button type="button" className="vip-tool-btn" onClick={openHistory} aria-label={t("vip.history_title")}>{t("vip.history_short")}</button>
-            <button type="button" className="vip-tool-btn is-help" onClick={() => setGuideOpen(true)} aria-label={t("vip.guide_title")}>?</button>
-            {isAdmin && <button type="button" className="vip-tool-btn" onClick={openAdmin} aria-label={t("vip.admin_title")}>ADM</button>}
+            <Button variant="ghost" type="button" className="vip-tool-btn" onClick={openHistory} aria-label={t("vip.history_title")}>{t("vip.history_short")}</Button>
+            <Button variant="ghost" type="button" className="vip-tool-btn is-help" onClick={() => setGuideOpen(true)} aria-label={t("vip.guide_title")}>?</Button>
           </div>
         </header>
 
@@ -199,7 +175,7 @@ export function VipScreen() {
             const unlocked = currentVip >= lvl;
             const claimable = unlocked && !g.vipClaimedGifts.includes(lvl);
             return (
-              <button
+              <Button variant="ghost"
                 key={lvl}
                 type="button"
                 className={`vip-rail-btn ${selected === lvl ? "is-sel" : ""} ${unlocked ? "is-open" : ""}`}
@@ -208,13 +184,13 @@ export function VipScreen() {
               >
                 VIP {lvl}
                 {claimable && <i className="vip-rail-dot" aria-hidden />}
-              </button>
+              </Button>
             );
           })}
         </nav>
 
         <section className="vip-showcase">
-          <button type="button" className="vip-arrow" disabled={selected <= 1} onClick={() => stepLevel(-1)} aria-label={t("temple.prev")}>‹</button>
+          <Button variant="ghost" type="button" className="vip-arrow" disabled={selected <= 1} onClick={() => stepLevel(-1)} aria-label={t("temple.prev")}>‹</Button>
           <div className={`vip-crest is-t${selDef.tier}`}>
             <span className="vip-crest-aura" aria-hidden />
             <img src={VIP_TIER_ART[selDef.tier]} alt={`VIP ${selected}`} className="vip-crest-art" />
@@ -226,9 +202,9 @@ export function VipScreen() {
                 </span>
               )}
             </div>
-            <small className="vip-tier-label">{t(`vip.tier.${selDef.tier}`)} · {t(`vip.title.${selected}`)}</small>
+            <small className="vip-tier-label">{t(`vip.tier.${selDef.tier}`)}</small>
           </div>
-          <button type="button" className="vip-arrow" disabled={selected >= VIP_MAX_LEVEL} onClick={() => stepLevel(1)} aria-label={t("temple.next")}>›</button>
+          <Button variant="ghost" type="button" className="vip-arrow" disabled={selected >= VIP_MAX_LEVEL} onClick={() => stepLevel(1)} aria-label={t("temple.next")}>›</Button>
         </section>
 
         <div className="vip-panels">
@@ -259,7 +235,7 @@ export function VipScreen() {
               <div className="vip-gift-grid">
                 <div className="vip-gift-item"><GameArt name="gold" /><b>{compact(gift.gold)}</b><small>{t("temple.gold")}</small></div>
                 <div className="vip-gift-item"><GameArt name="exp" /><b>{compact(gift.exp)}</b><small>EXP</small></div>
-                <div className="vip-gift-item"><GameArt name="energy" /><b>+{gift.energy}</b><small>{t("inventory.energy")}</small></div>
+                <div className="vip-gift-item"><GameArt name="energy" /><b>+{gift.energy}</b><small>{t("ui.energy")}</small></div>
                 {giftHero && (
                   <div className="vip-gift-item">
                     <img src={giftHero.portraitAsset} alt="" className="is-round" />
@@ -287,12 +263,12 @@ export function VipScreen() {
               <div className="vip-confirm-bar">
                 <span>{t("vip.confirm_spend", { cost: n(directCost), n: selected })}</span>
                 <div>
-                  <button type="button" className="vip-btn is-muted" onClick={() => setConfirmUnlock(false)}>{t("equip.best_cancel")}</button>
-                  <button type="button" className="vip-btn is-gold" disabled={busy} onClick={unlockSelected}>{t("equip.best_confirm")}</button>
+                  <Button variant="ghost" type="button" className="vip-btn is-muted" onClick={() => setConfirmUnlock(false)}>{t("equip.best_cancel")}</Button>
+                  <Button variant="ghost" type="button" className="vip-btn is-gold" disabled={busy} onClick={unlockSelected}>{t("equip.best_confirm")}</Button>
                 </div>
               </div>
             ) : (
-              <button
+              <Button variant="ghost"
                 type="button"
                 className="vip-btn is-gold"
                 disabled={busy}
@@ -300,23 +276,22 @@ export function VipScreen() {
               >
                 <span>{t("vip.unlock_btn", { n: selected })}</span>
                 <em dir="ltr"><GameArt name="diamond" />{n(directCost)}</em>
-              </button>
+              </Button>
             )
           ) : (
-            <button
+            <Button variant="ghost"
               type="button"
               className={`vip-btn ${canClaim ? "is-gold" : "is-claimed"}`}
               disabled={busy || !canClaim}
               onClick={claimGift}
             >
               {isClaimed ? t("vip.gift_claimed") : t("vip.claim_gift_btn")}
-            </button>
+            </Button>
           )}
         </footer>
 
         {guideOpen && <VipGuideModal onClose={() => setGuideOpen(false)} />}
         {historyOpen && <VipHistoryModal entries={historyRows} loading={historyBusy} onClose={() => setHistoryOpen(false)} />}
-        {adminOpen && <VipAdminModal overview={adminData} loading={adminBusy} onClose={() => setAdminOpen(false)} />}
       </main>
     </div>
   );

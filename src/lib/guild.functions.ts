@@ -33,14 +33,14 @@ export interface GuildInfo {
 }
 
 export interface GuildView {
-  me: { guildId: string | null; role: string | null; warsLeft: number; hitsLeft: number; pending: string[] };
+  me: { guildId: string | null; role: string | null; warsLeft: number; hitsLeft: number; bossLimit?: number; pending: string[] };
   guild: GuildInfo | null;
-  members: { name: string; role: string; contribution: number; me: boolean; manageId: number | null }[];
+  members: { name: string; role: string; vip?: number; contribution: number; me: boolean; manageId: number | null }[];
   requests: { id: string; name: string }[];
   ranking: GuildInfo[];
   bossDamage: number;
   save?: string;
-  bossRanking: { name: string; damage: number }[];
+  bossRanking: { name: string; vip?: number; damage: number }[];
 }
 
 async function membership(tgId: number) {

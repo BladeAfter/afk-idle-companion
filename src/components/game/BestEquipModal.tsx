@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/i18n";
 import { gearName } from "@/i18n/gameText";
@@ -39,7 +40,7 @@ export function BestEquipModal({
             <h2>{t("equip.best_title")}</h2>
             <span>{t("equip.best_subtitle", { cls: heroClass })}</span>
           </div>
-          <button type="button" className="eqv-dialog-close" onClick={onClose} aria-label={t("pf.close")}>×</button>
+          <Button variant="ghost" type="button" className="eqv-dialog-close" onClick={onClose} aria-label={t("pf.close")}>×</Button>
         </header>
 
         <div className="eqv-best-body">
@@ -85,9 +86,9 @@ export function BestEquipModal({
         </div>
 
         <footer className="eqv-best-actions">
-          <button type="button" className="is-cancel" onClick={onClose}>{t("equip.best_cancel")}</button>
+          <Button variant="ghost" type="button" className="is-cancel" onClick={onClose}>{t("equip.best_cancel")}</Button>
           {hasChanges && (
-            <button type="button" className="is-gold" onClick={onConfirm}>{t("equip.best_confirm")}</button>
+            <Button variant="ghost" type="button" className="is-gold" onClick={onConfirm}>{t("equip.best_confirm")}</Button>
           )}
         </footer>
       </section>

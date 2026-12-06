@@ -94,13 +94,15 @@ export function recommendBestEquipment(
   const changes: RecommendedSlotChange[] = [];
 
   for (const slot of ACTIVE_SLOTS) {
-    const worn = currentOn[slot] ? gearById(currentOn[slot]!) ?? null : null;
+    const wornId = currentOn[slot];
+    const worn = wornId ? gearById(wornId) ?? null : null;
     const candidates = GEAR.filter(
       (item) => SLOT_OF[item.type] === slot && canEquip(item, base) && (gearInv[item.id] ?? 0) - usedElsewhere(item.id) > 0,
     );
     if (!candidates.length) continue;
     candidates.sort((a, b) => scoreGearForHero(b, base) - scoreGearForHero(a, base) || b.value - a.value || a.id.localeCompare(b.id));
-    const best = candidates[0]!;
+    const best = candidates[0];
+    if (!best) continue;
     const wornScore = worn ? scoreGearForHero(worn, base) : -1;
     const bestScore = scoreGearForHero(best, base);
     if (best.id !== worn?.id && bestScore > wornScore) {

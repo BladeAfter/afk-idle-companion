@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
 import { clampVipLevel, vipVisualTier } from "@/game/core/vip";
 import tier1 from "@/assets/vip/vip-tier-1.webp.asset.json";
@@ -37,7 +38,7 @@ export function VipBadge({
 
   if (clickable) {
     return (
-      <button
+      <Button variant="ghost"
         type="button"
         className={classes}
         onClick={(event) => {
@@ -48,7 +49,7 @@ export function VipBadge({
       >
         {art && <img src={art} alt="" aria-hidden />}
         <span>VIP {vip}</span>
-      </button>
+      </Button>
     );
   }
 

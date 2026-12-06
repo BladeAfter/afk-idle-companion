@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { gearName } from "@/i18n/gameText";
 import { serverMessage } from "@/i18n/serverMessages";
 import { useI18n as useInterfaceLanguage } from "@/i18n";
@@ -139,7 +140,7 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
         <img src={pickerFrame} className="eqv-dialog-frame" alt="" aria-hidden="true" />
         <header className="eqv-dialog-head">
           <div><small>{uiT("ui.gear_compare")}</small><h2>{uiT(`gear.conqueror.${sel}`)}</h2><span>{hero.name}</span></div>
-          <button type="button" className="eqv-dialog-close" onClick={dismissModal} aria-label={uiT("pf.close")}>×</button>
+          <Button variant="ghost" type="button" className="eqv-dialog-close" onClick={dismissModal} aria-label={uiT("pf.close")}>×</Button>
         </header>
 
         <div className="eqv-dialog-body">
@@ -180,12 +181,12 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
                 const picked = selectedGear?.id === item.id;
                 const equipped = worn?.id === item.id;
                 const itemStars = starsFor(item.rarity);
-                return <button key={item.id} type="button" role="option" aria-selected={picked} className={`eqv-item ${picked ? "is-picked" : ""} ${equipped ? "is-equipped" : ""}`} style={{ ["--rc" as string]: RARITY[item.rarity].color }} onClick={() => { setSelectedGearId(item.id); setNote(null); }}>
+                return <Button variant="ghost" key={item.id} type="button" role="option" aria-selected={picked} className={`eqv-item ${picked ? "is-picked" : ""} ${equipped ? "is-equipped" : ""}`} style={{ ["--rc" as string]: RARITY[item.rarity].color }} onClick={() => { setSelectedGearId(item.id); setNote(null); }}>
                   <span className="eqv-item-art"><img src={gearArt(item)} alt="" loading="lazy" /></span>
                   <span className="eqv-item-copy"><b>{gearName(item, uiT)}</b><small>{RARITY[item.rarity].label} · {STAT_LABEL[item.stat]}</small><i>{"★".repeat(itemStars)}<span>{"★".repeat(5 - itemStars)}</span></i></span>
                   {equipped && <span className="eqv-item-level">Lv {lv}</span>}
                   {equipped && <span className="eqv-item-check" aria-label={uiT("ui.gear_equipped")}>✓</span>}
-                </button>;
+                </Button>;
               })}
             </div>
           </section>
@@ -193,9 +194,9 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
 
         {note && <p className="eqv-dialog-note" role="status">{note}</p>}
         <footer className="eqv-dialog-actions">
-          <button type="button" className="is-primary" disabled={!selectedGear || selectedGear.id === worn?.id} onClick={equipSelected}>{worn ? uiT("ui.replace") : uiT("ui.equip")}</button>
-          <button type="button" className="is-gold" disabled={maxed || g.gold < cost} onClick={strengthen}>{uiT("ui.strengthen")}</button>
-          <button type="button" className="is-remove" disabled={!worn} onClick={removeEquipped}>{uiT("ui.remove")}</button>
+          <Button variant="ghost" type="button" className="is-primary" disabled={!selectedGear || selectedGear.id === worn?.id} onClick={equipSelected}>{worn ? uiT("ui.replace") : uiT("ui.equip")}</Button>
+          <Button variant="ghost" type="button" className="is-gold" disabled={maxed || g.gold < cost} onClick={strengthen}>{uiT("ui.strengthen")}</Button>
+          <Button variant="ghost" type="button" className="is-remove" disabled={!worn} onClick={removeEquipped}>{uiT("ui.remove")}</Button>
         </footer>
       </section>
     </div>,
@@ -204,12 +205,12 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
 
   return (
     <div className="eqv" aria-label={`Equipamentos de ${hero.name}`}>
-      <header className="eqv-title"><button onClick={onClose} className="eqv-back" aria-label={uiT("pf.back")}>‹</button><GameArt name="armor" className="eqv-title-art" /><h2>{uiT("hd.equipment")}</h2></header>
+      <header className="eqv-title"><Button variant="ghost" onClick={onClose} className="eqv-back" aria-label={uiT("pf.back")}>‹</Button><GameArt name="armor" className="eqv-title-art" /><h2>{uiT("hd.equipment")}</h2></header>
       <nav className="eqv-menu" aria-label={uiT("ui.equip_actions")}>
-        <button className={menu === "equip" ? "is-active" : ""} onClick={() => openSlot(sel, "equip")}><GameArt name="armor" />{uiT("ui.equip")}</button>
-        <button className={menu === "up" ? "is-active" : ""} onClick={() => openSlot(sel, "up")}><GameArt name="weapon" />{uiT("ui.strengthen")}{!maxed && g.gold >= cost && <i className="eqv-dot" aria-hidden />}</button>
-        <button disabled><GameArt name="oracle" />{uiT("ui.refine")}</button>
-        <button onClick={() => navigate({ to: "/arsenal" })}><GameArt name="chest" />{uiT("ui.arsenal")}</button>
+        <Button variant="ghost" className={menu === "equip" ? "is-active" : ""} onClick={() => openSlot(sel, "equip")}><GameArt name="armor" />{uiT("ui.equip")}</Button>
+        <Button variant="ghost" className={menu === "up" ? "is-active" : ""} onClick={() => openSlot(sel, "up")}><GameArt name="weapon" />{uiT("ui.strengthen")}{!maxed && g.gold >= cost && <i className="eqv-dot" aria-hidden />}</Button>
+        <Button variant="ghost" disabled><GameArt name="oracle" />{uiT("ui.refine")}</Button>
+        <Button variant="ghost" onClick={() => navigate({ to: "/arsenal" })}><GameArt name="chest" />{uiT("ui.arsenal")}</Button>
       </nav>
 
       <div className="eqv-orbit">
@@ -221,10 +222,10 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
             const label = uiT(LOCKED_KEYS[id]);
             return <div key={id} className={`eqv-slot is-locked ${pos}`} aria-label={uiT("equip.locked_slot", { name: label })}><GameArt name="lock" /><small>{label}</small></div>;
           }
-          return <button key={id} type="button" onClick={() => openSlot(id)} className={`eqv-slot ${pos} ${sel === id ? "is-sel" : ""}`} aria-label={`${uiT(`gear.conqueror.${id}`)} +${eq[id]}`} aria-haspopup="dialog" aria-expanded={modalOpen && sel === id}>
+          return <Button variant="ghost" key={id} type="button" onClick={() => openSlot(id)} className={`eqv-slot ${pos} ${sel === id ? "is-sel" : ""}`} aria-label={`${uiT(`gear.conqueror.${id}`)} +${eq[id]}`} aria-haspopup="dialog" aria-expanded={modalOpen && sel === id}>
             {on[id] ? <img src={gearArt(gearById(on[id]!)!)} alt="" className="eqv-gear" /> : <GameArt name={ART[id]} />}
             <small>+{eq[id]}</small>
-          </button>;
+          </Button>;
         })}
       </div>
 
@@ -250,10 +251,10 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
 
         {summaryNote && <p className="eqv-summary-note" role="status">{summaryNote}</p>}
 
-        <button type="button" className="eqv-best-btn" onClick={() => setBestOpen(true)}>
+        <Button variant="ghost" type="button" className="eqv-best-btn" onClick={() => setBestOpen(true)}>
           <span>{uiT("equip.best_btn")}</span>
           {bestPlan.changes.length > 0 && <em>+{bestPlan.changes.length}</em>}
-        </button>
+        </Button>
       </section>
 
       {modal}
