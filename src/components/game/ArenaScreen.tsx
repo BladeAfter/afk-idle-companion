@@ -17,6 +17,7 @@ import { ArenaAvatar, ArenaModal, PlayerStats, type ArenaPanel } from "./ArenaPa
 import { HeroStars } from "./HeroStars";
 import { VipBadge } from "./VipBadge";
 import { effectiveVipLevel } from "@/game/core/vip";
+import { initializeArenaOnce } from "./arenaInitialization";
 
 const ACTIONS: { id: ArenaPanel; name: string }[] = [
   { id: "ranking", name: "arena.ranking" },
@@ -49,7 +50,7 @@ export function ArenaScreen() {
   const fallback = useMemo<ArenaView>(() => ({
     me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: localDefense[0]?.id ?? "", defense: localDefense, vip: effectiveVipLevel(g.vip, g.vipExp) },
     opponents: [], ranking: [], history: [], season: arenaSeason(new Date()),
-  }), [g.playerName, g.arenaPoints, localPower, localDefense]);
+  }), [g.playerName, g.arenaPoints, g.vip, g.vipExp, localPower, localDefense]);
   const current = view ?? fallback;
 
   const load = useCallback(async () => {
@@ -65,15 +66,7 @@ export function ArenaScreen() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    let attempts = 0;
-    const tryLoad = () => {
-      if (!active) return;
-      if (tgInitData() || ++attempts > 16) void load();
-    };
-    const timer = setInterval(tryLoad, 150);
-    tryLoad();
-    return () => { active = false; clearInterval(timer); };
+    return initializeArenaOnce(() => Boolean(tgInitData()), () => void load());
   }, [load]);
 
   useEffect(() => {
@@ -191,11 +184,11 @@ export function ArenaScreen() {
           <ArenaTeam team={current.me.defense} showLevel />
         </section>
 
-        <section className="arn-opponents" aria-label={t("arena.opponents_available")}>
+        <section className={`arn-opponents${current.opponents.length === 0 ? " is-vacant" : ""}`} aria-label={t("arena.opponents_available")}>
           <h2>{t("arena.opponents")}</h2>
           <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()} aria-label={t("arena.refresh")}>↻</button>
           <div className="arn-opponent-list">
-            {Array.from({ length: 3 }, (_, index) => {
+            {Array.from({ length: Math.max(1, current.opponents.length) }, (_, index) => {
               const opponent = current.opponents[index];
               return opponent ? (
                 <article className="arn-opponent" key={opponent.id}>

@@ -11,6 +11,9 @@
 - [ ] 43. Ligar o card VIP da Home (e pontos de acesso VIP) à tela dedicada de Privilégios VIP (VIP 1–15) com compra direta, presentes únicos, emblemas AAA e traduções nos 10 idiomas.
 - [ ] 44. Tela Jornada do Invocador (/journey): eliminar fundo branco ilegível nos cards dos 12 sistemas, deixar capítulos e botões mais compactos, escuros, legíveis e com acabamento premium AAA.
 - [ ] 45. Modal de Comparação de Equipamentos (.eqv-dialog): corrigir sobreposição dos cards Equipado/Selecionado e da lista sobre os botões, mantendo todos os textos e cards dentro da moldura dourada.
+- [ ] 46. Inventário: retratos e selos de fragmentos contidos em molduras premium, com quantidade legível.
+- [ ] 47. Arena: interromper a consulta repetida de inicialização e estabilizar o painel de oponentes, sem alterar ataques ou resultados.
+- [ ] 48. Identificação das classes: selo compacto premium com nome legível e detalhes preservados.
 
 - [x] 20. Remover a janela de Mercado dos cards de ouro e gemas; preservar saldos e Mercado (cliques verificados no navegador).
 - [x] 21. Substituir BAG por inventário premium vertical com categorias, detalhes, ordenação, paginação e recursos reais, sem alterações econômicas; 22 testes passaram e navegação verificada em 390×844, 320×568 e 902×610. Telegram real não testado.

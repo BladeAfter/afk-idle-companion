@@ -14,6 +14,7 @@ import { RARITY } from "@/game/core/rarity";
 import { currentStars } from "@/game/core/stars";
 import { recommendBestEquipment, summarizeHeroEquipment } from "@/game/core/equipmentSummary";
 import { BestEquipModal } from "./BestEquipModal";
+import { GroundedArt } from "./battle/GroundedArt";
 import pickerFrame from "@/assets/ui/equipment-picker-frame.png";
 
 const ART: Record<EquipSlot, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
@@ -214,8 +215,12 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
       </nav>
 
       <div className="eqv-orbit">
-        <div className="eqv-circle" aria-hidden />
-        <img src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className="eqv-hero" />
+        <div className="eqv-contact" aria-hidden />
+        <div className="eqv-grounded-hero">
+          <GroundedArt asset={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset}>
+            <img src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className="eqv-grounded-image" />
+          </GroundedArt>
+        </div>
         {ORBIT.map((id, index) => {
           const pos = `is-p${index}`;
           if (id === "helmet" || id === "gloves") {

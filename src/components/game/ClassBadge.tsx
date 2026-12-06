@@ -5,6 +5,7 @@ import { CLASS_STATS, officialClass, recommendedRow, unitEffects, unitSpecialty,
 import { useClassTuning } from "@/game/core/classTuningClient";
 import { useI18n } from "@/i18n";
 import { Modal } from "./Modal";
+import { Button } from "@/components/ui/button";
 import "./class-badge.css";
 
 const ICONS: Record<OfficialClass, LucideIcon> = {
@@ -28,9 +29,9 @@ export function ClassBadge({ hero }: { hero: HeroDef }) {
   const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   return (
     <>
-      <button type="button" className="class-badge" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button variant="ghost" type="button" className="class-badge" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <ClassMark role={role} /><span>{name}</span>
-      </button>
+      </Button>
       {open && <Modal title={hero.name + " · " + name} onClose={() => setOpen(false)} variant="guild">
         <p>{t("class.desc." + role)}</p>
         <p><b>{t("formation." + recommendedRow(hero, tuning))}</b>{spec ? " · " + t("class.specialty." + spec) : ""}</p>
