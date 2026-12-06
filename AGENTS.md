@@ -67,4 +67,5 @@ use the editor.
 - core/economyProposal.ts is audit-only and must not be imported into live resource handlers; proposed changes remain inactive until simulation, six-tier mapping, atomic RPC conformance and financial review are approved.
 - Local and cloud summons share core/summonPool.ts so eligible tiers cannot diverge between display and authoritative rolls.
 - Equipment summaries and recommendations are read-only projections in core/equipmentSummary.ts; confirmation uses existing equip actions and excludes copies worn by other heroes to preserve inventory authority.
+- Equipment comparison art uses fixed square frames with absolutely inset, contain-fit images; explicit dimensions prevent tall weapon assets from expanding grid rows and crossing card borders.
 - VIP entry points navigate to the dedicated portrait /vip route; verified Telegram server functions call existing atomic purchase/claim RPCs and reconcile returned snapshots to avoid client-authoritative balances.

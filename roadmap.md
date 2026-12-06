@@ -10,7 +10,7 @@
 - [ ] 42. Tela de Equipamentos dos Heróis: aproveitar espaço vertical, aumentar e pousar personagem sobre a plataforma, distribuir 6 slots, painel compacto de atributos reais e botão "Equipar Melhores Itens" com comparação e tradução nos 10 idiomas.
 - [ ] 43. Ligar o card VIP da Home (e pontos de acesso VIP) à tela dedicada de Privilégios VIP (VIP 1–15) com compra direta, presentes únicos, emblemas AAA e traduções nos 10 idiomas.
 - [ ] 44. Tela Jornada do Invocador (/journey): eliminar fundo branco ilegível nos cards dos 12 sistemas, deixar capítulos e botões mais compactos, escuros, legíveis e com acabamento premium AAA.
-- [ ] 45. Modal de Comparação de Equipamentos (.eqv-dialog): corrigir sobreposição dos cards Equipado/Selecionado e da lista sobre os botões, mantendo todos os textos e cards dentro da moldura dourada.
+- [x] 45. Modal de Comparação de Equipamentos: imagens centralizadas com dimensões fixas, nomes contidos e moldura reservada; espada/cajado/botas verificados em 320×568, 390×844 e 1280×800, sem overflow ou erros. Sete testes passaram; equipamentos e economia intactos. Telegram real não verificado.
 - [ ] 46. Inventário: retratos e selos de fragmentos contidos em molduras premium, com quantidade legível.
 - [ ] 47. Arena: interromper a consulta repetida de inicialização e estabilizar o painel de oponentes, sem alterar ataques ou resultados.
 - [ ] 48. Identificação das classes: selo compacto premium com nome legível e detalhes preservados.
