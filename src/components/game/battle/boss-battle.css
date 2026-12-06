@@ -1,0 +1,19 @@
+.boss-battle-hud { position:absolute; z-index:2300; inset:12% 5% auto; display:grid; grid-template-columns:42px minmax(0,1fr); gap:5px 8px; padding:8px 10px; color:var(--ink); border-block:1px solid var(--gold-deep); background:var(--panel-strong); pointer-events:none; }
+.boss-battle-hud > img { grid-row:1/4; width:42px; height:48px; object-fit:contain; }
+.boss-battle-hud strong { font:900 13px/1.2 var(--font-display); color:var(--gold-soft); overflow-wrap:anywhere; }
+.boss-battle-hud small { font:800 10px/1.2 var(--font-ui); color:var(--ink-dim); overflow-wrap:anywhere; }
+.boss-battle-health { height:8px; overflow:hidden; border:1px solid var(--gold-deep); background:var(--wood-dark); }
+.boss-battle-health > span { display:block; height:100%; width:calc(var(--boss-health) * 1%); background:var(--hp-enemy); transition:width .3s ease; }
+.boss-battle-status { grid-column:1/-1; display:flex; flex-wrap:wrap; justify-content:center; gap:5px 10px; font:800 10px/1.25 var(--font-ui); color:var(--gold-soft); }
+.boss-battle-warning { grid-column:1/-1; font:900 12px/1.3 var(--font-ui); color:var(--alert); text-align:center; }
+.boss-battle-entry { position:absolute; inset:25% 8% auto; z-index:2301; display:grid; justify-items:center; gap:6px; text-align:center; pointer-events:none; color:var(--gold-soft); animation:boss-arrival 1.2s ease both; }
+.boss-battle-entry img { width:52%; max-height:220px; object-fit:contain; filter:drop-shadow(0 0 10px var(--gold-deep)); }
+.boss-battle-entry h2 { font:900 22px/1.15 var(--font-display); overflow-wrap:anywhere; }
+.boss-battle-entry p { font:900 12px/1.3 var(--font-ui); }
+[data-boss-phase="2"] [data-combat-body] { filter:drop-shadow(0 0 5px var(--gold-soft)); }
+[data-boss-phase="3"] [data-combat-body] { filter:drop-shadow(0 0 9px var(--alert)); }
+.battle-event-banner { max-width:88%; white-space:normal !important; text-align:center; overflow-wrap:anywhere; }
+.battle-portrait-stage:has(.boss-battle-hud) .battle-hud-title strong { white-space:normal; font-size:11px; line-height:1.15; overflow-wrap:anywhere; }
+.tw-boss-tag { max-width:94%; overflow-wrap:anywhere; white-space:normal !important; }
+@keyframes boss-arrival { from { opacity:0; transform:translateY(12px) scale(.9); } 30%,80% { opacity:1; transform:none; } to { opacity:0; transform:translateY(-8px); } }
+@media (prefers-reduced-motion:reduce) { .boss-battle-entry { animation:none; } .boss-battle-health > span { transition:none; } }

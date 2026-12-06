@@ -3,9 +3,10 @@ import type { HeroDef } from "@/game/heroes/types";
 import { skillMult, ultMult } from "./progression";
 import { CLASS_COMBAT_RULES, classSynergyDamageReduction, classSynergyMultiplier, combatRole, type CombatClass, type ClassSynergy } from "./heroClasses";
 import { CLASS_STATS, classAssignment, growthFor, officialClass, unitCategory, unitEffects, unitSpecialty, type CombatTuning, type InflictedEffect } from "./classCatalog";
+import { bossPhase, type BossMechanic } from "./bossRules";
 
 export interface Unit { uid: string; side: "ally" | "enemy"; hero: HeroDef; hp: number; maxHp: number; atk: number; def: number; spd: number; slot: number }
-export type BattleEffectType = "heal" | "shield" | "taunt" | "buff" | "energy" | "slow" | "attack-down" | "stun" | "silence" | "cleanse" | "guard" | InflictedEffect;
+export type BattleEffectType = "heal" | "shield" | "taunt" | "buff" | "energy" | "slow" | "attack-down" | "stun" | "silence" | "cleanse" | "guard" | "boss-warning" | "boss-phase" | "summon" | "corruption" | "counter" | InflictedEffect;
 export interface BattleEffect { type: BattleEffectType; amount?: number; duration?: number; energyAfter?: number }
 export interface BattleEvent {
   attacker: string;
@@ -48,6 +49,12 @@ interface RuntimeStatus {
   freezeActions: number;
   defenseDown: number;
   defenseDownUntil: number;
+  corruptionUntil: number;
+  counterUntil: number;
+  bossPhase: number;
+  bossPending: boolean;
+  bossNext: number;
+  bossCasts: number;
   periodic: Partial<Record<"burn" | "bleed" | "poison", { source: Unit; amount: number; until: number }>>;
 }
 
@@ -56,6 +63,7 @@ const emptyStatus = (): RuntimeStatus => ({
   buffUntil: -1, slowUntil: -1, attackDownUntil: -1, stunActions: 0, silenceActions: 0,
   controlApplications: 0, hotAmount: 0, hotTurns: 0, hotSource: "",
   freezeActions: 0, defenseDown: 0, defenseDownUntil: -1, periodic: {},
+  corruptionUntil: -1, counterUntil: -1, bossPhase: 1, bossPending: false, bossNext: 0, bossCasts: 0,
 });
 
 const active = (until: number, round: number) => until >= round;
@@ -107,7 +115,8 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
     const state = stateOf(unit);
     const buff = active(state.buffUntil, round) ? state.attackBuff : 0;
     const debuff = active(state.attackDownUntil, round) ? 1 - CLASS_COMBAT_RULES.Controller.controlAttackReduction! : 1;
-    return Math.max(1, Math.round(unit.atk * (1 + buff) * debuff));
+    const phase = unit.hero.bossProfile ? 1 + (state.bossPhase - 1) * .15 : 1;
+    return Math.max(1, Math.round(unit.atk * (1 + buff) * debuff * phase));
   };
   const effectiveDefense = (unit: Unit, round: number) => {
     const state = stateOf(unit);
@@ -130,7 +139,8 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
   };
   const applyHeal = (source: Unit, target: Unit, amount: number, round = 0) => {
     if (target.hp <= 0) return 0;
-    const restored = Math.min(target.maxHp - target.hp, Math.max(0, Math.round(amount)));
+    const reduction = active(stateOf(target).corruptionUntil, round) ? .5 : 1;
+    const restored = Math.min(target.maxHp - target.hp, Math.max(0, Math.round(amount * reduction)));
     if (!restored) return 0;
     target.hp += restored;
     events.push({ attacker: source.uid, target: target.uid, damage: 0, kind: "effect", effect: { type: "heal", amount: restored }, targetHp: target.hp, attack: effectiveAttack(source, round), defense: effectiveDefense(target, round), multiplier: 0, shieldRemaining: stateOf(target).shield });
@@ -165,7 +175,7 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
     const front = foes.filter((foe) => foe.slot < 2);
     return choose(front.length ? front : foes);
   };
-  const appendDamage = (attacker: Unit, target: Unit, kind: Exclude<BattleEvent["kind"], "effect">, multiplier: number, round: number, primary: boolean, energyAfter?: number) => {
+  const appendDamage = (attacker: Unit, target: Unit, kind: Exclude<BattleEvent["kind"], "effect">, multiplier: number, round: number, primary: boolean, energyAfter?: number, allowCounter = true): boolean => {
     if (target.hp <= 0) return false;
     const targetStatus = stateOf(target);
     const attackerClass = roleOf(attacker);
@@ -207,6 +217,10 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
       multiplier: actionMultiplier, element: element.tag, shieldRemaining: targetStatus.shield,
       energyAfter: primary ? energyAfter : undefined, primary,
     });
+    if (allowCounter && damage > 0 && target.hp > 0 && active(targetStatus.counterUntil, round) && attacker.hp > 0) {
+      emitEffect(target, target, { type: "counter" }, round);
+      appendDamage(target, attacker, "attack", .65, round, false, undefined, false);
+    }
     return !missed;
   };
 
@@ -306,7 +320,7 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
     }
     const hasDebuff = (ally: Unit) => {
       const state = stateOf(ally);
-      return isControlled(ally, round) || active(state.defenseDownUntil, round) || Object.values(state.periodic).some((effect) => active(effect.until, round));
+      return isControlled(ally, round) || active(state.corruptionUntil, round) || active(state.defenseDownUntil, round) || Object.values(state.periodic).some((effect) => active(effect.until, round));
     };
     const afflicted = alliesOnSide.filter(hasDebuff).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
     const cleanseTargets = kind === "ultimate" ? afflicted : afflicted.slice(0, 1);
@@ -318,6 +332,7 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
       state.silenceActions = 0;
       state.freezeActions = 0;
       state.defenseDownUntil = -1;
+      state.corruptionUntil = -1;
       state.periodic = {};
       emitEffect(healer, ally, { type: "cleanse", amount: 1 }, round);
     }
@@ -350,6 +365,38 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
     }
   };
 
+  /** Boss-only signatures reuse the same shield, damage, control and healing resolution as heroes. */
+  const bossMechanic = (boss: Unit, mechanic: BossMechanic, foes: Unit[], round: number) => {
+    const state = stateOf(boss);
+    if (mechanic === "shield" || mechanic === "transform") {
+      const amount = Math.round(boss.maxHp * .15);
+      state.shield = Math.min(Math.round(boss.maxHp * .3), state.shield + amount);
+      state.shieldUntil = round + 1;
+      emitEffect(boss, boss, { type: "shield", amount, duration: 2 }, round);
+      if (mechanic === "transform") { state.attackBuff = .15; state.buffUntil = round + 1; emitEffect(boss, boss, { type: "buff", amount: .15, duration: 2 }, round); }
+      return;
+    }
+    if (mechanic === "counter") { state.counterUntil = round + 1; emitEffect(boss, boss, { type: "counter", duration: 2 }, round); return; }
+    if (mechanic === "summon") {
+      // Revive a fallen auxiliary in its original slot; never add invisible or unbounded actors.
+      const auxiliary = teamFor(boss.side).find(unit => unit !== boss && unit.hp <= 0 && !unit.hero.boss);
+      if (auxiliary) { statuses.set(auxiliary.uid, emptyStatus()); energy.set(auxiliary.uid, 0); auxiliary.hp = Math.max(1, Math.round(auxiliary.maxHp * .35)); emitEffect(boss, auxiliary, { type: "summon", amount: auxiliary.hp }, round); }
+      return;
+    }
+    if (mechanic === "lifesteal") { applyHeal(boss, boss, effectiveAttack(boss, round) * .7, round); return; }
+    const targets = ["burn", "poison", "corruption"].includes(mechanic) ? foes : foes.slice(0, 1);
+    for (const target of targets.filter(unit => unit.hp > 0)) {
+      const status = stateOf(target);
+      if (mechanic === "burn" || mechanic === "poison") {
+        status.periodic[mechanic] = { source: boss, amount: Math.min(Math.round(target.maxHp * .04), Math.round(effectiveAttack(boss, round) * .12)), until: round + 2 };
+      } else if (mechanic === "freeze") { status.freezeActions = 1; status.slowUntil = round + 1; emitEffect(boss, target, { type: "slow", duration: 2 }, round); }
+      else if (mechanic === "stun") status.stunActions = 1;
+      else if (mechanic === "silence") status.silenceActions = 1;
+      else if (mechanic === "corruption") status.corruptionUntil = round + 2;
+      emitEffect(boss, target, { type: mechanic, duration: mechanic === "corruption" ? 3 : 2 }, round);
+    }
+  };
+
   for (let round = 0; round < maxRounds && alive("ally").length && alive("enemy").length; round++) {
     for (const unit of units.filter((candidate) => candidate.hp > 0)) {
       const status = stateOf(unit);
@@ -377,6 +424,12 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
     const order = alive("ally").concat(alive("enemy")).sort((a, b) => effectiveSpeed(b, round) - effectiveSpeed(a, round));
     for (const attacker of order) {
       if (attacker.hp <= 0) continue;
+      const profile = attacker.hero.bossProfile;
+      if (profile) {
+        const status = stateOf(attacker);
+        const phase = bossPhase(attacker.hp, attacker.maxHp, profile.category);
+        if (phase > status.bossPhase) { status.bossPhase = phase; emitEffect(attacker, attacker, { type: "boss-phase", amount: phase }, round); }
+      }
       const foes = alive(attacker.side === "ally" ? "enemy" : "ally");
       if (!foes.length) break;
       const attackerStatus = stateOf(attacker);
@@ -386,6 +439,26 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
         else attackerStatus.stunActions -= 1;
         emitEffect(attacker, attacker, { type: frozen ? "freeze" : "stun", duration: 0 }, round);
         continue;
+      }
+      if (profile && attackerStatus.silenceActions === 0) {
+        if (attackerStatus.bossPending) {
+          attackerStatus.bossPending = false;
+          attackerStatus.bossNext = round + profile.cooldown;
+          attackerStatus.bossCasts += 1;
+          const target = chooseTarget(attacker, foes, round, true);
+          const area = ["burn", "freeze", "poison", "corruption", "transform"].includes(profile.primary);
+          const targets = area ? [target, ...foes.filter(unit => unit !== target)] : [target];
+          const kind = attackerStatus.bossPhase >= 2 || attackerStatus.bossCasts % 2 === 0 ? "ultimate" : "skill";
+          for (const [i, foe] of targets.entries()) appendDamage(attacker, foe, kind, i === 0 ? 1.7 : .8, round, i === 0, 0);
+          bossMechanic(attacker, profile.primary, foes, round);
+          if (kind === "ultimate") bossMechanic(attacker, profile.secondary, foes, round);
+          continue;
+        }
+        if (round >= attackerStatus.bossNext) {
+          attackerStatus.bossPending = true;
+          emitEffect(attacker, attacker, { type: "boss-warning", duration: 1 }, round);
+          continue;
+        }
       }
       const currentEnergy = energy.get(attacker.uid) ?? 0;
       let kind: "attack" | "skill" | "ultimate" = currentEnergy >= 3 ? "ultimate" : currentEnergy % 2 === 1 ? "skill" : "attack";

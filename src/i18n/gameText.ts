@@ -12,6 +12,7 @@ const RARITIES: Rarity[] = ["n", "r", "sr", "ssr", "ur", "lr"];
 
 /** Hero names stay canonical; generated monster and boss names are presentation text. */
 export function heroName(hero: HeroDef, t: GameTranslator): string {
+  if (hero.bossProfile) return t(`boss.${hero.bossProfile.id}.name`);
   const tower = /^tower-boss-(\d+)$/.exec(hero.id);
   if (tower) return t(`tower_boss.${tower[1]}.name`);
   const monster = /^mon-(fire|ice|nature|lightning|light|dark)-(\d+)$/.exec(hero.id);
@@ -33,6 +34,7 @@ export function magicName(raw: string, t: GameTranslator): string {
 
 /** Skill ids and combat data remain unchanged; only the displayed name is localized. */
 export function skillName(hero: HeroDef, skill: Skill, t: GameTranslator): string {
+  if (hero.bossProfile) return t(`boss.${hero.bossProfile.id}.${skill.kind}`);
   if (hero.sourceId !== undefined) {
     if(skill.kind === "basic") return t("skill.common.basic");
     const name = hero.sourceId < 6 ? t(`skill.canon.${hero.sourceId}`) : hero.sourceId < 106

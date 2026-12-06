@@ -18,6 +18,7 @@ export function BattleUnit({
   moveDuration = 260,
   combatId,
   externalHealthBars = false,
+  bossPhase = 1,
 }: {
   hero: HeroDef;
   name?: string;
@@ -30,8 +31,9 @@ export function BattleUnit({
   moveDuration?: number;
   combatId?: string;
   externalHealthBars?: boolean;
+  bossPhase?: number;
 }) {
-  const size = 14.5 * depthScale(y),
+  const size = 14.5 * depthScale(y) * (hero.bossProfile ? 1.2 : 1),
     flying = spriteFootprint(hero.battleAsset).flying;
   const cls =
     anim === "death"
@@ -57,6 +59,7 @@ export function BattleUnit({
       data-foot-x={x}
       data-foot-y={y}
       data-anim-state={anim}
+      data-boss-phase={hero.bossProfile ? bossPhase : undefined}
       style={{
         position: "absolute",
         pointerEvents: "none",

@@ -21,6 +21,8 @@ import { effectiveVipLevel } from "@/game/core/vip";
 import { actions, battleTeam, getGame, teamPower, useGame } from "@/game/core/store";
 import { enemyTeam } from "@/game/core/enemies";
 import { bossKind } from "@/game/core/monsters";
+import { progressionEnemyTeam } from "@/game/core/bossEncounters";
+import { encounterCategory, hasBoss } from "@/game/core/bossRules";
 import { teamUnitPower, type BattleSummary } from "@/game/core/battle";
 import type { GuildOpponent } from "@/game/core/guild";
 import { saveFormation } from "@/game/heroes/formation";
@@ -51,7 +53,7 @@ type StageState = "done" | "cur" | "lock";
 function StageNode({ s, state, selected, next, onSelect, x }: { s: number; state: StageState; selected: boolean; next: boolean; onSelect: () => void; x: number }) {
   const { t } = useI18n();
   return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={t("campaign.stage", { s: stageLabel(s) })} className={`campaign-reference-node is-${state} ${selected ? "is-selected" : ""} ${bossKind(s) ? `is-boss-${bossKind(s)}` : ""}`} style={{ left: `${x}%` }}>
-    {bossKind(s) && <b className="campaign-node-boss">{bossKind(s) === "chapter" ? t("campaign.big_boss") : t("campaign.boss")}</b>}
+    {hasBoss(s) && <b className="campaign-node-boss">{t(`boss.category.${encounterCategory(s)}`)}</b>}
     {state === "done" && <span>{stageLabel(s)}</span>}
     {state === "cur" && <i className="campaign-node-radar" />}
     {state === "lock" && <img src={padlockArt.url} alt="" className="campaign-node-lock" />}
@@ -95,7 +97,7 @@ export function CampaignScreen() {
   }, [g.stage]);
 
   const chapter = Math.floor((g.stage - 1) / STAGES_PER_CHAPTER);
-  const enemies = enemyTeam(sel);
+  const enemies = progressionEnemyTeam(sel, "campaign");
   const enemyPower = teamUnitPower(enemies, enemyScale(sel));
   const myPower = now === 0 ? 0 : teamPower();
   const rew = stageRewards(sel);

@@ -4,9 +4,9 @@ import { CampaignScreen } from "@/components/game/CampaignScreen";
 export const Route = createFileRoute("/campaign")({
   head: () => ({
     meta: [
-      { title: "Campaign — Aetherfall Idle RPG" },
+      { title: "Campaign — Idle Multiverse" },
       { name: "description", content: "Clear campaign stages, collect AFK rewards and push your heroes further." },
-      { property: "og:title", content: "Campaign — Aetherfall Idle RPG" },
+      { property: "og:title", content: "Campaign — Idle Multiverse" },
       { property: "og:description", content: "Clear campaign stages, collect AFK rewards and push your heroes further." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

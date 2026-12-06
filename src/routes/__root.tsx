@@ -97,10 +97,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Aetherfall — Idle RPG" },
+      { title: "Idle Multiverse — Idle RPG" },
       { name: "description", content: "Premium anime fantasy idle RPG." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Aetherfall — Idle RPG" },
+      { property: "og:title", content: "Idle Multiverse — Idle RPG" },
       { property: "og:description", content: "Premium anime fantasy idle RPG." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -8,6 +8,7 @@ import { BOSS_LIST } from "./monsters";
 import { towerEnemyTeam } from "./towerBosses";
 import { migrateRoster, rosterId } from "@/game/heroes/migrateRoster";
 import { ownedHeroes } from "./heroOwnership";
+import { progressionEnemyTeam } from "./bossEncounters";
 
 export const towerScale = (floor: number) => 0.7 * Math.pow(1.12, floor - 1);
 export const GUILD_BOSS = BOSS_LIST.find((boss) => boss.id === "clover-boss-21")!;
@@ -20,7 +21,7 @@ export type Encounter =
 
 export function encounterEnemies(encounter: Encounter) {
   switch (encounter.mode) {
-    case "campaign": return { enemies: enemyTeam(encounter.index), scale: enemyScale(encounter.index) };
+    case "campaign": return { enemies: progressionEnemyTeam(encounter.index, "campaign"), scale: enemyScale(encounter.index) };
     case "tower": return { enemies: towerEnemyTeam(encounter.index), scale: towerScale(encounter.index) };
     case "skirmish": {
       const rival = GUILD_OPPONENTS.find((item) => item.id === encounter.opponentId);

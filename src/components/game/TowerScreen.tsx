@@ -27,6 +27,9 @@ import { towerScale } from "@/game/core/battleEncounter";
 import { ClassBadge, ClassMark } from "./ClassBadge";
 import { officialClass } from "@/game/core/classCatalog";
 import { useClassTuning } from "@/game/core/classTuningClient";
+import { heroName, skillName } from "@/i18n/gameText";
+import { encounterCategory, hasBoss } from "@/game/core/bossRules";
+import { makeUnit, teamUnitPower } from "@/game/core/battle";
 
 const TOWERS = [
   { id: "main", name: "tower.main", open: true },
@@ -57,8 +60,8 @@ export function TowerScreen() {
   const [info, setInfo] = useState<Info | null>(null);
   const enemies = useMemo(() => towerEnemyTeam(floor), [floor]);
   const atmo = useMemo(() => towerAtmosphere(floor), [floor]);
-  const boss = useMemo(() => (isBossFloor(floor) ? worldBoss(floor) : null), [floor]);
-  const recommended = Math.round(enemies.reduce((s, e) => s + power(e), 0) * towerScale(floor));
+  const boss = enemies.find(enemy => enemy.bossProfile) ?? null;
+  const recommended = teamUnitPower(enemies, towerScale(floor));
   const [myPower, setMyPower] = useState<number | null>(null);
   useEffect(() => setMyPower(teamPower()), [g]);
   const inRegion = ((floor - 1) % 10) + 1;
@@ -70,12 +73,12 @@ export function TowerScreen() {
   ];
 
   const enemyInfo = (e: HeroDef): Info => ({
-    title: e.name,
+    title: heroName(e, t),
     hero: e,
     sub: `${RARITY[e.rarity].label} · ${t(`element.${e.element}`)} · ${uiT(`class.${combatClass(e)}`)} · ${t("tower.level", { floor })}`,
     art: e.portraitAsset,
-    rows: [[t("tower.hp"), e.maxHp.toLocaleString()], [t("tower.attack"), e.attack.toLocaleString()], [t("tower.defense"), e.defense.toLocaleString()], [t("tower.speed"), String(e.speed)]],
-    text: e.skills.map((s) => s.name).join(" · "),
+    rows: [[t("tower.hp"), n(makeUnit(e, "enemy", 0, towerScale(floor), tuning).maxHp)], [t("tower.attack"), n(makeUnit(e, "enemy", 0, towerScale(floor), tuning).atk)], [t("tower.defense"), n(makeUnit(e, "enemy", 0, towerScale(floor), tuning).def)], [t("tower.speed"), n(makeUnit(e, "enemy", 0, towerScale(floor), tuning).spd)]],
+    text: e.skills.map((s) => skillName(e, s, t)).join(" · "),
   });
 
   const challenge = async () => {
@@ -87,7 +90,7 @@ export function TowerScreen() {
       const receipt = await launchPve(encounter);
       setPlayedFloor(floor);
       setVerified(!!receipt);
-      setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: t("battle.tower_title", { floor, boss: boss ? " ? " + boss.name : "" }), result: receipt?.result ?? playLocalEncounter(encounter, seed) });
+      setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: t("battle.tower_title", { floor, boss: boss ? " · " + heroName(boss, t) : "" }), result: receipt?.result ?? playLocalEncounter(encounter, seed) });
     } catch {
       setNote(t("class.battle_changed"));
     } finally {
@@ -137,7 +140,7 @@ export function TowerScreen() {
             </div>
             <div className="tw-world-banner">
               <img src={scene.url} alt="" aria-hidden />
-              <p className="tw-world">{atmo.world.name}{boss ? ` · ${boss.name}` : ""}</p>
+              <p className="tw-world">{t(`tower_world.${Math.floor((floor - 1) / 10) % 9}.name`)}{boss ? ` · ${heroName(boss, t)}` : ""}</p>
             </div>
             <p className="tw-prog">
               <img className="tw-prog-tower" src={towerEmblem} alt="" aria-hidden />
@@ -161,16 +164,16 @@ export function TowerScreen() {
                 className={`tw-enemy is-el-${e.element}${e.id === boss?.id ? " is-boss" : ""}`}
                 style={{ "--er": RARITY[e.rarity].color, "--ec": CLASS_COLOR[combatClass(e)] ?? "#c9a04a" } as CSSProperties}
                 onClick={() => setInfo(enemyInfo(e))}
-                aria-label={`${e.name}, ${RARITY[e.rarity].label}, nível ${floor}`}
+                aria-label={`${heroName(e, t)}, ${RARITY[e.rarity].label}, ${t("tower.level", { floor })}`}
               >
                 <img className="tw-enemy-frame" src={enemyCardFrame.url} alt="" aria-hidden />
-                <img className="tw-enemy-portrait" src={e.portraitAsset} alt={e.name} />
+                <img className="tw-enemy-portrait" src={e.portraitAsset} alt={heroName(e, t)} />
                 <ClassMark role={officialClass(e, tuning)} className="class-card-mark" />
                 <ElementIcon element={e.element} className="tw-el" />
                 <b className="tw-rar">{RARITY[e.rarity].label}</b>
                 <span className="tw-lv">{uiT("temple.lv")}{floor}</span>
                 <i className="tw-cls" aria-hidden />
-                {e.id === boss?.id && <b className="tw-boss-tag">{t("tower.boss")}</b>}
+                {e.id === boss?.id && <b className="tw-boss-tag">{t(`boss.category.${encounterCategory(floor)}`)}</b>}
               </button>
             ))}
           </div>

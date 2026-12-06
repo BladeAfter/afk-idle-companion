@@ -22,6 +22,7 @@ export interface HeroDef {
   /** Existing equipment restrictions are preserved when a legacy class is reclassified. */
   gearClass?: HeroClass;
   boss?: boolean;
+  bossProfile?: import("@/game/core/bossRules").BossProfile;
   elite?: boolean;
   stars: number;
   level: number;

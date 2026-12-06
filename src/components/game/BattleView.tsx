@@ -20,6 +20,8 @@ import { useI18n } from "@/i18n";
 import { heroName, skillName } from "@/i18n/gameText";
 import { fxColor, isMelee, slotPos } from "./battle/arenaLayout";
 import { preloadBattleAssets } from "./battle/preloadBattleAssets";
+import { BossBattleHud } from "./battle/BossBattleHud";
+import { createBattleCompletionGate } from "@/game/core/battleCompletion";
 
 export interface BattleSetup { allies: HeroDef[]; enemies: HeroDef[]; enemyScale: number; seed: number; title: string; scene?: number; sceneUrl?: string; ambience?: WorldAmbience; result?: BattleResult }
 
@@ -51,6 +53,10 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const [moveDuration,setMoveDuration] = useState<Record<string, number>>({});
   const [phaserCast,setPhaserCast]=useState<PhaserCast|null>(null);
   const [idx, setIdx] = useState(-1); // -1 = intro
+  const [claimCompletion] = useState(createBattleCompletionGate);
+  const boss = result.units.find(unit => unit.side === "enemy" && unit.hero.bossProfile);
+  const playedEvents = result.events.slice(0, Math.max(0, idx + 1));
+  const bossPhase = boss ? playedEvents.filter(event => event.target === boss.uid && event.effect?.type === "boss-phase").at(-1)?.effect?.amount ?? 1 : 1;
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
   const [hp, setHp] = useState(() => new Map(result.units.map((u) => [u.uid, u.hp])));
@@ -83,11 +89,12 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   }, [paused, ended, idx < 0, speed]);
 
   const finish = useCallback(() => {
+    if (!claimCompletion(result)) return;
     const win = result.win;
     setEnded(win);
     setAnim((a) => { const n = { ...a }; for (const u of result.units) if (u.side === (win ? "ally" : "enemy") && n[u.uid] !== "death") n[u.uid] = "victory"; return n; });
     later(win ? 1500 : 2600, () => onEnd(win, summary));
-  }, [result, summary, later, onEnd]);
+  }, [result, summary, later, onEnd, claimCompletion]);
 
   // play one event at a time
   useEffect(() => {
@@ -96,8 +103,14 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     const e: BattleEvent = result.events[idx]!;
     const a = byId.get(e.attacker)!, t = byId.get(e.target)!;
     if (e.effect) {
+      if (e.effect.type === "boss-warning" || e.effect.type === "boss-phase") {
+        setBanner({ id: uid.current++, text: e.effect.type === "boss-warning" ? tr("boss.warning") : tr("boss.phase", { n: e.effect.amount ?? 1 }), duration: 900 });
+        later(900 / speed, () => { setBanner(null); setIdx(current => current + 1); });
+        return;
+      }
       const point = where(t);
-      if (e.effect.type === "heal" || e.damage > 0) setHp((current) => new Map(current).set(t.uid, e.targetHp));
+      if (e.effect.type === "heal" || e.effect.type === "summon" || e.damage > 0) setHp((current) => new Map(current).set(t.uid, e.targetHp));
+      if (e.effect.type === "summon") setAnim(current => ({ ...current, [t.uid]: "idle" }));
       if (e.effect.type === "shield" || e.absorbed) setShields((current) => new Map(current).set(t.uid, e.shieldRemaining ?? 0));
       if (e.damage > 0 && e.targetHp <= 0) setAnim((current) => ({ ...current, [t.uid]: "death" }));
       if (e.effect.type === "energy" && e.effect.energyAfter !== undefined) setEnergy((current) => ({ ...current, [t.uid]: e.effect!.energyAfter! }));
@@ -108,6 +121,8 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         cleanse: tr("battle.fx.cleanse"), guard: tr("battle.fx.guard"),
         burn: tr("class.fx.burn"), poison: tr("class.fx.poison"), bleed: tr("class.fx.bleed"),
         freeze: tr("class.fx.freeze"), "defense-down": tr("class.fx.defense-down"),
+        "boss-warning": tr("boss.warning"), "boss-phase": tr("boss.phase", { n: e.effect.amount ?? 1 }),
+        summon: tr("boss.mechanic.summon"), corruption: tr("boss.mechanic.corruption"), counter: tr("boss.mechanic.counter"),
       };
       const amount = e.effect.amount ?? 0;
       const isNumeric = e.effect.type === "heal" || e.effect.type === "shield" || e.effect.type === "energy";
@@ -222,7 +237,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         {hasDragonBall&&<PhaserSpecials units={phaserUnits} cast={phaserCast} paused={paused} onReady={onPhaserReady}/>}
         {result.units.map((u) => {
           const p = where(u);
-          return <BattleUnit key={u.uid} combatId={u.uid} externalHealthBars moveDuration={moveDuration[u.uid] ?? 260} hero={u.hero} name={heroName(u.hero, tr)} side={u.side} x={p.x} y={p.y} anim={anim[u.uid] ?? "idle"} moving={!!pos[u.uid]} hpPct={((hp.get(u.uid) ?? 0) / u.maxHp) * 100} />;
+          return <BattleUnit key={u.uid} combatId={u.uid} externalHealthBars bossPhase={u.uid === boss?.uid ? bossPhase : 1} moveDuration={moveDuration[u.uid] ?? 260} hero={u.hero} name={heroName(u.hero, tr)} side={u.side} x={p.x} y={p.y} anim={anim[u.uid] ?? "idle"} moving={!!pos[u.uid]} hpPct={((hp.get(u.uid) ?? 0) / u.maxHp) * 100} />;
         })}
 
         {setup.ambience && (
@@ -266,6 +281,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         </div>
         <button onClick={() => setSpeed((v) => (v === 1 ? 2 : 1))} className="battle-hud-speed" aria-label={tr("battle.speed", { n: speed })}><i aria-hidden><ElementIcon element="lightning" className="h-full w-full" /></i>x{speed}</button>
         </div>
+        {boss && <BossBattleHud boss={boss} hp={hp.get(boss.uid) ?? boss.hp} shield={shields.get(boss.uid) ?? 0} phase={bossPhase} events={playedEvents} intro={idx < 0 && assetsReady} />}
         <div className="battle-hud-bottom">
         {(["ally", "enemy"] as const).map((side) => (
           <button key={side} type="button" onClick={() => { setPaused(true); setChart(true); }} aria-label={tr("battle.elemental")} className={`battle-hud-emblem is-${side}`}>

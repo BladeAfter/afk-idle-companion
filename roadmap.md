@@ -1,4 +1,5 @@
 # Roadmap — Correção Global Interface Vertical Premium
+- [x] 57. Chefes Campanha/Torre: 24 artes exclusivas, seis categorias, geração compartilhada, habilidades reais, fases 70%/30%, introdução/HUD e dez idiomas. 342 testes de regressão passaram; teste adicional e fluxo local confirmaram prêmio único ao pular. Recompensas preservadas; multiplicadores experimentais inativos. Telegram real não verificado.
 - [x] 55. Poções: seleção ×1/×5/×10/×50/MAX e personalizada, prévia/confirmar XP, consumo coletivo em uma intenção atômica, atalho na evolução e presente único do tutorial (20 Básicas + 5 Médias, sem Ouro); 73 testes e fluxo local em três tamanhos passaram. Telegram real não verificado.
 - [ ] 56. Masmorra EXP: aguardando aprovação do limite diário antes de criar novo modo econômico. Ofertas em Ouro e painel continuam desativados.
 
