@@ -1,0 +1,16 @@
+.hero-level-upgrade { display:grid; gap:8px; min-width:0; color:var(--ink); }
+.hero-upgrade-modes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.hero-upgrade-modes button { min-width:0; height:30px; padding:3px; border:1px solid var(--gold-deep); border-radius:6px; color:var(--ink-dim); background:var(--gradient-panel); font:900 11px/1 var(--font-ui); }
+.hero-upgrade-modes button[aria-pressed="true"] { color:var(--wood-dark); background:var(--gradient-gold); border-color:var(--gold-soft); }
+.hero-upgrade-costs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.hero-upgrade-resource { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:center; gap:6px; min-width:0; padding:7px; border:1px solid var(--gold-deep); border-radius:6px; background:var(--gradient-panel); }
+.hero-upgrade-resource > img { width:28px; height:28px; object-fit:contain; }
+.hero-upgrade-resource > div { display:grid; gap:2px; min-width:0; }
+.hero-upgrade-resource small { color:var(--ink-dim); font:800 9px/1.2 var(--font-ui); overflow-wrap:anywhere; }
+.hero-upgrade-resource b { color:var(--gold-soft); font:900 13px/1.2 var(--font-ui); overflow-wrap:anywhere; }
+.hero-upgrade-resource span { color:var(--ink-dim); font:700 9px/1.2 var(--font-ui); overflow-wrap:anywhere; }
+.hero-upgrade-resource.is-short { border-color:var(--alert); }
+.hero-upgrade-resource.is-short b,.hero-upgrade-resource.is-short span { color:var(--alert); }
+.hero-upgrade-submit { width:100%; min-width:0; height:auto; min-height:38px; padding:8px; border:1px solid var(--gold-deep); border-radius:6px; background:var(--gradient-gold); color:var(--wood-dark); font:900 12px/1.2 var(--font-display); white-space:normal; overflow-wrap:anywhere; }
+.hero-upgrade-submit:disabled { opacity:.55; }
+.hero-upgrade-levels { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--gold-soft); font:900 12px/1.3 var(--font-ui); }

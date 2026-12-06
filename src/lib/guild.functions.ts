@@ -392,7 +392,7 @@ export const resolveGuildBattle = createServerFn({ method: "POST" })
     const claimed = await updateGameSaveJson(user.id, (current) => {
       const claims = (current["guildBattleClaims"] as string[] | undefined) ?? [];
       if (claims.includes(data.requestId)) throw new Error("Esta tentativa já foi usada em outra batalha");
-      return { ...current, guildBattleClaims: [...claims, data.requestId].slice(-100) };
+      return { ...current, guildBattleClaims: [...claims, data.requestId] };
     });
     const result = runEncounter(claimed, encounter, seed, tuning);
     const allied = new Set(result.units.filter((unit) => unit.side === "ally").map((unit) => unit.uid));
@@ -401,9 +401,12 @@ export const resolveGuildBattle = createServerFn({ method: "POST" })
       encounter.remainingHp ?? GUILD_BOSS_HP,
       result.events.reduce((sum, event) => event.target === bossUid && allied.has(event.attacker) ? sum + event.damage : sum, 0),
     ) : 0;
+    const alliedDamage = result.events.reduce((sum, event) => allied.has(event.attacker) ? sum + Math.max(0, event.damage) : sum, 0);
+    const enemyHp = result.units.filter(unit => unit.side === "enemy").reduce((sum, unit) => sum + unit.maxHp, 0);
+    const participation = enemyHp > 0 ? Math.min(1, alliedDamage / Math.max(1, enemyHp * .01)) : 0;
     const { error } = data.mode === "war"
-      ? await db.rpc("record_guild_war", { p_telegram_id: user.id, p_opponent: data.opponentId, p_win: result.win })
-      : await db.rpc("record_guild_boss_hit", { p_telegram_id: user.id, p_damage: damage });
+      ? await db.rpc("record_guild_war_with_xp", { p_telegram_id: user.id, p_opponent: data.opponentId, p_win: result.win, p_participation: participation })
+      : await db.rpc("record_guild_boss_hit_with_xp", { p_telegram_id: user.id, p_damage: damage, p_participation: participation });
     if (error) {
       if (error.message.includes("daily")) throw new Error(data.mode === "war" ? "Limite diário de guerras atingido" : "Limite diário de ataques atingido");
       throw new Error("Não foi possível registrar");

@@ -31,9 +31,11 @@ export const commitEconomy = createServerFn({ method: "POST" })
     }
 
     const { updateGameSaveJson } = await import("./game-save-json.server");
+    const { readHeroEconomySettings } = await import("./hero-economy-settings.server");
+    const settings = await readHeroEconomySettings();
     let result: EconomyResult | null = null;
     await updateGameSaveJson(user.id, (current) => {
-      const { data: next, result: res } = applyEconomyOps(current, data.ops, data.requestId, Date.now());
+      const { data: next, result: res } = applyEconomyOps(current, data.ops, data.requestId, Date.now(), Math.random, settings);
       result = res;
       return res.ok ? next : current;
     }, displayName(user).slice(0, 64));

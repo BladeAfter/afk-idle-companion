@@ -44,11 +44,11 @@ describe("server-authoritative economy", () => {
   });
 
   it("rejects a hero upgrade the server balance cannot pay for and changes nothing", () => {
-    const { data, result } = run({ ...base(), gold: 100 }, [{ kind: "upgrade_hero", heroId: "bc-noelle" }]);
+    const { data, result } = run({ ...base(), gold: 99 }, [{ kind: "upgrade_hero", heroId: "bc-noelle" }]);
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.error).toBe("Not enough gold");
-    expect(data["gold"]).toBe(100);
+    expect(data["gold"]).toBe(99);
     expect(data["heroLevels"]).toEqual({});
   });
 
@@ -56,8 +56,37 @@ describe("server-authoritative economy", () => {
     const { data, result } = run({ ...base(), gold: 5000 }, [{ kind: "upgrade_hero", heroId: "bc-noelle" }]);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.balances.gold).toBe(4000);
+    expect(result.balances.gold).toBe(4900);
+    expect(result.balances.exp).toBe(150);
     expect(data["heroLevels"]).toEqual({ "bc-noelle": 2 });
+  });
+
+  it("refuses insufficient EXP without deducting Gold", () => {
+    const { data, result } = run({ ...base(), gold: 100, exp: 49 }, [{ kind: "upgrade_hero", heroId: "bc-noelle" }]);
+    expect(result.ok).toBe(false);
+    expect(data["gold"]).toBe(100);
+    expect(data["exp"]).toBe(49);
+    expect(data["heroLevels"]).toEqual({});
+  });
+  it("charges a five-level batch atomically and counts five upgrades", () => {
+    const { data, result } = run({ ...base(), gold: 5200, exp: 2600, heroLevels: { "bc-noelle": 10 } }, [{ kind: "upgrade_hero", heroId: "bc-noelle", count: 5, expectedLevel: 10 }]);
+    expect(result.ok).toBe(true);
+    expect(result.balances).toEqual({ gold: 0, exp: 0, diamonds: 500 });
+    expect(data["heroLevels"]).toEqual({ "bc-noelle": 15 });
+    expect(data["stats"]).toMatchObject({ upgrades: 5 });
+  });
+  it("does not double-charge a repeated level request", () => {
+    const first = run(base(), [{ kind: "upgrade_hero", heroId: "bc-noelle", count: 1, expectedLevel: 1 }]);
+    const repeated = run(first.data, [{ kind: "upgrade_hero", heroId: "bc-noelle", count: 1, expectedLevel: 1 }]);
+    expect(repeated.result.balances).toEqual(first.result.balances);
+    expect(repeated.data["heroLevels"]).toEqual({ "bc-noelle": 2 });
+  });
+  it("rejects stale concurrent quotes instead of spending again", () => {
+    const first = run(base(), [{ kind: "upgrade_hero", heroId: "bc-noelle", expectedLevel: 1 }]);
+    const stale = run(first.data, [{ kind: "upgrade_hero", heroId: "bc-noelle", expectedLevel: 1 }], "other-request");
+    expect(stale.result.ok).toBe(false);
+    expect(stale.result.balances).toEqual(first.result.balances);
+    expect(stale.data["heroLevels"]).toEqual({ "bc-noelle": 2 });
   });
 
   it("pays the daily reward once and refuses a second claim the same day", () => {

@@ -7,7 +7,9 @@ import { useState } from "react";
 import { useI18n } from "@/i18n";
 import { ALL_HEROES, power, type HeroDef } from "@/game/heroes";
 import { actions, scaledHero, useGame } from "@/game/core/store";
-import { MAX_HERO_LEVEL, UPGRADE_COST } from "@/game/core/economy";
+import { MAX_HERO_LEVEL } from "@/game/core/economy";
+import { heroUpgradeQuote, type HeroUpgradeCount } from "@/game/core/heroLeveling";
+import { HeroLevelUpgrade } from "./HeroLevelUpgrade";
 import { EQUIP_SLOTS, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost, skillMult, ultMult } from "@/game/core/progression";
 import { useNavigate } from "@tanstack/react-router";
 import { RARITY, ascendCost, currentRarity } from "@/game/core/rarity";
@@ -39,21 +41,27 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
     setTab("info");
     onChange(next);
   };
-  const cost = UPGRADE_COST(hero.level);
+  const [upgradeCount, setUpgradeCount] = useState<HeroUpgradeCount>(1);
+  const [upgradeBusy, setUpgradeBusy] = useState(false);
+  const storedLevel = g.heroLevels[base.id] ?? 1;
+  const quote = heroUpgradeQuote(storedLevel, upgradeCount, g.gold, g.exp);
   const rarity = currentRarity(base.rarity, g.ascend?.[base.id] ?? 0);
   const starAscension = g.starAscend?.[base.id] ?? 0;
   const aCost = ascendCost(rarity);
   const shards = g.shards[base.id] ?? 0;
-  const maxed = hero.level >= MAX_HERO_LEVEL;
-  const next = scaledHero(base, Math.min(MAX_HERO_LEVEL, hero.level + 1));
-  const canUp = !maxed && g.gold >= cost;
+  const maxed = storedLevel >= MAX_HERO_LEVEL;
+  const next = scaledHero(base, quote.to);
   const levelCap = Math.min(MAX_HERO_LEVEL, Math.max(30, Math.ceil(hero.level / 30) * 30));
   const scene = heroScene(base.id, hero.element);
   const [pulse, setPulse] = useState(0);
-  const elevate = () => {
-    if (!actions.upgrade(hero.id)) { setNote(maxed ? t("hd.max_level") : t("hd.no_gold")); return; }
-    setNote(t("hd.leveled", { lv: hero.level + 1, p: n(power(next)) }));
-    setPulse((n) => n + 1);
+  const elevate = async () => {
+    if (upgradeBusy) return;
+    setUpgradeBusy(true);
+    try {
+      if (!await actions.upgrade(base.id, upgradeCount)) { setNote(t("level.failed")); return; }
+      setNote(t("hd.leveled", { lv: quote.to, p: n(power(next)) }));
+      setPulse((n) => n + 1);
+    } finally { setUpgradeBusy(false); }
   };
   const tuning = useClassTuning();
   const present = makeUnit(hero, "ally", 0, 1, tuning);
@@ -100,14 +108,12 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
               </header>
               <div className="hd-section-title"><span>{t("hd.layer")}</span><button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })}>{t("hd.ascend")} ›</button></div>
               <div className="hd-runes">{[0, 1, 2, 3].map((i) => { const st = i < Math.min(4, starAscension) ? "done" : i === starAscension ? "ready" : "locked"; return <span key={i} className={`hd-rune is-${st}`} aria-label={t("hd.layer_n", { n: i + 1, st: st === "done" ? t("hd.st_done") : st === "ready" ? t("hd.st_ready") : t("hd.st_locked") })}><i /></span>; })}<small>{t("temple.fragments")} {shards}</small></div>
-              <div className="hd-section-title"><span>{maxed ? t("hd.max_level") : t("hd.next_level", { lv: hero.level + 1 })}</span></div>
+              <div className="hd-section-title"><span>{maxed ? t("hd.max_level") : t("hd.next_level", { lv: quote.to })}</span></div>
               <div className="hd-preview">
                 {stats.map(([k, label, now, nxt]) => <div key={k} className="hd-prow"><span><i className={`hd-ico is-${k}`} aria-hidden />{label}</span><b>{n(now)}</b>{!maxed && <><em aria-hidden>→</em><b className={nxt > now ? "is-up" : ""}>{n(nxt)}</b></>}</div>)}
+                <div className="hd-prow"><span>{t("level.power")}</span><b>{n(power(hero))}</b>{!maxed && <><em aria-hidden>→</em><b className="is-up">{n(power(next))}</b></>}</div>
               </div>
-              <div className="hd-elevate">
-                <span className={`hd-cost ${canUp || maxed ? "" : "is-short"}`}><GameArt name="gold" />{maxed ? "—" : n(cost)}</span>
-                <button disabled={!canUp} onClick={elevate} className="hd-elevar" aria-label={maxed ? t("hd.max_level") : t("hd.elevate_for", { n: n(cost) })}><span aria-hidden className="hd-elevar-arrow" />{maxed ? t("hd.max") : t("hd.elevate")}</button>
-              </div>
+              <HeroLevelUpgrade level={storedLevel} gold={g.gold} exp={g.exp} count={upgradeCount} busy={upgradeBusy} onCount={setUpgradeCount} onUpgrade={() => void elevate()} />
               <div className="hd-skills">{hero.skills.slice(0, 3).map((sk) => <button key={sk.kind} onClick={() => setTab("Skills")} className={`hd-skill-chip is-${sk.kind}`} style={{ ["--c" as string]: fxColor(hero.element) }} title={skillName(hero,sk,t)}><SkillIcon hero={hero} kind={sk.kind}/><small>{SKILL_KIND[sk.kind]}</small><b>{skillName(hero,sk,t)}</b></button>)}</div>
               {aCost !== null && <button disabled={shards < aCost} onClick={() => setNote(actions.ascend(base.id) ? t("hd.rarity_up") : t("hd.no_frags"))} className="hd-rarity">{t("hd.evolve_rarity", { r: RARITY[rarity].label, a: shards, b: aCost })}</button>}
             </div>}

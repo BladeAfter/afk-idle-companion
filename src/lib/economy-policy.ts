@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { ALL_HEROES, heroById } from "@/game/heroes";
-import { ENERGY_MAX, MAX_HERO_LEVEL, UPGRADE_COST, idleLoot, regenEnergy, stageRewards, summonPrice } from "@/game/core/economy";
+import { ENERGY_MAX, MAX_HERO_LEVEL, idleLoot, regenEnergy, stageRewards, summonPrice } from "@/game/core/economy";
+import { heroUpgradeQuote } from "@/game/core/heroLeveling";
+import { HERO_POTIONS, addPotionReward, campaignChapter, campaignXpActivity, towerXpActivity, heroPotionReward, type PotionInventory } from "@/game/core/heroPotions";
+import { DEFAULT_HERO_ECONOMY, type HeroEconomySettings } from "@/game/core/heroEconomySettings";
 import { MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost } from "@/game/core/progression";
 import { currentStars, starAscensionCost } from "@/game/core/stars";
 import { ascendCost, currentRarity } from "@/game/core/rarity";
@@ -30,6 +33,8 @@ export const ECONOMY_FIELDS = [
   "playerLevel", "vip", "vipExp", "vipClaimedGifts", "guild", "profileHeroId", "formation",
   "heroOwnership", "ownedHeroIds",
   "tutorial",
+  "potionInv", "potionShopUsage",
+  "heroEconomyRequests",
 ] as const;
 
 const heroIdSchema = z.string().min(1).max(64);
@@ -37,6 +42,8 @@ const equipSlotSchema = z.enum(["weapon", "armor", "accessory", "boots"]);
 
 /** Shared runtime validator — client, server function and policy all share this exact contract. */
 export const economyOpSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("purchase_potions"), potionId: z.enum(["basic", "medium", "advanced", "superior", "legendary", "divine"]) }),
+  z.object({ kind: z.literal("use_potions"), potionId: z.enum(["basic", "medium", "advanced", "superior", "legendary", "divine"]), count: z.number().int().min(1).max(100000) }),
   z.object({ kind: z.literal("afk") }),
   z.object({ kind: z.literal("stage_win") }),
   z.object({ kind: z.literal("battle_loss") }),
@@ -50,7 +57,10 @@ export const economyOpSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("arena"), win: z.boolean() }),
   z.object({ kind: z.literal("guild_battle"), win: z.boolean() }),
   z.object({ kind: z.literal("buy"), offer: z.string().min(1).max(64) }),
-  z.object({ kind: z.literal("upgrade_hero"), heroId: heroIdSchema }),
+  z.object({ kind: z.literal("upgrade_hero"), heroId: heroIdSchema,
+    count: z.union([z.literal(1), z.literal(5), z.literal(10), z.literal("max")]).optional(),
+    expectedLevel: z.number().int().positive().max(10000).optional(),
+  }),
   z.object({ kind: z.literal("upgrade_equip"), heroId: heroIdSchema, slot: equipSlotSchema }),
   z.object({ kind: z.literal("upgrade_skill"), heroId: heroIdSchema, which: z.enum(["skill", "ultimate"]) }),
   z.object({ kind: z.literal("ascend_stars"), heroId: heroIdSchema }),
@@ -84,6 +94,7 @@ export { ENERGY_MAX };
 const INTERNAL_SERVER_KEYS = new Set([
   "economyOwned", "economyCounters", "economyApplied", "virtualCurrencyHistory", "marketHistory",
   "pveRequests", "pveReplay", "guildBattleClaims", "combatTuning",
+  "heroEconomyRequests",
 ]);
 
 /** Strips server-only bookkeeping so the client receives a clean authoritative game state snapshot. */
@@ -99,6 +110,7 @@ export function clientGameSnapshot(data: Record<string, unknown>): Record<string
 export function initialCloudSave(nowMs = Date.now(), playerName = "Dragonia"): Record<string, unknown> {
   return {
     heroOwnership: "earned",
+    potionInv: {},
     ownedHeroIds: [],
     tutorial: initialTutorial(),
     languagePreference: null,
@@ -206,8 +218,15 @@ export function applyEconomyOps(
   requestId: string,
   nowMs: number,
   random: () => number = Math.random,
+  settings: HeroEconomySettings = DEFAULT_HERO_ECONOMY,
 ): { data: Record<string, unknown>; result: EconomyResult } {
   const applied = strs(current["economyApplied"]);
+  const heroRequests = (current["heroEconomyRequests"] as Record<string, string> | undefined) ?? {};
+  const heroRequest = ops.some(op => ["upgrade_hero", "purchase_potions", "use_potions"].includes(op.kind));
+  if (heroRequests[requestId]) {
+    if (heroRequests[requestId] !== JSON.stringify(ops)) return fail(current, "potion.invalid");
+    return { data: current, result: { ok: true, balances: BALANCES(current), grants: [], state: clientGameSnapshot(current) } };
+  }
   if (applied.includes(requestId)) {
     return { data: current, result: { ok: true, balances: BALANCES(current), grants: [], state: clientGameSnapshot(current) } };
   }
@@ -257,6 +276,7 @@ export function applyEconomyOps(
         const stage = Math.max(1, int(data["stage"]) || 1);
         const r = stageRewards(stage);
         gold += r.gold; exp += r.exp; diamonds += r.diamonds;
+        data["potionInv"] = addPotionReward((data["potionInv"] as PotionInventory | undefined) ?? {}, heroPotionReward(campaignXpActivity(stage), campaignChapter(stage), 1, settings.rewards));
         data["stage"] = stage + 1;
         addStat("stagesWon"); addStat("battles"); addMission("stagesWon"); bump(data, `stage:${day}`, day);
         break;
@@ -332,6 +352,7 @@ export function applyEconomyOps(
         if (count(data, `tower:${day}`, day) >= DAILY_LIMITS.tower) return fail(data, "Tower limit reached for today");
         const floor = Math.max(1, int(data["towerFloor"]) || 1);
         gold += 10_000 * floor; diamonds += 30;
+        data["potionInv"] = addPotionReward((data["potionInv"] as PotionInventory | undefined) ?? {}, heroPotionReward(towerXpActivity(floor), campaignChapter(floor), 1, settings.rewards));
         data["towerFloor"] = floor + 1;
         bump(data, `tower:${day}`, day);
         break;
@@ -367,15 +388,43 @@ export function applyEconomyOps(
         if (!h) return fail(data, "Unknown hero");
         const lvl = Math.max(1, int(heroLevels[h.id]) || 1);
         if (lvl >= MAX_HERO_LEVEL) return fail(data, "Hero already at max level");
-        const cost = UPGRADE_COST(lvl);
-        if (!spend(cost, "gold")) return fail(data, "Not enough gold");
-        heroLevels = { ...heroLevels, [h.id]: lvl + 1 };
+        if (op.expectedLevel !== undefined && op.expectedLevel !== lvl) return fail(data, "class.battle_changed");
+        const quote = heroUpgradeQuote(lvl, op.count ?? 1, gold, exp, settings.levels);
+        if (quote.missingGold > 0) return fail(data, "Not enough gold");
+        if (quote.missingExp > 0) return fail(data, "Not enough XP");
+        if (!quote.canUpgrade) return fail(data, exp < heroUpgradeQuote(lvl, 1, gold, exp).exp ? "Not enough XP" : "Not enough gold");
+        gold -= quote.gold; exp -= quote.exp;
+        heroLevels = { ...heroLevels, [h.id]: quote.to };
         if (data["calculatedStats"] && typeof data["calculatedStats"] === "object") {
           const cs = { ...(data["calculatedStats"] as Record<string, unknown>) };
           delete cs[h.id];
           data["calculatedStats"] = cs;
         }
-        addStat("upgrades"); addMission("upgrades");
+        addStat("upgrades", quote.levels); addMission("upgrades", quote.levels);
+        break;
+      }
+      case "purchase_potions": {
+        const potion = settings.potions.find(item => item.id === op.potionId);
+        if (!potion) return fail(data, "potion.invalid");
+        if (campaignChapter(Math.max(1, int(data["stage"]) || 1)) < potion.chapter) return fail(data, "potion.locked");
+        const usage = (data["potionShopUsage"] as { day?: string; purchases?: Record<string, number> } | undefined) ?? {};
+        const purchases = usage.day === day ? { ...usage.purchases } : {};
+        if ((purchases[potion.id] ?? 0) >= potion.dailyLimit) return fail(data, "potion.limit");
+        if (!spend(potion.gems, "diamonds")) return fail(data, "Not enough gems");
+        const inventory = (data["potionInv"] as PotionInventory | undefined) ?? {};
+        data["potionInv"] = { ...inventory, [potion.id]: (inventory[potion.id] ?? 0) + potion.quantity };
+        data["potionShopUsage"] = { day, purchases: { ...purchases, [potion.id]: (purchases[potion.id] ?? 0) + 1 } };
+        creditVipExp(potion.gems, "market_purchase");
+        break;
+      }
+      case "use_potions": {
+        const potion = settings.potions.find(item => item.id === op.potionId);
+        const inventory = (data["potionInv"] as PotionInventory | undefined) ?? {};
+        if (!potion || (inventory[op.potionId] ?? 0) < op.count) return fail(data, "potion.insufficient");
+        const grant = potion.xp * op.count;
+        if (!Number.isSafeInteger(exp + grant)) return fail(data, "potion.invalid");
+        data["potionInv"] = { ...inventory, [op.potionId]: (inventory[op.potionId] ?? 0) - op.count };
+        exp += grant;
         break;
       }
       case "upgrade_equip": {
@@ -538,6 +587,7 @@ export function applyEconomyOps(
   if (data["heroOwnership"] === "earned") data["ownedHeroIds"] = [...new Set([...previousOwned, ...ownedHeroes(data).map((hero) => hero.id)])];
   data["missionStats"] = missionStats;
   data["economyApplied"] = [...applied.slice(-49), requestId];
+  if (heroRequest) data["heroEconomyRequests"] = { ...heroRequests, [requestId]: JSON.stringify(ops) };
   data["economyOwned"] = true;
   const synced = syncTutorial(data);
   return { data: synced, result: { ok: true, balances: { gold, diamonds, exp }, grants, state: clientGameSnapshot(synced), ...(vipEvents.length ? { vipEvents } : {}) } };

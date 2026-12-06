@@ -23,6 +23,8 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
     if (!user) throw new Error("Sessão do Telegram inválida");
     const { updateGameSaveJson } = await import("./game-save-json.server");
     const { readCombatTuning } = await import("./combat-tuning.server");
+    const { readHeroEconomySettings } = await import("./hero-economy-settings.server");
+    const settings = await readHeroEconomySettings();
     const tuning = await readCombatTuning();
     const now = Date.now();
     const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
@@ -47,7 +49,7 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
       } else if (encounter.mode === "skirmish") {
         ops.push({ kind: "guild_battle", win: result.win });
       }
-      const outcome = ops.length ? applyEconomyOps(current, ops, data.requestId, now) : null;
+      const outcome = ops.length ? applyEconomyOps(current, ops, data.requestId, now, Math.random, settings) : null;
       if (outcome && !outcome.result.ok) throw new Error(outcome.result.error);
       return {
         ...(outcome?.data ?? current),

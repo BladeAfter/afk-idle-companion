@@ -326,6 +326,7 @@ export type Database = {
           damage: number
           day: string
           guild_id: string
+          hero_xp_participation: number
           id: string
           telegram_id: number
         }
@@ -335,6 +336,7 @@ export type Database = {
           damage: number
           day?: string
           guild_id: string
+          hero_xp_participation?: number
           id?: string
           telegram_id: number
         }
@@ -343,6 +345,7 @@ export type Database = {
           damage?: number
           day?: string
           guild_id?: string
+          hero_xp_participation?: number
           id?: string
           telegram_id?: number
         }
@@ -430,6 +433,7 @@ export type Database = {
           created_at: string
           day: string
           guild_id: string
+          hero_xp_participation: number
           id: string
           opponent_id: string
           telegram_id: number
@@ -440,6 +444,7 @@ export type Database = {
           created_at?: string
           day?: string
           guild_id: string
+          hero_xp_participation?: number
           id?: string
           opponent_id: string
           telegram_id: number
@@ -449,6 +454,7 @@ export type Database = {
           created_at?: string
           day?: string
           guild_id?: string
+          hero_xp_participation?: number
           id?: string
           opponent_id?: string
           telegram_id?: number
@@ -516,6 +522,64 @@ export type Database = {
           wins?: number
         }
         Relationships: []
+      }
+      hero_economy_config: {
+        Row: {
+          id: string
+          levels: NonNullable<Json>
+          potions: NonNullable<Json>
+          rewards: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          levels: NonNullable<Json>
+          potions: NonNullable<Json>
+          rewards: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          levels?: NonNullable<Json>
+          potions?: NonNullable<Json>
+          rewards?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      hero_xp_reward_receipts: {
+        Row: {
+          day: string
+          source: string
+          source_id: string
+          telegram_id: number
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          source: string
+          source_id: string
+          telegram_id: number
+          xp: number
+        }
+        Update: {
+          day?: string
+          source?: string
+          source_id?: string
+          telegram_id?: number
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hero_xp_reward_receipts_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
       }
       referral_codes: {
         Row: {
@@ -773,6 +837,17 @@ export type Database = {
         }
         Returns: Json
       }
+      award_hero_potions: {
+        Args: {
+          p_activity: string
+          p_id: string
+          p_participation: number
+          p_source: string
+          p_tier: number
+          p_user: number
+        }
+        Returns: number
+      }
       claim_ambassador_daily: { Args: { p_telegram_id: number }; Returns: Json }
       claim_referral: {
         Args: { p_code: string; p_invitee: number }
@@ -816,8 +891,25 @@ export type Database = {
         Args: { p_damage: number; p_telegram_id: number }
         Returns: Json
       }
+      record_guild_boss_hit_with_xp: {
+        Args: {
+          p_damage: number
+          p_participation: number
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
       record_guild_war: {
         Args: { p_opponent: string; p_telegram_id: number; p_win: boolean }
+        Returns: Json
+      }
+      record_guild_war_with_xp: {
+        Args: {
+          p_opponent: string
+          p_participation: number
+          p_telegram_id: number
+          p_win: boolean
+        }
         Returns: Json
       }
       set_temple_resonance: {

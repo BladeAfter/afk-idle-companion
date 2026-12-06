@@ -106,6 +106,13 @@
       "when": 1796515555478,
       "tag": "0014_vip_permanent_system",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796519775122,
+      "tag": "0015_hero_xp_potion_rewards",
+      "breakpoints": true
     }
   ]
 }

@@ -13,7 +13,10 @@ import type { EconomyOp } from "@/lib/economy-policy";
 import { offerByCost } from "@/game/core/inbox";
 import { applyGear, canEquip, gearById, SLOT_OF, STARTER_GEAR, type GearOn } from "@/game/equipment/catalog";
 import { applyProgress, emptyEquip, baseSkills, equipCost, skillCost, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, type Equip, type EquipSlot, type SkillLv } from "./progression";
-import { ENERGY_MAX, UPGRADE_COST, summonPrice, type SummonMode, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
+import { ENERGY_MAX, summonPrice, type SummonMode, idleLoot, levelScale, regenEnergy, stageRewards, MAX_HERO_LEVEL } from "./economy";
+import { heroUpgradeQuote, type HeroUpgradeCount } from "./heroLeveling";
+import { HERO_POTIONS, addPotionReward, campaignChapter, campaignXpActivity, towerXpActivity, heroPotionReward, type HeroPotionId, type PotionInventory } from "./heroPotions";
+import { applyEconomyOps } from "@/lib/economy-policy";
 
 import { ascendCost, currentRarity, rarityRank } from "./rarity";
 import { currentStars, starAscensionCost, type AscensionHistoryEntry, type HeroStarStats } from "./stars";
@@ -25,6 +28,8 @@ import { GEAR } from "@/game/equipment/catalog";
 import { effectiveHeroLevel, emptyResonance, normalizeResonance, type ResonanceState } from "./resonance";
 import { effectiveVipLevel, vipDef, vipDirectCost, vipLevelForExp } from "./vip";
 export interface GameState {
+  potionInv: PotionInventory;
+  potionShopUsage?: { day: string; purchases: Record<string, number> };
   heroOwnership: "earned" | "legacy";
   ownedHeroIds: string[];
   tutorial: TutorialState | null;
@@ -55,6 +60,7 @@ export interface GameState {
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
 export const freshGame = (): GameState => ({
+  potionInv: {},
   heroOwnership: "earned", ownedHeroIds: [],
   tutorial: initialTutorial(),
   languagePreference: null,
@@ -353,7 +359,7 @@ export const actions = {
   winStage() {
     const stage = getGame().stage; const r = stageRewards(stage);
     window.__lovableEvents?.track?.("project.campaign_battle", { stage, result: "win" });
-    set((s) => ({ stage: s.stage + 1, gold: s.gold + r.gold, exp: s.exp + r.exp, diamonds: s.diamonds + r.diamonds, stats: { ...s.stats, stagesWon: s.stats.stagesWon + 1, battles: s.stats.battles + 1 }, missionStats: addMissionProgress(s.missionStats, "stagesWon") }));
+    set((s) => ({ stage: s.stage + 1, gold: s.gold + r.gold, exp: s.exp + r.exp, diamonds: s.diamonds + r.diamonds, potionInv: addPotionReward(s.potionInv, heroPotionReward(campaignXpActivity(stage), campaignChapter(stage))), stats: { ...s.stats, stagesWon: s.stats.stagesWon + 1, battles: s.stats.battles + 1 }, missionStats: addMissionProgress(s.missionStats, "stagesWon") }));
     void commitEconomyOps([{ kind: "stage_win" }]);
     return r;
   },
@@ -400,13 +406,35 @@ export const actions = {
     }));
     return null;
   },
-  upgrade(id: string) {
-    const lvl = heroLevel(id); const cost = UPGRADE_COST(lvl);
-    if (lvl >= MAX_HERO_LEVEL || getGame().gold < cost) return false;
-    set((s) => { const calculated = { ...s.calculatedStats }; delete calculated[id]; return { gold: s.gold - cost, heroLevels: { ...s.heroLevels, [id]: lvl + 1 }, calculatedStats: calculated, stats: { ...s.stats, upgrades: s.stats.upgrades + 1 }, missionStats: addMissionProgress(s.missionStats, "upgrades") }; });
-    window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: cost, reason: "hero_level" });
-    window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "level", level: lvl + 1 });
-    void commitEconomyOps([{ kind: "upgrade_hero", heroId: id }]);
+  async upgrade(id: string, count: HeroUpgradeCount = 1): Promise<boolean> {
+    const current = getGame();
+    if (!ownedHeroes(current).some((hero) => hero.id === id)) return false;
+    const lvl = heroLevel(id);
+    const quote = heroUpgradeQuote(lvl, count, current.gold, current.exp);
+    if (!quote.canUpgrade) return false;
+    if (economyInitData()) {
+      const response = await commitEconomyOps([{ kind: "upgrade_hero", heroId: id, count, expectedLevel: lvl }]);
+      if (!response?.ok) return false;
+    } else {
+      set((s) => { const calculated = { ...s.calculatedStats }; delete calculated[id]; return { gold: s.gold - quote.gold, exp: s.exp - quote.exp, heroLevels: { ...s.heroLevels, [id]: quote.to }, calculatedStats: calculated, stats: { ...s.stats, upgrades: s.stats.upgrades + quote.levels }, missionStats: addMissionProgress(s.missionStats, "upgrades", quote.levels) }; });
+    }
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "gold", amount: quote.gold, reason: "hero_level" });
+    window.__lovableEvents?.track?.("project.resource_spent", { resource: "exp", amount: quote.exp, reason: "hero_level" });
+    window.__lovableEvents?.track?.("project.hero_upgraded", { hero_id: id, kind: "level", level: quote.to });
+    return true;
+  },
+  async purchasePotions(potionId: HeroPotionId): Promise<boolean> {
+    if (economyInitData()) return (await commitEconomyOps([{ kind: "purchase_potions", potionId }]))?.ok ?? false;
+    const outcome = applyEconomyOps(getGame() as unknown as Record<string, unknown>, [{ kind: "purchase_potions", potionId }], crypto.randomUUID(), Date.now());
+    if (!outcome.result.ok) return false;
+    replaceGame(outcome.data as Partial<GameState>);
+    return true;
+  },
+  async usePotions(potionId: HeroPotionId, count: number): Promise<boolean> {
+    const potion = HERO_POTIONS.find(item => item.id === potionId);
+    if (!potion || !Number.isSafeInteger(count) || count < 1 || (getGame().potionInv[potionId] ?? 0) < count) return false;
+    if (economyInitData()) return (await commitEconomyOps([{ kind: "use_potions", potionId, count }]))?.ok ?? false;
+    set(s => ({ exp: s.exp + potion.xp * count, potionInv: { ...s.potionInv, [potionId]: (s.potionInv[potionId] ?? 0) - count } }));
     return true;
   },
   upgradeEquip(id: string, slot: EquipSlot) {
@@ -516,7 +544,7 @@ export const actions = {
       return { missionStats: m };
     });
   },
-  winTower() { set((s) => ({ towerFloor: s.towerFloor + 1, diamonds: s.diamonds + 30, gold: s.gold + 10_000 * s.towerFloor })); void commitEconomyOps([{ kind: "tower" }]); },
+  winTower() { set((s) => ({ towerFloor: s.towerFloor + 1, diamonds: s.diamonds + 30, gold: s.gold + 10_000 * s.towerFloor, potionInv: addPotionReward(s.potionInv, heroPotionReward(towerXpActivity(s.towerFloor), campaignChapter(s.towerFloor))) })); void commitEconomyOps([{ kind: "tower" }]); },
   arena(win: boolean) { set((s) => ({ arenaPoints: Math.max(0, s.arenaPoints + (win ? 25 : -15)), gold: s.gold + (win ? 20_000 : 2_000) })); void commitEconomyOps([{ kind: "arena", win }]); },
   isToday: (d: string) => d === today(),
 };

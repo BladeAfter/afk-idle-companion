@@ -1,5 +1,12 @@
 # Roadmap — Correção Global Interface Vertical Premium
 
+- [x] 49. Evolução de níveis: tabela Ouro + EXP aprovada, interpolação proporcional, ×1/×5/×10/MAX, intenção atômica validada, prévia real, poção no inventário/tutorial e dez idiomas. Saldos, níveis e limite 200 preservados; fluxo compra/uso/evolução verificado em três tamanhos. Telegram real não verificado.
+- [x] 50. Hero XP complementar em Campanha/Torre/Arena/Guilda: bases/tetos, participação efetiva, limites e recibos sem duplicação; recompensas antigas intactas. Modos inexistentes não criados. Simulação em docs/economy/hero-exp-simulation.md; validação na nuvem com rollback e 300 testes passaram.
+- [x] 51. Configuração econômica privada guardada na nuvem; painel e acesso administrativo desativados como solicitado.
+- [x] 52. Seis pacotes de poções em Gemas com limites/desbloqueios aprovados, entrega no inventário sem conversão automática e consumo explícito.
+- [ ] 53. Ofertas de poções em Ouro: aguardam aprovação dos preços e limite diário propostos, sem alterar taxas/ofertas antigas.
+- [ ] 54. Reequilíbrio da EXP antiga avançada: simulação mostra produção excessiva; aguarda autorização para preparar proposta de redução, sem ativação automática.
+
 - [x] 35. Novas contas sem Ouro, Gemas ou heróis; contas antigas preservadas, coleção/formação vazias verificadas em 390×844 e 902×610.
 - [ ] 36. Tutorial interativo e Jornada do Invocador conforme arquivo; chances iniciais N55/R30/SR15 aprovadas, sem painel administrativo conforme resposta; recompensas opcionais de sete dias não ativadas.
 - [x] 37. Pacote de Fragmentos indicado no Mercado alterado para 100.000 Gemas, sem desconto inventado e sem habilitar compra; testes e navegador confirmados.

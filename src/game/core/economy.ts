@@ -1,4 +1,6 @@
 import { vipDef } from "./vip";
+import { heroLevelCost } from "./heroLeveling";
+export { MAX_HERO_LEVEL } from "./heroLeveling";
 /** Pure game rules (tested). */
 export const ENERGY_MAX = 240;
 export const ENERGY_REGEN_MS = 60_000; // +1 energy per minute
@@ -21,8 +23,8 @@ export function summonPrice(mode: SummonMode, count: number) {
   // Compatibility for older clients. The present screen only offers 1, 5 and 10.
   return count === 100 ? { currency: "diamonds" as const, cost: SUMMON_COST * count } : null;
 }
-export const UPGRADE_COST = (level: number) => Math.round(1000 * Math.pow(1.15, level - 1));
-export const MAX_HERO_LEVEL = 200;
+/** Compatibility for gold-only displays; upgrades themselves use the full dual-resource quote. */
+export const UPGRADE_COST = (level: number) => heroLevelCost(level).gold;
 
 export const STAGES_PER_CHAPTER = 10;
 export const stageLabel = (stage: number) => `${Math.floor((stage - 1) / STAGES_PER_CHAPTER) + 1}-${((stage - 1) % STAGES_PER_CHAPTER) + 1}`;

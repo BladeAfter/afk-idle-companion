@@ -21,6 +21,8 @@ import ticketArt from "@/assets/market/items/ticket.webp.asset.json";
 import potionArt from "@/assets/market/items/potion.webp.asset.json";
 import coinArt from "@/assets/market/items/coin.webp.asset.json";
 import { heroById } from "@/game/heroes";
+import { Button } from "@/components/ui/button";
+import { PotionShop } from "./PotionShop";
 const REF_ITEMS = [
   { id: "frag", name: "Fragmento de Herói", qty: "x10", price: "500.000", cur: "gold", art: "hero", cat: "herois" },
   { id: "asc", name: "Pedra de Ascensão", qty: "x10", price: "120.000", cur: "gold", art: ascensionArt.url, cat: "materiais" },
@@ -46,6 +48,7 @@ export function MarketScreen() {
   const offerName = (o: MarketOffer) => t(`market.offer.${o.id}`) || o.name;
   const cloudPurchase = useServerFn(purchaseMarketOfferCloud);
   const [tab, setTab] = useState<Tab>("buy");
+  const [showPotions, setShowPotions] = useState(false);
   const [category, setCategory] = useState<(typeof CATEGORIES)[number][0]>("todos");
   const [selected, setSelected] = useState<MarketOffer | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -114,7 +117,8 @@ export function MarketScreen() {
 
         {tab === "buy" ? <>
           <section className="mk2-catalog" aria-label={t("market.catalog")}>
-            <div className="mk2-cats">{CATEGORIES.map(([id, label]) => <button key={id} className={category === id ? "is-active" : ""} onClick={() => setCategory(id)}>{t(`market.cat.${id}`) || label}</button>)}</div>
+            <div className="mk2-cats">{CATEGORIES.map(([id, label]) => <button key={id} className={!showPotions && category === id ? "is-active" : ""} onClick={() => { setCategory(id); setShowPotions(false); }}>{t(`market.cat.${id}`) || label}</button>)}<Button variant="ghost" className={showPotions ? "is-active" : ""} onClick={() => setShowPotions(true)}>{t("potion.shop")}</Button></div>
+            {showPotions ? <PotionShop /> : <>
             <div className="mk2-grid">
               {refShown.map((item) => <button key={item.id} className="mk2-item" onClick={() => {
                 soon(t(`market.item.${item.id}`));
@@ -125,6 +129,7 @@ export function MarketScreen() {
                 <span className="mk2-price"><GameArt name={item.cur} />{item.price}</span>
               </button>)}
             </div>
+            </>}
           </section>
           <aside className="mk2-offer">
             <h2>{t("market.special")}</h2>

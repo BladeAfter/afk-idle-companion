@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDownWideNarrow, ArrowUpDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useGame } from "@/game/core/store";
+import { actions, useGame } from "@/game/core/store";
+import { HERO_POTIONS } from "@/game/core/heroPotions";
+import { HERO_POTION_ART } from "./HeroPotionArt";
+import "./potion-shop.css";
 import { heroById } from "@/game/heroes";
 import { gearArt, gearById } from "@/game/equipment/catalog";
 import { RARITY } from "@/game/core/rarity";
@@ -16,11 +19,12 @@ import energy from "@/assets/ui/energy.webp.asset.json";
 import exp from "@/assets/ui/exp.webp.asset.json";
 import "./inventory.css";
 
-const RESOURCE_ART: Record<string, string> = { energy: energy.url, exp: exp.url };
+const RESOURCE_ART: Record<string, string> = { energy: energy.url, exp: HERO_POTION_ART.basic };
 const RESOURCE_KEYS: Record<string, string> = { energy: "ui.energy", exp: "ui.hero_exp" };
 const CATEGORY_ART: Record<InventoryCategory, GameArtName> = { all: "home", resources: "exp", consumables: "energy", fragments: "heroes", special: "amulet", chests: "chest" };
 const PAGE_SIZE = 12;
 function itemArt(item: InventoryItem) {
+  if (item.kind === "potion") { const potion = HERO_POTIONS.find(p => p.id === item.sourceId); return potion ? HERO_POTION_ART[potion.id] : exp.url; }
   if (item.kind === "resource") return RESOURCE_ART[item.sourceId] ?? fragment.url;
   if (item.kind === "fragment") return heroById(item.sourceId)?.portraitAsset ?? fragment.url;
   const gear = gearById(item.sourceId);
@@ -34,6 +38,7 @@ export function InventoryScreen() {
   const [sort, setSort] = useState<"rarity" | "quantity">("quantity");
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState("energy");
+  const [potionBusy, setPotionBusy] = useState(false);
   const [newItems, setNewItems] = useState<Set<string>>(new Set());
   const previous = useRef<Map<string, number> | null>(null);
   const items = inventoryItems(g);
@@ -53,6 +58,7 @@ export function InventoryScreen() {
   const visible = list.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   const selected = list.find(i => i.id === selectedId) ?? list[0];
   const name = (item: InventoryItem) => {
+    if (item.kind === "potion") return t(`potion.${item.sourceId}`);
     if (item.kind === "resource") return t(RESOURCE_KEYS[item.sourceId] ?? "inventory.resource");
     if (item.kind === "fragment") return t("inventory.fragment_name", { hero: heroById(item.sourceId)?.name ?? item.sourceId });
     const gear = gearById(item.sourceId);
@@ -63,6 +69,12 @@ export function InventoryScreen() {
     setNewItems(current => { const next = new Set(current); next.delete(item.id); return next; });
   };
   const action = (item: InventoryItem) => {
+    if (item.kind === "potion") {
+      const potion = HERO_POTIONS.find(p => p.id === item.sourceId);
+      if (!potion) return null;
+      const use = async (count: number) => { if (potionBusy) return; setPotionBusy(true); try { await actions.usePotions(potion.id, count); } finally { setPotionBusy(false); } };
+      return <div className="potion-use-actions"><Button variant="ghost" disabled={potionBusy} onClick={() => void use(1)}>{t("potion.use_one")} · +{n(potion.xp)} EXP</Button><Button variant="ghost" disabled={potionBusy} onClick={() => void use(Math.min(item.quantity, 100000))}>{t("potion.use_all")}</Button></div>;
+    }
     const label = item.kind === "fragment" ? "view_temple" : item.kind === "gear" ? "view_arsenal" : ({ energy: "view_campaign", exp: "view_heroes" } as Record<string, string>)[item.sourceId];
     if (item.kind === "fragment") {
       const hero = heroById(item.sourceId);
@@ -91,7 +103,7 @@ export function InventoryScreen() {
         </section>
         <nav className="inv-pagination" aria-label={t("inventory.title")}><Button variant="ghost" size="icon" aria-label={t("inventory.previous")} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft /></Button><span dir="ltr">{t("inventory.page", { page: currentPage + 1, total })}</span><Button variant="ghost" size="icon" aria-label={t("inventory.next")} disabled={currentPage >= total - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight /></Button></nav>
         <aside className="inv-details" aria-label={t("inventory.details")}>
-          {selected ? <><div className="inv-detail-top"><img src={itemArt(selected)} alt={name(selected)} /><div><small>{selected.kind === "resource" ? t("inventory.resource") : `${t("inventory.rarity")} · ${RARITY[selected.rarity].label}`}</small><h2>{name(selected)}</h2><p>{selected.kind === "resource" ? t(`inventory.${selected.sourceId}_desc`) : selected.kind === "fragment" ? t("inventory.fragment_desc", { hero: heroById(selected.sourceId)?.name ?? selected.sourceId }) : t("inventory.gear_desc")}</p></div></div><div className="inv-detail-quantity"><span>{t("inventory.quantity")}</span><strong dir="ltr">{n(selected.quantity)}</strong></div>{action(selected)}</> : <p className="inv-detail-empty">{t("inventory.empty")}</p>}
+          {selected ? <><div className="inv-detail-top"><img src={itemArt(selected)} alt={name(selected)} /><div><small>{selected.kind === "resource" ? t("inventory.resource") : `${t("inventory.rarity")} · ${RARITY[selected.rarity].label}`}</small><h2>{name(selected)}</h2><p>{selected.kind === "resource" ? t(`inventory.${selected.sourceId}_desc`) : selected.kind === "fragment" ? t("inventory.fragment_desc", { hero: heroById(selected.sourceId)?.name ?? selected.sourceId }) : selected.kind === "potion" ? t("potion.xp", { n: n(HERO_POTIONS.find(p => p.id === selected.sourceId)?.xp ?? 0) }) : t("inventory.gear_desc")}</p></div></div><div className="inv-detail-quantity"><span>{t("inventory.quantity")}</span><strong dir="ltr">{n(selected.quantity)}</strong></div>{action(selected)}</> : <p className="inv-detail-empty">{t("inventory.empty")}</p>}
         </aside>
       </div>
     </main>

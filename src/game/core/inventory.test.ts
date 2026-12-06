@@ -14,6 +14,12 @@ describe("read-only inventory", () => {
     expect(organizeInventory(inventoryItems(snapshot), "consumables", "rarity")).toEqual([]);
     expect(organizeInventory(inventoryItems(snapshot), "chests", "quantity")).toEqual([]);
   });
+  it("projects purchased potions as consumables without crediting EXP", () => {
+    const withPotions = { ...snapshot, potionInv: { basic:20, divine:5 } };
+    const items = organizeInventory(inventoryItems(withPotions), "consumables", "rarity");
+    expect(items.map(item => [item.sourceId,item.quantity])).toEqual([["divine",5],["basic",20]]);
+    expect(withPotions.exp).toBe(66684);
+  });
   it("preserves existing equipment quantities without changing any saved data", () => {
     const before = JSON.stringify(snapshot);
     expect(inventoryItems(snapshot).find(i => i.id === "gear:sword-n-1")?.quantity).toBe(2);
