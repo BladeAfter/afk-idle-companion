@@ -23,5 +23,8 @@ export function preserveServerAscension(incoming: Record<string, unknown>, curre
     ascensionHistory: current["ascensionHistory"] ?? [],
     resonance: current["resonance"] ?? { heroIds: [], teamIds: [] },
     marketHistory: current["marketHistory"] ?? [],
+    vip: current["vip"] ?? 0,
+    vipExp: current["vipExp"] ?? 0,
+    vipClaimedGifts: current["vipClaimedGifts"] ?? [],
   }, current);
 }

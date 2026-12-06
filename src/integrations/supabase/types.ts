@@ -555,6 +555,140 @@ export type Database = {
         }
         Relationships: []
       }
+      vip_audit_logs: {
+        Row: {
+          action: string
+          actor_telegram_id: number
+          after_data: Json | null
+          before_data: Json | null
+          created_at: string
+          id: string
+          note: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_telegram_id: number
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          id?: string
+          note?: string
+        }
+        Update: {
+          action?: string
+          actor_telegram_id?: number
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          id?: string
+          note?: string
+        }
+        Relationships: []
+      }
+      vip_config: {
+        Row: {
+          eligible_sources: string[]
+          id: string
+          levels: NonNullable<Json>
+          updated_at: string
+          updated_by: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          eligible_sources?: string[]
+          id?: string
+          levels: NonNullable<Json>
+          updated_at?: string
+          updated_by?: number | null
+        }
+        Update: {
+          eligible_sources?: string[]
+          id?: string
+          levels?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: number | null
+        }
+        Relationships: []
+      }
+      vip_exp_ledger: {
+        Row: {
+          created_at: string
+          diamonds_spent: number
+          id: string
+          meta: NonNullable<Json>
+          request_id: string
+          source: string
+          telegram_id: number
+          vip_exp_after: number
+          vip_exp_delta: number
+          vip_level_after: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          diamonds_spent: number
+          id?: string
+          meta?: NonNullable<Json>
+          request_id: string
+          source: string
+          telegram_id: number
+          vip_exp_after: number
+          vip_exp_delta: number
+          vip_level_after: number
+        }
+        Update: {
+          created_at?: string
+          diamonds_spent?: number
+          id?: string
+          meta?: NonNullable<Json>
+          request_id?: string
+          source?: string
+          telegram_id?: number
+          vip_exp_after?: number
+          vip_exp_delta?: number
+          vip_level_after?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vip_exp_ledger_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      vip_gift_claims: {
+        Row: {
+          claimed_at: string
+          rewards: NonNullable<Json>
+          telegram_id: number
+          vip_level: number
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          rewards?: NonNullable<Json>
+          telegram_id: number
+          vip_level: number
+        }
+        Update: {
+          claimed_at?: string
+          rewards?: NonNullable<Json>
+          telegram_id?: number
+          vip_level?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vip_gift_claims_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
       wallet_transactions: {
         Row: {
           created_at: string
@@ -694,6 +828,21 @@ export type Database = {
         }
         Returns: Json
       }
+      vip_claim_gift: {
+        Args: { p_telegram_id: number; p_vip_level: number }
+        Returns: Json
+      }
+      vip_direct_purchase: {
+        Args: {
+          p_request_id: string
+          p_target_level: number
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
+      vip_extra_dungeon_attempts: { Args: { p_vip: number }; Returns: number }
+      vip_level_for_exp: { Args: { p_exp: number }; Returns: number }
+      vip_required_exp: { Args: { p_level: number }; Returns: number }
       wallet_claim_send: {
         Args: { p_id: string; p_seqno: number; p_valid_until: string }
         Returns: boolean

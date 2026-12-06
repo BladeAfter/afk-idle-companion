@@ -43,6 +43,20 @@ export const commitEconomy = createServerFn({ method: "POST" })
       return { ok: false, error: "Save failed", balances: { gold: 0, diamonds: 0, exp: 0 }, stateJson: "" } satisfies EconomyCommitResponse;
     }
     if (final.ok) {
+      if (final.vipEvents?.length) {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const rows = final.vipEvents.map((ev, idx) => ({
+          telegram_id: user.id,
+          source: ev.source,
+          request_id: final.vipEvents!.length === 1 ? data.requestId : `${data.requestId}:${idx}`,
+          diamonds_spent: ev.diamonds,
+          vip_exp_delta: ev.diamonds,
+          vip_exp_after: ev.vipExpAfter,
+          vip_level_after: ev.vipLevelAfter,
+          meta: { opCount: data.ops.length },
+        }));
+        await supabaseAdmin.from("vip_exp_ledger").upsert(rows, { onConflict: "telegram_id,source,request_id", ignoreDuplicates: true });
+      }
       return { ok: true, balances: final.balances, grants: final.grants, stateJson: JSON.stringify(final.state) } satisfies EconomyCommitResponse;
     }
     return { ok: false, error: final.error, balances: final.balances, stateJson: JSON.stringify(final.state) } satisfies EconomyCommitResponse;

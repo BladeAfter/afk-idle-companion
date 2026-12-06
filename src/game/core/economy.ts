@@ -1,8 +1,10 @@
+import { vipDef } from "./vip";
 /** Pure game rules (tested). */
 export const ENERGY_MAX = 240;
 export const ENERGY_REGEN_MS = 60_000; // +1 energy per minute
 export const STAGE_ENERGY_COST = 6;
 export const IDLE_CAP_MS = 12 * 3600_000; // AFK chest fills for up to 12h
+export const idleCapMs = (vip = 0) => vipDef(vip).afkCapHours * 3600_000;
 export const BASIC_SUMMON_SINGLE_GOLD = 100_000;
 export const BASIC_SUMMON_TEN_GOLD = 900_000;
 export const HEROIC_SUMMON_SINGLE_DIAMONDS = 10_000;
@@ -32,10 +34,18 @@ export const idleRatePerMin = (stage: number) => ({
   diamonds: 0.05, // ~3/hour
 });
 
-export function idleLoot(stage: number, elapsedMs: number) {
-  const mins = Math.min(Math.max(elapsedMs, 0), IDLE_CAP_MS) / 60_000;
+export function idleLoot(stage: number, elapsedMs: number, vip = 0) {
+  const safeElapsed = Math.max(elapsedMs, 0);
+  const perks = vipDef(vip);
+  const resourceMins = Math.min(safeElapsed, idleCapMs(vip)) / 60_000;
+  // Withdrawable diamonds never receive VIP multipliers or extended storage caps.
+  const diamondMins = Math.min(safeElapsed, IDLE_CAP_MS) / 60_000;
   const r = idleRatePerMin(stage);
-  return { gold: Math.floor(r.gold * mins), exp: Math.floor(r.exp * mins), diamonds: Math.floor(r.diamonds * mins) };
+  return {
+    gold: Math.floor(r.gold * resourceMins * (1 + perks.afkGoldPct / 100)),
+    exp: Math.floor(r.exp * resourceMins * (1 + perks.afkExpPct / 100)),
+    diamonds: Math.floor(r.diamonds * diamondMins),
+  };
 }
 
 export function regenEnergy(energy: number, lastMs: number, nowMs: number) {

@@ -13,6 +13,7 @@ import { emptyResonance } from "@/game/core/resonance";
 import { ownedHeroes } from "@/game/core/heroOwnership";
 import { initialTutorial, syncTutorial } from "@/game/core/tutorial";
 import { summonPool } from "@/game/core/summonPool";
+import { effectiveVipLevel, vipLevelForExp, type VipEligibleSource } from "@/game/core/vip";
 
 /**
  * Server-authoritative economy.
@@ -26,7 +27,7 @@ export const ECONOMY_FIELDS = [
   "towerFloor", "arenaPoints", "stats", "equip", "skills", "starAscend", "ascend",
   "lastDaily", "signinDay", "signinLast", "mailClaimed", "questsClaimed", "gearInv", "gearOn",
   "fortuneSpins", "walletNet", "missionStats", "energy", "energyAt",
-  "playerLevel", "vip", "guild", "profileHeroId", "formation",
+  "playerLevel", "vip", "vipExp", "vipClaimedGifts", "guild", "profileHeroId", "formation",
   "heroOwnership", "ownedHeroIds",
   "tutorial",
 ] as const;
@@ -71,8 +72,9 @@ export type EconomyOp = z.infer<typeof economyOpSchema>;
 export interface EconomyBalances { gold: number; diamonds: number; exp: number }
 /** What the server handed out for this commit (rolled server-side), so the UI can show the real prize. */
 export interface EconomyGrant { heroId?: string; slot?: number; label?: string; milestone?: number }
+export interface VipLedgerEvent { source: VipEligibleSource; diamonds: number; vipExpAfter: number; vipLevelAfter: number }
 export type EconomyResult =
-  | { ok: true; balances: EconomyBalances; grants: EconomyGrant[]; state: Record<string, unknown> }
+  | { ok: true; balances: EconomyBalances; grants: EconomyGrant[]; state: Record<string, unknown>; vipEvents?: VipLedgerEvent[] }
   | { ok: false; error: string; balances: EconomyBalances; state: Record<string, unknown> };
 
 /** Anti-cheat bounds: how many times a repeatable source may pay out per day. */
@@ -126,6 +128,8 @@ export function initialCloudSave(nowMs = Date.now(), playerName = "Dragonia"): R
     playerName,
     playerLevel: 1,
     vip: 0,
+    vipExp: 0,
+    vipClaimedGifts: [],
     missionStats: {},
     guild: { wins: 0, losses: 0, points: 1000 },
     gearInv: Object.fromEntries(STARTER_GEAR.map((id) => [id, 1])),
@@ -213,10 +217,19 @@ export function applyEconomyOps(
   const day = dayOf(nowMs);
   const nowDate = new Date(nowMs);
   let gold = num(data["gold"]), diamonds = num(data["diamonds"]), exp = num(data["exp"]);
+  let vipExp = Math.max(0, int(data["vipExp"]));
+  let vip = effectiveVipLevel(int(data["vip"]), vipExp);
   let heroLevels = rec(data["heroLevels"]), shards = rec(data["shards"]);
   let stats = { ...(data["stats"] as Record<string, number> | undefined) };
   let missionStats = { ...((data["missionStats"] as MissionStats | undefined) ?? {}) };
   const grants: EconomyGrant[] = [];
+  const vipEvents: VipLedgerEvent[] = [];
+  const creditVipExp = (amount: number, source: VipEligibleSource) => {
+    if (amount <= 0) return;
+    vipExp += amount;
+    vip = Math.max(vip, vipLevelForExp(vipExp));
+    vipEvents.push({ source, diamonds: amount, vipExpAfter: vipExp, vipLevelAfter: vip });
+  };
   const addMission = (kind: Parameters<typeof addMissionProgress>[1], n = 1) => { missionStats = addMissionProgress(missionStats, kind, n, nowDate); };
   const spend = (n: number, from: "gold" | "diamonds" | "exp") => {
     if (n < 0) return false;
@@ -233,7 +246,7 @@ export function applyEconomyOps(
     switch (op.kind) {
       case "afk": {
         if (count(data, `afk:${day}`, day) >= DAILY_LIMITS.afk) return fail(data, "AFK limit reached for today");
-        const loot = idleLoot(num(data["stage"]), nowMs - num(data["idleSince"]));
+        const loot = idleLoot(num(data["stage"]), nowMs - num(data["idleSince"]), vip);
         gold += loot.gold; exp += loot.exp; diamonds += loot.diamonds;
         data["idleSince"] = nowMs;
         addStat("idleClaims"); addMission("idleClaims"); bump(data, `afk:${day}`, day);
@@ -346,6 +359,7 @@ export function applyEconomyOps(
         if (!spend(offer.cost, "diamonds")) return fail(data, "Not enough gems");
         gold += offer.gold;
         if (offer.energy > 0) data["energy"] = Math.min(ENERGY_MAX * 2, num(data["energy"]) + offer.energy);
+        creditVipExp(offer.cost, "shop_buy");
         break;
       }
       case "upgrade_hero": {
@@ -469,6 +483,7 @@ export function applyEconomyOps(
         const price = summonPrice(mode, pulls);
         if (!price) return fail(data, "Invalid summon quantity");
         if (!spend(price.cost, price.currency)) return fail(data, price.currency === "gold" ? "Not enough gold" : "Not enough gems");
+        if (price.currency === "diamonds") creditVipExp(price.cost, "heroic_summon");
         const pool = summonPool(mode, rec(data["ascend"]));
         if (!pool.length) return fail(data, "No eligible heroes");
         for (let i = 0; i < pulls; i++) {
@@ -482,6 +497,7 @@ export function applyEconomyOps(
       case "fortune": {
         const cost = fortuneCost(op.count);
         if (!spend(cost, "diamonds")) return fail(data, "Not enough gems");
+        creditVipExp(cost, "fortune");
         const before = int(data["fortuneSpins"]);
         const picked: { slot: number; prize: (typeof FORTUNE_SLOTS)[number]["prize"]; label: string; milestone?: number }[] = [];
         for (let i = 0; i < op.count; i++) {
@@ -517,13 +533,14 @@ export function applyEconomyOps(
   }
 
   data["gold"] = gold; data["diamonds"] = diamonds; data["exp"] = exp;
+  data["vipExp"] = vipExp; data["vip"] = vip;
   data["heroLevels"] = heroLevels; data["shards"] = shards; data["stats"] = stats;
   if (data["heroOwnership"] === "earned") data["ownedHeroIds"] = [...new Set([...previousOwned, ...ownedHeroes(data).map((hero) => hero.id)])];
   data["missionStats"] = missionStats;
   data["economyApplied"] = [...applied.slice(-49), requestId];
   data["economyOwned"] = true;
   const synced = syncTutorial(data);
-  return { data: synced, result: { ok: true, balances: { gold, diamonds, exp }, grants, state: clientGameSnapshot(synced) } };
+  return { data: synced, result: { ok: true, balances: { gold, diamonds, exp }, grants, state: clientGameSnapshot(synced), ...(vipEvents.length ? { vipEvents } : {}) } };
 }
 
 function fail(data: Record<string, unknown>, error: string): { data: Record<string, unknown>; result: EconomyResult } {
