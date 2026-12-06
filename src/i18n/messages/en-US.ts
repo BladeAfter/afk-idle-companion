@@ -1,4 +1,13 @@
 const messages: Record<string, string> = {
+  "seal.title": "Heroic Ascension",
+  "seal.0.name": "Awakening Seal",
+  "seal.1.name": "Power Seal",
+  "seal.2.name": "Ascension Seal",
+  "seal.3.name": "Transcendence Seal",
+  "seal.stars": "Stars {from} → {to}",
+  "seal.stats": "ATK · HP · DEF",
+  "seal.previous": "Complete the previous ascension",
+
   "boss.category.normal": "Normal",
   "boss.category.elite": "Elite",
   "boss.category.miniboss": "Miniboss",

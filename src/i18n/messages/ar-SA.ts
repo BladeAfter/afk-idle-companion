@@ -1,4 +1,13 @@
 const messages: Record<string, string> = {
+  "seal.title": "الارتقاء البطولي",
+  "seal.0.name": "ختم اليقظة",
+  "seal.1.name": "ختم القوة",
+  "seal.2.name": "ختم الارتقاء",
+  "seal.3.name": "ختم التسامي",
+  "seal.stars": "النجوم {from} → {to}",
+  "seal.stats": "هجوم · حياة · دفاع",
+  "seal.previous": "أكمل الارتقاء السابق",
+
   "boss.category.normal": "عادي",
   "boss.category.elite": "نخبة",
   "boss.category.miniboss": "زعيم صغير",

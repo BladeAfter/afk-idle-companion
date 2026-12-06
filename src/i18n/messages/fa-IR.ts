@@ -1,4 +1,13 @@
 const messages: Record<string, string> = {
+  "seal.title": "عروج قهرمانانه",
+  "seal.0.name": "مهر بیداری",
+  "seal.1.name": "مهر قدرت",
+  "seal.2.name": "مهر عروج",
+  "seal.3.name": "مهر تعالی",
+  "seal.stars": "ستاره‌ها {from} → {to}",
+  "seal.stats": "حمله · جان · دفاع",
+  "seal.previous": "عروج قبلی را تکمیل کنید",
+
   "boss.category.normal": "عادی",
   "boss.category.elite": "نخبه",
   "boss.category.miniboss": "مینی‌باس",

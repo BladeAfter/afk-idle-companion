@@ -1,0 +1,18 @@
+import awakening from '@/assets/hero-seals/awakening.webp.asset.json';
+import power from '@/assets/hero-seals/power.webp.asset.json';
+import ascension from '@/assets/hero-seals/ascension.webp.asset.json';
+import transcendence from '@/assets/hero-seals/transcendence.webp.asset.json';
+import warrior from '@/assets/hero-seals/warrior.webp.asset.json';
+import mage from '@/assets/hero-seals/mage.webp.asset.json';
+import tank from '@/assets/hero-seals/tank.webp.asset.json';
+import assassin from '@/assets/hero-seals/assassin.webp.asset.json';
+import support from '@/assets/hero-seals/support.webp.asset.json';
+import ranger from '@/assets/hero-seals/ranger.webp.asset.json';
+import fragment from '@/assets/hero-seals/fragment.webp.asset.json';
+import combatPower from '@/assets/hero-seals/combat-power.webp.asset.json';
+import rarityFrame from '@/assets/hero-seals/rarity-frame.webp.asset.json';
+export const SEAL_ART = [awakening.url,power.url,ascension.url,transcendence.url];
+export const CLASS_EMBLEMS = { Warrior:warrior.url,Mage:mage.url,Tank:tank.url,Assassin:assassin.url,Support:support.url,Ranger:ranger.url };
+export const FRAGMENT_ART = fragment.url;
+export const COMBAT_POWER_ART = combatPower.url;
+export const RARITY_FRAME_ART = rarityFrame.url;

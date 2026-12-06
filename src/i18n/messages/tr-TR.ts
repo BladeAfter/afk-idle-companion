@@ -1,4 +1,13 @@
 const messages: Record<string, string> = {
+  "seal.title": "Kahramanca Yükseliş",
+  "seal.0.name": "Uyanış Mührü",
+  "seal.1.name": "Güç Mührü",
+  "seal.2.name": "Yükseliş Mührü",
+  "seal.3.name": "Aşkınlık Mührü",
+  "seal.stars": "Yıldız {from} → {to}",
+  "seal.stats": "SAL · HP · SAV",
+  "seal.previous": "Önceki yükselişi tamamla",
+
   "boss.category.normal": "Normal",
   "boss.category.elite": "Elit",
   "boss.category.miniboss": "Mini Boss",

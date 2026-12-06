@@ -1,4 +1,13 @@
 const messages: Record<string, string> = {
+  "seal.title": "Heldenaufstieg",
+  "seal.0.name": "Siegel des Erwachens",
+  "seal.1.name": "Siegel der Macht",
+  "seal.2.name": "Siegel des Aufstiegs",
+  "seal.3.name": "Siegel der Transzendenz",
+  "seal.stars": "Sterne {from} → {to}",
+  "seal.stats": "ANG · LP · VER",
+  "seal.previous": "Schließe den vorherigen Aufstieg ab",
+
   "boss.category.normal": "Normal",
   "boss.category.elite": "Elite",
   "boss.category.miniboss": "Miniboss",

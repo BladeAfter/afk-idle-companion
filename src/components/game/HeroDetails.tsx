@@ -21,6 +21,8 @@ import { EquipmentView } from "./EquipmentView";
 import { makeUnit } from "@/game/core/battle";
 import { useClassTuning } from "@/game/core/classTuningClient";
 import { ClassBadge } from "./ClassBadge";
+import { HeroAscensionSeals } from "./HeroAscensionSeals";
+import { COMBAT_POWER_ART, RARITY_FRAME_ART } from "./heroSealArt";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
@@ -103,11 +105,10 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <div className="reference-panel-inner hero-details-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
             {tab === "info" && <div className="hd-info">
               <header className="hd-head">
-                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}>{RARITY[rarity].label}</span><ClassBadge hero={hero} /></div>
-                <div><span className="hd-lv">{t("temple.lv")} <b>{hero.level}</b>/{levelCap}</span><span className="hd-power"><GameArt name="swords" />{n(power(hero))}</span></div>
+                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}><img src={RARITY_FRAME_ART} alt="" /><b>{RARITY[rarity].label}</b></span><ClassBadge hero={hero} illustrated /></div>
+                <div><span className="hd-lv">{t("temple.lv")} <b>{hero.level}</b>/{levelCap}</span><span className="hd-power"><img src={COMBAT_POWER_ART} alt="" />{n(power(hero))}</span></div>
               </header>
-              <div className="hd-section-title"><span>{t("hd.layer")}</span><button onClick={() => navigate({ to: "/ascension/$heroId", params: { heroId: base.id } })}>{t("hd.ascend")} ›</button></div>
-              <div className="hd-runes">{[0, 1, 2, 3].map((i) => { const st = i < Math.min(4, starAscension) ? "done" : i === starAscension ? "ready" : "locked"; return <span key={i} className={`hd-rune is-${st}`} aria-label={t("hd.layer_n", { n: i + 1, st: st === "done" ? t("hd.st_done") : st === "ready" ? t("hd.st_ready") : t("hd.st_locked") })}><i /></span>; })}<small>{t("temple.fragments")} {shards}</small></div>
+              <HeroAscensionSeals base={base} />
               <div className="hd-section-title"><span>{maxed ? t("hd.max_level") : t("hd.next_level", { lv: quote.to })}</span></div>
               <div className="hd-preview">
                 {stats.map(([k, label, now, nxt]) => <div key={k} className="hd-prow"><span><i className={`hd-ico is-${k}`} aria-hidden />{label}</span><b>{n(now)}</b>{!maxed && <><em aria-hidden>→</em><b className={nxt > now ? "is-up" : ""}>{n(nxt)}</b></>}</div>)}

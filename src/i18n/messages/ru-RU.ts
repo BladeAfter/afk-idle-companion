@@ -1,4 +1,13 @@
 const messages: Record<string, string> = {
+  "seal.title": "Героическое Вознесение",
+  "seal.0.name": "Печать Пробуждения",
+  "seal.1.name": "Печать Силы",
+  "seal.2.name": "Печать Вознесения",
+  "seal.3.name": "Печать Превосхождения",
+  "seal.stars": "Звёзды {from} → {to}",
+  "seal.stats": "АТК · HP · ЗАЩ",
+  "seal.previous": "Завершите предыдущее вознесение",
+
   "boss.category.normal": "Обычный",
   "boss.category.elite": "Элитный",
   "boss.category.miniboss": "Мини-босс",

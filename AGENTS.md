@@ -47,7 +47,8 @@ use the editor.
 - Hero details showcase scenes come from src/game/heroes/heroScenes.ts (element defaults + per-hero overrides for scene, foot position, scale, light, particles); heroes stand on the scene's painted ground, never on a shared pedestal — keeps each hero's environment data-driven.
 - Real guilds (guilds, guild_members, guild_boss_hits, guild_wars) are server-only via lib/guild.functions.ts with verified Telegram initData; war/boss results go through atomic DB functions with daily limits — no client access.
 - Enemies are monsters from core/monsters.ts (120, 20 per element, last 5 per element are bosses); enemies.ts picks the chapter's element and puts a boss on stages x-5 and x-10 — campaign, tower and guild all share it.
-- Campaign/Tower use core/bossEncounters with exclusive art in src/assets/bosses, core/bossRules classifications and battle.ts signature effects; preview and verified PvE share generation, while guild opponents remain unchanged. Reference difficulty coefficients stay simulation-only until approved.
+- Campaign/Tower share bossEncounters generation and battle.ts effects; guild stays unchanged and reference coefficients stay simulation-only until approved.
+- HeroAscensionSeals projects existing star progress and links to Temple; decorative assets never own costs or grants.
 - Tower worlds keep an exclusive world-indexed boss and world-indexed lighting/particle ambience (core/ambience.ts, .battle-ambience.is-<kind> CSS), so encounters and atmosphere cannot drift between preview and combat.
 - Temple screen cards use Temple-only bust portraits (src/assets/heroes/temple/<heroId>.webp.asset.json via game/heroes/templePortraits.ts), falling back to portraitAsset — so Temple art can change without touching battle sprites or card art.
 

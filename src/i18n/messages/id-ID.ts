@@ -1,4 +1,13 @@
 const messages: Record<string, string> = {
+  "seal.title": "Kenaikan Heroik",
+  "seal.0.name": "Segel Kebangkitan",
+  "seal.1.name": "Segel Kekuatan",
+  "seal.2.name": "Segel Kenaikan",
+  "seal.3.name": "Segel Transendensi",
+  "seal.stars": "Bintang {from} → {to}",
+  "seal.stats": "ATK · HP · DEF",
+  "seal.previous": "Selesaikan kenaikan sebelumnya",
+
   "boss.category.normal": "Normal",
   "boss.category.elite": "Elite",
   "boss.category.miniboss": "Miniboss",

@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n";
 import { Modal } from "./Modal";
 import { Button } from "@/components/ui/button";
 import "./class-badge.css";
+import { CLASS_EMBLEMS } from "./heroSealArt";
 
 const ICONS: Record<OfficialClass, LucideIcon> = {
   Warrior: Swords, Tank: Shield, Mage: Diamond, Assassin: Sword, Ranger: BowArrow, Support: Cross,
@@ -17,7 +18,7 @@ export function ClassMark({ role, className = "" }: { role: OfficialClass; class
   return <span className={"class-mark " + className} data-class={role} aria-hidden><Icon strokeWidth={1.65} />{role === "Assassin" && <Sword strokeWidth={1.65} />}</span>;
 }
 
-export function ClassBadge({ hero }: { hero: HeroDef }) {
+export function ClassBadge({ hero, illustrated = false }: { hero: HeroDef; illustrated?: boolean }) {
   const { t, locale } = useI18n();
   const tuning = useClassTuning();
   const [open, setOpen] = useState(false);
@@ -29,8 +30,8 @@ export function ClassBadge({ hero }: { hero: HeroDef }) {
   const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
   return (
     <>
-      <Button variant="ghost" type="button" className="class-badge" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <ClassMark role={role} /><span>{name}</span>
+      <Button variant="ghost" type="button" className={`class-badge ${illustrated ? "is-illustrated" : ""}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {illustrated ? <img className="class-emblem" src={CLASS_EMBLEMS[role]} alt="" /> : <ClassMark role={role} />}<span>{name}</span>
       </Button>
       {open && <Modal title={hero.name + " · " + name} onClose={() => setOpen(false)} variant="guild">
         <p>{t("class.desc." + role)}</p>
