@@ -4,6 +4,7 @@ import { battleTeam, freshGame, replaceGame } from "./store";
 import { initialCloudSave, applyEconomyOps, preserveServerEconomy } from "@/lib/economy-policy";
 import { ownedHeroes } from "./heroOwnership";
 import { SUMMON_COST } from "./economy";
+import { summonPool } from "./summonPool";
 
 describe("initial progression", () => {
   it("starts with zero acquired equipment and empty hero slots locally and in cloud", () => {
@@ -49,7 +50,7 @@ describe("initial progression", () => {
     const state = { ...initialCloudSave(1000), diamonds: SUMMON_COST };
     const summoned = applyEconomyOps(state, [{ kind: "summon" }], "earned-hero", 1000, () => 0);
     expect(summoned.result.ok).toBe(true);
-    expect(ownedHeroes({ ...summoned.data, shards: {} }).map((hero) => hero.id)).toEqual(["bc-asta"]);
+    expect(ownedHeroes({ ...summoned.data, shards: {} }).map((hero) => hero.id)).toEqual([summonPool("heroic", {})[0]!.id]);
   });
   it("starts every new player account at level 1", () => {
     expect(freshGame().playerLevel).toBe(1);

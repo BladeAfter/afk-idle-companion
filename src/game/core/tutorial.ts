@@ -1,5 +1,6 @@
 import { ALL_HEROES, type Rarity } from "@/game/heroes";
 import type { PotionInventory } from "./heroPotions";
+import { isSummonEligibleHero } from "./summonPool";
 
 export const TUTORIAL_STEPS = ["welcome", "summon", "formation", "battle", "upgrade", "afk", "explore"] as const;
 export type TutorialStep = typeof TUTORIAL_STEPS[number];
@@ -26,13 +27,13 @@ export const STARTER_ODDS = [{ rarity: "n", weight: 55 }, { rarity: "r", weight:
 export function rollStarterHeroes(random: () => number = Math.random): string[] {
   const chosen: string[] = [];
   for (let i = 0; i < 5; i++) {
-    const tiers = STARTER_ODDS.filter(tier => ALL_HEROES.some(hero => hero.rarity === tier.rarity && !chosen.includes(hero.id)));
+    const tiers = STARTER_ODDS.filter(tier => ALL_HEROES.some(hero => isSummonEligibleHero(hero) && hero.rarity === tier.rarity && !chosen.includes(hero.id)));
     const roll = random() * tiers.reduce((sum, tier) => sum + tier.weight, 0);
     let cumulative = 0;
     const tier = tiers.find(value => { cumulative += value.weight; return roll < cumulative; }) ?? tiers.at(-1);
     if (!tier) throw new Error("Starter hero pool unavailable");
     const rarity: Rarity = tier.rarity;
-    const pool = ALL_HEROES.filter((hero) => hero.rarity === rarity && !chosen.includes(hero.id));
+    const pool = ALL_HEROES.filter((hero) => isSummonEligibleHero(hero) && hero.rarity === rarity && !chosen.includes(hero.id));
     const hero = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
     if (!hero) throw new Error("Starter hero pool unavailable");
     chosen.push(hero.id);

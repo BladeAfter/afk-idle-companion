@@ -3,6 +3,7 @@ import { DAILY_LIMITS, applyEconomyOps, clientGameSnapshot, economyOpSchema, ini
 import { ENERGY_MAX, STAGE_ENERGY_COST, SUMMON_COST } from "@/game/core/economy";
 import { GEAR, canEquip } from "@/game/equipment/catalog";
 import { ALL_HEROES } from "@/game/heroes";
+import { summonPool } from "@/game/core/summonPool";
 
 const NOW = Date.UTC(2026, 11, 3, 12, 0, 0);
 const DAY = "2026-12-03";
@@ -164,12 +165,13 @@ describe("server-authoritative economy", () => {
   });
 
   it("rolls the summon on the server and charges the summon cost", () => {
+    const firstHeroId = summonPool("heroic", {})[0]!.id;
     const { data, result } = applyEconomyOps({ ...base(), diamonds: SUMMON_COST + 200 }, [{ kind: "summon" }], "req-sum", NOW, () => 0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.balances.diamonds).toBe(200);
-    expect(result.grants).toEqual([{ heroId: "bc-asta" }]);
-    expect(data["shards"]).toEqual({ "bc-asta": 10 });
+    expect(result.grants).toEqual([{ heroId: firstHeroId }]);
+    expect(data["shards"]).toEqual({ [firstHeroId]: 10 });
   });
 
   it("refuses a summon the server balance cannot pay for", () => {
@@ -212,6 +214,7 @@ describe("server-authoritative economy", () => {
   });
 
   it("executes a 100-pull summon atomically on the server and returns full state", () => {
+    const firstHeroId = summonPool("heroic", {})[0]!.id;
     const startDiamonds = SUMMON_COST * 100 + 500;
     const { data, result } = applyEconomyOps({ ...base(), diamonds: startDiamonds }, [{ kind: "summon", count: 100 }], "req-sum-100", NOW, () => 0);
     expect(result.ok).toBe(true);
@@ -219,7 +222,8 @@ describe("server-authoritative economy", () => {
     expect(result.balances.diamonds).toBe(500);
     expect(result.grants).toHaveLength(100);
     expect((data["stats"] as Record<string, number>)["summons"]).toBe(100);
-    expect((result.state["shards"] as Record<string, number>)["bc-asta"]).toBe(1000);
+    expect((result.state["shards"] as Record<string, number>)["bc-asta"]).toBeUndefined();
+    expect((result.state["shards"] as Record<string, number>)[firstHeroId]).toBe(1000);
   });
 
   it("regenerates and deducts campaign energy on the server using the shared rules", () => {

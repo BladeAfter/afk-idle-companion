@@ -22,10 +22,10 @@ import "@/styles/friendship.css";
 type SummonType = "basic" | "heroic" | "friendship";
 type DrawCount = 1 | 5 | 10;
 
-const TYPES: { id: SummonType; name: string; shortName: string; tiers: string; art: HeroDef | undefined }[] = [
-  { id: "basic", name: "summon.basic", shortName: "summon.basic_short", tiers: "N · R · SR", art: ALL_HEROES.find((hero) => hero.rarity === "n") },
-  { id: "heroic", name: "summon.heroic", shortName: "summon.heroic_short", tiers: "SSR · UR · LR", art: ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0] },
-  { id: "friendship", name: "summon.friend", shortName: "summon.friend_short", tiers: "", art: ALL_HEROES.find((hero) => hero.id === "clover-17") ?? ALL_HEROES[1] },
+const TYPES: { id: SummonType; name: string; shortName: string; art: HeroDef | undefined }[] = [
+  { id: "basic", name: "summon.basic", shortName: "summon.basic_short", art: ALL_HEROES.find((hero) => hero.rarity === "n") },
+  { id: "heroic", name: "summon.heroic", shortName: "summon.heroic_short", art: ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0] },
+  { id: "friendship", name: "summon.friend", shortName: "summon.friend_short", art: ALL_HEROES.find((hero) => hero.id === "clover-17") ?? ALL_HEROES[1] },
 ];
 
 export function SummonScreen() {
@@ -172,7 +172,7 @@ export function SummonScreen() {
             className={`summon-reference-type is-${type.id}`}
             data-type={type.id}
           >
-            <span className="summon-type-copy"><strong>{t(type.shortName)}</strong>{type.tiers && <small>{type.tiers}</small>}</span>
+            <span className="summon-type-copy"><strong>{t(type.shortName)}</strong></span>
             {type.art && <img src={type.art.summonAsset ?? type.art.portraitAsset} alt="" aria-hidden className="summon-type-hero" />}
           </button>
         ))}

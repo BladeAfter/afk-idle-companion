@@ -7,8 +7,12 @@ describe("approved friendship rules", () => {
   it("collects at most 300 per day", () => { expect(DAILY_HEARTS_LIMIT).toBe(300); });
   it("uses exactly 55/30/12/3 percent from existing pools", () => {
     expect(FRIEND_ODDS.map(x=>x.chance)).toEqual([55,30,12,3]);
-    for (const [roll,rarity] of [[0,"n"],[0.54999,"n"],[0.55,"r"],[0.85,"sr"],[0.97,"ssr"]] as const) {
-      let call=0; expect(friendshipPick(()=>call++===0?roll:0).rarity).toBe(rarity);
+    for (const [roll,rarity] of [[0,"n"],[54.999/88,"n"],[55/88,"r"],[85/88,"ssr"],[0.999,"ssr"]] as const) {
+      let call=0;
+      const picked = friendshipPick(()=>call++===0?roll:0);
+      expect(picked.rarity).toBe(rarity);
+      expect(picked.universe).not.toBe("black-clover");
+      expect(picked.universe).not.toBe("dragon-ball");
     }
   });
 });
