@@ -36,3 +36,7 @@ const ASCEND_COSTS: Record<Rarity, number | null> = { n: 20, r: 40, sr: 60, ssr:
 export function ascendCost(from: Rarity): number | null {
   return ASCEND_COSTS[from];
 }
+
+/** Base-rarity stars shown under hero art: N/R 0, SR 1, SSR 2, UR 3, LR 4. Separate from evolution stars. */
+export const RARITY_STARS: Record<Rarity, number> = { n: 0, r: 0, sr: 1, ssr: 2, ur: 3, lr: 4 } as Record<Rarity, number>;
+export const rarityStars = (base: Rarity): number => RARITY_STARS[base] ?? 0;

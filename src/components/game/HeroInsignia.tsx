@@ -1,11 +1,11 @@
 import type { HeroDef } from "@/game/heroes";
-import { currentRarity } from "@/game/core/rarity";
+import { currentRarity, rarityStars } from "@/game/core/rarity";
 import { useGame } from "@/game/core/store";
 import { RarityBadge } from "./RarityBadge";
-import { HeroStars } from "./HeroStars";
+import { currentStars } from "@/game/core/stars";
 import "./hero-insignia.css";
 
-/** Presentation only: never infer stars from rarity or change the save. */
+/** Presentation only: bottom stars = base rarity; evolution shows in a separate chip. */
 export function HeroInsignia({ hero, ascension = 0, starAscension = 0 }: {
   hero: HeroDef;
   ascension?: number;
@@ -13,7 +13,8 @@ export function HeroInsignia({ hero, ascension = 0, starAscension = 0 }: {
 }) {
   return <>
     <RarityBadge rarity={currentRarity(hero.rarity, ascension)} className="hero-image-rarity" />
-    <HeroStars baseStars={hero.stars} ascension={starAscension} className="hero-image-stars" />
+    {rarityStars(hero.rarity) > 0 && <span className="hero-image-stars hero-rarity-stars" data-rarity-stars={rarityStars(hero.rarity)} aria-hidden><span>{"★".repeat(rarityStars(hero.rarity))}</span></span>}
+    {starAscension > 0 && <span className="hero-evolution-chip" aria-hidden>✦{currentStars(hero.stars, starAscension)}</span>}
   </>;
 }
 

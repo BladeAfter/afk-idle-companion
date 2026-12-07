@@ -75,3 +75,5 @@
 - [ ] Definir recompensas-base de desmontagem — aguardando valores do proprietário
 - [ ] Definir drops de materiais — aguardando quantidades e chances do proprietário
 - [ ] Definir ofertas das lojas — aguardando preços, estoques e limites do proprietário
+
+- [ ] Ativar chances de invocação Ouro 65/28/6,5/0,5 e Premium 35/40/20/4,85/0,14/0,01 — aguarda definição de quais heróis (fora DBZ/Black Clover) serão SR/SSR/UR/LR; hoje só existem N e R no conjunto.
