@@ -1,3 +1,4 @@
+import { isSummonEligibleHero } from "./summonPool";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 
 export type MissionPeriod = "daily" | "weekly";
@@ -58,5 +59,6 @@ export function missionProgress(mission: MissionDef, stats: MissionStats, date =
 export const missionClaimId = (mission: MissionDef, date = new Date()) => `${missionPeriodKey(mission.period, date)}:${mission.id}`;
 export function missionFragmentHero(mission: MissionDef): HeroDef {
   const hash = [...mission.id].reduce((total, letter) => total + letter.charCodeAt(0), 0);
-  return ALL_HEROES[hash % ALL_HEROES.length]!;
+  const pool = ALL_HEROES.filter(isSummonEligibleHero);
+  return pool[hash % pool.length]!;
 }

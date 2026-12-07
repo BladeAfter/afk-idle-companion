@@ -15,7 +15,7 @@ import { guildScore } from "@/game/core/guild";
 import { emptyResonance } from "@/game/core/resonance";
 import { ownedHeroes } from "@/game/core/heroOwnership";
 import { initialTutorial, syncTutorial } from "@/game/core/tutorial";
-import { summonPool } from "@/game/core/summonPool";
+import { isSummonEligibleHero, summonPool } from "@/game/core/summonPool";
 import { emptySummonPity } from "@/game/core/summonSystem";
 import { effectiveVipLevel, vipLevelForExp, type VipEligibleSource } from "@/game/core/vip";
 
@@ -299,7 +299,7 @@ export function applyEconomyOps(
         if (data["lastDaily"] === day) return fail(data, "Already claimed today");
         gold += 50_000; diamonds += 100;
         data["energy"] = Math.min(ENERGY_MAX * 2, num(data["energy"]) + 60);
-        const hero = ALL_HEROES[new Date(nowMs).getUTCDate() % ALL_HEROES.length] ?? ALL_HEROES[0]!;
+        const dailyPool = ALL_HEROES.filter(isSummonEligibleHero); const hero = dailyPool[new Date(nowMs).getUTCDate() % dailyPool.length] ?? dailyPool[0]!;
         shards = { ...shards, [hero.id]: num(shards[hero.id]) + 10 };
         data["lastDaily"] = day;
         break;
@@ -569,8 +569,8 @@ export function applyEconomyOps(
             inv[g.id] = num(inv[g.id]) + 1;
             data["gearInv"] = inv;
           } else if (pr.kind === "hero" || pr.kind === "shards") {
-            const pool = ALL_HEROES.filter((h) => h.rarity === pr.rarity);
-            const h = pool[Math.floor(random() * pool.length) % pool.length] ?? ALL_HEROES[0]!;
+            const pool = ALL_HEROES.filter((h) => isSummonEligibleHero(h) && h.rarity === pr.rarity);
+            const h = pool[Math.floor(random() * pool.length) % pool.length] ?? ALL_HEROES.filter(isSummonEligibleHero)[0]!;
             shards = { ...shards, [h.id]: num(shards[h.id]) + (pr.kind === "hero" ? 10 : pr.amount) };
             grant.heroId = h.id;
           }

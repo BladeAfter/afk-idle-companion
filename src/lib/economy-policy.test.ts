@@ -187,8 +187,8 @@ describe("server-authoritative economy", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.balances.diamonds).toBe(500);
-    expect(result.grants).toEqual([{ slot: 0, label: "Herói SSR", heroId: "bc-noelle" }]);
-    expect(data["shards"]).toEqual({ "bc-noelle": 10 });
+    expect(result.grants).toEqual([{ slot: 0, label: "Herói SSR", heroId: "clover-8" }]);
+    expect(data["shards"]).toEqual({ "clover-8": 10 });
     expect(data["fortuneSpins"]).toBe(1);
     expect(result.state["fortuneSpins"]).toBe(1);
     expect(result.state["shards"]).toEqual({ "bc-noelle": 10 });

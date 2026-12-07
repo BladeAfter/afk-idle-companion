@@ -1,3 +1,4 @@
+import { isSummonEligibleHero } from "./summonPool";
 import type { LanguagePreference } from "@/i18n/locales";
 import { migrateRoster } from "@/game/heroes/migrateRoster";
 import { ownedHeroes } from "./heroOwnership";
@@ -306,7 +307,7 @@ function localFortune(count: 1 | 10): { slot: number; label: string; heroId?: st
       const pr = p.prize; let heroId: string | undefined;
       if (pr.kind === "gold") gold += pr.amount; else if (pr.kind === "exp") exp += pr.amount; else if (pr.kind === "energy") energy += pr.amount;
       else if (pr.kind === "gear") { const g = GEAR[Math.floor(Math.random() * GEAR.length)]!; gearInv[g.id] = (gearInv[g.id] ?? 0) + 1; }
-      else if (pr.kind === "hero" || pr.kind === "shards") { const rar = pr.rarity; const pool = ALL_HEROES.filter((h) => h.rarity === rar); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
+      else if (pr.kind === "hero" || pr.kind === "shards") { const rar = pr.rarity; const pool = ALL_HEROES.filter((h) => isSummonEligibleHero(h) && h.rarity === rar); const h = pool[Math.floor(Math.random() * pool.length)]!; heroId = h.id; shards[h.id] = (shards[h.id] ?? 0) + (pr.kind === "hero" ? 10 : pr.amount); }
       out.push({ slot: p.slot, label: p.label, ...(heroId ? { heroId } : {}), ...(p.milestone ? { milestone: p.milestone } : {}) });
     }
     const nextVipExp = (s.vipExp ?? 0) + cost;
@@ -528,7 +529,7 @@ export const actions = {
     }
     return heroes;
   },
-  claimDaily() { if (getGame().lastDaily === today()) return false; const hero = ALL_HEROES[new Date().getUTCDate() % ALL_HEROES.length]!; set((s) => ({ lastDaily: today(), gold: s.gold + 50_000, diamonds: s.diamonds + 100, energy: Math.min(ENERGY_MAX * 2, s.energy + 60), shards: { ...s.shards, [hero.id]: (s.shards[hero.id] ?? 0) + 10 } })); void commitEconomyOps([{ kind: "daily" }]); return true; },
+  claimDaily() { if (getGame().lastDaily === today()) return false; const dailyPool = ALL_HEROES.filter(isSummonEligibleHero); const hero = dailyPool[new Date().getUTCDate() % dailyPool.length]!; set((s) => ({ lastDaily: today(), gold: s.gold + 50_000, diamonds: s.diamonds + 100, energy: Math.min(ENERGY_MAX * 2, s.energy + 60), shards: { ...s.shards, [hero.id]: (s.shards[hero.id] ?? 0) + 10 } })); void commitEconomyOps([{ kind: "daily" }]); return true; },
   signIn() {
     const s = getGame(); if (s.signinLast === today()) return null;
     const day = (s.signinDay % 7) + 1; const dia = day === 7 ? 500 : 50 * day;
