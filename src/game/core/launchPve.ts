@@ -3,11 +3,13 @@ import { runEncounter, type Encounter } from "./battleEncounter";
 import { getGame, enqueueCloudEconomy, replaceGame } from "./store";
 import { loadFormation } from "@/game/heroes/formation";
 import { currentClassTuning } from "./classTuningClient";
+import { currentPveDifficulty } from "./difficultyClient";
+import type { PveDifficultyConfig } from "./difficulty";
 
 type PveEncounter = Exclude<Encounter, { mode: "war" | "raid" }>;
 
-export function playLocalEncounter(encounter: Encounter, seed: number) {
-  return runEncounter({ ...getGame(), formation: loadFormation() }, encounter, seed, currentClassTuning());
+export function playLocalEncounter(encounter: Encounter, seed: number, difficulty: PveDifficultyConfig = currentPveDifficulty()) {
+  return runEncounter({ ...getGame(), formation: loadFormation() }, encounter, seed, currentClassTuning(), difficulty);
 }
 
 export async function launchPve(encounter: PveEncounter) {

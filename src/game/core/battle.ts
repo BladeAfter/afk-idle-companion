@@ -86,7 +86,7 @@ export function makeUnit(hero: HeroDef, side: Unit["side"], slot: number, scale:
   const progress = Math.max(0, hero.level - 1) / (hero.level + 9);
   const modifier = (coefficient: number) => 1 + (coefficient - 1) * progress;
   const hp = Math.max(1, Math.round(hero.maxHp * scale * modifier(growth.hp)));
-  return { uid: side + "-" + slot, side, hero, hp, maxHp: hp, atk: Math.round(hero.attack * scale * modifier(growth.attack)), def: Math.round(hero.defense * scale * modifier(growth.defense)), spd: Math.round(hero.speed * (1 + growth.speed * progress)), slot };
+  return { uid: side + "-" + slot, side, hero, hp, maxHp: hp, atk: Math.round(hero.attack * scale * modifier(growth.attack)), def: Math.round(hero.defense * scale * modifier(growth.defense)), spd: Math.round(hero.speed * (hero.enemyTraits ? scale : 1) * (1 + growth.speed * progress + (hero.enemyTraits?.speedBonus ?? 0))), slot };
 }
 
 /** Power of a unit as it actually fights (after stage/level scaling). Shared by Campaign preview and battle HUD. */
@@ -101,6 +101,15 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
   const start = units.map((unit) => ({ ...unit }));
   const rand = rng(seed);
   const statuses = new Map(units.map((unit) => [unit.uid, emptyStatus()]));
+  for (const unit of units) {
+    const traits = unit.hero.enemyTraits;
+    const status = statuses.get(unit.uid)!;
+    if (traits?.openingShield) {
+      status.shield = Math.round(unit.maxHp * Math.min(.5, traits.openingShield));
+      status.shieldUntil = Number.MAX_SAFE_INTEGER;
+    }
+    if (traits?.counter) status.counterUntil = Number.MAX_SAFE_INTEGER;
+  }
   const energy = new Map(units.map((unit) => [unit.uid, 0]));
   const events: BattleEvent[] = [];
   const alive = (side: Unit["side"]) => units.filter((unit) => unit.side === side && unit.hp > 0);
@@ -110,7 +119,19 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
   const synergyReduction = (side: Unit["side"], synergy: ClassSynergy) => classSynergyDamageReduction(teamHeroes(side), synergy, tuning);
   const stateOf = (unit: Unit) => statuses.get(unit.uid)!;
   const roleOf = (unit: Unit): CombatClass => combatRole(unit.hero, tuning);
-  const statsOf = (unit: Unit) => CLASS_STATS[officialClass(unit.hero, tuning)];
+  const statsOf = (unit: Unit) => {
+    const base = CLASS_STATS[officialClass(unit.hero, tuning)];
+    const traits = unit.hero.enemyTraits;
+    if (!traits) return base;
+    return {
+      ...base,
+      crit: Math.min(.75, base.crit + (traits.critChance ?? 0)),
+      critDamage: base.critDamage + (traits.critDamage ?? 0),
+      accuracy: base.accuracy + (traits.accuracy ?? 0),
+      evasion: Math.min(.5, base.evasion + (traits.evasion ?? 0)),
+      resistance: Math.min(.75, base.resistance + (traits.resistance ?? 0)),
+    };
+  };
   const effectiveAttack = (unit: Unit, round: number) => {
     const state = stateOf(unit);
     const buff = active(state.buffUntil, round) ? state.attackBuff : 0;
@@ -139,7 +160,9 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
   };
   const applyHeal = (source: Unit, target: Unit, amount: number, round = 0) => {
     if (target.hp <= 0) return 0;
-    const reduction = active(stateOf(target).corruptionUntil, round) ? .5 : 1;
+    const corruption = active(stateOf(target).corruptionUntil, round) ? .5 : 1;
+    const healingReduction = units.reduce((highest, unit) => unit.side !== source.side && unit.hp > 0 ? Math.max(highest, unit.hero.enemyTraits?.healingReduction ?? 0) : highest, 0);
+    const reduction = corruption * (1 - Math.min(.75, healingReduction));
     const restored = Math.min(target.maxHp - target.hp, Math.max(0, Math.round(amount * reduction)));
     if (!restored) return 0;
     target.hp += restored;
@@ -182,7 +205,7 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
     const targetClass = roleOf(target);
     const element = elementMultiplier(toElement(attacker.hero.element), toElement(target.hero.element));
     const attackRules = tuning?.balance?.[officialClass(attacker.hero, tuning)] ?? CLASS_COMBAT_RULES[attackerClass];
-    const actionBonus = kind === "attack" ? attackRules.damage : attackRules.specialDamage;
+    const actionBonus = (kind === "attack" ? attackRules.damage : attackRules.specialDamage) * (kind === "attack" ? 1 : 1 + (attacker.hero.enemyTraits?.skillEfficiency ?? 0));
     const synergyBonus = attackerClass === "Warrior" ? synergyMultiplier(attacker.side, "warrior-support") : 1;
     const assassinRules = CLASS_COMBAT_RULES.Assassin;
     const vulnerable = target.hp / target.maxHp <= (assassinRules.vulnerableHp ?? 0.55) || isControlled(target, round);
@@ -202,7 +225,8 @@ export function simulate(allies: Unit[], enemies: Unit[], seed = 1, maxRounds = 
     const defense = effectiveDefense(target, round) * (1 - penetration) * (damageType === "magic" ? targetStats.magicDefense * .8 : 1);
     const rawDamage = missed ? 0 : calculateDamage({ atk: attack }, { def: defense }, actionMultiplier * element.mult * (critical ? attackerStats.critDamage : 1), variance);
     const defenseRules = tuning?.balance?.[officialClass(target.hero, tuning)] ?? CLASS_COMBAT_RULES[targetClass];
-    const mitigation = defenseRules.damageReduction + (targetClass === "Tank" ? synergyReduction(target.side, "tank-support") : 0);
+    const typedResistance = damageType === "magic" ? target.hero.enemyTraits?.magicResistance ?? 0 : target.hero.enemyTraits?.physicalResistance ?? 0;
+    const mitigation = Math.min(.85, defenseRules.damageReduction + typedResistance + (targetClass === "Tank" ? synergyReduction(target.side, "tank-support") : 0));
     const mitigatedDamage = Math.max(0, Math.round(rawDamage * (1 - mitigation)));
     const prevented = Math.max(0, rawDamage - mitigatedDamage);
     if (prevented > 0) emitEffect(attacker, target, { type: "guard", amount: prevented }, round);

@@ -4,7 +4,8 @@ import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 import { SUMMON_COST, idleRatePerMin, stageLabel } from "@/game/core/economy";
 import { actions, battleTeam, teamPower, useGame } from "@/game/core/store";
 import { towerEnemyTeam } from "@/game/core/towerBosses";
-import { towerScale } from "@/game/core/battleEncounter";
+import { progressionEnemyScale } from "@/game/core/bossEncounters";
+import { usePveDifficulty } from "@/game/core/difficultyClient";
 import { launchPve, playLocalEncounter } from "@/game/core/launchPve";
 import type { BattleSetup } from "./BattleView";
 import { GoldBtn, Modal, Row } from "./Modal";
@@ -43,6 +44,7 @@ type StartBattle = (s: BattleSetup, onResult: (win: boolean) => void) => void;
 export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: () => void; startBattle: StartBattle }) {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
+  const difficulty = usePveDifficulty();
   const [msg, setMsg] = useState<string | null>(null);
   const [pulled, setPulled] = useState<HeroDef | null>(null);
   const launching = useRef(false);
@@ -119,8 +121,8 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
         const encounter = { mode: "tower" as const, index: g.towerFloor };
         try {
           const receipt = await launchPve(encounter);
-          startBattle({ allies: battleTeam(), enemies: towerEnemyTeam(g.towerFloor), enemyScale: towerScale(g.towerFloor), seed,
-            title: uiT("tower.floor_title", { n: g.towerFloor }), result: receipt?.result ?? playLocalEncounter(encounter, seed) },
+          startBattle({ allies: battleTeam(), enemies: towerEnemyTeam(g.towerFloor, difficulty), enemyScale: progressionEnemyScale(g.towerFloor, "tower", difficulty), seed,
+            title: uiT("tower.floor_title", { n: g.towerFloor }), result: receipt?.result ?? playLocalEncounter(encounter, seed, difficulty) },
           (win) => { if (win && !receipt) actions.winTower(); });
         } catch {
           flash(uiT("class.battle_changed"));

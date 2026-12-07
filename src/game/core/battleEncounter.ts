@@ -1,14 +1,13 @@
 import { arenaHeroFromSave, arenaStrongestIds, type ArenaSaveData } from "./arenaHero";
 import { makeUnit, simulate } from "./battle";
 import type { CombatTuning } from "./classCatalog";
-import { enemyScale } from "./economy";
 import { enemyTeam } from "./enemies";
 import { GUILD_OPPONENTS } from "./guild";
 import { BOSS_LIST } from "./monsters";
-import { towerEnemyTeam } from "./towerBosses";
 import { migrateRoster, rosterId } from "@/game/heroes/migrateRoster";
 import { ownedHeroes } from "./heroOwnership";
-import { progressionEnemyTeam } from "./bossEncounters";
+import { progressionEnemyScale, progressionEnemyTeam } from "./bossEncounters";
+import { DEFAULT_PVE_DIFFICULTY, type PveDifficultyConfig } from "./difficulty";
 
 export const towerScale = (floor: number) => 0.7 * Math.pow(1.12, floor - 1);
 export const GUILD_BOSS = BOSS_LIST.find((boss) => boss.id === "clover-boss-21")!;
@@ -19,10 +18,10 @@ export type Encounter =
   | { mode: "war"; opponentId: string; points: number }
   | { mode: "raid"; day: number; remainingHp?: number };
 
-export function encounterEnemies(encounter: Encounter) {
+export function encounterEnemies(encounter: Encounter, difficulty: PveDifficultyConfig = DEFAULT_PVE_DIFFICULTY) {
   switch (encounter.mode) {
-    case "campaign": return { enemies: progressionEnemyTeam(encounter.index, "campaign"), scale: enemyScale(encounter.index) };
-    case "tower": return { enemies: towerEnemyTeam(encounter.index), scale: towerScale(encounter.index) };
+    case "campaign": return { enemies: progressionEnemyTeam(encounter.index, "campaign", difficulty), scale: progressionEnemyScale(encounter.index, "campaign", difficulty) };
+    case "tower": return { enemies: progressionEnemyTeam(encounter.index, "tower", difficulty), scale: progressionEnemyScale(encounter.index, "tower", difficulty) };
     case "skirmish": {
       const rival = GUILD_OPPONENTS.find((item) => item.id === encounter.opponentId);
       if (!rival) throw new Error("Unknown opponent");
@@ -50,6 +49,7 @@ export function runEncounter(
   encounter: Encounter,
   seed: number,
   tuning?: CombatTuning,
+  difficulty: PveDifficultyConfig = DEFAULT_PVE_DIFFICULTY,
 ) {
   const formation = Array.isArray(save.formation) ? save.formation.slice(0, 5) : [];
   const normalized = migrateRoster(save);
@@ -66,7 +66,7 @@ export function runEncounter(
   });
   const formed = buildTeam(formation);
   const allies = formed.length ? formed : buildTeam(arenaStrongestIds(normalized));
-  const { enemies, scale } = encounterEnemies(encounter);
+  const { enemies, scale } = encounterEnemies(encounter, difficulty);
   if (!allies.length || !enemies.length) throw new Error("Formação inválida");
   const opponents = enemies.map((hero, slot) => {
     const unit = makeUnit(hero, "enemy", slot, scale, tuning);

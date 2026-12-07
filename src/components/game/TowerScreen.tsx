@@ -1,7 +1,7 @@
 import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { towerWorld, stageForScene } from "@/game/core/scenes";
 import { towerAtmosphere } from "@/game/core/ambience";
-import { isBossFloor, towerEnemyTeam, worldBoss } from "@/game/core/towerBosses";
+import { towerEnemyTeam } from "@/game/core/towerBosses";
 import { RARITY } from "@/game/core/rarity";
 import type { HeroDef } from "@/game/heroes/types";
 import towerEmblem from "@/assets/landscape/tw-tower-emblem.webp";
@@ -24,7 +24,10 @@ import { GameArt } from "./GameArt";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { combatClass } from "@/game/core/heroClasses";
 import { launchPve, playLocalEncounter } from "@/game/core/launchPve";
-import { towerScale } from "@/game/core/battleEncounter";
+import { progressionEnemyScale } from "@/game/core/bossEncounters";
+import { usePveDifficulty } from "@/game/core/difficultyClient";
+import { PveStageIntel } from "./PveStageIntel";
+import { enemyMechanics } from "@/game/core/difficulty";
 import { ClassBadge, ClassMark } from "./ClassBadge";
 import { officialClass } from "@/game/core/classCatalog";
 import { useClassTuning } from "@/game/core/classTuningClient";
@@ -54,6 +57,7 @@ export function TowerScreen() {
   const { caps } = useGraphics();
   const towerSceneUrl = sceneUrl("tower-scene", caps);
   const tuning = useClassTuning();
+  const difficulty = usePveDifficulty();
   const floor = g.towerFloor;
   const [battle, setBattle] = useState<BattleSetup | null>(null);
   const launching = useRef(false);
@@ -61,10 +65,11 @@ export function TowerScreen() {
   const [verified, setVerified] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
-  const enemies = useMemo(() => towerEnemyTeam(floor), [floor]);
+  const enemies = useMemo(() => towerEnemyTeam(floor, difficulty), [floor, difficulty]);
+  const currentEnemyScale = progressionEnemyScale(floor, "tower", difficulty);
   const atmo = useMemo(() => towerAtmosphere(floor), [floor]);
   const boss = enemies.find(enemy => enemy.bossProfile) ?? null;
-  const recommended = teamUnitPower(enemies, towerScale(floor));
+  const recommended = teamUnitPower(enemies, currentEnemyScale);
   const [myPower, setMyPower] = useState<number | null>(null);
   useEffect(() => setMyPower(teamPower()), [g]);
   const inRegion = ((floor - 1) % 10) + 1;
@@ -80,8 +85,14 @@ export function TowerScreen() {
     hero: e,
     sub: `${RARITY[e.rarity].label} · ${t(`element.${e.element}`)} · ${uiT(`class.${combatClass(e)}`)} · ${t("tower.level", { floor })}`,
     art: e.portraitAsset,
-    rows: [[t("tower.hp"), n(makeUnit(e, "enemy", 0, towerScale(floor), tuning).maxHp)], [t("tower.attack"), n(makeUnit(e, "enemy", 0, towerScale(floor), tuning).atk)], [t("tower.defense"), n(makeUnit(e, "enemy", 0, towerScale(floor), tuning).def)], [t("tower.speed"), n(makeUnit(e, "enemy", 0, towerScale(floor), tuning).spd)]],
-    text: e.skills.map((s) => skillName(e, s, t)).join(" · "),
+    rows: [
+      [t("tower.hp"), n(makeUnit(e, "enemy", 0, currentEnemyScale, tuning).maxHp)],
+      [t("tower.attack"), n(makeUnit(e, "enemy", 0, currentEnemyScale, tuning).atk)],
+      [t("tower.defense"), n(makeUnit(e, "enemy", 0, currentEnemyScale, tuning).def)],
+      [t("tower.speed"), n(makeUnit(e, "enemy", 0, currentEnemyScale, tuning).spd)],
+      ...(e.enemyTraits?.equipmentTier ? [[t("pve.equipment"), `+${e.enemyTraits.equipmentTier}`] as [string, string]] : []),
+    ],
+    text: [e.skills.map((s) => skillName(e, s, t)).join(" · "), ...enemyMechanics([e]).map(mechanic => t(["physicalResistance", "magicResistance", "openingShield", "healingReduction", "equipment", "phases"].includes(mechanic) ? `pve.mechanic.${mechanic}` : `boss.mechanic.${mechanic}`))].filter(Boolean).join(" · "),
   });
 
   const challenge = async () => {
@@ -93,7 +104,7 @@ export function TowerScreen() {
       const receipt = await launchPve(encounter);
       setPlayedFloor(floor);
       setVerified(!!receipt);
-      setBattle({ allies: battleTeam(), enemies, enemyScale: towerScale(floor), seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: t("battle.tower_title", { floor, boss: boss ? " · " + heroName(boss, t) : "" }), result: receipt?.result ?? playLocalEncounter(encounter, seed) });
+      setBattle({ allies: battleTeam(), enemies, enemyScale: currentEnemyScale, seed, scene: stageForScene(atmo.world.scene), ambience: atmo.ambience, title: t("battle.tower_title", { floor, boss: boss ? " · " + heroName(boss, t) : "" }), result: receipt?.result ?? playLocalEncounter(encounter, seed, difficulty) });
     } catch {
       setNote(t("class.battle_changed"));
     } finally {
@@ -157,6 +168,7 @@ export function TowerScreen() {
             <span className="tw-rec-side"><GameArt name="swords" /><span>{t("tower.recommended")}<b>{n(recommended)}</b></span></span>
             <span className="tw-rec-side is-team"><GameArt name="heroes" /><span>{t("tower.team_power")}<strong>{myPower === null ? "—" : compact(myPower)}</strong></span></span>
           </p>
+          <PveStageIntel enemies={enemies} enemyPower={recommended} playerPower={myPower ?? 0} />
           {myPower !== null && myPower < recommended && <p className="tw-warn">{t("tower.weaker")}</p>}
 
           <h3 className="tw-section-title"><img src={sectionRibbon.url} alt="" aria-hidden /><span>{t("tower.enemies")}</span></h3>
@@ -176,7 +188,7 @@ export function TowerScreen() {
                 <b className="tw-rar">{RARITY[e.rarity].label}</b>
                 <span className="tw-lv">{uiT("temple.lv")}{floor}</span>
                 <i className="tw-cls" aria-hidden />
-                {e.id === boss?.id && <b className="tw-boss-tag">{t(`boss.category.${encounterCategory(floor)}`)}</b>}
+                {e.id === boss?.id && <b className="tw-boss-tag">{t(`boss.category.${encounterCategory(floor, "tower", difficulty)}`)}</b>}
               </button>
             ))}
           </div>

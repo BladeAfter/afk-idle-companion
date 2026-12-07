@@ -1542,6 +1542,76 @@ export type Database = {
           },
         ]
       }
+      pve_battle_history: {
+        Row: {
+          created_at: string
+          difficulty: NonNullable<Json>
+          enemy_power: number
+          id: number
+          mode: string
+          player_power: number
+          request_id: string
+          rewards: NonNullable<Json>
+          stage: number
+          telegram_id: number
+          won: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          difficulty?: NonNullable<Json>
+          enemy_power: number
+          id?: never
+          mode: string
+          player_power: number
+          request_id: string
+          rewards?: NonNullable<Json>
+          stage: number
+          telegram_id: number
+          won: boolean
+        }
+        Update: {
+          created_at?: string
+          difficulty?: NonNullable<Json>
+          enemy_power?: number
+          id?: never
+          mode?: string
+          player_power?: number
+          request_id?: string
+          rewards?: NonNullable<Json>
+          stage?: number
+          telegram_id?: number
+          won?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pve_battle_history_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      pve_difficulty_config: {
+        Row: {
+          config: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          config: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          config?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       referral_codes: {
         Row: {
           code: string

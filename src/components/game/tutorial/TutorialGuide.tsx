@@ -76,6 +76,7 @@ export function TutorialGuide() {
           <h2>{t(`tutorial.${dialogueKey}.title`)}</h2>
           {showText && <p key={dialogueKey}>{t(`tutorial.${dialogueKey}.body`)}</p>}
           {showText && tutorial?.step === "summon" && !context && <p>{t("potion.starter_gift")}</p>}
+          {showText && ((tutorial?.step === "battle" && !context) || context === "tower") && <p>{t("tutorial.battle.difficulty_note")}</p>}
           {error && <p role="alert">{t("tutorial.failed")}</p>}
           <div className="tutorial-controls">
             <Button variant="ghost" size="sm" onClick={() => setShowText(value => !value)}>{t("tutorial.skip")}</Button>

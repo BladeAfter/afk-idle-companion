@@ -1,6 +1,7 @@
 import type { HeroDef } from "@/game/heroes/types";
 import { progressionEnemyTeam, TOWER_EXCLUSIVE_BOSSES } from "./bossEncounters";
 import { TOWER_WORLDS } from "@/game/core/scenes";
+import { DEFAULT_PVE_DIFFICULTY, type PveDifficultyConfig } from "./difficulty";
 
 export const TOWER_BOSSES: HeroDef[] = TOWER_EXCLUSIVE_BOSSES;
 
@@ -11,6 +12,6 @@ export const isBossFloor = (floor: number) => Math.max(1, floor) % 10 === 0;
 export const worldBoss = (floor: number) => TOWER_BOSSES[worldIndex(floor)]!;
 
 /** Tower enemy team: the regular monsters of the floor, led by the world boss on boss floors. */
-export function towerEnemyTeam(floor: number): HeroDef[] {
-  return progressionEnemyTeam(floor, "tower");
+export function towerEnemyTeam(floor: number, config: PveDifficultyConfig = DEFAULT_PVE_DIFFICULTY): HeroDef[] {
+  return progressionEnemyTeam(floor, "tower", config);
 }

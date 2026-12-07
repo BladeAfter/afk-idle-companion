@@ -45,6 +45,8 @@ export interface HeroDef {
   animationConfig: AnimationConfig;
   /** Player skill levels; battle damage multipliers derive from these. */
   skillLevels?: { skill: number; ultimate: number };
+  /** Server-generated PvE traits; never accepted from a player save. */
+  enemyTraits?: import("@/game/core/difficulty").EnemyCombatTraits;
 }
 
 export const power = (h: Pick<HeroDef, "maxHp" | "attack" | "defense" | "speed">) =>

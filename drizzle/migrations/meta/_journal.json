@@ -176,6 +176,13 @@
       "when": 1796612512006,
       "tag": "0024_guild_creation_cost_name_check",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796613002873,
+      "tag": "0025_pve_difficulty_progression",
+      "breakpoints": true
     }
   ]
 }

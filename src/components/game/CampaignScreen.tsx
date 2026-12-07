@@ -16,12 +16,15 @@ import expArt from "@/assets/ui/campaign-exp.webp.asset.json";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { idleCapMs, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, enemyScale, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
+import { idleCapMs, STAGES_PER_CHAPTER, STAGE_ENERGY_COST, idleRatePerMin, stageLabel, stageRewards } from "@/game/core/economy";
 import { effectiveVipLevel } from "@/game/core/vip";
 import { actions, battleTeam, getGame, teamPower, useGame } from "@/game/core/store";
 import { enemyTeam } from "@/game/core/enemies";
 import { bossKind } from "@/game/core/monsters";
-import { progressionEnemyTeam } from "@/game/core/bossEncounters";
+import { progressionEnemyScale, progressionEnemyTeam } from "@/game/core/bossEncounters";
+import { usePveDifficulty } from "@/game/core/difficultyClient";
+import type { PveDifficultyConfig } from "@/game/core/difficulty";
+import { PveStageIntel } from "./PveStageIntel";
 import { encounterCategory, hasBoss } from "@/game/core/bossRules";
 import { teamUnitPower, type BattleSummary } from "@/game/core/battle";
 import type { GuildOpponent } from "@/game/core/guild";
@@ -50,10 +53,10 @@ import afkBattleMedallion from "@/assets/afk/afk-battle-medallion.webp.asset.jso
 const NODE_X = [26.6, 35.9, 45.3, 54.8, 64.2, 73.7];
 type StageState = "done" | "cur" | "lock";
 
-function StageNode({ s, state, selected, next, onSelect, x }: { s: number; state: StageState; selected: boolean; next: boolean; onSelect: () => void; x: number }) {
+function StageNode({ s, state, selected, next, onSelect, x, config }: { s: number; state: StageState; selected: boolean; next: boolean; onSelect: () => void; x: number; config: PveDifficultyConfig }) {
   const { t } = useI18n();
-  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={t("campaign.stage", { s: stageLabel(s) })} className={`campaign-reference-node is-${state} ${selected ? "is-selected" : ""} ${bossKind(s) ? `is-boss-${bossKind(s)}` : ""}`} style={{ left: `${x}%` }}>
-    {hasBoss(s) && <b className="campaign-node-boss">{t(`boss.category.${encounterCategory(s)}`)}</b>}
+  return <button type="button" disabled={state === "lock"} onClick={onSelect} aria-label={t("campaign.stage", { s: stageLabel(s) })} className={`campaign-reference-node is-${state} ${selected ? "is-selected" : ""} ${hasBoss(s, "campaign", config) ? `is-boss-${bossKind(s) ?? "chapter"}` : ""}`} style={{ left: `${x}%` }}>
+    {hasBoss(s, "campaign", config) && <b className="campaign-node-boss">{t(`boss.category.${encounterCategory(s, "campaign", config)}`)}</b>}
     {state === "done" && <span>{stageLabel(s)}</span>}
     {state === "cur" && <i className="campaign-node-radar" />}
     {state === "lock" && <img src={padlockArt.url} alt="" className="campaign-node-lock" />}
@@ -69,6 +72,7 @@ function Reward({ art, value, label }: { art: GameArtName; value: string; label:
 export function CampaignScreen() {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
+  const difficulty = usePveDifficulty();
   const { t } = useI18n();
   const [, force] = useState(0);
   const [battle, setBattle] = useState<BattleSetup | null>(null);
@@ -97,8 +101,9 @@ export function CampaignScreen() {
   }, [g.stage]);
 
   const chapter = Math.floor((g.stage - 1) / STAGES_PER_CHAPTER);
-  const enemies = progressionEnemyTeam(sel, "campaign");
-  const enemyPower = teamUnitPower(enemies, enemyScale(sel));
+  const enemies = progressionEnemyTeam(sel, "campaign", difficulty);
+  const selectedEnemyScale = progressionEnemyScale(sel, "campaign", difficulty);
+  const enemyPower = teamUnitPower(enemies, selectedEnemyScale);
   const myPower = now === 0 ? 0 : teamPower();
   const rew = stageRewards(sel);
   const idle = now === 0 ? { gold: 0, exp: 0, diamonds: 0 } : actions.pendingIdle();
@@ -128,7 +133,7 @@ export function CampaignScreen() {
       setVerified(receipt);
       window.__lovableEvents?.track?.("project.campaign_battle_started", { stage: g.stage, energy_cost: STAGE_ENERGY_COST });
       const title = t("campaign.stage", { s: stageLabel(g.stage) });
-      setBattle({ allies: battleTeam(), enemies, enemyScale: enemyScale(g.stage), seed, scene: g.stage, title, result: receipt?.result ?? playLocalEncounter(encounter, seed) });
+      setBattle({ allies: battleTeam(), enemies, enemyScale: selectedEnemyScale, seed, scene: g.stage, title, result: receipt?.result ?? playLocalEncounter(encounter, seed, difficulty) });
     } catch (error) {
       setMsg(error instanceof Error && error.message === "Not enough energy" ? t("campaign.no_energy") : t("class.battle_changed"));
     } finally {
@@ -180,7 +185,7 @@ export function CampaignScreen() {
       <div className="campaign-reference-powers campaign-portrait-only">
         <img src={afkPowerBar.url} alt="" aria-hidden className="campaign-afk-art" />
         <span className="campaign-power-side is-left"><em>{t("campaign.your_power")}:</em><strong>{compact(myPower)}</strong></span>
-        <span className="campaign-power-gap" aria-hidden />
+        <PveStageIntel className="campaign-power-gap" enemies={enemies} enemyPower={enemyPower} playerPower={myPower} reward={isCur ? t("campaign.win_rewards", { gold: compact(rew.gold), exp: compact(rew.exp), d: rew.diamonds }) : undefined} />
         <span className="campaign-power-side is-right"><em>{t("campaign.enemy")}:</em><strong>{compact(enemyPower)}</strong></span>
       </div>
       <section key={sel} className="campaign-reference-details animate-fade-in">
@@ -212,7 +217,7 @@ export function CampaignScreen() {
       <nav className="campaign-reference-nav" aria-label={t("campaign.stages")}>
         {visibleStages.map((s, i) => {
           const state: StageState = s < g.stage ? "done" : s === g.stage ? "cur" : "lock";
-          return <StageNode key={s} s={s} state={state} selected={s === sel} next={s === g.stage + 1} onSelect={() => selectStage(s, state)} x={NODE_X[i] ?? 26.6} />;
+          return <StageNode key={s} s={s} state={state} selected={s === sel} next={s === g.stage + 1} onSelect={() => selectStage(s, state)} x={NODE_X[i] ?? 26.6} config={difficulty} />;
         })}
       </nav>
 

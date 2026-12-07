@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n";
 import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
 import { heroById, power, type HeroDef } from "@/game/heroes";
@@ -26,10 +26,9 @@ export function BattleFormationModal({ onClose, onFight, enemies }: { onClose: (
   const [f, setF] = useState<Formation>(() => {
     const saved = loadFormation();
     if (saved.some(Boolean)) return saved;
-    const best = strongest();
-    saveFormation(best);
-    return best;
+    return strongest();
   });
+  useEffect(() => { saveFormation(f); }, []);
   const { t } = useI18n();
   const update = (n: Formation) => { setF(n); saveFormation(n); };
   const toggle = (id: string) => {

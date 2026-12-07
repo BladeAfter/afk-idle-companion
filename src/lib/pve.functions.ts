@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { runEncounter, type Encounter } from "@/game/core/battleEncounter";
-import type { BattleResult } from "@/game/core/battle";
+import { unitPower, type BattleResult } from "@/game/core/battle";
+import type { Json } from "@/integrations/supabase/types";
 import { STAGE_ENERGY_COST, stageRewards } from "@/game/core/economy";
 import { applyEconomyOps, clientGameSnapshot, type EconomyOp } from "./economy-policy";
 import { verifyInitData } from "./telegram.server";
@@ -28,10 +29,13 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const settings = await readHeroEconomySettings();
     const tuning = await readCombatTuning();
+    const { readPveDifficulty } = await import("./pve-difficulty.server");
+    const difficulty = await readPveDifficulty();
     const now = Date.now();
     const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
     const encounter: Encounter = data.encounter;
     let campaignStageWon: number | null = null;
+    const history: { current?: { mode: "campaign" | "tower" | "skirmish"; stage: number; won: boolean; playerPower: number; enemyPower: number } } = {};
     const saved = await updateGameSaveJson(user.id, (current) => {
       const previous = current["pveReplay"] as Replay | undefined;
       if (previous?.requestId === data.requestId) return current;
@@ -41,7 +45,14 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
         const field = encounter.mode === "campaign" ? "stage" : "towerFloor";
         if (encounter.index !== (current[field] ?? 1)) throw new Error("class.battle_changed");
       }
-      const result = runEncounter(current, encounter, seed, tuning);
+      const result = runEncounter(current, encounter, seed, tuning, difficulty);
+      history.current = {
+        mode: encounter.mode,
+        stage: encounter.mode === "skirmish" ? Math.max(1, Number(current["stage"] ?? 1)) : encounter.index,
+        won: result.win,
+        playerPower: result.units.filter(unit => unit.side === "ally").reduce((sum, unit) => sum + unitPower(unit), 0),
+        enemyPower: result.units.filter(unit => unit.side === "enemy").reduce((sum, unit) => sum + unitPower(unit), 0),
+      };
       const ops: EconomyOp[] = [];
       let rewards: Replay["rewards"];
       if (encounter.mode === "campaign") {
@@ -51,6 +62,7 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
           campaignStageWon = encounter.index;
         }
       } else if (encounter.mode === "tower" && result.win) {
+        rewards = { gold: 10_000 * encounter.index, exp: 0, diamonds: 30 };
         ops.push({ kind: "tower" });
       } else if (encounter.mode === "skirmish") {
         ops.push({ kind: "guild_battle", win: result.win });
@@ -82,6 +94,21 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
         }));
         if (replay.rewards) replay.rewards = { ...replay.rewards, diamonds: actualAwarded };
       }
+    }
+    if (history.current) {
+      const entry = history.current;
+      const bounded = (value: number) => Math.min(9_000_000_000_000_000_000, Math.max(0, Math.round(Number.isFinite(value) ? value : 0)));
+      await supabaseAdmin.from("pve_battle_history").upsert({
+        telegram_id: user.id,
+        request_id: data.requestId,
+        mode: entry.mode,
+        stage: entry.stage,
+        won: entry.won,
+        player_power: bounded(entry.playerPower),
+        enemy_power: bounded(entry.enemyPower),
+        rewards: (replay.rewards ?? {}) as NonNullable<Json>,
+        difficulty: { version: difficulty.version, active: difficulty.active } as NonNullable<Json>,
+      }, { onConflict: "telegram_id,request_id", ignoreDuplicates: true });
     }
     return { result: replay.result, rewards: replay.rewards ?? null, save: JSON.stringify(clientGameSnapshot(finalSave)) };
   });

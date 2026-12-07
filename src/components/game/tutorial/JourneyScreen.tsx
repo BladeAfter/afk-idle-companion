@@ -92,6 +92,7 @@ export function JourneyScreen() {
               <Button variant="ghost" type="button" onClick={() => setSelected(null)} aria-label={t("tutorial.close")}>×</Button>
             </header>
             <p>{t(`tutorial.context.${selected}.body`)}</p>
+            {selected === "tower" && <p>{t("tutorial.battle.difficulty_note")}</p>}
           </section>
         )}
       </main>

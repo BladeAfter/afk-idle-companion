@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ALL_HEROES, heroById } from "@/game/heroes";
 import { battleTeam, scaledHero, useGame } from "@/game/core/store";
-import { enemyTeam } from "@/game/core/enemies";
 import { makeUnit } from "@/game/core/battle";
-import { enemyScale, stageLabel } from "@/game/core/economy";
+import { stageLabel } from "@/game/core/economy";
+import { progressionEnemyScale, progressionEnemyTeam } from "@/game/core/bossEncounters";
+import { DEFAULT_PVE_DIFFICULTY, type PveDifficultyConfig } from "@/game/core/difficulty";
+import { usePveDifficulty } from "@/game/core/difficultyClient";
 import { combatClass } from "@/game/core/heroClasses";
 
 /** Describes a campaign stage's enemy lineup (real scaled stats) for the model. */
-function stageOpponent(stage: number) {
-  const list = enemyTeam(stage).map((h, i) => {
-    const u = makeUnit(h, "enemy", i, enemyScale(stage));
+function stageOpponent(stage: number, difficulty: PveDifficultyConfig = DEFAULT_PVE_DIFFICULTY) {
+  const list = progressionEnemyTeam(stage, "campaign", difficulty).map((h, i) => {
+    const u = makeUnit(h, "enemy", i, progressionEnemyScale(stage, "campaign", difficulty));
     return `${i < 2 ? "frente" : "trás"}: ${h.name} (${h.element}, ${combatClass(h)}) HP ${u.maxHp} ATK ${u.atk} DEF ${u.def} SPD ${u.spd}`;
   });
   return `Fase ${stageLabel(stage)} — ${list.join("; ")}`.slice(0, 300);
@@ -24,6 +26,7 @@ import { ownedHeroes } from "@/game/core/heroOwnership";
 
 export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onApply: (f: Formation) => void; onClose: () => void; stage?: number }) {
   const g = useGame();
+  const difficulty = usePveDifficulty();
   const [stage, setStage] = useState<number | undefined>(initialStage);
   const ask = useServerFn(recommendFormation);
   const { t, locale } = useI18n();
@@ -33,6 +36,7 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<AdvisorResult | null>(null);
+  useEffect(() => { if (stage !== undefined) setOpponent(stageOpponent(stage, difficulty)); }, [difficulty, stage]);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   const run = async () => {
@@ -59,7 +63,7 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
         <p className="text-[11px] text-ink-dim">{t("advisor.intro")}</p>
         {stage !== undefined && (
           <label className="flex items-center gap-2 text-xs text-ink-dim">{t("advisor.stage")}
-            <select value={stage} onChange={(e) => { const s = Number(e.target.value); setStage(s); setOpponent(stageOpponent(s)); setObjective(t("advisor.objective_stage", { s: stageLabel(s) })); setRes(null); }} className="flex-1 rounded-lg bg-panel px-2 py-1.5 text-sm text-ink">
+            <select value={stage} onChange={(e) => { const s = Number(e.target.value); setStage(s); setOpponent(stageOpponent(s, difficulty)); setObjective(t("advisor.objective_stage", { s: stageLabel(s) })); setRes(null); }} className="flex-1 rounded-lg bg-panel px-2 py-1.5 text-sm text-ink">
               {Array.from({ length: g.stage }, (_, i) => i + 1).reverse().map((s) => <option key={s} value={s}>{stageLabel(s)}</option>)}
             </select>
           </label>

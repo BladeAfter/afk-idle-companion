@@ -54,6 +54,6 @@ describe("approved Hero XP potions", () => {
   });
   it("preserves existing campaign Gold, Gems and EXP with complementary potion rewards", () => {
     const outcome=applyEconomyOps(initialCloudSave(now),[{kind:"stage_win"}],"campaign",now);
-    expect(outcome.result.balances).toEqual({gold:2000,exp:500,diamonds:10});expect(outcome.data["potionInv"]).toEqual({basic:1});
+    expect(outcome.result.balances).toEqual({gold:2000,exp:500,diamonds:0});expect(outcome.data["potionInv"]).toEqual({basic:1});
   });
 });
