@@ -3,7 +3,7 @@ import { migrateRoster } from "@/game/heroes/migrateRoster";
 import { ownedHeroes } from "./heroOwnership";
 import { applyTutorialIntent, initialTutorial, syncTutorial, type TutorialIntent, type TutorialMode, type TutorialState } from "./tutorial";
 import { tutorialAction } from "@/lib/tutorial.functions";
-import { summonPool } from "./summonPool";
+import { summonRoller } from "./summonPool";
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
 import { hydrateFormation, loadFormation, onFormationChange, type Formation } from "@/game/heroes/formation";
@@ -272,9 +272,9 @@ export const profileHero = () => ownedHeroes(getGame()).find((hero) => hero.id =
 /** Device-only roll (no Telegram session): the same rules, applied locally. */
 function localSummon(mode: SummonMode, count: number, price: NonNullable<ReturnType<typeof summonPrice>>): HeroDef[] {
   const game = getGame();
-  const pool = summonPool(mode, game.ascend);
-  if (!pool.length) return [];
-  const heroes = Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]!);
+  const rollHero = summonRoller(mode, game.ascend);
+  if (!rollHero) return [];
+  const heroes = Array.from({ length: count }, () => rollHero(Math.random()));
   set((state) => {
     const shards = { ...state.shards };
     for (const hero of heroes) shards[hero.id] = (shards[hero.id] ?? 0) + 10;

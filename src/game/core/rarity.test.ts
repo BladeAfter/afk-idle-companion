@@ -18,11 +18,10 @@ describe("gacha rarities", () => {
     expect([ascendCost("n"), ascendCost("r"), ascendCost("sr"), ascendCost("ssr")]).toEqual([20, 40, 60, 100]);
   });
 
-  it("loads a real, unique portrait for every one of the 126 heroes", () => {
-    expect(ALL_HEROES).toHaveLength(126);
+  it("loads a real, unique portrait for every hero", () => {
     expect(ALL_HEROES.every((h) => h.portraitAsset.length > 0)).toBe(true);
-    expect(new Set(ALL_HEROES.map((h) => h.portraitAsset)).size).toBe(126);
-    expect(new Set(ALL_HEROES.map((h) => h.id)).size).toBe(126);
+    expect(new Set(ALL_HEROES.map((h) => h.portraitAsset)).size).toBe(ALL_HEROES.length);
+    expect(new Set(ALL_HEROES.map((h) => h.id)).size).toBe(ALL_HEROES.length);
   });
 
   it("uses all six base rarities and reserves initial LR for Asta, Yuno and Gogeta", () => {

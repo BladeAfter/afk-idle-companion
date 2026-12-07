@@ -15,7 +15,7 @@ import { guildScore } from "@/game/core/guild";
 import { emptyResonance } from "@/game/core/resonance";
 import { ownedHeroes } from "@/game/core/heroOwnership";
 import { initialTutorial, syncTutorial } from "@/game/core/tutorial";
-import { summonPool } from "@/game/core/summonPool";
+import { summonRoller } from "@/game/core/summonPool";
 import { effectiveVipLevel, vipLevelForExp, type VipEligibleSource } from "@/game/core/vip";
 
 /**
@@ -533,10 +533,10 @@ export function applyEconomyOps(
         if (!price) return fail(data, "Invalid summon quantity");
         if (!spend(price.cost, price.currency)) return fail(data, price.currency === "gold" ? "Not enough gold" : "Not enough gems");
         if (price.currency === "diamonds") creditVipExp(price.cost, "heroic_summon");
-        const pool = summonPool(mode, rec(data["ascend"]));
-        if (!pool.length) return fail(data, "No eligible heroes");
+        const rollHero = summonRoller(mode, rec(data["ascend"]));
+        if (!rollHero) return fail(data, "No eligible heroes");
         for (let i = 0; i < pulls; i++) {
-          const h = pool[Math.floor(random() * pool.length) % pool.length] ?? pool[0]!;
+          const h = rollHero(random());
           shards = { ...shards, [h.id]: num(shards[h.id]) + 10 };
           grants.push({ heroId: h.id });
         }

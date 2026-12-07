@@ -25,12 +25,11 @@ describe("initial tutorial rules", () => {
   });
   it("uses only the approved N55 R30 SR15 tiers with no higher or guaranteed SR", () => {
     expect(STARTER_ODDS).toEqual([{ rarity: "n", weight: 55 }, { rarity: "r", weight: 30 }, { rarity: "sr", weight: 15 }]);
-    for (const [value, rarity] of [[0, "n"], [0.55, "r"]] as const) {
-      expect(rollStarterHeroes(() => value).map((id) => heroById(id)?.rarity)).toEqual(Array(5).fill(rarity));
+    for (const [value, rarity] of [[0, "n"], [0.55, "r"], [0.99, "sr"]] as const) {
+      const heroes = rollStarterHeroes(() => value);
+      expect(heroes.map((id) => heroById(id)?.rarity)).toEqual(Array(5).fill(rarity));
+      expect(new Set(heroes).size).toBe(5);
     }
-    const exhaustedSr = rollStarterHeroes(() => 0.99);
-    expect(exhaustedSr.map(id => heroById(id)?.rarity)).toEqual(["sr", "sr", "sr", "r", "r"]);
-    expect(new Set(exhaustedSr).size).toBe(5);
   });
   it("never rerolls or grants again after a restart or a repeated claim", () => {
     const once = applyTutorialIntent(initialCloudSave(1000), "starter", undefined, 2000, () => 0);
