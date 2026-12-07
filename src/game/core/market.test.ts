@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { canBuyMarketOffer, FRAGMENT_BUNDLE, MARKET_OFFERS, marketOffer, marketTotal } from "./market";
 
 describe("market economy", () => {
-  it("prices the special fragment bundle at exactly 100000 gems without enabling purchases", () => {
-    expect(FRAGMENT_BUNDLE.diamonds).toBe(100_000);
+  it("prices the special fragment bundle at exactly 5000 gems without inventing delivery", () => {
+    expect(FRAGMENT_BUNDLE.diamonds).toBe(5_000);
     expect(FRAGMENT_BUNDLE.available).toBe(false);
   });
   it("keeps the four existing prices unchanged", () => {

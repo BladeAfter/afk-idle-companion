@@ -1,5 +1,20 @@
 # Roadmap
 
+## Pedidos prioritários de segurança e invocação
+- [ ] Auditar isolamento Telegram, início zerado e troca de contas no mesmo dispositivo
+- [ ] Corrigir restauração de dados locais e impedir respostas antigas de outra conta
+- [ ] Aplicar probabilidades Ouro 65/28/6,5/0,5/0/0 e Premium 35/40/20/4,85/0,14/0,01, sem garantias ocultas
+- [ ] Validar catálogo excluindo Dragon Ball Z/Black Clover, histórico, atomicidade, painel e simulações
+- [ ] Confirmar backup antes de qualquer migração — exportação precisa ser feita pelo proprietário
+- [ ] Testar duas contas Telegram reais — requer sessões/dispositivos dos jogadores
+
+## Imagens padronizadas e Mercado
+- [ ] Substituir ícones ilustrativos por conjunto IA consistente, preservando controles
+- [ ] Revisar anexo de estrelas por raridade base, separando evolução permanente
+- [ ] Alterar Oferta Especial para 5.000 gemas, preservando entrega aprovada
+- [ ] Mostrar somente carteira conectada, sem endereço para usuários
+- [ ] Ativar vendas aprovadas sem inventar preços ou recompensas
+
 ## Raridade e estrelas na imagem do herói
 - [x] Unificar selos superiores discretos e estrelas inferiores com dados reais
 - [x] Ajustar Mercado/Oferta Especial, lojas de pontos e fragmentos do Inventário sem alterar compras

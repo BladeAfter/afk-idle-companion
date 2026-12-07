@@ -17,7 +17,7 @@ export const MARKET_OFFERS: MarketOffer[] = [
 ];
 
 /** Display-only special bundle; buying stays unavailable until its reward rules are approved. */
-export const FRAGMENT_BUNDLE = { diamonds: 100_000, available: false } as const;
+export const FRAGMENT_BUNDLE = { diamonds: 5_000, available: false } as const;
 
 export const marketOffer = (id: string) => MARKET_OFFERS.find((offer) => offer.id === id);
 export const marketTotal = (offer: MarketOffer, quantity: number) => offer.diamonds * quantity;

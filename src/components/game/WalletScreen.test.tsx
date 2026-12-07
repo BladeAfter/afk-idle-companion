@@ -24,11 +24,11 @@ afterEach(() => {
 });
 
 describe("Wallet TON connection and transaction details", () => {
-  it("shows the complete connected address and disconnects only the TON wallet", async () => {
+  it("hides the connected address and disconnects only the TON wallet", async () => {
     ton.address = "UQBjPrivateWalletAddressMustNotAppearInTheInterfaceykqT";
     render(<WalletScreen />);
     expect(screen.getByRole("button", { name: "Disconnect" })).toBeVisible();
-    expect(screen.getByText(ton.address)).toBeVisible();
+    expect(screen.queryByText(ton.address)).not.toBeInTheDocument();
     expect(document.querySelector("#ton-connect-button")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Disconnect" }));
     await waitFor(() => expect(ton.ui.disconnect).toHaveBeenCalledTimes(1));
@@ -40,7 +40,9 @@ describe("Wallet TON connection and transaction details", () => {
     expect(screen.getByText("245,886")).toBeVisible();
     expect(screen.queryByText("Gold")).not.toBeInTheDocument();
     expect(screen.queryByText("12,729,550")).not.toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "Connect wallet" })[0]!);
+    const connect = screen.getAllByRole("button", { name: "Connect wallet" })[0];
+    if (!connect) throw new Error("Missing connection button");
+    fireEvent.click(connect);
     await waitFor(() => expect(ton.ui.openModal).toHaveBeenCalledTimes(1));
     expect(ton.ui.disconnect).not.toHaveBeenCalled();
   });
@@ -68,13 +70,15 @@ describe("Wallet TON connection and transaction details", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Withdraw" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm withdrawal" }));
     expect(await screen.findByRole("heading", { name: "Review your withdrawal" })).toBeVisible();
-    expect(screen.getAllByText(ton.address).length).toBeGreaterThan(0);
+    expect(screen.queryByText(ton.address)).not.toBeInTheDocument();
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("1.00 TON")).toBeVisible();
     expect(within(dialog).getByText("−0.10 TON")).toBeVisible();
     expect(within(dialog).getByText("0.90 TON")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Send withdrawal request" }));
     await waitFor(() => expect(wallet.request).toHaveBeenCalledTimes(1));
-    expect(wallet.request.mock.calls[0]![0].data).toMatchObject({ gems: 10_000, destination: ton.address, proof: { network: "-239" } });
+    const request = wallet.request.mock.calls[0]?.[0];
+    if (!request) throw new Error("Missing withdrawal request");
+    expect(request.data).toMatchObject({ gems: 10_000, destination: ton.address, proof: { network: "-239" } });
   });
 });

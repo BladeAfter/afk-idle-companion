@@ -2,6 +2,18 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+import { assertTelegramSession, currentTelegramSession, syncTelegramSession, telegramSessionRevision } from "@/lib/telegramSession";
+
+// Every RPC is guarded, including functions called outside useServerFn. Old-account
+// requests may finish server-side, but their responses can never populate a new account.
+const isolateTelegramResponse = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  syncTelegramSession();
+  const session = currentTelegramSession();
+  const revision = telegramSessionRevision();
+  const result = await next();
+  assertTelegramSession(session, revision);
+  return result;
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -32,6 +44,6 @@ const csrfMiddleware = createCsrfMiddleware({
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [isolateTelegramResponse, attachSupabaseAuth],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));
