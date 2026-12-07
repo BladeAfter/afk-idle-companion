@@ -26,6 +26,7 @@ import { compact } from "@/lib/format";
 import miningAltarArt from "@/assets/temple/mining-altar.webp.asset.json";
 import { GameArt } from "./GameArt";
 import { VipBadge } from "./VipBadge";
+import { HeroCompactCard } from "./HeroPresentation";
 import "@/styles/temple-mining.css";
 
 function formatDuration(sec: number): string {
@@ -324,20 +325,17 @@ export function TempleMiningSection() {
                 })
                 .sort((a, b) => Number(b.eligible && !b.usedElsewhere) - Number(a.eligible && !a.usedElsewhere) || b.rate - a.rate || b.lv - a.lv)
                 .map(({ hero, lv, effRarity, rate, eligible, usedElsewhere }) => (
-                  <button
-                    key={hero.id}
-                    type="button"
+                  <div key={hero.id} className="hero-portrait-option">
+                  <HeroCompactCard hero={hero} portraitSrc={templePortrait(hero.id) ?? hero.portraitAsset}
+                    ascension={g.ascend[hero.id] ?? 0} starAscension={g.starAscend[hero.id] ?? 0}
                     disabled={busy || !online || !eligible || usedElsewhere}
-                    className={activeSlotEntry?.heroId === hero.id ? "is-chosen" : ""}
-                    onClick={() => void handleAssign(pickerSlot, hero.id)}
-                  >
-                    <img src={templePortrait(hero.id) ?? hero.portraitAsset} alt={hero.name} />
-                    <strong>{hero.name}</strong>
-                    <small>{RARITY[effRarity].label} · {t("temple.lv")}{lv}</small>
-                    <span className={eligible && !usedElsewhere ? "is-enough" : "is-missing"}>
+                    selected={activeSlotEntry?.heroId === hero.id}
+                    ariaLabel={`${hero.name}, ${RARITY[effRarity].label}, ${t("temple.level", { n: lv })}`}
+                    onSelect={() => void handleAssign(pickerSlot, hero.id)} />
+                    <small className={eligible && !usedElsewhere ? "text-gold-soft" : "text-ink-dim"}>
                       {usedElsewhere ? t("mining.already_mining") : eligible ? `+${rate}/d` : rate <= 0 ? t("mining.need_sr") : t("mining.need_lv", { lv: current.minHeroLevel })}
-                    </span>
-                  </button>
+                    </small>
+                  </div>
                 ))}
             </div>
           </section>

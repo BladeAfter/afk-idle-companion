@@ -5,20 +5,17 @@ import { heroById, power, type HeroDef } from "@/game/heroes";
 import { loadFormation, saveFormation, placeHero, removeHero, type Formation } from "@/game/heroes/formation";
 import { scaledHero, useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
-import { HeroStars } from "./HeroStars";
 import { ElementIcon } from "./ElementIcon";
 import { GameArt } from "./GameArt";
 import { ownedHeroes } from "@/game/core/heroOwnership";
-import { ClassBadge, ClassMark } from "./ClassBadge";
-import { officialClass } from "@/game/core/classCatalog";
-import { useClassTuning } from "@/game/core/classTuningClient";
+import { ClassBadge } from "./ClassBadge";
+import { HeroCompactCard } from "./HeroPresentation";
 
 const AURA: [number, number][] = [[50, 18.5], [75.9, 31.7], [74.7, 54.2], [50, 64.6], [25.4, 54.2], [24.3, 31.7]];
 
 /** Seleção 5v5 antes da batalha, com duas vagas na frente e três no fundo. */
 export function BattleFormationModal({ onClose, onFight, enemies }: { onClose: () => void; onFight: () => void; enemies?: HeroDef[] }) {
   const g = useGame();
-  const tuning = useClassTuning();
   const strongest = () => [...ownedHeroes(g)]
     .sort((a, b) => power(scaledHero(b)) - power(scaledHero(a)))
     .slice(0, 5)
@@ -43,8 +40,8 @@ export function BattleFormationModal({ onClose, onFight, enemies }: { onClose: (
 
   const Slot = ({ i }: { i: number }) => {
     const h = f[i] ? heroById(f[i]!) : null;
-    return <button type="button" onClick={() => h && update(removeHero(f, i))} className="bf-slot" aria-label={h ? t("formation.remove", { name: h.name }) : i < 2 ? t("formation.empty_front") : t("formation.empty_back")}>
-      {h && <><img src={h.portraitAsset} alt={h.name} /><ElementIcon element={h.element} className="bf-el" /><ClassMark role={officialClass(h, tuning)} className="class-card-mark" /><b>{g.heroLevels?.[h.id] ?? 1}</b><HeroStars baseStars={h.stars} ascension={g.starAscend?.[h.id] ?? 0} className="bf-stars" /></>}
+    if (h) return <div className="bf-portrait-slot"><HeroCompactCard hero={h} selected ascension={g.ascend[h.id] ?? 0} starAscension={g.starAscend[h.id] ?? 0} ariaLabel={t("formation.remove", { name: h.name })} onSelect={() => update(removeHero(f, i))} /></div>;
+    return <button type="button" className="bf-slot" aria-label={i < 2 ? t("formation.empty_front") : t("formation.empty_back")}>
     </button>;
   };
 
@@ -84,10 +81,7 @@ export function BattleFormationModal({ onClose, onFight, enemies }: { onClose: (
       <div className="bf-roster" aria-label={t("formation.available")}>
         {roster.map((h) => {
           const on = f.includes(h.id);
-          return <button key={h.id} type="button" onClick={() => toggle(h.id)} className={`bf-card ${on ? "is-on" : ""}`} aria-pressed={on} aria-label={h.name}>
-            <img src={h.portraitAsset} alt="" /><ElementIcon element={h.element} className="bf-el" /><ClassMark role={officialClass(h, tuning)} className="class-card-mark" /><b>{g.heroLevels?.[h.id] ?? 1}</b>
-            <HeroStars baseStars={h.stars} ascension={g.starAscend?.[h.id] ?? 0} className="bf-stars" />{on && <i>✓</i>}
-          </button>;
+          return <HeroCompactCard key={h.id} hero={h} onSelect={() => toggle(h.id)} selected={on} ascension={g.ascend[h.id] ?? 0} starAscension={g.starAscend[h.id] ?? 0} />;
         })}
       </div>
     </div>

@@ -23,6 +23,7 @@ import { GameArt } from "./GameArt";
 import { LOCALES, useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
 import { ownedHeroes } from "@/game/core/heroOwnership";
+import { HeroCompactCard, HeroGroupDisplay } from "./HeroPresentation";
 
 export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onApply: (f: Formation) => void; onClose: () => void; stage?: number }) {
   const g = useGame();
@@ -70,9 +71,7 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
         )}
         <div className="grid grid-cols-5 gap-1.5">
           {ownedHeroes(g).map((h) => (
-            <button key={h.id} onClick={() => toggle(h.id)} className={`overflow-hidden rounded-md border-2 ${picked.includes(h.id) ? "border-gold glow-gold" : "border-transparent opacity-60"}`}>
-              <img src={h.portraitAsset} alt={h.name} className="aspect-[3/4] w-full object-contain p-1" />
-            </button>
+            <HeroCompactCard key={h.id} hero={h} selected={picked.includes(h.id)} onSelect={() => toggle(h.id)} ascension={g.ascend[h.id] ?? 0} starAscension={g.starAscend[h.id] ?? 0} />
           ))}
         </div>
         <input value={opponent} onChange={(e) => setOpponent(e.target.value)} maxLength={300} placeholder={t("advisor.opponent_ph")} className="w-full rounded-lg bg-panel px-3 py-2 text-sm text-ink outline-none ring-gold/40 focus:ring-2" />
@@ -81,7 +80,7 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
         {err && <p className="text-center text-xs text-destructive">{err}</p>}
         {res && (
           <div className="space-y-2 rounded-lg bg-panel p-3">
-            <div className="flex gap-1">{res.formation.map((id, i) => <div key={id} className="flex-1 text-center"><img src={heroById(id)?.portraitAsset} alt="" className="rounded" /><div className="text-[9px] text-ink-dim">{i < 2 ? t("formation.front") : t("formation.back")}</div></div>)}</div>
+            <HeroGroupDisplay inline heroes={res.formation.flatMap((id) => { const hero = heroById(id); return hero ? [hero] : []; })} ascensions={g.ascend} starAscensions={g.starAscend} />
             <p className="text-xs text-ink">{res.strategy}</p>
             <ul className="space-y-0.5 text-[11px] text-ink-dim">{res.reasons.map((r) => <li key={r.id}><b className="text-gold-soft">{heroById(r.id)?.name}:</b> {r.reason}</li>)}</ul>
             <button onClick={() => { const f: Formation = [0, 1, 2, 3, 4].map((i) => res.formation[i] ?? null); onApply(f); onClose(); }} className="bg-gold-gradient w-full rounded-lg py-2 font-display text-xs font-bold uppercase text-panel-strong">{t("advisor.apply")}</button>

@@ -1,5 +1,11 @@
 # Roadmap
 
+## Retratos compactos em grupos
+- [x] Padronizar retratos quadrados, raridade real e estrelas sem nomes cortados
+- [x] Aplicar aos grupos de coleção, formação, Arena, Conselheiro, Templo, perfil e resultados, preservando ações
+- [x] Verificar detalhes, imagens e limites em 320/360/390 px e desktop; 10 testes passaram
+- [ ] Conferir dentro do Telegram — requer dispositivo real; nenhuma regra econômica foi alterada
+
 ## Dificuldade progressiva da Campanha e Torre
 - [x] Implementar configuração, combate, painel, histórico, traduções e simulações
 - [ ] Ativar a curva corrigida no jogo real — aguardando aprovação do proprietário e validação em conta Telegram real

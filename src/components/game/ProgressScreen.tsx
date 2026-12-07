@@ -16,6 +16,7 @@ import { useI18n } from "@/i18n";
 import { heroName } from "@/i18n/gameText";
 import { GameArt } from "./GameArt";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { HeroCompactCard } from "./HeroPresentation";
 import { rarityVars } from "./RarityBadge";
 import { tgInitData } from "./GuildOnline";
 import vipFrame from "@/assets/profile/vip-frame.webp.asset.json";
@@ -162,9 +163,7 @@ export function ProgressScreen() {
               <p>{t("pf.pick_hint")}</p>
               <div className="pf-pick-grid">
                 {ownedHeroes(g).map((hero) => (
-                  <button key={hero.id} className={`pf-pick${hero.id === featured?.id ? " is-on" : ""}`} style={rarityVars(currentRarity(hero.rarity, g.ascend[hero.id] ?? 0)) as CSSProperties} onClick={() => { setProfileHero(hero.id); setPicking(false); }} aria-pressed={hero.id === featured?.id}>
-                    <PlayerAvatar hero={hero} decorative className="pf-pick-avatar" /><span>{heroName(hero, t)}</span>
-                  </button>
+                  <HeroCompactCard key={hero.id} hero={hero} selected={hero.id === featured?.id} ascension={g.ascend[hero.id] ?? 0} starAscension={g.starAscend[hero.id] ?? 0} onSelect={() => { setProfileHero(hero.id); setPicking(false); }} />
                 ))}
               </div>
             </div>

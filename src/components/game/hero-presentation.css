@@ -1,176 +1,105 @@
-/* Smart hero presentation: HeroLargeDisplay (1 hero) + HeroCompactCard grid (2+ heroes) */
-.hero-large-display {
-  position: absolute;
-  inset: 0;
-}
-
+/* Shared square portraits: all colors come from the game's semantic tokens. */
+.hero-large-display { position: absolute; inset: 0; }
 .hero-group-panel {
   position: absolute;
   z-index: 3;
-  left: 4.5%;
-  right: 4.5%;
+  inset-inline: 4.5%;
   top: 47%;
   transform: translateY(-50%);
   max-height: calc(100% - max(22%, calc(var(--safe-top, 0px) + var(--safe-bottom, 0px) + 104px)));
-  display: flex;
-  flex-direction: column;
-  padding: 12px 10px;
-  border-radius: 16px;
-  border: 1.5px solid rgba(240, 194, 96, 0.58);
-  background: linear-gradient(180deg, rgba(20, 13, 46, 0.88) 0%, rgba(11, 7, 28, 0.94) 100%);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 163, 0.2);
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: rgba(240, 194, 96, 0.45) transparent;
+  scrollbar-color: var(--gold-deep) transparent;
 }
-
-.hero-group-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  align-content: start;
-  width: 100%;
-}
-
-@media (min-width: 520px) {
-  .hero-group-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
+.hero-group-panel.is-inline { position: static; transform: none; max-height: none; overflow: visible; }
+.hero-group-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-content: start; width: 100%; }
+.hero-group-panel[data-count="1"] .hero-group-grid { grid-template-columns: minmax(0, 1fr); }
+.hero-group-panel[data-count="2"] .hero-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hero-group-panel[data-count="3"] .hero-group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hero-group-panel[data-count="4"] .hero-group-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .hero-compact-card {
-  --card-rarity: #87bfff;
+  --card-rarity: var(--rarity-n);
   position: relative;
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
-  border-radius: 11px;
-  border: 1.5px solid color-mix(in oklab, var(--card-rarity) 78%, rgba(255, 218, 128, 0.5));
-  background: linear-gradient(180deg, rgba(35, 22, 76, 0.94) 0%, rgba(17, 11, 40, 0.97) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 10px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
   min-width: 0;
+  width: 100%;
+  aspect-ratio: 1;
   overflow: hidden;
+  border: 1px solid var(--card-rarity);
+  border-radius: 6px;
+  background: var(--panel-strong);
+  container-type: inline-size;
 }
-
-.hero-compact-card[data-rarity="n"] { --card-rarity: var(--rarity-n, #9aa4b2); }
-.hero-compact-card[data-rarity="r"] { --card-rarity: var(--rarity-r, #60a5fa); }
-.hero-compact-card[data-rarity="sr"] { --card-rarity: var(--rarity-sr, #c084fc); }
-.hero-compact-card[data-rarity="ssr"] { --card-rarity: var(--rarity-ssr, #fbbf24); }
-.hero-compact-card[data-rarity="ur"] { --card-rarity: var(--rarity-ur, #fb923c); }
-.hero-compact-card[data-rarity="lr"] { --card-rarity: var(--rarity-lr, #fb3a6f); }
-
-.hero-compact-card.has-glow {
-  box-shadow:
-    inset 0 0 12px color-mix(in oklab, var(--card-rarity) 28%, transparent),
-    0 0 10px color-mix(in oklab, var(--card-rarity) 30%, transparent),
-    0 3px 10px rgba(0, 0, 0, 0.4);
-}
-
-.hero-compact-card.is-selected {
-  border-color: #fff0b3;
-  background: linear-gradient(180deg, rgba(58, 36, 118, 0.96) 0%, rgba(28, 16, 62, 0.98) 100%);
-  box-shadow: 0 0 0 1.5px #ffd672, 0 0 16px rgba(255, 206, 98, 0.55);
-}
-
-.hcc-avatar-wrap {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  flex-shrink: 0;
-}
-.hcc-avatar {
-  width: 54px !important;
-  height: 54px !important;
-  border-radius: 10px !important;
-  border: 1.5px solid var(--card-rarity);
-}
-.hcc-rarity-badge {
+.hero-compact-card[data-rarity="r"] { --card-rarity: var(--rarity-r); }
+.hero-compact-card[data-rarity="sr"] { --card-rarity: var(--rarity-sr); }
+.hero-compact-card[data-rarity="ssr"] { --card-rarity: var(--rarity-ssr); }
+.hero-compact-card[data-rarity="ur"] { --card-rarity: var(--rarity-ur); }
+.hero-compact-card[data-rarity="lr"] { --card-rarity: var(--rarity-lr); }
+.hero-compact-card.is-selected { border-color: var(--gold-soft); outline: 1px solid var(--gold-soft); outline-offset: -3px; }
+.hero-compact-card[data-dimmed="true"] { opacity: .45; }
+.hero-compact-card .hcc-portrait-button {
   position: absolute;
-  top: -3px;
-  inset-inline-start: -3px;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  overflow: hidden;
+  white-space: normal;
+  transition: none;
+}
+.hcc-portrait-button:hover { background: transparent; }
+.hcc-portrait-button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: -3px; }
+.hcc-portrait-button .player-avatar.hcc-avatar { width: 100%; height: 100%; border-radius: 0; background: var(--panel-strong); }
+.hcc-avatar > img { object-fit: cover; object-position: center; padding: 0; transform: none; }
+.hero-compact-card .hcc-rarity-badge {
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  inset-inline-end: auto;
+  bottom: auto;
   z-index: 2;
-  padding: 1px 4px;
-  border-radius: 4px;
-  font-size: 9px;
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
+  padding: 2px 3px;
+  border-radius: 3px;
   color: var(--card-rarity);
-  background: rgba(10, 6, 24, 0.94);
-  border: 1px solid color-mix(in oklab, var(--card-rarity) 80%, transparent);
+  background: var(--panel-strong);
+  font: 900 9px/1 var(--font-ui);
+  letter-spacing: 0;
 }
-.hcc-stars-pill {
+.hero-compact-card .hcc-stars.hero-evolution-stars {
   position: absolute;
-  bottom: -3px;
-  inset-inline-end: -3px;
   z-index: 2;
-  padding: 1px 4px;
-  border-radius: 999px;
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: #ffe380;
-  background: rgba(12, 8, 28, 0.94);
-  border: 1px solid rgba(240, 194, 96, 0.65);
-}
-
-.hcc-meta {
-  min-width: 0;
+  inset-inline: 0;
+  bottom: 0;
+  top: auto;
   display: grid;
-  gap: 4px;
-  align-content: center;
+  justify-items: center;
+  gap: 0;
+  padding: 3px 1px;
+  background: var(--panel-strong);
+  font: 800 12cqw/1 var(--font-ui);
+  letter-spacing: 0;
+  pointer-events: none;
 }
-.hcc-name {
-  margin: 0;
-  font: 700 12.5px / 1.15 var(--font-display);
-  color: #fff2ce;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hcc-class-wrap {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.hcc-class-wrap .hero-class-badge,
-.hcc-class-wrap button {
-  max-width: 100%;
-  font-size: 10px !important;
-  padding: 2px 6px !important;
-  min-height: 20px !important;
-}
+.hcc-stars > span { display: block; white-space: nowrap; }
+:root[data-graphics="low"] .hero-compact-card { box-shadow: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .hero-compact-card { transition: none; } }
 
-.hero-group-grid.is-dense .hero-compact-card {
-  grid-template-columns: 46px minmax(0, 1fr);
-  gap: 6px;
-  padding: 5px 6px;
-}
-.hero-group-grid.is-dense .hcc-avatar-wrap,
-.hero-group-grid.is-dense .hcc-avatar {
-  width: 46px !important;
-  height: 46px !important;
-}
-.hero-group-grid.is-dense .hcc-name {
-  font-size: 11.5px;
-}
-
-@media (max-width: 350px) {
-  .hero-group-panel { padding: 8px 6px; }
-  .hero-group-grid { gap: 6px; }
-  .hero-compact-card { grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 5px; }
-  .hcc-avatar-wrap, .hcc-avatar { width: 44px !important; height: 44px !important; }
-  .hcc-name { font-size: 11px; }
-}
-
-:root[data-graphics="low"] .hero-compact-card,
-:root[data-graphics="low"] .hero-group-panel {
-  box-shadow: none !important;
-  transition: none !important;
-}
+/* Keep the shared cards independent of legacy screen-specific image/label rules. */
+.hero-compact-card .hcc-portrait-button .player-avatar.hcc-avatar { position: absolute; inset: 0; padding: 0; }
+.hero-compact-card .hcc-portrait-button .hcc-avatar > img { position: static; width: 100%; height: 100%; padding: 0; object-fit: cover; transform: none; }
+.heroes-portrait-stage .heroes-grid, .formation-portrait-stage .formation-reference-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+.pf-pick-grid, .temple-roster, .summon-odds-heroes.hero-odds-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; }
+.hero-team-container.arn-team { display: block; pointer-events: auto; }
+.arn-opponent .hero-team-container.arn-team { display: block; }
+.arn-defense-portrait-slot { width: 14cqw; min-width: 0; flex: 1; }
+.arn-defense-slots .hero-compact-card .hcc-portrait-button { width: 100%; height: 100%; }
+.bf-portrait-slot { width: 12cqw; flex: none; }
+.formation-portrait-stage .formation-reference-slot.hero-portrait-slot { aspect-ratio: 1; height: auto; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; }
+.hero-portrait-option { min-width: 0; }
+.hero-portrait-option > small { display: block; margin-top: 4px; text-align: center; font: 600 9px/1.3 var(--font-ui); color: var(--ink-dim); overflow-wrap: anywhere; }
+.heroes-portrait-stage .heroes-panel > .reference-panel-inner { background: var(--panel-strong); box-shadow: none; }

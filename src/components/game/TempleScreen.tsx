@@ -22,6 +22,7 @@ import { compact } from "@/lib/format";
 import { useHydrated } from "@/lib/useHydrated";
 import { GameArt } from "./GameArt";
 import { templePortrait } from "@/game/heroes/templePortraits";
+import { HeroCompactCard } from "./HeroPresentation";
 import goldIcon from "@/assets/temple/ui/icon_gold.webp.asset.json";
 import starIcon from "@/assets/temple/ui/icon_star.webp.asset.json";
 import chevronArt from "@/assets/temple/ui/chevrons.webp.asset.json";
@@ -256,9 +257,10 @@ export function TempleScreen() {
                 const heroStars = currentStars(hero.stars, g.starAscend[hero.id]);
                 const heroCost = starAscensionCost(heroStars);
                 const eligible = !!heroCost && (g.shards[hero.id] ?? 0) >= heroCost.fragments && g.gold >= heroCost.gold;
-                return <button key={hero.id} type="button" aria-pressed={chosen} className={chosen ? "is-chosen" : ""} onClick={() => { setHeroId(hero.id); setMessage(""); setDraft((ids) => tab === "ascension" ? [hero.id] : chosen ? ids.filter((id) => id !== hero.id) : [...ids, hero.id]); }}>
-                  <img src={templePortrait(hero.id) ?? hero.portraitAsset} alt={hero.name} /><strong>{hero.name}</strong><small>{RARITY[currentRarity(hero.rarity, g.ascend[hero.id] ?? 0)].label} · {t("temple.lv")}{g.heroLevels[hero.id] ?? 1} · {heroStars}★</small><span className={tab === "ascension" ? eligible ? "is-enough" : "is-missing" : ""}>{tab === "ascension" ? heroStars >= MAX_HERO_STARS ? t("temple.max_stars") : eligible ? t("temple.can_ascend") : t("temple.not_enough") : chosen ? t("temple.selected") : t("temple.tap_choose")}</span>
-                </button>;
+                return <HeroCompactCard key={hero.id} hero={hero} selected={chosen} portraitSrc={templePortrait(hero.id) ?? hero.portraitAsset}
+                  ascension={g.ascend[hero.id] ?? 0} starAscension={g.starAscend[hero.id] ?? 0}
+                  ariaLabel={`${hero.name}, ${t("temple.level", { n: g.heroLevels[hero.id] ?? 1 })}, ${tab === "ascension" ? heroStars >= MAX_HERO_STARS ? t("temple.max_stars") : eligible ? t("temple.can_ascend") : t("temple.not_enough") : chosen ? t("temple.selected") : t("temple.tap_choose")}`}
+                  onSelect={() => { setHeroId(hero.id); setMessage(""); setDraft((ids) => tab === "ascension" ? [hero.id] : chosen ? ids.filter((id) => id !== hero.id) : [...ids, hero.id]); }} />;
               })}
             </div>
             <footer><span>{t(draft.length === 1 ? "temple.chosen_one" : "temple.chosen_many", { n: draft.length })}</span><button type="button" disabled={pending || (tab === "ascension" && draft.length !== 1)} onClick={async () => { if (tab === "ascension") { if (draft[0]) setHeroId(draft[0]); setPicker(false); } else if (await commit(draft)) setPicker(false); }}>{pending ? t("temple.saving_up") : tab === "ascension" ? t("temple.select_hero_up") : t("temple.confirm_res")}</button></footer>

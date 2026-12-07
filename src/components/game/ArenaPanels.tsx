@@ -7,7 +7,7 @@ import { arenaWinRate, type ArenaPlayer, type ArenaView } from "@/game/core/aren
 import type { ArenaSupremeTitleKey } from "@/game/core/arenaLeagues";
 import { ownedHeroes } from "@/game/core/heroOwnership";
 import { compact } from "@/lib/format";
-import { HeroStars } from "./HeroStars";
+import { HeroCompactCard } from "./HeroPresentation";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { VipBadge } from "./VipBadge";
 import { ArenaLeagueBadge, formatLeagueLabel } from "./ArenaLeagueComponents";
@@ -123,17 +123,14 @@ function DefenseEditor({ view, busy, error, onSave }: { view: ArenaView | null; 
     <div className="arn-defense-slots">{Array.from({ length: 5 }, (_, index) => {
       const id = selected[index];
       const hero = id ? heroById(id) : undefined;
-      return <button key={index} onClick={() => id && toggle(id)} aria-label={hero ? t("formation.remove", { name: hero.name }) : t("arena.defense_slot", { n: index + 1 })}>
-        {hero ? <><img src={hero.portraitAsset} alt={hero.name} /><span>{index < 2 ? t("formation.front") : t("formation.back")}</span></> : <b>{index + 1}</b>}
+      if (hero) return <div className="arn-defense-portrait-slot" key={index}><HeroCompactCard hero={hero} selected ascension={g.ascend[hero.id] ?? 0} starAscension={g.starAscend[hero.id] ?? 0} ariaLabel={`${t("formation.remove", { name: hero.name })}, ${index < 2 ? t("formation.front") : t("formation.back")}`} onSelect={() => toggle(hero.id)} /></div>;
+      return <button key={index} aria-label={t("arena.defense_slot", { n: index + 1 })}>
+        <b>{index + 1}</b>
       </button>;
     })}</div>
     <div className="arn-defense-roster">{roster.map((hero) => {
       const active = selected.includes(hero.id);
-      return <button key={hero.id} className={active ? "is-active" : ""} onClick={() => toggle(hero.id)} aria-pressed={active} aria-label={hero.name}>
-        <img src={hero.portraitAsset} alt="" />
-        <HeroStars baseStars={hero.stars} ascension={g.starAscend[hero.id] ?? 0} />
-        <span>{uiT("temple.lv")}{g.heroLevels[hero.id] ?? 1}</span>
-      </button>;
+      return <HeroCompactCard key={hero.id} hero={hero} selected={active} onSelect={() => toggle(hero.id)} ascension={g.ascend[hero.id] ?? 0} starAscension={g.starAscend[hero.id] ?? 0} />;
     })}</div>
     {error && <p className="arn-error">{error}</p>}
     <button className="arn-save" disabled={busy || !selected.length} onClick={() => onSave(selected)}>{busy ? t("common.saving") : t("arena.save_defense", { n: selected.length })}</button>

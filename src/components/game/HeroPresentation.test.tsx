@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { heroById } from "@/game/heroes";
 import { HeroGroupDisplay } from "./HeroPresentation";
 
@@ -29,7 +29,9 @@ describe("smart HeroGroupDisplay presentation", () => {
     expect(cards).toHaveLength(3);
     expect(cards[0]).toHaveAttribute("data-display", "compact");
     expect(cards[0]).toHaveAttribute("data-selected", "false");
-    fireEvent.click(cards[1]!);
+    const secondCard = cards[1];
+    if (!secondCard) throw new Error("Missing hero result");
+    fireEvent.click(within(secondCard).getByRole("button"));
     expect(cards[1]).toHaveAttribute("data-selected", "true");
     expect(onSelect).toHaveBeenCalledWith(1, heroes[1]);
   });

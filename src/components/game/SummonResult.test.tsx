@@ -8,6 +8,10 @@ import { SummonScreen } from "./SummonScreen";
 vi.mock("./battle/ImportedActor", () => ({
   ImportedActor: () => <span data-testid="existing-animation" />,
 }));
+vi.mock("@/game/core/summonClient", async () => {
+  const { legacySummonConfig } = await import("@/game/core/summonConfig");
+  return { useSummonConfig: () => legacySummonConfig() };
+});
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }));
@@ -85,9 +89,9 @@ describe("summon result presentation", () => {
 
   it("keeps the summon stage and shows heart costs when the friendship mode is selected", () => {
     render(<SummonScreen />);
-    fireEvent.click(screen.getByRole("button", { name: /Amiga/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Convocação Amiga" }));
     // the same stage stays: mode tabs, skip control and collection link are still there
-    expect(screen.getByRole("button", { name: /heroica/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Convocação heroica" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Pular/ })).toBeInTheDocument();
     expect(document.querySelector(".summon-portrait-stage")).not.toBeNull();
     // the heart crystal replaces the magic circle

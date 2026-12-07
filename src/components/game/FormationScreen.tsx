@@ -7,14 +7,12 @@ import { scaledHero, useGame } from "@/game/core/store";
 import { BACK_SLOTS, FRONT_SLOTS, emptyFormation, loadFormation, placeHero, removeHero, saveFormation, type Formation } from "@/game/heroes/formation";
 import { compact } from "@/lib/format";
 import { HeroCard } from "./HeroCard";
-import { HeroStars } from "./HeroStars";
-import { ElementIcon } from "./ElementIcon";
+import { HeroCompactCard } from "./HeroPresentation";
 import { GameArt } from "./GameArt";
 import { AdvisorPanel } from "./AdvisorPanel";
 import { LandscapeStage } from "./LandscapeStage";
 import { ownedHeroes } from "@/game/core/heroOwnership";
-import { ClassMark } from "./ClassBadge";
-import { officialClass, recommendedRow } from "@/game/core/classCatalog";
+import { recommendedRow } from "@/game/core/classCatalog";
 import { useClassTuning } from "@/game/core/classTuningClient";
 
 const SLOT_POSITIONS: Record<number, { left: number; top: number }> = {
@@ -42,24 +40,19 @@ export function FormationScreen() {
     const level = h ? (g.heroLevels[h.id] ?? 1) : 1;
     const asc = h ? (g.starAscend?.[h.id] ?? 0) : 0;
     const position = SLOT_POSITIONS[i]!;
+    if (h) return <div className={`formation-reference-slot hero-portrait-slot ${slot === i ? "is-selected" : ""} is-filled`} style={{ left: `${position.left}%`, top: `${position.top}%` }}>
+      <HeroCompactCard hero={h} ascension={g.ascend[h.id] ?? 0} starAscension={asc} selected={slot === i}
+        ariaLabel={`${i < 2 ? t("formation.front") : t("formation.back")} ${h.name}, ${uiT("temple.level", { n: level })}`}
+        onSelect={() => slot === i ? setF(removeHero(f, i)) : setSlot(i)} />
+    </div>;
     return (
       <button
-        onClick={() => (h && slot === i ? setF(removeHero(f, i)) : setSlot(i))}
-        aria-label={`${i < 2 ? t("formation.front") : t("formation.back")} ${h ? h.name : t("formation.empty")}`}
+        onClick={() => setSlot(i)}
+        aria-label={`${i < 2 ? t("formation.front") : t("formation.back")} ${t("formation.empty")}`}
         className={`formation-reference-slot ${slot === i ? "is-selected" : ""} ${h ? "is-filled" : ""}`}
         style={{ left: `${position.left}%`, top: `${position.top}%` }}
       >
-        {h ? (
-          <>
-            <ElementIcon element={h.element} className="formation-slot-el" />
-            <ClassMark role={officialClass(h, tuning)} className="class-card-mark" />
-            <b className="formation-slot-lv">{uiT("temple.lv")}{level}</b>
-            <img src={h.portraitAsset} alt={h.name} className="formation-slot-img" />
-            <HeroStars baseStars={h.stars} ascension={asc} className="formation-slot-stars" />
-          </>
-        ) : (
-          <span className="formation-slot-empty">{t("formation.empty_c")}</span>
-        )}
+        <span className="formation-slot-empty">{t("formation.empty_c")}</span>
       </button>
     );
   };

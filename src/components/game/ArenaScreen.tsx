@@ -30,7 +30,7 @@ import { ArenaLeagueBadge, ArenaLeaguesTab, ArenaPromotionModal, formatLeagueLab
 import { ArenaRewardsTab } from "./ArenaRewardsTab";
 import { ARENA_LEAGUE_EMBLEM } from "./arenaLeagueArt";
 import { PointShop } from "./PointShop";
-import { HeroStars } from "./HeroStars";
+import { HeroGroupDisplay } from "./HeroPresentation";
 import { VipBadge } from "./VipBadge";
 import { effectiveVipLevel } from "@/game/core/vip";
 import { initializeArenaOnce } from "./arenaInitialization";
@@ -448,17 +448,5 @@ export function ArenaScreen() {
 }
 
 function ArenaTeam({ team, showLevel = false }: { team: HeroDef[]; showLevel?: boolean }) {
-  const {t:uiT}=useInterfaceLanguage();
-  return <div className={`arn-team${showLevel ? " is-player" : ""}`}>
-    {Array.from({ length: 5 }, (_, index) => {
-      const hero = team[index];
-      return <div className="arn-team-slot" key={hero?.id ?? `empty-${index}`}>
-        {hero && <>
-          <img src={hero.portraitAsset} alt={hero.name} />
-          {showLevel && <b>{uiT("temple.lv")}{hero.level}</b>}
-          <HeroStars baseStars={hero.stars} />
-        </>}
-      </div>;
-    })}
-  </div>;
+  return <div className={`arn-team hero-team-container${showLevel ? " is-player" : ""}`}><HeroGroupDisplay inline heroes={team} /></div>;
 }

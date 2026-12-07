@@ -1,5 +1,5 @@
-import { useState, type CSSProperties } from "react";
-import type { HeroDef, Rarity } from "@/game/heroes";
+import { lazy, Suspense, useState, type CSSProperties } from "react";
+import type { HeroDef } from "@/game/heroes";
 import { RARITY, currentRarity } from "@/game/core/rarity";
 import { currentStars } from "@/game/core/stars";
 import { useI18n } from "@/i18n";
@@ -9,6 +9,8 @@ import { GroundedArt } from "./battle/GroundedArt";
 import { ImportedActor } from "./battle/ImportedActor";
 import { ClassBadge } from "./ClassBadge";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { HeroStars } from "./HeroStars";
+import { Button } from "@/components/ui/button";
 import "./hero-presentation.css";
 
 export type HeroPresentationItem = {
@@ -20,7 +22,7 @@ export type HeroPresentationItem = {
   onSelect?: (() => void) | undefined;
 };
 
-const HIGH_RARITIES = new Set<Rarity>(["ssr", "ur", "lr"]);
+const HeroDetails = lazy(() => import("./HeroDetails").then((module) => ({ default: module.HeroDetails })));
 
 /** Prominent single-hero showcase (1 hero only): full-body art/animation + large identity header. */
 export function HeroLargeDisplay({
@@ -92,6 +94,10 @@ export function HeroCompactCard({
   selected = false,
   onSelect,
   role = "listitem",
+  dim = false,
+  ariaLabel,
+  portraitSrc,
+  disabled = false,
 }: {
   hero: HeroDef;
   ascension?: number;
@@ -99,12 +105,14 @@ export function HeroCompactCard({
   selected?: boolean;
   onSelect?: (() => void) | undefined;
   role?: "listitem" | undefined;
+  dim?: boolean | undefined;
+  ariaLabel?: string | undefined;
+  portraitSrc?: string | undefined;
+  disabled?: boolean;
 }) {
   const { t } = useI18n();
-  const { caps } = useGraphics();
   const actualRarity = currentRarity(hero.rarity, ascension);
   const stars = currentStars(hero.stars, starAscension);
-  const premiumGlow = caps.animatedGlows && HIGH_RARITIES.has(actualRarity);
 
   return (
     <article
@@ -112,27 +120,17 @@ export function HeroCompactCard({
       data-display="compact"
       data-rarity={actualRarity}
       data-selected={selected ? "true" : "false"}
-      className={`hero-compact-card${selected ? " is-selected" : ""}${premiumGlow ? " has-glow" : ""}`}
-      onClick={() => {
-        if (onSelect) {
-          playUiClick();
-          onSelect();
-        }
-      }}
+      data-dimmed={dim ? "true" : "false"}
+      className={`hero-compact-card${selected ? " is-selected" : ""}`}
     >
-      <div className="hcc-avatar-wrap">
-        <PlayerAvatar hero={hero} size="md" decorative className="hcc-avatar" />
+      <Button variant="ghost" disabled={disabled} className="hcc-portrait-button" title={hero.name} data-rarity={actualRarity}
+        aria-label={ariaLabel ?? `${hero.name}, ${RARITY[actualRarity].label}, ${t("temple.n_stars_up", { n: stars })}`}
+        aria-pressed={selected}
+        onClick={() => { if (onSelect) { playUiClick(); onSelect(); } }}>
+        <PlayerAvatar hero={portraitSrc ? { ...hero, portrait_image: portraitSrc } : hero} className="hcc-avatar" />
         <span className="hcc-rarity-badge">{RARITY[actualRarity].label}</span>
-        <span className="hcc-stars-pill" aria-label={t("temple.n_stars_up", { n: stars })}>
-          ★{stars}
-        </span>
-      </div>
-      <div className="hcc-meta">
-        <h2 className="hcc-name" title={hero.name}>{hero.name}</h2>
-        <div className="hcc-class-wrap" onClick={(e) => e.stopPropagation()}>
-          <ClassBadge hero={hero} />
-        </div>
-      </div>
+        <HeroStars baseStars={hero.stars} ascension={starAscension} className="hcc-stars" />
+      </Button>
     </article>
   );
 }
@@ -151,6 +149,7 @@ export function HeroGroupDisplay({
   selectedIndex,
   onSelectIndex,
   ariaLabel,
+  inline = false,
 }: {
   heroes: HeroDef[];
   ascensions?: Record<string, number>;
@@ -158,13 +157,16 @@ export function HeroGroupDisplay({
   selectedIndex?: number | null | undefined;
   onSelectIndex?: ((index: number, hero: HeroDef) => void) | undefined;
   ariaLabel?: string | undefined;
+  inline?: boolean;
 }) {
   const [internalSelected, setInternalSelected] = useState<number | null>(null);
+  const [detailHero, setDetailHero] = useState<HeroDef | null>(null);
   const activeIdx = selectedIndex !== undefined ? selectedIndex : internalSelected;
 
   if (heroes.length === 0) return null;
-  if (heroes.length === 1) {
-    const hero = heroes[0]!;
+  const firstHero = heroes[0];
+  if (heroes.length === 1 && firstHero && !inline) {
+    const hero = firstHero;
     return (
       <HeroLargeDisplay
         hero={hero}
@@ -174,11 +176,11 @@ export function HeroGroupDisplay({
     );
   }
 
-  const dense = heroes.length >= 9;
   return (
-    <div className="hero-group-panel" data-display="compact-group" data-count={heroes.length}>
+    <>
+    <div className={`hero-group-panel${inline ? " is-inline" : ""}`} data-display="compact-group" data-count={heroes.length}>
       <div
-        className={`hero-group-grid${dense ? " is-dense" : ""}`}
+        className="hero-group-grid"
         role="list"
         aria-label={ariaLabel}
       >
@@ -192,10 +194,13 @@ export function HeroGroupDisplay({
             onSelect={() => {
               setInternalSelected(idx);
               onSelectIndex?.(idx, hero);
+              if (!onSelectIndex) setDetailHero(hero);
             }}
           />
         ))}
       </div>
     </div>
+    {detailHero && <Suspense fallback={null}><HeroDetails hero={detailHero} heroes={heroes} onChange={setDetailHero} onClose={() => setDetailHero(null)} /></Suspense>}
+    </>
   );
 }
