@@ -1985,8 +1985,39 @@ export type Database = {
           },
         ]
       }
+      wallet_proof_challenges: {
+        Row: {
+          consumed_at: string | null
+          created_at: string
+          domain: string
+          expires_at: string
+          payload: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          consumed_at?: string | null
+          created_at?: string
+          domain: string
+          expires_at: string
+          payload: string
+          telegram_id: number
+        }
+        Update: {
+          consumed_at?: string | null
+          created_at?: string
+          domain?: string
+          expires_at?: string
+          payload?: string
+          telegram_id?: number
+        }
+        Relationships: []
+      }
       wallet_transactions: {
         Row: {
+          address_review_reason: string | null
+          address_valid: boolean
+          admin_note: string | null
           created_at: string
           destination: string | null
           error: string | null
@@ -1996,17 +2027,27 @@ export type Database = {
           id: string
           kind: string
           net_nano: number
+          network: string
+          paid_at: string | null
+          proof_verified_at: string | null
           reference: string
           request_id: string
+          request_number: number
+          reviewed_at: string | null
+          reviewed_by: number | null
           send_seqno: number | null
           send_valid_until: string | null
           status: string
           telegram_id: number
           tx_hash: string | null
           updated_at: string
+          verification_details: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
+          address_review_reason?: string | null
+          address_valid?: boolean
+          admin_note?: string | null
           created_at?: string
           destination?: string | null
           error?: string | null
@@ -2016,16 +2057,26 @@ export type Database = {
           id?: string
           kind: string
           net_nano: number
+          network?: string
+          paid_at?: string | null
+          proof_verified_at?: string | null
           reference: string
           request_id: string
+          request_number?: number
+          reviewed_at?: string | null
+          reviewed_by?: number | null
           send_seqno?: number | null
           send_valid_until?: string | null
           status?: string
           telegram_id: number
           tx_hash?: string | null
           updated_at?: string
+          verification_details?: NonNullable<Json>
         }
         Update: {
+          address_review_reason?: string | null
+          address_valid?: boolean
+          admin_note?: string | null
           created_at?: string
           destination?: string | null
           error?: string | null
@@ -2035,14 +2086,21 @@ export type Database = {
           id?: string
           kind?: string
           net_nano?: number
+          network?: string
+          paid_at?: string | null
+          proof_verified_at?: string | null
           reference?: string
           request_id?: string
+          request_number?: number
+          reviewed_at?: string | null
+          reviewed_by?: number | null
           send_seqno?: number | null
           send_valid_until?: string | null
           status?: string
           telegram_id?: number
           tx_hash?: string | null
           updated_at?: string
+          verification_details?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -2051,6 +2109,51 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "game_saves"
             referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      wallet_withdrawal_events: {
+        Row: {
+          action: string
+          actor_telegram_id: number
+          created_at: string
+          details: NonNullable<Json>
+          from_status: string | null
+          id: string
+          to_status: string
+          transaction_id: string
+          tx_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_telegram_id: number
+          created_at?: string
+          details?: NonNullable<Json>
+          from_status?: string | null
+          id?: string
+          to_status: string
+          transaction_id: string
+          tx_hash?: string | null
+        }
+        Update: {
+          action?: string
+          actor_telegram_id?: number
+          created_at?: string
+          details?: NonNullable<Json>
+          from_status?: string | null
+          id?: string
+          to_status?: string
+          transaction_id?: string
+          tx_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_withdrawal_events_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "wallet_transactions"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2441,6 +2544,17 @@ export type Database = {
       vip_extra_dungeon_attempts: { Args: { p_vip: number }; Returns: number }
       vip_level_for_exp: { Args: { p_exp: number }; Returns: number }
       vip_required_exp: { Args: { p_level: number }; Returns: number }
+      wallet_admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
+      wallet_admin_withdrawal_action: {
+        Args: {
+          p_action: string
+          p_actor: number
+          p_id: string
+          p_note?: string
+          p_tx_hash?: string
+        }
+        Returns: Json
+      }
       wallet_claim_send: {
         Args: { p_id: string; p_seqno: number; p_valid_until: string }
         Returns: boolean
@@ -2453,20 +2567,46 @@ export type Database = {
         }
         Returns: Json
       }
+      wallet_consume_proof: {
+        Args: { p_payload: string; p_telegram_id: number }
+        Returns: boolean
+      }
       wallet_fail_withdrawal: {
         Args: { p_error: string; p_id: string }
         Returns: undefined
       }
-      wallet_request_withdrawal: {
+      wallet_normalize_destination: {
         Args: {
-          p_destination: string
-          p_gems: number
-          p_reference: string
-          p_request_id: string
-          p_telegram_id: number
+          p_id: string
+          p_new: string
+          p_old: string
+          p_reason: string
+          p_valid: boolean
         }
-        Returns: Json
+        Returns: undefined
       }
+      wallet_request_withdrawal:
+        | {
+            Args: {
+              p_destination: string
+              p_gems: number
+              p_reference: string
+              p_request_id: string
+              p_telegram_id: number
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_destination: string
+              p_gems: number
+              p_proof_payload: string
+              p_reference: string
+              p_request_id: string
+              p_telegram_id: number
+            }
+            Returns: Json
+          }
     }
     Enums: {
       [_ in never]: never

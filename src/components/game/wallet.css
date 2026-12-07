@@ -149,6 +149,8 @@
 .wallet-connection-copy strong { display: flex; align-items: center; gap: 1.2cqw; margin-top: .8cqw; color: var(--wallet-text); font-size: 2.75cqw; line-height: 1.25; overflow-wrap: anywhere; }
 .wallet-connection-copy i { flex: 0 0 auto; width: 1.7cqw; height: 1.7cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: var(--wallet-cancelled); }
 .wallet-connect.is-connected .wallet-connection-copy i { background: var(--wallet-success); box-shadow: 0 0 8px var(--wallet-success); }
+.wallet-connected-address { grid-column: 1 / -1; display: block; padding-top: 1.5cqw; border-top: 1px solid var(--wallet-divider); color: var(--wallet-text); font-size: 2.3cqw; line-height: 1.45; overflow-wrap: anywhere; user-select: all; }
+.wallet-proof-note { grid-column: 1 / -1; margin: 0; color: var(--wallet-muted); font-size: 2.3cqw; line-height: 1.4; }
 .wallet-connect-button,
 .wallet-action,
 .wallet-chips button,
@@ -285,6 +287,9 @@
 .wallet-status.is-confirmed { color: var(--wallet-success); background: var(--wallet-success-surface); }
 .wallet-status.is-failed { color: var(--wallet-failed); background: var(--wallet-failed-surface); }
 .wallet-status.is-cancelled { color: var(--wallet-cancelled); background: var(--wallet-cancelled-surface); }
+.wallet-status.is-reviewing, .wallet-status.is-approved, .wallet-status.is-awaiting_payment { color: var(--wallet-processing); background: var(--wallet-processing-surface); }
+.wallet-status.is-paid { color: var(--wallet-success); background: var(--wallet-success-surface); }
+.wallet-status.is-rejected { color: var(--wallet-failed); background: var(--wallet-failed-surface); }
 .wallet-tx-chevron { grid-column: 3; width: 3.5cqw; height: 3.5cqw; color: var(--wallet-muted); }
 .wallet-footer { display: flex; align-items: center; justify-content: center; gap: 1.5cqw; padding: 4cqw 2cqw 2cqw; color: var(--wallet-muted); font-size: 2.35cqw; letter-spacing: .03em; text-align: center; }
 .wallet-footer svg { flex: 0 0 auto; width: 3.5cqw; height: 3.5cqw; color: var(--wallet-gold); }

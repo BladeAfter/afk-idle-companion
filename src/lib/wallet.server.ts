@@ -25,7 +25,9 @@ export const commentPayload = (text: string) =>
 
 export interface ChainTx {
   transaction_id: { lt: string; hash: string };
-  in_msg?: { source: string; destination: string; value: string; message?: string };
+  utime?: number;
+  description?: { aborted?: boolean; compute_ph?: { success?: boolean }; action?: { success?: boolean } };
+  in_msg?: { source: string; destination: string; value: string; message?: string; bounced?: boolean };
   out_msgs: { source: string; destination: string; value: string; message?: string }[];
 }
 export const hotWalletTxs = (limit = 100) =>
@@ -37,6 +39,22 @@ export function findDeposit(txs: ChainTx[], reference: string) {
 }
 export function findPayout(txs: ChainTx[], reference: string) {
   return txs.find((t) => t.out_msgs.some((m) => (m.message ?? "").trim() === reference));
+}
+
+const hashKey = (hash: string) => hash.replace(/-/g, "+").replace(/_/g, "/").replace(/=+$/, "").toLowerCase();
+
+/** Fetches the exact archival Mainnet transaction and validates a native TON payout against the immutable request. */
+export async function verifyWithdrawalPayment(input: { destination: string; netNano: bigint; createdAt: string; txHash: string }) {
+  if (!/^(?:[A-Za-z0-9+/=_-]{43,88}|[0-9a-fA-F]{64})$/.test(input.txHash.trim())) throw new Error("TX_HASH_INVALID");
+  const rows = await tc<ChainTx[]>(`/getTransactions?address=${encodeURIComponent(input.destination)}&hash=${encodeURIComponent(input.txHash.trim())}&limit=1&archival=true`);
+  const tx = rows.find((row) => hashKey(row.transaction_id.hash) === hashKey(input.txHash.trim()));
+  if (!tx?.in_msg?.source) throw new Error("TX_NOT_FOUND");
+  const message = tx.in_msg;
+  if (!Address.parse(message.destination).equals(Address.parse(input.destination))) throw new Error("PAYOUT_DESTINATION_MISMATCH");
+  if (BigInt(message.value) !== input.netNano) throw new Error("PAYOUT_AMOUNT_MISMATCH");
+  if (message.bounced || tx.description?.aborted || tx.description?.compute_ph?.success === false || tx.description?.action?.success === false) throw new Error("PAYOUT_FAILED_ONCHAIN");
+  if (tx.utime && tx.utime < Math.floor(Date.parse(input.createdAt) / 1000) - 60) throw new Error("PAYOUT_PREDATES_REQUEST");
+  return { hash: tx.transaction_id.hash, source: Address.parse(message.source).toString({ bounceable: false, testOnly: false }), value: message.value, utime: tx.utime ?? 0 };
 }
 
 async function hotWallet() {

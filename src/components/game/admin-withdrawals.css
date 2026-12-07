@@ -1,0 +1,58 @@
+.admin-withdrawals { display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--card-foreground); font-size: 12px; }
+.aw-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aw-heading span { color: var(--muted-foreground); font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.aw-heading h2 { margin: 2px 0 0; color: var(--primary); font: 700 17px/1.2 var(--font-display); }
+.aw-heading button, .aw-filters > button, .aw-copy-row button, .aw-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--secondary); color: var(--secondary-foreground); font-weight: 800; cursor: pointer; }
+.aw-heading button:disabled, .aw-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.aw-heading svg, .aw-filters svg, .aw-copy-row svg, .aw-actions svg { width: 15px; height: 15px; }
+.aw-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.aw-metrics > div { min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--background); }
+.aw-metrics span { display: block; min-height: 28px; color: var(--muted-foreground); font-size: 10px; line-height: 1.3; }
+.aw-metrics strong { display: block; margin-top: 4px; color: var(--primary); font-size: 12px; overflow-wrap: anywhere; }
+.aw-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.aw-filters input, .aw-filters select, .aw-review input, .aw-review textarea { width: 100%; min-width: 0; min-height: 38px; padding: 8px; border: 1px solid var(--input); border-radius: 8px; background: var(--background); color: var(--foreground); font: inherit; }
+.aw-filters label { min-width: 0; color: var(--muted-foreground); font-size: 10px; }
+.aw-filters label span { display: block; margin-bottom: 3px; }
+.aw-filters > button { grid-column: 1 / -1; background: var(--primary); color: var(--primary-foreground); }
+.aw-error, .aw-note { margin: 0; padding: 9px; border-radius: 8px; font-weight: 700; }
+.aw-error { border: 1px solid var(--destructive); background: var(--destructive); color: var(--destructive-foreground); }
+.aw-note { border: 1px solid var(--primary); background: var(--accent); color: var(--accent-foreground); }
+.aw-loading, .aw-empty { margin: 0; padding: 16px; color: var(--muted-foreground); text-align: center; }
+.aw-list { display: flex; flex-direction: column; gap: 10px; }
+.aw-request { padding: 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
+.aw-request > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.aw-request > header > div { min-width: 0; }
+.aw-request > header span { color: var(--muted-foreground); font-size: 10px; }
+.aw-request h3 { margin: 1px 0; font-size: 14px; overflow-wrap: anywhere; }
+.aw-request small { display: block; color: var(--muted-foreground); font-size: 10px; overflow-wrap: anywhere; }
+.aw-request > header > b { padding: 4px 7px; border-radius: 20px; background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; }
+.aw-request > header > b.is-paid { background: var(--accent); color: var(--primary); }
+.aw-request > header > b.is-rejected, .aw-request > header > b.is-cancelled { background: var(--destructive); color: var(--destructive-foreground); }
+.aw-quote { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.aw-quote > div { padding: 7px; border: 1px solid var(--border); border-radius: 8px; }
+.aw-quote dt { color: var(--muted-foreground); font-size: 10px; }
+.aw-quote dd { margin: 3px 0 0; font-weight: 800; overflow-wrap: anywhere; }
+.aw-quote .is-net { grid-column: 1 / -1; border-color: var(--wallet-success-border); background: var(--wallet-success-surface); }
+.aw-quote .is-net dt, .aw-quote .is-net dd { color: var(--wallet-success); }
+.aw-quote .is-net dd { font-size: 20px; }
+.aw-wallet { min-width: 0; padding: 8px; border-radius: 8px; background: var(--muted); }
+.aw-wallet > span { color: var(--muted-foreground); font-size: 10px; }
+.aw-wallet code { display: block; margin: 5px 0; color: var(--foreground); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; user-select: all; }
+.aw-copy-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+.aw-copy-row button { min-width: 0; padding: 6px; font-size: 10px; line-height: 1.25; }
+.aw-gram, .aw-explorer { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; margin-top: 7px; border: 1px solid var(--primary); border-radius: 9px; color: var(--primary); font-weight: 800; text-decoration: none; }
+.aw-gram { background: var(--primary); color: var(--primary-foreground); }
+.aw-gram svg, .aw-explorer svg { width: 15px; height: 15px; }
+.aw-review { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.aw-review textarea { min-height: 58px; resize: vertical; }
+.aw-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.aw-actions .is-pay { grid-column: 1 / -1; background: var(--primary); color: var(--primary-foreground); }
+.aw-actions .is-danger { color: var(--destructive); }
+.aw-admin-note { margin: 8px 0 0; padding: 8px; border-left: 3px solid var(--primary); background: var(--muted); }
+.aw-events { margin-top: 9px; border-top: 1px solid var(--border); padding-top: 8px; }
+.aw-events summary { color: var(--primary); font-weight: 800; cursor: pointer; }
+.aw-events > div { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.aw-events b, .aw-events span { display: block; }
+.aw-events span { margin-top: 2px; color: var(--muted-foreground); }
+@media (min-width: 700px) { .aw-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); } .aw-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 350px) { .aw-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-copy-row, .aw-actions { grid-template-columns: 1fr; } .aw-actions .is-pay { grid-column: auto; } }

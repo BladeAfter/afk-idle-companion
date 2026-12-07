@@ -14,3 +14,12 @@
 - [x] Traduzir, testar fluxos locais e preservar heróis, saldos, equipamentos e mineração
 - [ ] Simular o novo balanceamento com o catálogo real e ativá-lo — aguardando decisão sobre Black Clover/Dragon Ball Z
 - [ ] Resolver a divergência Julius/Gogeta — aguardando resposta do proprietário; nenhum LR foi alterado
+
+## Correção de saques TON e pagamentos administrativos
+- [x] Validar/converter endereços TON Mainnet e preservar solicitações anteriores
+- [x] Calcular bruto, taxa e líquido em nanoTON sem nova cobrança na confirmação
+- [x] Implementar estados, reserva, devolução e verificação única do hash no backend
+- [x] Criar painel financeiro com dados, ações, filtros, indicadores e CSV
+- [x] Exibir confirmação completa ao jogador e traduzir os textos
+- [x] Testar endereços, taxa, duplicidade, saldo, concorrência e fluxos administrativos
+- [ ] Validar ton_proof e abertura do link na Gram Wallet com conta Telegram real — requer dispositivo e carteira reais
