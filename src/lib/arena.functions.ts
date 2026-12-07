@@ -112,11 +112,12 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
   const history: ArenaHistoryEntry[] = (historyResult.data ?? []).map((row: BattleRow) => {
     const attacking = row.attacker_id === id;
     const oppId = attacking ? row.defender_id : row.attacker_id;
+    const oppAvatar = avatarMap.get(oppId);
     return {
       id: row.id,
       opponentId: oppId,
       opponentName: attacking ? row.defender_name : row.attacker_name,
-      opponentAvatarHero: avatarMap.get(oppId) || undefined,
+      ...(oppAvatar ? { opponentAvatarHero: oppAvatar } : {}),
       attacking,
       win: attacking ? row.attacker_win : !row.attacker_win,
       ratingDelta: attacking ? row.rating_delta : -row.rating_delta,

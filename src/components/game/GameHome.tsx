@@ -42,7 +42,7 @@ export function GameHome() {
   const homeLabel = (id:string) => uiT(({arena:"nav.arena",campaign:"nav.campaign",tower:"nav.tower",events:"fortune.title","nav-guild":"guild.title",welfare:"temple.title","nav-summon":"summon.title","nav-heroes":"nav.heroes","nav-wallet":"nav.wallet","nav-market":"market.title",invites:"ui.invite_short","nav-battle":"nav.campaign","nav-home":"nav.home",quests:"missions.title","nav-bag":"inventory.title"} as Record<string,string>)[id] ?? "nav.home");
 
   const g = useGame();
-  const avatar = profileHero();
+  const avatar = profileHero(g);
   const stage = useRef<HTMLElement>(null);
   const [size,setSize] = useState({width:0,height:0});
   useEffect(()=>{const node=stage.current;if(!node)return;const measure=()=>{const r=node.getBoundingClientRect();setSize({width:r.width,height:r.height});};const observer=new ResizeObserver(measure);observer.observe(node);measure();return()=>observer.disconnect();},[]);

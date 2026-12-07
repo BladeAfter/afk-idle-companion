@@ -269,7 +269,10 @@ export function battleTeam(): HeroDef[] {
 }
 export const teamPower = () => battleTeam().reduce((s, h) => s + power(h), 0);
 /** One cosmetic selection for both the main HUD and the player profile. */
-export const profileHero = () => ownedHeroes(getGame()).find((hero) => hero.id === getGame().profileHeroId) ?? battleTeam()[0];
+export const profileHero = (game: GameState = getGame()) => {
+  const owned = ownedHeroes(game);
+  return owned.find((hero) => hero.id === game.profileHeroId) ?? (game === getGame() ? battleTeam()[0] : owned[0]);
+};
 
 /** Device-only roll (no Telegram session): the same rules, applied locally. */
 function localSummon(mode: SummonMode, count: number, price: NonNullable<ReturnType<typeof summonPrice>>): HeroDef[] {

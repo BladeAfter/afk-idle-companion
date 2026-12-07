@@ -79,7 +79,7 @@ export function ProgressScreen() {
   const evolved = heroes.filter((item) => isHeroEvolved(item.level, item.ascensions) || item.starAscensions > 0);
   const ascended = heroes.filter((item) => item.ascensions > 0);
   const completedStages = Math.max(0, g.stage - 1);
-  const featured = profileHero();
+  const featured = profileHero(g);
   const featuredArt = featured?.full_body_image ?? featured?.summonAsset ?? featured?.battleAsset ?? featured?.portraitAsset;
   const curVip = effectiveVipLevel(g.vip, g.vipExp);
   const tier = vipTier(curVip);

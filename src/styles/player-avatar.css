@@ -47,11 +47,11 @@
 .hud2-profile .player-avatar.hud2-avatar {
   position: absolute;
   z-index: 2;
-  left: 6.4%;
-  top: 22.8%;
-  width: 23.2%;
-  height: auto;
-  aspect-ratio: 1;
+  left: 5.45%;
+  top: 20.58%;
+  width: 25.41%;
+  height: 61.74%;
+  aspect-ratio: auto;
   background: radial-gradient(circle at 50% 38%, oklch(0.32 0.12 295), oklch(0.14 0.05 280) 78%);
 }
 

@@ -51,7 +51,7 @@ export function ArenaScreen() {
 
   const [localDefense, setLocalDefense] = useState<HeroDef[]>([]);
   const currentVip = effectiveVipLevel(g.vip, g.vipExp);
-  const selectedAvatarId = profileHero()?.id ?? localDefense[0]?.id ?? "";
+  const selectedAvatarId = profileHero(g)?.id ?? localDefense[0]?.id ?? "";
   const fallback = useMemo<ArenaView>(() => ({
     me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: selectedAvatarId, defense: localDefense, vip: currentVip },
     opponents: [], ranking: [], history: [], season: arenaSeason(new Date()),

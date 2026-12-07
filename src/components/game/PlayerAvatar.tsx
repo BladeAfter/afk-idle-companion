@@ -5,16 +5,16 @@ import { GameArt } from "./GameArt";
 export type PlayerAvatarSize = "xs" | "sm" | "md" | "lg" | "fill";
 
 export interface PlayerAvatarProps {
-  hero?: Pick<HeroDef, "id" | "name" | "portraitAsset" | "portrait_image"> | null;
-  heroId?: string | null;
-  src?: string | null;
-  name?: string;
+  hero?: Pick<HeroDef, "id" | "name" | "portraitAsset" | "portrait_image"> | null | undefined;
+  heroId?: string | null | undefined;
+  src?: string | null | undefined;
+  name?: string | undefined;
   size?: PlayerAvatarSize;
   framed?: boolean;
   eager?: boolean;
   decorative?: boolean;
-  fallbackInitial?: string;
-  className?: string;
+  fallbackInitial?: string | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -36,10 +36,15 @@ export function PlayerAvatar({
   const resolved = hero ?? (heroId ? heroById(heroId) : undefined);
   const primarySrc = resolved?.portrait_image ?? (src || undefined);
   const fallbackSrc = resolved?.portraitAsset;
-  const [imgSrc, setImgSrc] = useState<string | undefined>(primarySrc);
+  const [failed, setFailed] = useState<string | null>(null);
+  const imgSrc = failed === primarySrc
+    ? (fallbackSrc && fallbackSrc !== primarySrc ? fallbackSrc : undefined)
+    : failed === fallbackSrc
+      ? undefined
+      : primarySrc;
 
   useEffect(() => {
-    setImgSrc(primarySrc);
+    setFailed(null);
     if (eager && primarySrc) preloadAvatarPortrait(primarySrc);
   }, [primarySrc, eager]);
 
@@ -67,14 +72,15 @@ export function PlayerAvatar({
           fetchPriority={eager ? "high" : undefined}
           draggable={false}
           onError={() => {
-            if (fallbackSrc && imgSrc !== fallbackSrc) setImgSrc(fallbackSrc);
-            else setImgSrc(undefined);
+            if (imgSrc) setFailed(imgSrc);
           }}
         />
       ) : fallbackInitial ? (
         <span className="player-avatar-initial" aria-hidden={decorative ? true : undefined}>{fallbackInitial}</span>
       ) : (
-        <GameArt name="home" className="player-avatar-fallback" />
+        <span className="player-avatar-empty" aria-hidden={decorative ? true : undefined}>
+          <GameArt name="home" className="player-avatar-fallback" />
+        </span>
       )}
     </span>
   );

@@ -33,9 +33,9 @@ export interface HeroDef {
   skills: Skill[];
   portraitAsset: string;
   /** Full-body character illustration preserved for profile showcase and full-figure views. */
-  full_body_image: string;
+  full_body_image?: string;
   /** Dedicated close-up WebP face-and-shoulders portrait for circular player avatars. */
-  portrait_image: string;
+  portrait_image?: string;
   /** Premium framed illustration used only on the hero details screen. */
   showcaseAsset?: string;
   /** Clean, uncropped full-body art for the single-summon reveal; falls back to battleAsset. */
