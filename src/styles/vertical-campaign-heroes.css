@@ -120,7 +120,57 @@
 .heroes-portrait-stage .heroes-filters label { width: 100%; justify-content: space-between; margin-left: 0; }
 .heroes-portrait-stage .heroes-filters select { height: 9cqw; padding: 0 3cqw; }
 .heroes-portrait-stage .reference-panel-inner { border-radius: 3cqw; padding: 2.5cqw; }
-.heroes-portrait-stage .heroes-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 2cqw !important; }
+.heroes-portrait-stage .heroes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 2.4cqw !important; align-items: start; }
+.heroes-portrait-stage .heroes-grid .hero-compact-card {
+  aspect-ratio: 0.78;
+  overflow: hidden;
+  border: 0.35cqw solid var(--card-rarity);
+  border-radius: 2.4cqw;
+  background:
+    radial-gradient(ellipse at 50% 68%, color-mix(in oklab, var(--card-rarity) 16%, transparent), transparent 68%),
+    var(--panel-strong);
+  box-shadow:
+    inset 0 0 0 0.25cqw color-mix(in oklab, var(--parchment-light) 10%, transparent),
+    0 0.8cqw 1.4cqw color-mix(in oklab, var(--panel-strong) 72%, transparent);
+}
+.heroes-portrait-stage .heroes-grid .hero-compact-card:is([data-rarity="ssr"], [data-rarity="ur"], [data-rarity="lr"]) {
+  box-shadow:
+    inset 0 0 0 0.25cqw color-mix(in oklab, var(--parchment-light) 12%, transparent),
+    0 0 1.5cqw color-mix(in oklab, var(--card-rarity) 28%, transparent),
+    0 0.8cqw 1.4cqw color-mix(in oklab, var(--panel-strong) 72%, transparent);
+}
+.heroes-portrait-stage .heroes-grid .hero-compact-card .hcc-portrait-button .player-avatar.hcc-avatar {
+  inset: 10% 6% 13%;
+  width: 88%;
+  height: 77%;
+  padding: 0;
+  background: transparent;
+}
+.heroes-portrait-stage .heroes-grid .hero-compact-card .hcc-avatar > img {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: none;
+}
+.heroes-portrait-stage .heroes-grid .hero-compact-card .hero-image-rarity {
+  top: 4%;
+  left: 4%;
+  padding: 1.5cqw 2cqw;
+  font-size: 9cqw;
+}
+.heroes-portrait-stage .heroes-grid .hero-compact-card .hero-evolution-chip {
+  top: 4%;
+  right: 4%;
+  font-size: 8cqw;
+}
+.heroes-portrait-stage .heroes-grid .hero-compact-card .hero-image-stars {
+  padding: 1.5% 1% 2.5%;
+  background: linear-gradient(transparent, var(--panel-strong) 48%);
+  color: var(--gold-soft);
+  font-size: 9cqw;
+}
 .heroes-portrait-stage .heroes-side { display: none !important; }
 
 /* --- Hero Details & Equipment --- */
@@ -195,9 +245,36 @@
 .eqv-menu button { flex: 1; height: 10cqw; padding: 0 2cqw; font-size: 2.9cqw; justify-content: center; clip-path: none; border-radius: 2cqw; border: 0.3cqw solid #8a6430; }
 .eqv-menu button img { width: 5cqw; height: 5cqw; }
 .eqv-orbit { position: relative; inset: auto; width: 100%; height: 52cqw; flex: 0 0 auto; }
-.eqv-slot { width: 15cqw; height: 15cqw; border-width: 0.6cqw; }
+.eqv-slot {
+  --slot-rarity: var(--gold-deep);
+  width: 15cqw;
+  height: 15cqw;
+  border-width: 0.55cqw;
+  border-color: var(--slot-rarity);
+  background:
+    radial-gradient(circle at 35% 24%, color-mix(in oklab, var(--slot-rarity) 52%, var(--parchment-light)), transparent 38%),
+    radial-gradient(circle, color-mix(in oklab, var(--slot-rarity) 52%, var(--hd-night-deep)) 12%, color-mix(in oklab, var(--slot-rarity) 24%, var(--hd-night-deep)) 62%, var(--hd-night-deep) 100%);
+  box-shadow: 0 0 1.5cqw color-mix(in oklab, var(--slot-rarity) 72%, transparent), inset 0 0 1.2cqw var(--hd-night-deep);
+}
+.eqv-slot.is-empty {
+  border-color: var(--gold-deep);
+  border-style: dashed;
+  background: radial-gradient(circle, color-mix(in oklab, var(--wood) 55%, var(--hd-night-deep)), var(--hd-night-deep));
+  box-shadow: inset 0 0 1.2cqw var(--hd-night-deep);
+  opacity: 0.72;
+}
+.eqv-slot.is-locked { border-style: solid; filter: grayscale(0.8) brightness(0.65); }
+.eqv-slot.is-weapon { z-index: 4; width: 19cqw; height: 19cqw; }
+.eqv-slot.is-weapon .eqv-gear { width: 92%; height: 92%; filter: drop-shadow(0 0 0.8cqw var(--slot-rarity)); }
+.eqv-slot[data-rarity="lr"] {
+  border-color: var(--rarity-ssr-soft);
+  background:
+    radial-gradient(circle, color-mix(in oklab, var(--hd-night-deep) 76%, transparent) 28%, color-mix(in oklab, var(--hd-night-deep) 24%, transparent) 76%),
+    var(--rarity-prismatic);
+  box-shadow: 0 0 1.7cqw var(--rarity-sr-soft), inset 0 0 1.2cqw var(--hd-night-deep);
+}
 .eqv-slot small { bottom: -2.2cqw; padding: 0 1.4cqw; font-size: 2.4cqw; }
-.eqv-slot.is-p0 { left: 3%; top: 0; } .eqv-slot.is-p1 { left: 0; top: 35%; } .eqv-slot.is-p2 { left: 3%; top: 70%; }
+.eqv-slot.is-p0 { left: 3%; top: 0; } .eqv-slot.is-p1 { left: -2%; top: 32%; } .eqv-slot.is-p2 { left: 3%; top: 70%; }
 .eqv-slot.is-p3 { right: 3%; top: 0; } .eqv-slot.is-p4 { right: 0; top: 35%; } .eqv-slot.is-p5 { right: 3%; top: 70%; }
 .eqv-carousel { position: relative; inset: auto; width: 100%; height: 13cqw; padding: 1.2cqw 2cqw; gap: 1.8cqw; overflow-x: auto; justify-content: flex-start; border-radius: 3cqw; border-width: 0.4cqw; }
 .eqv-empty { font-size: 2.8cqw; margin: auto; }

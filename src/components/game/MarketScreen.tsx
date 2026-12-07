@@ -2,18 +2,18 @@ import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { actions, flushCloudEconomy, replaceGame, useGame } from "@/game/core/store";
+import { actions, enqueueCloudEconomy, flushCloudEconomy, replaceGame, useGame } from "@/game/core/store";
 import { FRAGMENT_BUNDLE, MARKET_OFFERS, canBuyMarketOffer, marketTotal, type MarketOffer } from "@/game/core/market";
 import { purchaseMarketOfferCloud } from "@/lib/market.functions";
+import { buyShopProduct } from "@/lib/shop-stock.functions";
+import { MARKET_PRODUCT_RULES, marketProductAvailable, marketProductMatches, marketProductRule } from "@/game/core/marketCatalog";
+import { stockRemaining } from "@/game/core/shopStock";
 import { compact } from "@/lib/format";
 import { useHydrated } from "@/lib/useHydrated";
 import { useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
 import { GameArt } from "./GameArt";
 import marketArt from "@/assets/market/market-plaza.webp.asset.json";
-import ascensionArt from "@/assets/market/items/ascension.webp.asset.json";
-import awakenArt from "@/assets/market/items/awaken.webp.asset.json";
-import bookArt from "@/assets/market/items/skillbook.webp.asset.json";
 import essenceArt from "@/assets/market/items/essence.webp.asset.json";
 import chestArt from "@/assets/market/items/chest.webp.asset.json";
 import armorArt from "@/assets/market/items/armor.webp.asset.json";
@@ -25,12 +25,13 @@ import { Button } from "@/components/ui/button";
 import { PotionShop } from "./PotionShop";
 import { PointShop } from "./PointShop";
 import { ShopStockIndicator, useShopStock } from "./ShopStock";
+import { tgInitData } from "./GuildOnline";
 import { HeroArtFrame } from "./HeroInsignia";
 const REF_ITEMS = [
   { id: "frag", name: "Fragmento de Herói", qty: "x10", price: "500.000", cur: "gold", art: "hero", cat: "herois" },
-  { id: "asc", name: "Pedra de Ascensão", qty: "x10", price: "120.000", cur: "gold", art: ascensionArt.url, cat: "materiais" },
-  { id: "awk", name: "Pedra de Despertar", qty: "x5", price: "350.000", cur: "gold", art: awakenArt.url, cat: "materiais" },
-  { id: "book", name: "Livro de Habilidade", qty: "x1", price: "750.000", cur: "gold", art: bookArt.url, cat: "materiais" },
+  { id: "asc", name: "Fragmentos de Kael", qty: "x10", price: "120.000", cur: "gold", art: "hero", cat: "materiais" },
+  { id: "awk", name: "Fragmentos de Orven", qty: "x5", price: "350.000", cur: "gold", art: "hero", cat: "materiais" },
+  { id: "book", name: "Fragmento de Solara", qty: "x1", price: "750.000", cur: "gold", art: "hero", cat: "materiais" },
   { id: "ess", name: "Essência Épica", qty: "x20", price: "200.000", cur: "gold", art: essenceArt.url, cat: "materiais" },
   { id: "chest", name: "Baú de Equipamento SSR", qty: "x1", price: "1.500.000", cur: "gold", art: chestArt.url, cat: "equipamentos" },
   { id: "armor", name: "Equipamento SSR", qty: "x1", price: "2.000.000", cur: "gold", art: armorArt.url, cat: "equipamentos" },
@@ -50,6 +51,7 @@ export function MarketScreen() {
   const { t, n: fmt } = useI18n();
   const offerName = (o: MarketOffer) => t(`market.offer.${o.id}`) || o.name;
   const cloudPurchase = useServerFn(purchaseMarketOfferCloud);
+  const shopPurchase = useServerFn(buyShopProduct);
   const [tab, setTab] = useState<Tab>("buy");
   const [showPotions, setShowPotions] = useState(false);
   const [category, setCategory] = useState<(typeof CATEGORIES)[number][0]>("todos");
@@ -60,7 +62,9 @@ export function MarketScreen() {
   const [guide, setGuide] = useState(false);
   const stock = useShopStock();
   const [busy, setBusy] = useState(false);
+  const [busyRef, setBusyRef] = useState("");
   const requestId = useRef("");
+  const refRequest = useRef({ productId: "", requestId: "" });
   const hydrated = useHydrated();
   if (!hydrated) return <div className="reference-viewport" aria-label={t("market.loading")} />;
 
@@ -93,10 +97,41 @@ export function MarketScreen() {
     } finally { setBusy(false); }
   };
 
-  const offerHero = heroById("bc-asta");
-  const asta = offerHero?.portraitAsset;
+  const refState = (productId: string) => {
+    const product = stock.product(productId);
+    const rule = marketProductRule(productId);
+    const matches = !!product && !!rule && marketProductMatches(product, rule);
+    const available = marketProductAvailable(product, rule);
+    const remaining = product ? stockRemaining(product) : 0;
+    const insufficient = !!product && (product.currency === "gold" ? g.gold : g.diamonds) < product.price;
+    const enabled = available && !product.locked && remaining > 0 && !insufficient && !stock.view?.guest && !stock.error;
+    return { product, rule, matches, available, remaining, insufficient, enabled };
+  };
+  const buyRef = async (productId: string) => {
+    if (busyRef || !refState(productId).enabled) return;
+    const initData = tgInitData();
+    if (!initData) { setNote(t("point.telegram_only")); return; }
+    setBusyRef(productId); setNote("");
+    if (refRequest.current.productId !== productId || !refRequest.current.requestId) refRequest.current = { productId, requestId: crypto.randomUUID() };
+    try {
+      await enqueueCloudEconomy(async () => {
+        const result = await shopPurchase({ data: { initData, ...refRequest.current, packages: 1 } });
+        replaceGame(JSON.parse(result.save) as Record<string, unknown>); stock.setView(result.view);
+      });
+      const name = t(productId === "fragment-bundle" ? "market.bundle" : `market.item.${productId.replace("ref-", "")}`);
+      const product = stock.product(productId);
+      window.__lovableEvents?.track?.("project.market_purchase", { offer_id: productId, quantity: 1, currency: product?.currency, price: product?.price });
+      setNote(t("market.done", { n: 1, name }));
+      refRequest.current = { productId: "", requestId: "" };
+    } catch (error) {
+      setNote(error instanceof Error ? serverMessage(t, error.message) : t("market.failed"));
+      await stock.refresh();
+    } finally { setBusyRef(""); }
+  };
+  const offerHero = heroById(MARKET_PRODUCT_RULES["fragment-bundle"].heroId);
+  const bundleArt = offerHero?.portraitAsset;
+  const specialState = refState("fragment-bundle");
   const hhmmss = stock.clock.label;
-  const soon = (name: string) => setNote(t("market.soon", { name }));
   const refShown = category === "todos" ? REF_ITEMS : REF_ITEMS.filter((i) => i.cat === category);
 
   return (
@@ -123,15 +158,18 @@ export function MarketScreen() {
             <div className="mk2-cats">{CATEGORIES.map(([id, label]) => <button key={id} className={!showPotions && category === id ? "is-active" : ""} onClick={() => { setCategory(id); setShowPotions(false); }}>{t(`market.cat.${id}`) || label}</button>)}<Button variant="ghost" className={showPotions ? "is-active" : ""} onClick={() => setShowPotions(true)}>{t("potion.shop")}</Button></div>
             {showPotions ? <PotionShop /> : <>
             <div className="mk2-grid">
-              {refShown.map((item) => <Button variant="ghost" key={item.id} className="mk2-item" disabled onClick={() => {
-                soon(t(`market.item.${item.id}`));
-              }}>
-                <span className="mk2-art">{item.art === "hero" ? offerHero && <HeroArtFrame hero={offerHero} fullBody /> : <img src={item.art} alt="" />}</span>
-                <strong>{t(`market.item.${item.id}`)}</strong>
-                <small>{item.qty}</small>
-                {(() => { const product = stock.product(`ref-${item.id}`); return product && <ShopStockIndicator product={product} />; })()}
-                <span className="mk2-price">{t("shop.unavailable")}</span>
-              </Button>)}
+              {refShown.map((item) => {
+                const productId = `ref-${item.id}`;
+                const state = refState(productId);
+                const itemHero = state.rule?.heroId ? heroById(state.rule.heroId) : undefined;
+                return <Button variant="ghost" key={item.id} className="mk2-item" disabled={!!busyRef || !state.enabled} onClick={() => void buyRef(productId)}>
+                  <span className="mk2-art">{item.art === "hero" ? itemHero && <HeroArtFrame hero={itemHero} fullBody /> : <img src={item.art} alt="" />}</span>
+                  <strong>{t(`market.item.${item.id}`)}</strong>
+                  <small>×{fmt(state.product?.quantity ?? Number(item.qty.replace("x", "")))}</small>
+                  {state.product && <ShopStockIndicator product={state.product} />}
+                  <span className="mk2-price">{busyRef === productId ? t("market.confirming") : !state.product ? t("point.loading") : !state.matches || !state.product.active || !state.product.deliverable ? t("shop.unavailable") : state.product.locked ? t("shop.locked") : state.remaining === 0 ? t("shop.sold_out") : <><GameArt name={state.product.currency === "gold" ? "gold" : "diamond"} />{fmt(state.product.price)}</>}</span>
+                </Button>;
+              })}
             </div>
             </>}
           </section>
@@ -139,13 +177,13 @@ export function MarketScreen() {
             <div className="mk2-offer-hero">{offerHero && <HeroArtFrame hero={offerHero} fullBody />}</div>
             <div className="mk2-offer-copy"><h2>{t("market.special")}</h2><h3>{t("market.bundle")}</h3></div>
             <div className="mk2-bundle">
-              <span>{asta && <img src={asta} alt="" />}<i>x50</i></span>
-              <span><img src={awakenArt.url} alt="" /><i>x20</i></span>
-              <span><img src={bookArt.url} alt="" /><i>x10</i></span>
+              <span>{bundleArt && <img src={bundleArt} alt="" />}<i>×{fmt(specialState.product?.quantity ?? 50)}</i></span>
             </div>
             <div className="mk2-offer-purchase">
-              <Button variant="ghost" className="mk2-buy" disabled title={t("shop.unavailable")} aria-label={`${t("shop.unavailable")} · ${fmt(FRAGMENT_BUNDLE.diamonds)}`}><GameArt name="diamond" />{fmt(FRAGMENT_BUNDLE.diamonds)}</Button>
-              {(() => { const product = stock.product("fragment-bundle"); return product && <ShopStockIndicator product={product} />; })()}
+              <Button variant="ghost" className="mk2-buy" disabled={!!busyRef || !specialState.enabled} onClick={() => void buyRef("fragment-bundle")} aria-label={`${t("market.bundle")} · ${fmt(specialState.product?.price ?? FRAGMENT_BUNDLE.diamonds)}`}>
+                {busyRef === "fragment-bundle" ? t("market.confirming") : !specialState.matches || !specialState.available ? t("shop.unavailable") : specialState.remaining === 0 ? t("shop.sold_out") : <><GameArt name="diamond" />{fmt(specialState.product?.price ?? FRAGMENT_BUNDLE.diamonds)}</>}
+              </Button>
+              {specialState.product && <ShopStockIndicator product={specialState.product} />}
             </div>
           </aside>
           <div className="mk2-timer"><span className="mk2-hourglass" aria-hidden /><p>{t("market.refresh")}<b>{hhmmss}</b></p></div>

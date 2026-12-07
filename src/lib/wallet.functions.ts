@@ -4,10 +4,10 @@ import { z } from "zod";
 import { verifyInitData } from "./telegram.server";
 import { depositQuote, isWalletGems, MIN_WITHDRAW_GEMS, withdrawQuote } from "@/game/core/walletRules";
 import { normalizeTonAddress } from "@/game/core/walletAddress";
+import { NO_WALLET, parseAuthorizedWallet, walletSecuritySchema, type WalletSecurity } from "./walletSecurity";
 import { GAME_HOT_WALLET_ADDRESS } from "./ton";
 
-async function player(initData: string) {
-  const token = process.env["TELEGRAM_BOT_TOKEN"];
+async function player(initData: string, token: string | undefined) {
   if (!token) throw new Error("Telegram not configured");
   const user = await verifyInitData(initData, token);
   if (!user) throw new Error("Invalid Telegram session");
@@ -17,6 +17,8 @@ const newRef = (prefix: string) => `IM-${prefix}-${crypto.randomUUID().replace(/
 const DEPOSIT_TTL_MS = 30 * 60 * 1000;
 const gemsSchema = z.number().refine(isWalletGems);
 const domainSchema = z.string().min(3).max(255).regex(/^[a-z0-9.-]+(?::\d+)?$/i);
+const initDataSchema = z.string().min(1).max(4096);
+const requestIdSchema = z.string().regex(/^[a-zA-Z0-9-]{8,80}$/);
 const proofSchema = z.object({
   address: z.string().min(40).max(80),
   network: z.string().regex(/^-239$/),
@@ -29,92 +31,153 @@ const proofSchema = z.object({
     stateInit: z.string().min(1).max(8192),
   }),
 });
-
+type WalletProof = z.infer<typeof proofSchema>;
 type Row = { id: string; kind: string; status: string; reference: string; created_at: string };
 
-/** Verifies pending deposits on-chain. Withdrawals now stay reserved for manual admin review. */
-async function settle(telegramId: number) {
+function requestDomain() {
+  const request = getRequest();
+  return (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").toLowerCase();
+}
+function walletError(message: string): never {
+  if (message.includes("WALLET_ALREADY_LINKED")) throw new Error("WALLET_ALREADY_LINKED");
+  if (message.includes("WALLET_WITHDRAWAL_LOCKED")) throw new Error("WALLET_WITHDRAWAL_LOCKED");
+  if (message.includes("WALLET_SESSION_MISMATCH")) throw new Error("WALLET_SESSION_MISMATCH");
+  if (message.includes("WALLET_CONFLICT")) throw new Error("WALLET_CONFLICT");
+  if (message.includes("WALLET_NOT_LINKED") || message.includes("WALLET_NOT_VERIFIED")) throw new Error("WALLET_NOT_LINKED");
+  if (message.includes("WALLET_PROOF")) throw new Error("WALLET_PROOF_CONSUMED");
+  throw new Error(message);
+}
+async function security(telegramId: number, sessionRaw?: string): Promise<WalletSecurity> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("wallet_session_status", { p_telegram_id: telegramId, ...(sessionRaw ? { p_session_raw: sessionRaw } : {}) });
+  if (error) throw new Error("WALLET_STATUS_UNAVAILABLE");
+  return walletSecuritySchema.parse(data ?? NO_WALLET);
+}
+async function authorized(telegramId: number) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("wallet_authorized_address", { p_telegram_id: telegramId });
+  if (error) walletError(error.message);
+  return parseAuthorizedWallet(data);
+}
+function normalizedRaw(address: string) {
+  const normalized = normalizeTonAddress(address);
+  if (!normalized.ok) throw new Error("WALLET_INCOMPATIBLE");
+  return normalized;
+}
+async function verifyProof(proof: WalletProof) {
+  const domain = requestDomain();
+  if (!domain) throw new Error("WALLET_PROOF_DOMAIN");
+  const { verifyTonProof } = await import("./tonProof.server");
+  return verifyTonProof(proof, domain, proof.proof.payload);
+}
+
+/** Verifies pending deposits on-chain. Withdrawals stay reserved for manual admin review. */
+async function settle(telegramId: number, sessionRaw?: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { hotWalletTxs, findDeposit } = await import("./wallet.server");
   const { data: pending } = await supabaseAdmin.from("wallet_transactions").select("id,kind,status,reference,created_at").eq("telegram_id", telegramId).eq("kind", "deposit").eq("status", "pending");
   const rows = (pending ?? []) as Row[];
   if (rows.length) {
     let txs: Awaited<ReturnType<typeof hotWalletTxs>> = [];
-    try { txs = await hotWalletTxs(100); } catch (e) { console.error("wallet scan", e); }
-    for (const r of rows) {
-      const hit = findDeposit(txs, r.reference);
+    try { txs = await hotWalletTxs(100); } catch (error) { console.error("wallet scan", error); }
+    for (const row of rows) {
+      const hit = findDeposit(txs, row.reference);
       if (hit?.in_msg) {
-        const { error } = await supabaseAdmin.rpc("wallet_confirm_deposit", { p_reference: r.reference, p_tx_hash: hit.transaction_id.hash, p_received_nano: Number(hit.in_msg.value) });
+        const { error } = await supabaseAdmin.rpc("wallet_confirm_deposit", { p_reference: row.reference, p_tx_hash: hit.transaction_id.hash, p_received_nano: Number(hit.in_msg.value) });
         if (error) {
           console.error("deposit confirm", error.message);
-          if (/AMOUNT_TOO_LOW|TX_ALREADY_USED/.test(error.message)) await supabaseAdmin.from("wallet_transactions").update({ status: "failed", error: error.message.slice(0, 120), updated_at: new Date().toISOString() }).eq("id", r.id).eq("status", "pending");
+          if (/AMOUNT_TOO_LOW|TX_ALREADY_USED/.test(error.message)) await supabaseAdmin.from("wallet_transactions").update({ status: "failed", error: error.message.slice(0, 120), updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "pending");
         }
-      } else if (Date.now() - Date.parse(r.created_at) > DEPOSIT_TTL_MS + 10 * 60 * 1000) {
-        await supabaseAdmin.from("wallet_transactions").update({ status: "failed", error: "EXPIRED", updated_at: new Date().toISOString() }).eq("id", r.id).eq("status", "pending");
+      } else if (Date.now() - Date.parse(row.created_at) > DEPOSIT_TTL_MS + 10 * 60 * 1000) {
+        await supabaseAdmin.from("wallet_transactions").update({ status: "failed", error: "EXPIRED", updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "pending");
       }
     }
   }
-  const [{ data: history }, { data: save }] = await Promise.all([
-    supabaseAdmin.from("wallet_transactions").select("id,request_number,kind,status,gems,gross_nano,fee_nano,net_nano,reference,tx_hash,created_at,paid_at,destination,network,address_valid").eq("telegram_id", telegramId).order("created_at", { ascending: false }).limit(50),
+  const [{ data: history }, { data: save }, wallet] = await Promise.all([
+    supabaseAdmin.from("wallet_transactions").select("id,request_number,kind,status,gems,gross_nano,fee_nano,net_nano,reference,tx_hash,created_at,paid_at,network,address_valid").eq("telegram_id", telegramId).order("created_at", { ascending: false }).limit(50),
     supabaseAdmin.from("game_saves").select("data").eq("telegram_id", telegramId).maybeSingle(),
+    security(telegramId, sessionRaw),
   ]);
-  const d = (save?.data ?? {}) as Record<string, unknown>;
-  return { history: history ?? [], diamonds: Number(d["diamonds"] ?? 0), walletNet: Number(d["walletNet"] ?? 0) };
+  const saveData = (save?.data ?? {}) as Record<string, unknown>;
+  return { history: history ?? [], diamonds: Number(saveData["diamonds"] ?? 0), walletNet: Number(saveData["walletNet"] ?? 0), wallet };
 }
 
 export const createWalletProof = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ initData: z.string().min(1).max(4096), domain: domainSchema }).parse(d))
+  .inputValidator((data) => z.object({ initData: initDataSchema, domain: domainSchema }).parse(data))
   .handler(async ({ data }) => {
-    const user = await player(data.initData);
-    const request = getRequest();
-    const requestHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
-    if (data.domain.toLowerCase() !== requestHost.toLowerCase()) throw new Error("WALLET_PROOF_DOMAIN");
-    const bytes = crypto.getRandomValues(new Uint8Array(32));
-    const payload = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    const user = await player(data.initData, process.env["TELEGRAM_BOT_TOKEN"]);
+    if (data.domain.toLowerCase() !== requestDomain()) throw new Error("WALLET_PROOF_DOMAIN");
+    const payload = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("wallet_proof_challenges").insert({ payload, telegram_id: user.id, domain: data.domain, expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString() });
     if (error) throw new Error("WALLET_PROOF_UNAVAILABLE");
     return { payload };
   });
 
-export const createDeposit = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ initData: z.string().min(1).max(4096), gems: gemsSchema, requestId: z.string().regex(/^[a-zA-Z0-9-]{8,80}$/) }).parse(d))
+export const getWalletSecurity = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: initDataSchema }).parse(data))
+  .handler(async ({ data }) => security((await player(data.initData, process.env["TELEGRAM_BOT_TOKEN"])).id));
+
+export const linkTelegramWallet = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: initDataSchema, requestId: requestIdSchema, proof: proofSchema }).parse(data))
   .handler(async ({ data }) => {
-    const user = await player(data.initData);
-    const q = depositQuote(data.gems);
+    const user = await player(data.initData, process.env["TELEGRAM_BOT_TOKEN"]);
+    const display = await verifyProof(data.proof);
+    const normalized = normalizedRaw(data.proof.address);
+    if (normalized.address !== display) throw new Error("WALLET_PROOF_ADDRESS_MISMATCH");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: linked, error } = await supabaseAdmin.rpc("wallet_link_wallet", {
+      p_telegram_id: user.id, p_address_raw: normalized.raw, p_address_display: display,
+      p_proof_payload: data.proof.proof.payload, p_request_id: data.requestId,
+    });
+    if (error) walletError(error.message);
+    return walletSecuritySchema.parse(linked);
+  });
+
+export const createDeposit = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: initDataSchema, gems: gemsSchema, requestId: requestIdSchema, walletAddress: z.string().min(40).max(80) }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await player(data.initData, process.env["TELEGRAM_BOT_TOKEN"]);
+    const session = normalizedRaw(data.walletAddress);
+    const linked = await authorized(user.id);
+    if (linked.raw !== session.raw) throw new Error("WALLET_SESSION_MISMATCH");
+    const quote = depositQuote(data.gems);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { commentPayload } = await import("./wallet.server");
     const { data: existing } = await supabaseAdmin.from("wallet_transactions").select("reference,gems").eq("telegram_id", user.id).eq("request_id", data.requestId).maybeSingle();
     const reference = existing?.reference ?? newRef("DEP");
     if (!existing) {
-      const { error } = await supabaseAdmin.from("wallet_transactions").insert({ telegram_id: user.id, kind: "deposit", gems: q.gems, gross_nano: Number(q.tonNano), net_nano: Number(q.tonNano), reference, request_id: data.requestId });
+      const { error } = await supabaseAdmin.from("wallet_transactions").insert({ telegram_id: user.id, kind: "deposit", gems: quote.gems, gross_nano: Number(quote.tonNano), net_nano: Number(quote.tonNano), reference, request_id: data.requestId });
       if (error) { console.error("deposit insert", error.message); throw new Error("Não foi possível criar o depósito"); }
     } else if (existing.gems !== data.gems) throw new Error("Não foi possível criar o depósito");
-    return { reference, address: GAME_HOT_WALLET_ADDRESS, amount: q.tonNano.toString(), payload: commentPayload(reference), validUntil: Math.floor((Date.now() + 5 * 60 * 1000) / 1000) };
+    return { reference, address: GAME_HOT_WALLET_ADDRESS, amount: quote.tonNano.toString(), payload: commentPayload(reference), validUntil: Math.floor((Date.now() + 5 * 60 * 1000) / 1000) };
   });
 
 export const requestWithdrawal = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ initData: z.string().min(1).max(4096), gems: gemsSchema, destination: z.string().min(40).max(80), requestId: z.string().regex(/^[a-zA-Z0-9-]{8,80}$/), proof: proofSchema }).parse(d))
+  .inputValidator((data) => z.object({ initData: initDataSchema, gems: gemsSchema, destination: z.string().min(40).max(80).optional(), requestId: requestIdSchema, proof: proofSchema }).parse(data))
   .handler(async ({ data }) => {
-    const user = await player(data.initData);
+    const user = await player(data.initData, process.env["TELEGRAM_BOT_TOKEN"]);
     if (!withdrawQuote(data.gems).eligible) throw new Error(`Saque mínimo de ${MIN_WITHDRAW_GEMS} gemas`);
-    const requested = normalizeTonAddress(data.destination);
-    if (!requested.ok || requested.address === GAME_HOT_WALLET_ADDRESS) throw new Error("Carteira TON inválida");
-    const { verifyTonProof } = await import("./tonProof.server");
-    const verifiedAddress = await verifyTonProof(data.proof, data.proof.proof.domain.value, data.proof.proof.payload);
-    if (verifiedAddress !== requested.address) throw new Error("WALLET_PROOF_ADDRESS_MISMATCH");
+    const linked = await authorized(user.id);
+    if (linked.withdrawalLockedUntil && Date.parse(linked.withdrawalLockedUntil) > Date.now()) throw new Error("WALLET_WITHDRAWAL_LOCKED");
+    const display = await verifyProof(data.proof);
+    if (display !== linked.display) throw new Error("WALLET_SESSION_MISMATCH");
+    if (data.destination && normalizedRaw(data.destination).raw !== linked.raw) throw new Error("WALLET_SESSION_MISMATCH");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.rpc("wallet_request_withdrawal", { p_telegram_id: user.id, p_request_id: data.requestId, p_gems: data.gems, p_destination: requested.address, p_reference: newRef("WD"), p_proof_payload: data.proof.proof.payload });
+    const { error } = await supabaseAdmin.rpc("wallet_request_withdrawal", { p_telegram_id: user.id, p_request_id: data.requestId, p_gems: data.gems, p_destination: linked.display, p_reference: newRef("WD"), p_proof_payload: data.proof.proof.payload });
     if (error) {
       if (error.message.includes("INSUFFICIENT_DIAMONDS")) throw new Error("Diamantes insuficientes");
       if (error.message.includes("NON_WITHDRAWABLE_DIAMONDS")) throw new Error("mining.err_non_withdrawable");
       if (error.message.includes("MIN_WITHDRAWAL")) throw new Error(`Saque mínimo de ${MIN_WITHDRAW_GEMS} gemas`);
-      if (error.message.includes("WALLET_PROOF")) throw new Error("WALLET_PROOF_CONSUMED");
-      console.error("withdraw", error.message); throw new Error("Não foi possível solicitar o saque");
+      walletError(error.message);
     }
-    return settle(user.id);
+    return settle(user.id, linked.raw);
   });
 
 export const refreshWallet = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ initData: z.string().min(1).max(4096) }).parse(d))
-  .handler(async ({ data }) => settle((await player(data.initData)).id));
+  .inputValidator((data) => z.object({ initData: initDataSchema, sessionAddress: z.string().min(40).max(80).optional() }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await player(data.initData, process.env["TELEGRAM_BOT_TOKEN"]);
+    const sessionRaw = data.sessionAddress ? normalizedRaw(data.sessionAddress).raw : undefined;
+    return settle(user.id, sessionRaw);
+  });

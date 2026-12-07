@@ -54,7 +54,8 @@ describe("summon result presentation", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveAttribute("data-rarity", "ur");
     expect(within(dialog).getByRole("heading", { name: "Pan" })).toBeVisible();
-    expect(within(dialog).getByLabelText("5 ESTRELAS")).toHaveTextContent("★★★★★");
+    expect(within(dialog).getByText("★★★", { selector: ".hero-rarity-stars > span" })).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText("5 ESTRELAS")).not.toBeInTheDocument();
     expect(screen.getByTestId("existing-animation")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Mago" })).toHaveAttribute("aria-haspopup", "dialog");
     expect(within(dialog).getAllByRole("button", { name: "OK" })).toHaveLength(1);

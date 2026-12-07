@@ -1393,6 +1393,51 @@ export type Database = {
           },
         ]
       }
+      player_wallets: {
+        Row: {
+          address_display: string
+          address_raw: string
+          changed_at: string
+          last_verified_at: string
+          linked_at: string
+          network: string
+          status: string
+          telegram_id: number
+          withdrawal_locked_until: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_display: string
+          address_raw: string
+          changed_at?: string
+          last_verified_at?: string
+          linked_at?: string
+          network?: string
+          status?: string
+          telegram_id: number
+          withdrawal_locked_until?: string
+        }
+        Update: {
+          address_display?: string
+          address_raw?: string
+          changed_at?: string
+          last_verified_at?: string
+          linked_at?: string
+          network?: string
+          status?: string
+          telegram_id?: number
+          withdrawal_locked_until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_wallets_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: true
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
       point_currency_ledger: {
         Row: {
           balance_after: number
@@ -2180,6 +2225,51 @@ export type Database = {
           },
         ]
       }
+      wallet_link_events: {
+        Row: {
+          action: string
+          actor_telegram_id: number
+          address_raw: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          previous_address_raw: string | null
+          request_id: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_telegram_id: number
+          address_raw: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          previous_address_raw?: string | null
+          request_id: string
+          telegram_id: number
+        }
+        Update: {
+          action?: string
+          actor_telegram_id?: number
+          address_raw?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          previous_address_raw?: string | null
+          request_id?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_link_events_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
       wallet_proof_challenges: {
         Row: {
           consumed_at: string | null
@@ -2785,6 +2875,10 @@ export type Database = {
         }
         Returns: Json
       }
+      wallet_authorized_address: {
+        Args: { p_telegram_id: number }
+        Returns: Json
+      }
       wallet_claim_send: {
         Args: { p_id: string; p_seqno: number; p_valid_until: string }
         Returns: boolean
@@ -2804,6 +2898,16 @@ export type Database = {
       wallet_fail_withdrawal: {
         Args: { p_error: string; p_id: string }
         Returns: undefined
+      }
+      wallet_link_wallet: {
+        Args: {
+          p_address_display: string
+          p_address_raw: string
+          p_proof_payload: string
+          p_request_id: string
+          p_telegram_id: number
+        }
+        Returns: Json
       }
       wallet_normalize_destination: {
         Args: {
@@ -2837,6 +2941,10 @@ export type Database = {
             }
             Returns: Json
           }
+      wallet_session_status: {
+        Args: { p_session_raw?: string; p_telegram_id: number }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

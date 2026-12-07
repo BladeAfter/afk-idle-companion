@@ -232,6 +232,13 @@
       "when": 1796640929063,
       "tag": "0032_gold_energy_vip_stock_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796659280282,
+      "tag": "0033_telegram_wallet_identity_isolation",
+      "breakpoints": true
     }
   ]
 }

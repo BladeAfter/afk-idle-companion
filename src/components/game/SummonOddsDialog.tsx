@@ -1,8 +1,8 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Info, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useGame } from "@/game/core/store";
 import { currentSummonHeroes } from "@/game/core/summonConfig";
-import { activeBannerRule, availableSummonHeroes, GUARANTEE_RARITIES, individualHeroChance, SUMMON_RARITIES, type SummonModeId } from "@/game/core/summonSystem";
+import { activeBannerRule, availableSummonHeroes, GUARANTEE_RARITIES, individualHeroChance, type SummonModeId } from "@/game/core/summonSystem";
 import { useSummonConfig } from "@/game/core/summonClient";
 import { useI18n } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,6 @@ export function SummonOddsDialog({ mode, open, onOpenChange }: { mode: SummonMod
     <Dialog.Content className="summon-odds-dialog" aria-describedby={undefined}>
       <header><Dialog.Title>{t(`summon.${mode === "friendship" ? "friend" : mode}`)}</Dialog.Title><Dialog.Close asChild><Button variant="ghost" size="icon" aria-label={t("pf.close")}><X /></Button></Dialog.Close></header>
       <div className="summon-odds-scroll">
-        <section><h3><Info />{t("summon.odds_title")}</h3><div className="summon-odds-rarities">{SUMMON_RARITIES.map(rarity => <p key={rarity} data-rarity={rarity}><b>{rarity.toUpperCase()}</b><strong>{chance(rule.odds[rarity])}</strong></p>)}</div></section>
         {featured && <section className="summon-odds-featured"><img src={featured.portrait_image ?? featured.portraitAsset} alt="" /><div><span>UP · {chance(rule.featuredChance)}</span><h3>{featured.name}</h3><p>{t("summon.odds_up", { chance: chance(individualHeroChance(rule, featured, pool)) })}</p></div></section>}
         <section><h3>{t("summon.odds_pity")}</h3>{GUARANTEE_RARITIES.some(rarity => rule.pity[rarity] > 0) ? GUARANTEE_RARITIES.filter(rarity => rule.pity[rarity] > 0).map(rarity => {
           const threshold = rule.pity[rarity]; const current = Math.min(threshold, pity?.[rarity] ?? 0);

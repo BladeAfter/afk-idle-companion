@@ -14,6 +14,7 @@ export function HeroCard({ hero: base, onClick, dim, selected }: { hero: HeroDef
   const starAscension = g.starAscend?.[base.id] ?? 0;
   return (
     <HeroCompactCard hero={base} ascension={g.ascend?.[base.id] ?? 0} starAscension={starAscension}
+      portraitSrc={base.full_body_image ?? base.portraitAsset}
       onSelect={onClick} selected={selected ?? false} dim={dim}
       ariaLabel={`${hero.name}, ${cfg.label}, ${uiT("temple.level",{n:hero.level}).toLocaleLowerCase()}, ${uiT("hd.power",{n:compact(power(hero))}).toLocaleLowerCase()}`} />
   );

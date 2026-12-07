@@ -1,14 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TonConnectUIProvider } from "@tonconnect/ui-react";
-import { WalletScreen } from "@/components/game/WalletScreen";
-import { TON_CONNECT_MANIFEST_URL } from "@/lib/ton";
+import { WalletConnectionGate } from "@/components/game/WalletConnectionGate";
 
 function WalletRouteView() {
-  return (
-    <TonConnectUIProvider manifestUrl={TON_CONNECT_MANIFEST_URL}>
-      <WalletScreen />
-    </TonConnectUIProvider>
-  );
+  return <WalletConnectionGate />;
 }
 
 export const Route = createFileRoute("/wallet")({

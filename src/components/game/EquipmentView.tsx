@@ -227,8 +227,20 @@ export function EquipmentView({ hero, base, onClose }: { hero: HeroDef; base: He
             const label = uiT(LOCKED_KEYS[id]);
             return <div key={id} className={`eqv-slot is-locked ${pos}`} aria-label={uiT("equip.locked_slot", { name: label })}><GameArt name="lock" /><small>{label}</small></div>;
           }
-          return <Button variant="ghost" key={id} type="button" onClick={() => openSlot(id)} className={`eqv-slot ${pos} ${sel === id ? "is-sel" : ""}`} aria-label={`${uiT(`gear.conqueror.${id}`)} +${eq[id]}`} aria-haspopup="dialog" aria-expanded={modalOpen && sel === id}>
-            {on[id] ? <img src={gearArt(gearById(on[id]!)!)} alt="" className="eqv-gear" /> : <GameArt name={ART[id]} />}
+          const equipped = on[id] ? gearById(on[id]!) : undefined;
+          return <Button
+            variant="ghost"
+            key={id}
+            type="button"
+            onClick={() => openSlot(id)}
+            className={`eqv-slot ${pos} ${equipped ? "is-equipped" : "is-empty"} ${id === "weapon" ? "is-weapon" : ""} ${sel === id ? "is-sel" : ""}`}
+            data-rarity={equipped?.rarity ?? "empty"}
+            style={{ ["--slot-rarity" as string]: equipped ? RARITY[equipped.rarity].color : "var(--gold-deep)" }}
+            aria-label={`${uiT(`gear.conqueror.${id}`)} +${eq[id]}`}
+            aria-haspopup="dialog"
+            aria-expanded={modalOpen && sel === id}
+          >
+            {equipped ? <img src={gearArt(equipped)} alt="" className="eqv-gear" /> : <GameArt name={ART[id]} />}
             <small>+{eq[id]}</small>
           </Button>;
         })}

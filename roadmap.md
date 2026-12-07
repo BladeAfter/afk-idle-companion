@@ -1,5 +1,39 @@
 # Roadmap
 
+## Crédito administrativo — @Jack_The_R1pp3r
+- [ ] Adicionar 300.000 diamantes uma única vez, com auditoria, sem movimentar TON ou alterar Ouro/progresso — bloqueado: nenhuma conta Jack encontrada; aguarda Telegram ID ou primeiro acesso ao jogo
+
+## Isolamento de wallets por conta Telegram — prioridade de segurança
+- [x] Rastrear restauração TON Connect, criar backup financeiro privado e auditar registros existentes sem expor endereços ou segredos
+- [x] Vincular uma wallet normalizada a um único Telegram ID verificado, com prova de propriedade e histórico no servidor
+- [x] Impedir restauração/callbacks antigos, consultar apenas o vínculo da conta atual e bloquear destino de saque de outra conta
+- [x] Aplicar confirmação/prova na troca, unicidade EQ/UQ/raw e bloqueio de novos saques por 24 horas
+- [x] Preservar dados; auditoria encontrou zero vínculos comprovados, conflitos ou saques pendentes
+- [x] Traduzir dez idiomas; 40 testes de Wallet/segurança/equipamento e validações Chromium passaram
+- [ ] Testar A→B→A, duplicidade, cache/dispositivo novo, callback antigo e saque cruzado com duas contas Telegram/wallets reais — requer dispositivos; teste SQL transacional não executou por permissão da função privada
+
+## Invocação — remoção de probabilidades e abas
+- [x] Remover o bloco “Probabilidades reais” indicado na captura, preservando sorteios, custos e demais controles
+- [x] Remover as abas marcadas nas capturas mais recentes, mantendo os fluxos de invocação funcionais
+
+## Crédito administrativo solicitado
+- [x] Localizar @leroy1712 e aplicar o primeiro crédito de 100.000 diamantes com auditoria
+- [x] Complementar 1.100.000 diamantes para atingir o total aprovado de 1.200.000 (120 TON × 10.000), sem movimentar TON ou alterar Ouro/progresso
+
+## Mercado — ativação de vendas
+- [x] Ativar seis ofertas com preço e entrega aprovados; pacote especial = 100.000 diamantes e pacote de Ouro = 5.000 diamantes
+- [x] Testar catálogo, estoque e reconciliação; 48 testes passaram e preços foram validados em 320/390 px — compra Telegram real ainda requer dispositivo
+
+## Lista Herói — enquadramento premium dos cards
+- [x] Auditar os componentes, artes e estilos atuais da grade sem alterar raridade, filtros ou inventário
+- [x] Aplicar arte completa existente, proporção, padding, molduras, estrelas e grade de três colunas
+- [x] Validar artes e ausência de overflow em telas estreitas e desktop; Telegram real requer dispositivo
+
+## Equipamento do herói — leitura visual dos slots
+- [x] Auditar slots, arma, personagem e raridades reais sem alterar atributos ou progressão
+- [x] Aplicar cores/estados por raridade, destacar arma e herói, organizar slots e upgrades discretos
+- [x] Validar seis raridades, vazio/equipado/selecionado/bloqueado e telas estreitas; Telegram real requer dispositivo
+
 ## Pedidos prioritários de segurança e invocação
 - [ ] Auditar isolamento Telegram, início zerado e troca de contas no mesmo dispositivo
 - [ ] Corrigir restauração de dados locais e impedir respostas antigas de outra conta
@@ -76,4 +110,4 @@
 - [ ] Definir drops de materiais — aguardando quantidades e chances do proprietário
 - [ ] Definir ofertas das lojas — aguardando preços, estoques e limites do proprietário
 
-- [ ] Ativar chances de invocação Ouro 65/28/6,5/0,5 e Premium 35/40/20/4,85/0,14/0,01 — aguarda definição de quais heróis (fora DBZ/Black Clover) serão SR/SSR/UR/LR; hoje só existem N e R no conjunto.
+- [ ] Ativar chances Ouro 65/28/6,5/0,5 e Premium 35/40/20/4,85/0,14/0,01 — lista de 12 promoções apresentada; aguarda aprovação antes de alterar catálogo ou simular/ativar.

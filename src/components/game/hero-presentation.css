@@ -92,7 +92,8 @@
 /* Keep the shared cards independent of legacy screen-specific image/label rules. */
 .hero-compact-card .hcc-portrait-button .player-avatar.hcc-avatar { position: absolute; inset: 24% 0 30%; height: 46%; padding: 0; }
 .hero-compact-card .hcc-portrait-button .hcc-avatar > img { position: static; width: 100%; height: 100%; padding: 0; object-fit: contain; transform: none; }
-.heroes-portrait-stage .heroes-grid, .formation-portrait-stage .formation-reference-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+.heroes-portrait-stage .heroes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.formation-portrait-stage .formation-reference-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
 .pf-pick-grid, .temple-roster, .summon-odds-heroes.hero-odds-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; }
 .hero-team-container.arn-team { display: block; pointer-events: auto; }
 .arn-opponent .hero-team-container.arn-team { display: block; }

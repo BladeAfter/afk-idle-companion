@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Info } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { actions, performTutorialAction, useGame } from "@/game/core/store";
 import { heroById } from "@/game/heroes";
@@ -18,7 +17,6 @@ import { LandscapeStage } from "./LandscapeStage";
 import { useI18n } from "@/i18n";
 import { useFriendship } from "./useFriendship";
 import { FriendshipBalance, FriendshipDialog } from "./FriendshipDialog";
-import { SummonOddsDialog } from "./SummonOddsDialog";
 import { useSummonConfig } from "@/game/core/summonClient";
 import { activeBannerRule } from "@/game/core/summonSystem";
 import "@/styles/friendship.css";
@@ -37,7 +35,6 @@ export function SummonScreen() {
   const { t, n, locale } = useI18n();
   const summonConfig = useSummonConfig();
   const [activeType, setActiveType] = useState<SummonType>(g.tutorial && !g.tutorial.starterClaimedAt ? "basic" : "heroic");
-  const [oddsOpen, setOddsOpen] = useState(false);
   const [starterBusy, setStarterBusy] = useState(false);
   const [starterReveal, setStarterReveal] = useState(false);
   const showStarter = activeType === "basic" && g.tutorial && (g.tutorial.starterClaimedAt === null || (!g.tutorial.completed.includes("formation") && !starterReveal));
@@ -143,10 +140,6 @@ export function SummonScreen() {
             <Link to="/heroes" role="menuitem" onClick={() => setMenuOpen(false)}>{t("nav.heroes")}</Link>
             <button type="button" role="menuitem" onClick={() => {
               setMenuOpen(false);
-              setOddsOpen(true);
-            }}>{t("summon.info")}</button>
-            <button type="button" role="menuitem" onClick={() => {
-              setMenuOpen(false);
               if (isFriend) friend.setModal("info");
               else setMessage(t("summon.help_text"));
             }}>{t("summon.help_short")}</button>
@@ -184,7 +177,6 @@ export function SummonScreen() {
               <span className="summon-type-copy"><strong>{t(type.shortName)}</strong></span>
               {type.art && <img src={type.art.summonAsset ?? type.art.portraitAsset} alt="" aria-hidden className="summon-type-hero" />}
             </button>
-            <button type="button" className="summon-type-info" aria-label={t("summon.odds_open", { mode: t(type.shortName) })} onClick={() => { selectType(type.id); setOddsOpen(true); }}><Info /></button>
           </div>
         ))}
       </div>
@@ -247,7 +239,6 @@ export function SummonScreen() {
       {friend.message && <p role="status" className="summon-reference-message">{friend.message}</p>}
 
       <FriendshipDialog f={friend} />
-      <SummonOddsDialog mode={activeType} open={oddsOpen} onOpenChange={setOddsOpen} />
     </LandscapeStage>
   );
 }
