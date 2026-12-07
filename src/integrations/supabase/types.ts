@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_telegram_users: {
+        Row: {
+          granted_at: string
+          note: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          note?: string
+          telegram_id: number
+        }
+        Update: {
+          granted_at?: string
+          note?: string
+          telegram_id?: number
+        }
+        Relationships: []
+      }
       ambassador_claims: {
         Row: {
           created_at: string
@@ -202,6 +221,255 @@ export type Database = {
         }
         Relationships: []
       }
+      campaign_milestone_claims: {
+        Row: {
+          claimed_at: string
+          diamonds_awarded: number
+          milestone_kind: string
+          request_id: string
+          stage: number
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          diamonds_awarded: number
+          milestone_kind: string
+          request_id: string
+          stage: number
+          telegram_id: number
+        }
+        Update: {
+          claimed_at?: string
+          diamonds_awarded?: number
+          milestone_kind?: string
+          request_id?: string
+          stage?: number
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_milestone_claims_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      diamond_accounts: {
+        Row: {
+          campaign_diamonds: number
+          free_earned_diamonds: number
+          mined_diamonds: number
+          non_withdrawable_balance: number
+          purchased_diamonds: number
+          telegram_id: number
+          total_spent_diamonds: number
+          updated_at: string
+          withdrawable_diamonds: number
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_diamonds?: number
+          free_earned_diamonds?: number
+          mined_diamonds?: number
+          non_withdrawable_balance?: number
+          purchased_diamonds?: number
+          telegram_id: number
+          total_spent_diamonds?: number
+          updated_at?: string
+          withdrawable_diamonds?: number
+        }
+        Update: {
+          campaign_diamonds?: number
+          free_earned_diamonds?: number
+          mined_diamonds?: number
+          non_withdrawable_balance?: number
+          purchased_diamonds?: number
+          telegram_id?: number
+          total_spent_diamonds?: number
+          updated_at?: string
+          withdrawable_diamonds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_accounts_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: true
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      diamond_economy_config: {
+        Row: {
+          campaign_milestones_enabled: boolean
+          campaign_reward_10: number
+          campaign_reward_5: number
+          campaign_reward_50: number
+          daily_account_cap: number
+          free_diamonds_withdrawable: boolean
+          id: string
+          max_requests_per_minute: number
+          min_account_age_days: number
+          min_campaign_stage: number
+          min_hero_level: number
+          mining_enabled: boolean
+          rates_per_day: NonNullable<Json>
+          slot_unlock_stages: number[]
+          storage_cap_hours: number
+          ton_per_10k_diamonds: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_milestones_enabled?: boolean
+          campaign_reward_10?: number
+          campaign_reward_5?: number
+          campaign_reward_50?: number
+          daily_account_cap?: number
+          free_diamonds_withdrawable?: boolean
+          id?: string
+          max_requests_per_minute?: number
+          min_account_age_days?: number
+          min_campaign_stage?: number
+          min_hero_level?: number
+          mining_enabled?: boolean
+          rates_per_day?: NonNullable<Json>
+          slot_unlock_stages?: number[]
+          storage_cap_hours?: number
+          ton_per_10k_diamonds?: number
+          updated_at?: string
+        }
+        Update: {
+          campaign_milestones_enabled?: boolean
+          campaign_reward_10?: number
+          campaign_reward_5?: number
+          campaign_reward_50?: number
+          daily_account_cap?: number
+          free_diamonds_withdrawable?: boolean
+          id?: string
+          max_requests_per_minute?: number
+          min_account_age_days?: number
+          min_campaign_stage?: number
+          min_hero_level?: number
+          mining_enabled?: boolean
+          rates_per_day?: NonNullable<Json>
+          slot_unlock_stages?: number[]
+          storage_cap_hours?: number
+          ton_per_10k_diamonds?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      diamond_ledger: {
+        Row: {
+          amount: number
+          bucket: string
+          created_at: string
+          id: string
+          meta: NonNullable<Json>
+          request_id: string
+          source: string
+          telegram_id: number
+          withdrawable_delta: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          bucket: string
+          created_at?: string
+          id?: string
+          meta?: NonNullable<Json>
+          request_id: string
+          source: string
+          telegram_id: number
+          withdrawable_delta?: number
+        }
+        Update: {
+          amount?: number
+          bucket?: string
+          created_at?: string
+          id?: string
+          meta?: NonNullable<Json>
+          request_id?: string
+          source?: string
+          telegram_id?: number
+          withdrawable_delta?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diamond_ledger_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      economy_request_log: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          meta: NonNullable<Json>
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          meta?: NonNullable<Json>
+          telegram_id: number
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          meta?: NonNullable<Json>
+          telegram_id?: number
+        }
+        Relationships: []
+      }
+      economy_suspicious_flags: {
+        Row: {
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          reason: string
+          reviewed_at: string | null
+          reviewed_by: number | null
+          severity: string
+          status: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          reason: string
+          reviewed_at?: string | null
+          reviewed_by?: number | null
+          severity?: string
+          status?: string
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          reason?: string
+          reviewed_at?: string | null
+          reviewed_by?: number | null
+          severity?: string
+          status?: string
+          telegram_id?: number
+        }
+        Relationships: []
+      }
       friend_requests: {
         Row: {
           created_at: string
@@ -375,6 +643,7 @@ export type Database = {
       }
       game_saves: {
         Row: {
+          created_at: string
           data: NonNullable<Json>
           player_name: string
           telegram_id: number
@@ -382,12 +651,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          created_at?: string
           data?: NonNullable<Json>
           player_name?: string
           telegram_id: number
           updated_at?: string
         }
         Update: {
+          created_at?: string
           data?: NonNullable<Json>
           player_name?: string
           telegram_id?: number
@@ -622,6 +893,135 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      hero_mining_collections: {
+        Row: {
+          active_heroes: NonNullable<Json>
+          created_at: string
+          day: string
+          diamonds_collected: number
+          id: string
+          micro_remaining: number
+          request_id: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          active_heroes?: NonNullable<Json>
+          created_at?: string
+          day: string
+          diamonds_collected: number
+          id?: string
+          micro_remaining: number
+          request_id: string
+          telegram_id: number
+        }
+        Update: {
+          active_heroes?: NonNullable<Json>
+          created_at?: string
+          day?: string
+          diamonds_collected?: number
+          id?: string
+          micro_remaining?: number
+          request_id?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hero_mining_collections_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      hero_mining_history: {
+        Row: {
+          created_at: string
+          diamonds_delta: number
+          event_type: string
+          id: string
+          meta: NonNullable<Json>
+          micro_snapshot: number
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          diamonds_delta?: number
+          event_type: string
+          id?: string
+          meta?: NonNullable<Json>
+          micro_snapshot?: number
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          diamonds_delta?: number
+          event_type?: string
+          id?: string
+          meta?: NonNullable<Json>
+          micro_snapshot?: number
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hero_mining_history_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      hero_mining_state: {
+        Row: {
+          daily_collected_diamonds: number
+          daily_day: string
+          daily_mined_micro: number
+          last_settled_at: string
+          slots: NonNullable<Json>
+          telegram_id: number
+          temple_theme: string
+          total_mined_diamonds: number
+          uncollected_micro: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          daily_collected_diamonds?: number
+          daily_day?: string
+          daily_mined_micro?: number
+          last_settled_at?: string
+          slots?: NonNullable<Json>
+          telegram_id: number
+          temple_theme?: string
+          total_mined_diamonds?: number
+          uncollected_micro?: number
+          updated_at?: string
+        }
+        Update: {
+          daily_collected_diamonds?: number
+          daily_day?: string
+          daily_mined_micro?: number
+          last_settled_at?: string
+          slots?: NonNullable<Json>
+          telegram_id?: number
+          temple_theme?: string
+          total_mined_diamonds?: number
+          uncollected_micro?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hero_mining_state_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: true
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
       }
       hero_xp_reward_receipts: {
         Row: {
@@ -1062,6 +1462,14 @@ export type Database = {
       }
     }
     Functions: {
+      admin_review_suspicious_flag: {
+        Args: { p_actor_id: number; p_flag_id: string; p_status: string }
+        Returns: Json
+      }
+      admin_update_diamond_config: {
+        Args: { p_actor_id: number; p_patch: Json }
+        Returns: Json
+      }
       arena_attempt_purchase_cost: {
         Args: { p_purchase_index: number }
         Returns: number
@@ -1124,6 +1532,66 @@ export type Database = {
         Args: { p_telegram_id: number }
         Returns: Json
       }
+      get_diamond_economy_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      is_admin_telegram_user: {
+        Args: { p_telegram_id: number }
+        Returns: boolean
+      }
+      log_economy_request_and_monitor: {
+        Args: { p_action: string; p_meta?: Json; p_telegram_id: number }
+        Returns: undefined
+      }
+      mining_collect: {
+        Args: {
+          p_rarity_updates?: Json
+          p_request_id: string
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
+      mining_get_status: {
+        Args: { p_rarity_updates?: Json; p_telegram_id: number }
+        Returns: Json
+      }
+      mining_set_slot: {
+        Args: {
+          p_effective_rarity: string
+          p_hero_id: string
+          p_hero_level: number
+          p_rarity_updates?: Json
+          p_slot: number
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
+      mining_set_temple_theme: {
+        Args: { p_telegram_id: number; p_theme: string }
+        Returns: Json
+      }
+      mining_settle_locked: {
+        Args: { p_rarity_updates?: Json; p_telegram_id: number }
+        Returns: {
+          daily_collected_diamonds: number
+          daily_day: string
+          daily_mined_micro: number
+          last_settled_at: string
+          slots: NonNullable<Json>
+          telegram_id: number
+          temple_theme: string
+          total_mined_diamonds: number
+          uncollected_micro: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hero_mining_state"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       point_award: {
         Args: {
           p_amount: number
@@ -1178,6 +1646,21 @@ export type Database = {
           p_seed: number
         }
         Returns: Json
+      }
+      record_campaign_milestone: {
+        Args: { p_request_id: string; p_stage: number; p_telegram_id: number }
+        Returns: Json
+      }
+      record_diamond_accounting: {
+        Args: {
+          p_amount: number
+          p_bucket: string
+          p_meta?: Json
+          p_request_id: string
+          p_source: string
+          p_telegram_id: number
+        }
+        Returns: boolean
       }
       record_guild_boss_hit: {
         Args: { p_damage: number; p_telegram_id: number }

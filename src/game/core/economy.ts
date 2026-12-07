@@ -1,5 +1,6 @@
 import { vipDef } from "./vip";
 import { heroLevelCost } from "./heroLeveling";
+import { campaignMilestoneDiamonds } from "./diamondMining";
 export { MAX_HERO_LEVEL } from "./heroLeveling";
 /** Pure game rules (tested). */
 export const ENERGY_MAX = 240;
@@ -61,7 +62,7 @@ export function regenEnergy(energy: number, lastMs: number, nowMs: number) {
 export const stageRewards = (stage: number) => ({
   gold: Math.round(2000 * Math.pow(1.08, stage - 1)),
   exp: Math.round(500 * Math.pow(1.07, stage - 1)),
-  diamonds: stage % 5 === 0 ? 50 : 10,
+  diamonds: campaignMilestoneDiamonds(stage),
 });
 
 /** Enemy stat multiplier vs a level-1 hero. */

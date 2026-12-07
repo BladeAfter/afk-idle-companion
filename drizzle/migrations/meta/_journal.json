@@ -127,6 +127,20 @@
       "when": 1796603359553,
       "tag": "0017_arena_vip_attempts_and_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796604405201,
+      "tag": "0018_diamond_mining_and_campaign_milestones",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796604461770,
+      "tag": "0019_diamond_mining_rates_and_admin_roles",
+      "breakpoints": true
     }
   ]
 }

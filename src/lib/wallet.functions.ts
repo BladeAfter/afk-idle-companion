@@ -109,6 +109,7 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.rpc("wallet_request_withdrawal", { p_telegram_id: user.id, p_request_id: data.requestId, p_gems: data.gems, p_destination: destination, p_reference: newRef("WD") });
     if (error) {
       if (error.message.includes("INSUFFICIENT_DIAMONDS")) throw new Error("Diamantes insuficientes");
+      if (error.message.includes("NON_WITHDRAWABLE_DIAMONDS")) throw new Error("mining.err_non_withdrawable");
       if (error.message.includes("MIN_WITHDRAWAL")) throw new Error(`Saque mínimo de ${MIN_WITHDRAW_GEMS} gemas`);
       console.error("withdraw", error.message); throw new Error("Não foi possível solicitar o saque");
     }

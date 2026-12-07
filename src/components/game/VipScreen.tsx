@@ -128,6 +128,7 @@ export function VipScreen() {
     { key: "dung", label: t("vip.perk_dungeon"), cur: `+${curDef.extraDungeonAttempts}`, next: `+${selDef.extraDungeonAttempts}`, up: selDef.extraDungeonAttempts > curDef.extraDungeonAttempts },
     { key: "arena", label: t("vip.perk_arena_attempts"), cur: `${curDef.arenaDailyAttempts}`, next: `${selDef.arenaDailyAttempts}`, up: selDef.arenaDailyAttempts > curDef.arenaDailyAttempts },
     { key: "arenaBuy", label: t("vip.perk_arena_buys"), cur: `${curDef.arenaDailyPurchases}`, next: `${selDef.arenaDailyPurchases}`, up: selDef.arenaDailyPurchases > curDef.arenaDailyPurchases },
+    { key: "mining", label: t("vip.perk_mining_qol"), cur: curDef.level >= 5 ? t("vip.qol_v5") : curDef.level >= 3 ? t("vip.qol_v3") : curDef.level >= 1 ? t("vip.qol_v1") : "—", next: selDef.level >= 5 ? t("vip.qol_v5") : selDef.level >= 3 ? t("vip.qol_v3") : t("vip.qol_v1"), up: selDef.level > curDef.level },
   ];
 
   return (

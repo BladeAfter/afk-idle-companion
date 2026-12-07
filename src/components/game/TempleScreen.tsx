@@ -30,20 +30,24 @@ import menuTranscendence from "@/assets/temple/ui/menu_transcendence.webp.asset.
 import menuResonance from "@/assets/temple/ui/menu_resonance.webp.asset.json";
 import menuReset from "@/assets/temple/ui/menu_reset.webp.asset.json";
 import menuInheritance from "@/assets/temple/ui/menu_inheritance.webp.asset.json";
+import menuMining from "@/assets/temple/ui/menu_mining.webp.asset.json";
+import miningAltarArt from "@/assets/temple/mining-altar.webp.asset.json";
 import { HeroStars } from "./HeroStars";
 import { ElementIcon } from "./ElementIcon";
 import { ownedHeroes } from "@/game/core/heroOwnership";
+import { TempleMiningSection } from "./TempleMiningSection";
 
-type TempleTab = "ascension" | "transcendence" | "resonance" | "reset" | "inheritance";
+type TempleTab = "ascension" | "mining" | "transcendence" | "resonance" | "reset" | "inheritance";
 const FEATURES: { id: TempleTab; label: string; art: string; title: string; description: string }[] = [
   { id: "ascension", label: "temple.ascension.label", art: ascensionArt.url, title: "temple.ascension.title", description: "temple.ascension.desc" },
+  { id: "mining", label: "mining.tab", art: miningAltarArt.url, title: "mining.title", description: "mining.subtitle" },
   { id: "transcendence", label: "temple.transcendence.label", art: transcendenceArt.url, title: "temple.transcendence.title", description: "temple.transcendence.desc" },
   { id: "resonance", label: "temple.resonance.label", art: resonanceArt.url, title: "temple.resonance.title", description: "temple.resonance.desc" },
   { id: "reset", label: "temple.reset.label", art: resetArt.url, title: "temple.reset.title", description: "temple.reset.desc" },
   { id: "inheritance", label: "temple.inheritance.label", art: inheritanceArt.url, title: "temple.inheritance.title", description: "temple.inheritance.desc" },
 ];
 
-const MENU_ICONS: Record<TempleTab, string> = { ascension: menuAscension.url, transcendence: menuTranscendence.url, resonance: menuResonance.url, reset: menuReset.url, inheritance: menuInheritance.url };
+const MENU_ICONS: Record<TempleTab, string> = { ascension: menuAscension.url, mining: menuMining.url, transcendence: menuTranscendence.url, resonance: menuResonance.url, reset: menuReset.url, inheritance: menuInheritance.url };
 
 export function TempleScreen() {
   const {t:uiT}=useInterfaceLanguage();
@@ -73,15 +77,14 @@ export function TempleScreen() {
   if (!hydrated) return <div className="reference-viewport" aria-label={uiT("ui.loading_temple")} />;
 
   const roster = ownedHeroes(g);
-  if (!roster.length) return <div className="reference-viewport"><main className="reference-stage temple" aria-label={t("temple.sacred")}><img src={templeScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" /><header className="temple-top"><div className="temple-titlebar"><Link to="/" className="temple-back" aria-label={t("common.back_home")}><GameArt name="back" /></Link><h1><img src={titleTempleIcon.url} alt="" aria-hidden />{t("temple.title")}</h1></div></header><section className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4"><p className="temple-message">{t("heroes.empty")}</p><Link to="/summon" className="integrated-art-button">{t("summon.title")}</Link></section></main></div>;
+  if (!roster.length && tab !== "mining") return <div className="reference-viewport"><main className="reference-stage temple" aria-label={t("temple.sacred")}><img src={templeScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" /><header className="temple-top"><div className="temple-titlebar"><Link to="/" className="temple-back" aria-label={t("common.back_home")}><GameArt name="back" /></Link><h1><img src={titleTempleIcon.url} alt="" aria-hidden />{t("temple.title")}</h1></div></header><nav className="temple-menu" aria-label={t("temple.systems")}>{FEATURES.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} onClick={() => setTab(item.id)}><img src={MENU_ICONS[item.id]} alt="" aria-hidden /><span>{t(item.label)}</span></button>)}</nav><section className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4"><p className="temple-message">{t("heroes.empty")}</p><Link to="/summon" className="integrated-art-button">{t("summon.title")}</Link></section></main></div>;
 
   const validIds = new Set(roster.map((hero) => hero.id));
   const saved = normalizeResonance(g.resonance, validIds);
   const currentTeam = resonanceTeam(g.heroLevels, formation, [...validIds]);
   const referenceTeam = saved.teamIds.length ? saved.teamIds : currentTeam;
   const referenceLevel = resonanceReferenceLevel({ heroIds: saved.heroIds, teamIds: referenceTeam }, g.heroLevels);
-  const base = roster.find((hero) => hero.id === heroId) ?? roster[0];
-  if (!base) return null;
+  const base = roster.find((hero) => hero.id === heroId) ?? roster[0] ?? ALL_HEROES[0]!;
   const feature = FEATURES.find((item) => item.id === tab)!;
   const permanentLevel = Math.max(1, g.heroLevels[base.id] ?? 1);
   const previewLevel = tab === "resonance" ? Math.max(permanentLevel, referenceLevel) : permanentLevel;
@@ -183,6 +186,9 @@ export function TempleScreen() {
           ))}
         </nav>
 
+        {tab === "mining" ? (
+          <TempleMiningSection />
+        ) : <>
         <section className="temple-altar" aria-label={t("temple.preview_of", { name: base.name })}>
           <div className="temple-hero-name"><h2>{tab === "ascension" ? t("temple.hero_ascension") : t(feature.label)}</h2><span><ElementIcon element={base.element} />{base.name}</span></div>
           <button type="button" className="temple-arrow is-left" onClick={() => cycle(previous)} aria-label={t("temple.prev")}>‹</button>
@@ -235,6 +241,7 @@ export function TempleScreen() {
           
           {message && <p className="temple-message" role="status">{message}</p>}
         </aside>
+        </>}
 
         {picker && <div className="temple-modal" role="dialog" aria-modal="true" aria-label={tab === "ascension" ? t("temple.pick_asc") : t("temple.pick_res")}>
           <section>

@@ -5,6 +5,7 @@ import type { BattleResult } from "@/game/core/battle";
 import { STAGE_ENERGY_COST, stageRewards } from "@/game/core/economy";
 import { applyEconomyOps, clientGameSnapshot, type EconomyOp } from "./economy-policy";
 import { verifyInitData } from "./telegram.server";
+import { campaignMilestoneDiamonds } from "@/game/core/diamondMining";
 
 type Replay = { requestId: string; result: BattleResult; rewards?: ReturnType<typeof stageRewards> };
 const spec = z.discriminatedUnion("mode", [
@@ -24,11 +25,13 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
     const { updateGameSaveJson } = await import("./game-save-json.server");
     const { readCombatTuning } = await import("./combat-tuning.server");
     const { readHeroEconomySettings } = await import("./hero-economy-settings.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const settings = await readHeroEconomySettings();
     const tuning = await readCombatTuning();
     const now = Date.now();
     const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
     const encounter: Encounter = data.encounter;
+    let campaignStageWon: number | null = null;
     const saved = await updateGameSaveJson(user.id, (current) => {
       const previous = current["pveReplay"] as Replay | undefined;
       if (previous?.requestId === data.requestId) return current;
@@ -43,7 +46,10 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
       let rewards: Replay["rewards"];
       if (encounter.mode === "campaign") {
         ops.push({ kind: "spend_energy", amount: STAGE_ENERGY_COST }, { kind: result.win ? "stage_win" : "battle_loss" });
-        if (result.win) rewards = stageRewards(encounter.index);
+        if (result.win) {
+          rewards = stageRewards(encounter.index);
+          campaignStageWon = encounter.index;
+        }
       } else if (encounter.mode === "tower" && result.win) {
         ops.push({ kind: "tower" });
       } else if (encounter.mode === "skirmish") {
@@ -57,6 +63,25 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
         pveReplay: { requestId: data.requestId, result, ...(rewards ? { rewards } : {}) } satisfies Replay,
       };
     });
-    const replay = saved["pveReplay"] as Replay;
-    return { result: replay.result, rewards: replay.rewards ?? null, save: JSON.stringify(clientGameSnapshot(saved)) };
+    let finalSave = saved;
+    const replay = { ...(saved["pveReplay"] as Replay) };
+    if (campaignStageWon !== null && campaignMilestoneDiamonds(campaignStageWon) > 0) {
+      const { data: claim } = await supabaseAdmin.rpc("record_campaign_milestone", {
+        p_telegram_id: user.id,
+        p_stage: campaignStageWon,
+        p_request_id: data.requestId,
+      });
+      const info = (claim ?? {}) as { awarded?: number; alreadyClaimed?: boolean };
+      const baseDefault = campaignMilestoneDiamonds(campaignStageWon);
+      const actualAwarded = typeof info.awarded === "number" ? info.awarded : 0;
+      if (actualAwarded !== baseDefault) {
+        const delta = actualAwarded - baseDefault;
+        finalSave = await updateGameSaveJson(user.id, (cur) => ({
+          ...cur,
+          diamonds: Math.max(0, Number(cur["diamonds"] ?? 0) + delta),
+        }));
+        if (replay.rewards) replay.rewards = { ...replay.rewards, diamonds: actualAwarded };
+      }
+    }
+    return { result: replay.result, rewards: replay.rewards ?? null, save: JSON.stringify(clientGameSnapshot(finalSave)) };
   });

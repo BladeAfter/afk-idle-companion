@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminEconomyRouteImport } from './routes/admin-economy'
 import { Route as ArenaRouteImport } from './routes/arena'
 import { Route as ArsenalRouteImport } from './routes/arsenal'
 import { Route as CampaignRouteImport } from './routes/campaign'
@@ -32,6 +33,11 @@ import { Route as AscensionHeroIdRouteImport } from './routes/ascension.$heroId'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminEconomyRoute = AdminEconomyRouteImport.update({
+  id: '/admin-economy',
+  path: '/admin-economy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArenaRoute = ArenaRouteImport.update({
@@ -127,6 +133,7 @@ const AscensionHeroIdRoute = AscensionHeroIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin-economy': typeof AdminEconomyRoute
   '/arena': typeof ArenaRoute
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin-economy': typeof AdminEconomyRoute
   '/arena': typeof ArenaRoute
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
@@ -170,6 +178,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin-economy': typeof AdminEconomyRoute
   '/arena': typeof ArenaRoute
   '/arsenal': typeof ArsenalRoute
   '/campaign': typeof CampaignRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin-economy'
     | '/arena'
     | '/arsenal'
     | '/campaign'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin-economy'
     | '/arena'
     | '/arsenal'
     | '/campaign'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin-economy'
     | '/arena'
     | '/arsenal'
     | '/campaign'
@@ -257,6 +269,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminEconomyRoute: typeof AdminEconomyRoute
   ArenaRoute: typeof ArenaRoute
   ArsenalRoute: typeof ArsenalRoute
   CampaignRoute: typeof CampaignRoute
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-economy': {
+      id: '/admin-economy'
+      path: '/admin-economy'
+      fullPath: '/admin-economy'
+      preLoaderRoute: typeof AdminEconomyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/arena': {
@@ -417,6 +437,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminEconomyRoute: AdminEconomyRoute,
   ArenaRoute: ArenaRoute,
   ArsenalRoute: ArsenalRoute,
   CampaignRoute: CampaignRoute,

@@ -49,7 +49,7 @@ describe("server-authoritative economy", () => {
     if (!result.ok) return;
     expect(result.balances.gold).toBe(3000);
     expect(result.balances.exp).toBe(700);
-    expect(result.balances.diamonds).toBe(510);
+    expect(result.balances.diamonds).toBe(500);
     expect(data["stage"]).toBe(2);
   });
 

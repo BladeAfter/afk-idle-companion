@@ -52,7 +52,7 @@ const KEYS: Record<string, string> = {
 
 export function serverMessage(t: (key: string, vars?: Record<string, string | number>) => string, message: string): string {
   const clean = message.replace(/\.$/, "");
-  if (/^(guild|potion|point)\.[a-z_]+$/.test(clean)) return t(clean) || t("common.error");
+  if (/^(guild|potion|point|mining)\.[a-z_]+$/.test(clean)) return t(clean) || t("common.error");
   const key = KEYS[message] ?? KEYS[clean];
   if (key) return t(key);
   const lv = /^Requer nível (\d+) para entrar$/.exec(message);

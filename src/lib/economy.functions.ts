@@ -36,7 +36,9 @@ export const commitEconomy = createServerFn({ method: "POST" })
     const { readHeroEconomySettings } = await import("./hero-economy-settings.server");
     const settings = await readHeroEconomySettings();
     let result: EconomyResult | null = null;
+    let diamondsBefore = 0;
     await updateGameSaveJson(user.id, (current) => {
+      diamondsBefore = Number(current["diamonds"] ?? 0);
       const { data: next, result: res } = applyEconomyOps(current, data.ops, data.requestId, Date.now(), Math.random, settings);
       result = res;
       return res.ok ? next : current;
@@ -47,6 +49,18 @@ export const commitEconomy = createServerFn({ method: "POST" })
       return { ok: false, error: "Save failed", balances: { gold: 0, diamonds: 0, exp: 0 }, stateJson: "" } satisfies EconomyCommitResponse;
     }
     if (final.ok) {
+      const diamondDelta = final.balances.diamonds - diamondsBefore;
+      if (diamondDelta !== 0) {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        await supabaseAdmin.rpc("record_diamond_accounting", {
+          p_telegram_id: user.id,
+          p_bucket: diamondDelta > 0 ? "free" : "spend",
+          p_amount: diamondDelta,
+          p_source: data.ops[0]?.kind ?? "economy",
+          p_request_id: data.requestId,
+          p_meta: { opCount: data.ops.length },
+        });
+      }
       if (final.vipEvents?.length) {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const rows = final.vipEvents.map((ev, idx) => ({
