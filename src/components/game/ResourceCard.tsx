@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { resourceBalance } from "@/lib/resourceFormat";
 import { useI18n } from "@/i18n";
-import goldFrame from "@/assets/hud/gold-reference.webp.asset.json";
-import diamondFrame from "@/assets/hud/diamond-reference.webp.asset.json";
+import goldFrame from "@/assets/hud/gold-bar.webp.asset.json";
+import diamondFrame from "@/assets/hud/diamond-bar.webp.asset.json";
 
 /** Artwork is decorative; balances and actions remain live DOM controls. */
 export function ResourceCard({ resource, value }: {
