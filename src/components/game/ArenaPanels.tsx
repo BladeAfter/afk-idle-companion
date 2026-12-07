@@ -3,16 +3,17 @@ import { useState } from "react";
 import { ALL_HEROES, heroById, power } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
 import { scaledHero, useGame } from "@/game/core/store";
-import { arenaLeague, arenaReward, arenaWinRate, type ArenaView } from "@/game/core/arena";
+import { arenaWinRate, type ArenaPlayer, type ArenaView } from "@/game/core/arena";
+import type { ArenaSupremeTitleKey } from "@/game/core/arenaLeagues";
 import { ownedHeroes } from "@/game/core/heroOwnership";
 import { compact } from "@/lib/format";
-import { GameArt } from "./GameArt";
 import { HeroStars } from "./HeroStars";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { VipBadge } from "./VipBadge";
+import { ArenaLeagueBadge, formatLeagueLabel } from "./ArenaLeagueComponents";
 import { useI18n } from "@/i18n";
 
-export type ArenaPanel = "ranking" | "rewards" | "history" | "defense" | "shop" | "help";
+export type ArenaPanel = "defense" | "help";
 
 const TITLE = (panel: ArenaPanel) => `arena.panel.${panel}`;
 
@@ -30,22 +31,19 @@ export function ArenaModal({ panel, view, online, busy, error, onClose, onSaveDe
     <div className="arn-modal" role="dialog" aria-modal="true" aria-label={t(TITLE(panel))} onClick={onClose}>
       <section className={`arn-modal-card is-${panel}`} onClick={(event) => event.stopPropagation()}>
         <header><h2>{t(TITLE(panel))}</h2><button onClick={onClose} aria-label={t("common.close")}>×</button></header>
-        {!online && panel !== "help" && panel !== "rewards" && panel !== "shop" ? (
+        {!online && panel !== "help" ? (
           <p className="arn-empty">{t("arena.online_only")}</p>
         ) : panel === "defense" ? (
           <DefenseEditor view={view} busy={busy} error={error} onSave={onSaveDefense} />
         ) : (
           <div className="arn-modal-scroll">
-            {panel === "ranking" && <Ranking view={view} />}
-            {panel === "history" && <History view={view} />}
-            {panel === "rewards" && <Rewards />}
-            {panel === "shop" && <p className="arn-empty">{t("arena.shop_empty")}</p>}
             {panel === "help" && (
               <div className="arn-help">
                 <p>{t("arena.help_1")}</p>
                 <p>{t("arena.help_2")}</p>
                 <p>{t("arena.help_3")}</p>
                 <p>{t("arena.help_4")}</p>
+                <p>{t("arena.help_5")}</p>
               </div>
             )}
           </div>
@@ -55,41 +53,55 @@ export function ArenaModal({ panel, view, online, busy, error, onClose, onSaveDe
   );
 }
 
-function Ranking({ view }: { view: ArenaView | null }) {
+export function ArenaRankingTab({ view, online }: { view: ArenaView; online: boolean }) {
   const { t, n } = useI18n();
-  if (!view?.ranking.length) return <p className="arn-empty">{t("arena.ranking_empty")}</p>;
-  return <div className="arn-ranking">{view.ranking.map((row) => (
-    <article key={row.id} className={row.id === view.me.id ? "is-me" : ""}>
-      <strong>{t("arena.rank", { n: row.rank })}</strong>
-      <ArenaAvatar heroId={row.avatarHero} name={row.name} />
-      <div><b className="inline-flex items-center gap-1">{row.name}<VipBadge level={row.vip} clickable={row.id === view.me.id} /></b><small>{t(`arena.league.${arenaLeague(row.rating)}`)} · {t("arena.wl", { w: row.wins, l: row.losses })}</small></div>
-      <span>{t("arena.pts", { n: row.rating })}</span>
-    </article>
-  ))}</div>;
-}
+  const [board, setBoard] = useState<"global" | "supreme">("global");
+  const rows: ArenaPlayer[] = board === "supreme" ? view.supremeRanking : view.ranking;
 
-function History({ view }: { view: ArenaView | null }) {
-  const { t, locale } = useI18n();
-  if (!view?.history.length) return <p className="arn-empty">{t("arena.history_empty")}</p>;
-  return <div className="arn-history">{view.history.map((row) => (
-    <article key={row.id}>
-      <span className={row.win ? "is-win" : "is-loss"}>{row.win ? t("arena.victory_up") : t("arena.defeat_up")}</span>
-      {row.opponentAvatarHero && <ArenaAvatar heroId={row.opponentAvatarHero} name={row.opponentName} />}
-      <div><b>{row.opponentName}</b><small>{row.attacking ? t("arena.attack") : t("arena.defense")} · {new Date(row.at).toLocaleString(locale)}</small></div>
-      <strong>{row.ratingDelta > 0 ? "+" : ""}{t("arena.pts", { n: row.ratingDelta })}</strong>
-    </article>
-  ))}</div>;
-}
-
-function Rewards() {
-  const { t, n } = useI18n();
-  const win = arenaReward(true);
-  const loss = arenaReward(false);
-  return <div className="arn-reward-grid">
-    <article><GameArt name="swords" /><h3>{t("arena.victory")}</h3><p>{t("arena.points_n", { n: `+${win.points}` })}</p><span><GameArt name="gold" />{n(win.gold)}</span></article>
-    <article><GameArt name="formation" /><h3>{t("battle.defeat")}</h3><p>{t("arena.points_n", { n: loss.points })}</p><span><GameArt name="gold" />{n(loss.gold)}</span></article>
-    <p>{t("arena.rewards_note")}</p>
-  </div>;
+  return (
+    <div className="arn-ranking-tab">
+      <div className="arn-subtabs" role="tablist">
+        <button type="button" role="tab" aria-selected={board === "global"} className={board === "global" ? "is-active" : ""} onClick={() => setBoard("global")}>
+          {t("arena.ranking_global")}
+        </button>
+        <button type="button" role="tab" aria-selected={board === "supreme"} className={board === "supreme" ? "is-active" : ""} onClick={() => setBoard("supreme")}>
+          {t("arena.ranking_supreme")} ({view.supremeRanking.length}/50)
+        </button>
+      </div>
+      <div className="arn-ranking-scroll">
+        {!online ? (
+          <p className="arn-empty-inline">{t("arena.open_telegram")}</p>
+        ) : rows.length === 0 ? (
+          <p className="arn-empty-inline">
+            {board === "supreme" ? t("arena.supreme_empty") : t("arena.ranking_empty")}
+          </p>
+        ) : (
+          <div className="arn-ranking">
+            {rows.map((row) => (
+              <article key={row.id} className={row.id === view.me.id ? "is-me" : ""}>
+                <strong>{t("arena.rank", { n: row.rank })}</strong>
+                <ArenaAvatar heroId={row.avatarHero} name={row.name} titleKey={row.activeTitle} />
+                <div>
+                  <b className="inline-flex items-center gap-1">
+                    {row.name}
+                    <VipBadge level={row.vip} clickable={row.id === view.me.id} />
+                  </b>
+                  <small className="inline-flex items-center gap-1">
+                    <ArenaLeagueBadge leagueId={row.leagueId} division={row.division} size="xs" />
+                    {formatLeagueLabel(t, row.leagueId, row.division)} · {t("arena.wl", { w: row.wins, l: row.losses })}
+                  </small>
+                  {row.activeTitle && (
+                    <span className="arn-title-chip">{t(`arena.title.${row.activeTitle}`)}</span>
+                  )}
+                </div>
+                <span>{n(row.rating)}</span>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function DefenseEditor({ view, busy, error, onSave }: { view: ArenaView | null; busy: boolean; error: string | null; onSave: (ids: string[]) => void }) {
@@ -128,9 +140,10 @@ function DefenseEditor({ view, busy, error, onSave }: { view: ArenaView | null; 
   </>;
 }
 
-export function ArenaAvatar({ heroId, name }: { heroId: string; name: string }) {
+export function ArenaAvatar({ heroId, name, titleKey }: { heroId: string; name: string; titleKey?: ArenaSupremeTitleKey | null | undefined }) {
   const hero = heroById(heroId) ?? ALL_HEROES[0]!;
-  return <PlayerAvatar hero={hero} name={name} className="arn-avatar" />;
+  const frameClass = titleKey ? ` is-supreme-${titleKey}` : "";
+  return <PlayerAvatar hero={hero} name={name} className={`arn-avatar${frameClass}`} />;
 }
 
 export function PlayerStats({ view }: { view: ArenaView }) {

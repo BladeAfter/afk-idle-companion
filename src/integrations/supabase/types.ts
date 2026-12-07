@@ -184,40 +184,322 @@ export type Database = {
           },
         ]
       }
+      arena_league_config: {
+        Row: {
+          elo_k: number
+          id: string
+          leagues: NonNullable<Json>
+          max_repeat_opponent_daily: number
+          min_season_battles: number
+          season_duration_days: number
+          season_reset_ratio: number
+          supreme_top_limit: number
+          updated_at: string
+          updated_by: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          elo_k?: number
+          id: string
+          leagues: NonNullable<Json>
+          max_repeat_opponent_daily?: number
+          min_season_battles?: number
+          season_duration_days?: number
+          season_reset_ratio?: number
+          supreme_top_limit?: number
+          updated_at?: string
+          updated_by?: number | null
+        }
+        Update: {
+          elo_k?: number
+          id?: string
+          leagues?: NonNullable<Json>
+          max_repeat_opponent_daily?: number
+          min_season_battles?: number
+          season_duration_days?: number
+          season_reset_ratio?: number
+          supreme_top_limit?: number
+          updated_at?: string
+          updated_by?: number | null
+        }
+        Relationships: []
+      }
       arena_profiles: {
         Row: {
+          active_title: string | null
+          active_title_season: number | null
           avatar_hero: string
+          current_season_number: number
           defense: NonNullable<Json>
           defense_power: number
+          highest_league: string
+          highest_rating: number
           losses: number
           player_name: string
           rating: number
+          season_battles: number
+          season_highest_league: string
+          season_highest_rating: number
           telegram_id: number
           updated_at: string
           wins: number
         }
         ComputedFields: never
         Insert: {
+          active_title?: string | null
+          active_title_season?: number | null
           avatar_hero?: string
+          current_season_number?: number
           defense?: NonNullable<Json>
           defense_power?: number
+          highest_league?: string
+          highest_rating?: number
           losses?: number
           player_name?: string
           rating?: number
+          season_battles?: number
+          season_highest_league?: string
+          season_highest_rating?: number
           telegram_id: number
           updated_at?: string
           wins?: number
         }
         Update: {
+          active_title?: string | null
+          active_title_season?: number | null
           avatar_hero?: string
+          current_season_number?: number
           defense?: NonNullable<Json>
           defense_power?: number
+          highest_league?: string
+          highest_rating?: number
           losses?: number
           player_name?: string
           rating?: number
+          season_battles?: number
+          season_highest_league?: string
+          season_highest_rating?: number
           telegram_id?: number
           updated_at?: string
           wins?: number
+        }
+        Relationships: []
+      }
+      arena_promotion_claims: {
+        Row: {
+          claimed_at: string
+          gold_awarded: number
+          honor_awarded: number
+          league_id: string
+          season_number: number
+          telegram_id: number
+          title_key: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          gold_awarded?: number
+          honor_awarded?: number
+          league_id: string
+          season_number?: number
+          telegram_id: number
+          title_key?: string | null
+        }
+        Update: {
+          claimed_at?: string
+          gold_awarded?: number
+          honor_awarded?: number
+          league_id?: string
+          season_number?: number
+          telegram_id?: number
+          title_key?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_promotion_claims_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      arena_rating_history: {
+        Row: {
+          created_at: string
+          delta: number
+          event_type: string
+          gold_awarded: number
+          honor_awarded: number
+          id: string
+          league_after: string
+          league_before: string
+          meta: NonNullable<Json>
+          rating_after: number
+          rating_before: number
+          season_number: number
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          delta: number
+          event_type: string
+          gold_awarded?: number
+          honor_awarded?: number
+          id?: string
+          league_after: string
+          league_before: string
+          meta?: NonNullable<Json>
+          rating_after: number
+          rating_before: number
+          season_number?: number
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          event_type?: string
+          gold_awarded?: number
+          honor_awarded?: number
+          id?: string
+          league_after?: string
+          league_before?: string
+          meta?: NonNullable<Json>
+          rating_after?: number
+          rating_before?: number
+          season_number?: number
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_rating_history_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      arena_season_results: {
+        Row: {
+          battles_played: number
+          claim_request_id: string | null
+          claimed_at: string | null
+          created_at: string
+          eligible: boolean
+          final_division: string | null
+          final_league: string
+          final_rank: number
+          final_rating: number
+          id: string
+          losses: number
+          reward_gold: number
+          reward_honor: number
+          season_id: string
+          season_number: number
+          supreme_rank: number | null
+          telegram_id: number
+          title_key: string | null
+          wins: number
+        }
+        ComputedFields: never
+        Insert: {
+          battles_played?: number
+          claim_request_id?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          eligible?: boolean
+          final_division?: string | null
+          final_league: string
+          final_rank: number
+          final_rating: number
+          id?: string
+          losses?: number
+          reward_gold?: number
+          reward_honor?: number
+          season_id: string
+          season_number: number
+          supreme_rank?: number | null
+          telegram_id: number
+          title_key?: string | null
+          wins?: number
+        }
+        Update: {
+          battles_played?: number
+          claim_request_id?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          eligible?: boolean
+          final_division?: string | null
+          final_league?: string
+          final_rank?: number
+          final_rating?: number
+          id?: string
+          losses?: number
+          reward_gold?: number
+          reward_honor?: number
+          season_id?: string
+          season_number?: number
+          supreme_rank?: number | null
+          telegram_id?: number
+          title_key?: string | null
+          wins?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_season_results_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "arena_seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_season_results_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      arena_seasons: {
+        Row: {
+          created_at: string
+          duration_days: number
+          ends_at: string
+          finalized_at: string | null
+          id: string
+          name: string
+          reset_ratio: number
+          season_number: number
+          started_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          duration_days?: number
+          ends_at: string
+          finalized_at?: string | null
+          id?: string
+          name: string
+          reset_ratio?: number
+          season_number: number
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          duration_days?: number
+          ends_at?: string
+          finalized_at?: string | null
+          id?: string
+          name?: string
+          reset_ratio?: number
+          season_number?: number
+          started_at?: string
+          status?: string
         }
         Relationships: []
       }
@@ -1600,12 +1882,17 @@ export type Database = {
       }
     }
     Functions: {
+      admin_get_arena_metrics: { Args: { p_actor_id: number }; Returns: Json }
       admin_review_suspicious_flag: {
         Args: { p_actor_id: number; p_flag_id: string; p_status: string }
         Returns: Json
       }
       admin_toggle_social_mission: {
         Args: { p_active: boolean; p_actor_id: number; p_id: string }
+        Returns: Json
+      }
+      admin_update_arena_config: {
+        Args: { p_actor_id: number; p_patch: Json }
         Returns: Json
       }
       admin_update_diamond_config: {
@@ -1631,8 +1918,52 @@ export type Database = {
         Args: { p_purchase_index: number }
         Returns: number
       }
+      arena_credit_special_honor: {
+        Args: {
+          p_amount: number
+          p_ref: string
+          p_source: string
+          p_telegram_id: number
+        }
+        Returns: number
+      }
       arena_daily_attempt_limit: { Args: { p_vip: number }; Returns: number }
       arena_daily_purchase_limit: { Args: { p_vip: number }; Returns: number }
+      arena_elo_delta: {
+        Args: {
+          p_attacker_rating: number
+          p_attacker_win: boolean
+          p_defender_rating: number
+          p_k?: number
+        }
+        Returns: number
+      }
+      arena_ensure_active_season: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          duration_days: number
+          ends_at: string
+          finalized_at: string | null
+          id: string
+          name: string
+          reset_ratio: number
+          season_number: number
+          started_at: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "arena_seasons"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      arena_league_for_rating: {
+        Args: { p_leagues: Json; p_rating: number }
+        Returns: Json
+      }
+      arena_league_order: { Args: { p_league: string }; Returns: number }
       arena_rating_delta: {
         Args: {
           p_attacker_rating: number
@@ -1641,6 +1972,10 @@ export type Database = {
           p_same_opponent_today: number
         }
         Returns: number
+      }
+      arena_supreme_title_for_rank: {
+        Args: { p_rank: number }
+        Returns: string
       }
       ascend_hero_stars: {
         Args: {
@@ -1668,6 +2003,14 @@ export type Database = {
         Returns: Json
       }
       claim_ambassador_daily: { Args: { p_telegram_id: number }; Returns: Json }
+      claim_arena_season_reward: {
+        Args: {
+          p_request_id: string
+          p_season_id: string
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
       claim_referral: {
         Args: { p_code: string; p_invitee: number }
         Returns: string
@@ -1678,6 +2021,10 @@ export type Database = {
           p_telegram_id: number
           p_verified_status: string
         }
+        Returns: Json
+      }
+      finalize_arena_season: {
+        Args: { p_actor_id?: number; p_force?: boolean }
         Returns: Json
       }
       friendship_action: {

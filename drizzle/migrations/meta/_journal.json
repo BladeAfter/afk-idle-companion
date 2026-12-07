@@ -155,6 +155,13 @@
       "when": 1796607702026,
       "tag": "0021_client_perf_telemetry",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796610910763,
+      "tag": "0022_arena_competitive_leagues_and_season_1",
+      "breakpoints": true
     }
   ]
 }

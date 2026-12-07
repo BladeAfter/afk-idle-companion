@@ -48,6 +48,9 @@ const KEYS: Record<string, string> = {
  ,"Sem tentativas disponíveis na Arena hoje": "arena.err_no_attempts"
  ,"Limite diário de compras na Arena atingido": "arena.err_buy_limit"
  ,"Não foi possível comprar a tentativa": "arena.err_buy_failed"
+ ,"Limite diário de 2 combates contra este oponente atingido": "arena.err_repeat_limit"
+ ,"É necessário completar o mínimo de combates da temporada": "arena.err_season_ineligible"
+ ,"Não foi possível resgatar a recompensa da temporada": "arena.err_season_claim"
 };
 
 export function serverMessage(t: (key: string, vars?: Record<string, string | number>) => string, message: string): string {

@@ -1,12 +1,27 @@
 import type { BattleResult } from "./battle";
 import type { HeroDef } from "@/game/heroes/types";
 import { VIP_MAX_LEVEL, clampVipLevel, vipArenaDailyLimit, vipArenaPurchaseLimit } from "./vip";
+import {
+  ARENA_DEFAULT_ELO_K,
+  ARENA_DEFAULT_MAX_REPEAT_DAILY,
+  ARENA_DEFAULT_MIN_SEASON_BATTLES,
+  ARENA_DEFAULT_RESET_RATIO,
+  ARENA_DEFAULT_SEASON_DAYS,
+  ARENA_LEAGUES,
+  arenaEloDelta,
+  resolveArenaLeague,
+  type ArenaDivision,
+  type ArenaLeagueDef,
+  type ArenaLeagueId,
+  type ArenaPromotionReward,
+  type ArenaSeasonInfo,
+  type ArenaSeasonResult,
+  type ArenaSupremeTitleKey,
+} from "./arenaLeagues";
 
-export const ARENA_WIN_POINTS = 25;
-export const ARENA_LOSS_POINTS = -15;
 export const ARENA_WIN_GOLD = 20_000;
 export const ARENA_LOSS_GOLD = 2_000;
-export const ARENA_REPEAT_OPPONENT_CAP = 2;
+export const ARENA_REPEAT_OPPONENT_CAP = ARENA_DEFAULT_MAX_REPEAT_DAILY;
 export const ARENA_PURCHASE_COSTS = [50, 75, 100, 150, 200, 250, 300, 400, 500, 600] as const;
 
 export interface ArenaAttemptStatus {
@@ -33,6 +48,15 @@ export interface ArenaPlayer {
   avatarHero: string;
   defense: HeroDef[];
   vip?: number;
+  leagueId: ArenaLeagueId;
+  division: ArenaDivision | null;
+  supremeRank?: number | null;
+  activeTitle?: ArenaSupremeTitleKey | null;
+  highestLeague?: ArenaLeagueId;
+  highestRating?: number;
+  seasonHighestLeague?: ArenaLeagueId;
+  seasonBattles?: number;
+  repeatBattlesToday?: number;
 }
 
 export interface ArenaHistoryEntry {
@@ -51,8 +75,13 @@ export interface ArenaView {
   me: ArenaPlayer;
   opponents: ArenaPlayer[];
   ranking: ArenaPlayer[];
+  supremeRanking: ArenaPlayer[];
   history: ArenaHistoryEntry[];
-  season: { name: string; endsAt: string };
+  season: ArenaSeasonInfo;
+  leagues: ArenaLeagueDef[];
+  claimedPromotions: ArenaLeagueId[];
+  seasonHistory: ArenaSeasonResult[];
+  pendingSeasonReward: ArenaSeasonResult | null;
   attempts: ArenaAttemptStatus;
 }
 
@@ -68,6 +97,13 @@ export interface ArenaBattlePayload {
   honor?: number;
   /** True when the attacker reached the daily repeat-opponent rating cap. */
   repeatCapped?: boolean;
+  leagueBefore?: ArenaLeagueId;
+  leagueAfter?: ArenaLeagueId;
+  divisionBefore?: ArenaDivision | null;
+  divisionAfter?: ArenaDivision | null;
+  promoted?: boolean;
+  demoted?: boolean;
+  promotionReward?: ArenaPromotionReward | null;
 }
 
 export function arenaDailyAttemptLimit(vip: number): number {
@@ -142,43 +178,31 @@ export function arenaNextVipAttemptBenefit(vip: number) {
   };
 }
 
-/** Rating delta scaled by opponent rating difference with repeat-opponent anti-farming; never VIP-multiplied. */
+/** Competitive Elo rating delta (default K = 32) with repeat-opponent anti-farming; never VIP-multiplied. */
 export function arenaRatingDelta(
   attackerRating: number,
   defenderRating: number,
   win: boolean,
   sameOpponentToday = 0,
+  eloK = ARENA_DEFAULT_ELO_K,
 ): number {
-  const diff = Math.floor(defenderRating) - Math.floor(attackerRating);
-  const shift = Math.min(15, Math.max(-15, Math.trunc(diff / 30)));
-  if (win) {
-    if (sameOpponentToday >= ARENA_REPEAT_OPPONENT_CAP) return 0;
-    const base = Math.max(8, ARENA_WIN_POINTS + shift);
-    if (sameOpponentToday === 1) return Math.max(1, Math.trunc(base / 2));
-    return base;
-  }
-  return Math.min(-5, Math.max(-30, ARENA_LOSS_POINTS + shift));
+  if (sameOpponentToday >= ARENA_REPEAT_OPPONENT_CAP) return 0;
+  return arenaEloDelta(attackerRating, defenderRating, win, eloK);
 }
 
 export const arenaReward = (
   win: boolean,
-  attackerRating = 1000,
-  defenderRating = 1000,
+  attackerRating = 0,
+  defenderRating = 0,
   sameOpponentToday = 0,
+  eloK = ARENA_DEFAULT_ELO_K,
 ) => ({
-  points: arenaRatingDelta(attackerRating, defenderRating, win, sameOpponentToday),
+  points: arenaRatingDelta(attackerRating, defenderRating, win, sameOpponentToday, eloK),
   gold: win ? ARENA_WIN_GOLD : ARENA_LOSS_GOLD,
 });
 
-export const arenaLeague = (rating: number) => {
-  if (rating >= 2600) return "Lenda";
-  if (rating >= 2200) return "Mestre";
-  if (rating >= 1800) return "Diamante";
-  if (rating >= 1500) return "Platina";
-  if (rating >= 1200) return "Ouro";
-  if (rating >= 1000) return "Prata";
-  return "Bronze";
-};
+export const arenaLeague = (rating: number, supremeRank?: number | null): ArenaLeagueId =>
+  resolveArenaLeague(rating, { supremeRank: supremeRank ?? null }).league.id;
 
 export const arenaWinRate = (wins: number, losses: number) => {
   const total = Math.max(0, wins) + Math.max(0, losses);
@@ -190,12 +214,25 @@ export function normalizeArenaTeam(ids: string[], validIds: ReadonlySet<string>)
   return [...new Set(ids)].filter((id) => validIds.has(id)).slice(0, 5);
 }
 
-/** Fourteen-day competitive seasons; no resources are reset by this display helper. */
-export function arenaSeason(now: Date) {
-  const start = Date.UTC(2026, 0, 5);
-  const length = 14 * 86_400_000;
+/** Fallback Season 1 preview (15 days) when offline outside Telegram; live seasons come from Cloud. */
+export function arenaSeason(now: Date): ArenaSeasonInfo {
+  const start = Date.UTC(2026, 11, 7, 2, 35, 0);
+  const length = ARENA_DEFAULT_SEASON_DAYS * 86_400_000;
   const index = Math.max(0, Math.floor((now.getTime() - start) / length));
   const seasonStart = start + index * length;
-  const endsAt = new Date(seasonStart + length).toISOString();
-  return { name: `Temporada ${index + 1}`, endsAt };
+  return {
+    id: `preview-s${index + 1}`,
+    seasonNumber: index + 1,
+    name: `Temporada ${index + 1}`,
+    startedAt: new Date(seasonStart).toISOString(),
+    endsAt: new Date(seasonStart + length).toISOString(),
+    durationDays: ARENA_DEFAULT_SEASON_DAYS,
+    resetRatio: ARENA_DEFAULT_RESET_RATIO,
+    status: "active",
+    minBattles: ARENA_DEFAULT_MIN_SEASON_BATTLES,
+    eloK: ARENA_DEFAULT_ELO_K,
+    maxRepeatDaily: ARENA_DEFAULT_MAX_REPEAT_DAILY,
+  };
 }
+
+export { ARENA_LEAGUES };

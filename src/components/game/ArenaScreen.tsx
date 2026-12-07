@@ -6,30 +6,48 @@ import { Link } from "@tanstack/react-router";
 import { useGraphics } from "@/lib/graphics";
 import { sceneUrl } from "@/lib/responsiveAssets";
 import { GameArt } from "./GameArt";
-import { buyArenaAttempt, challengeArena, getArena, saveArenaDefense } from "@/lib/arena.functions";
+import { buyArenaAttempt, challengeArena, claimArenaSeasonReward, getArena, saveArenaDefense } from "@/lib/arena.functions";
 import { flushCloudEconomy, profileHero, replaceGame, teamPower, useGame } from "@/game/core/store";
 import { heroById, type HeroDef } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
-import { arenaAttemptStatusPreview, arenaLeague, arenaSeason, type ArenaBattlePayload, type ArenaPlayer, type ArenaView } from "@/game/core/arena";
+import {
+  ARENA_LEAGUES,
+  arenaAttemptStatusPreview,
+  arenaSeason,
+  arenaWinRate,
+  type ArenaBattlePayload,
+  type ArenaPlayer,
+  type ArenaView,
+} from "@/game/core/arena";
+import { resolveArenaLeague, type ArenaDivision, type ArenaLeagueId, type ArenaPromotionReward } from "@/game/core/arenaLeagues";
+import { compact } from "@/lib/format";
 import { tgInitData } from "./GuildOnline";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { BattleView, type BattleSetup } from "./BattleView";
 import { ArenaAttemptsBar, ArenaBuyAttemptModal, useArenaResetCountdown } from "./ArenaAttemptsBar";
-import { ArenaAvatar, ArenaModal, PlayerStats, type ArenaPanel } from "./ArenaPanels";
+import { ArenaAvatar, ArenaModal, ArenaRankingTab, type ArenaPanel } from "./ArenaPanels";
+import { ArenaLeagueBadge, ArenaLeaguesTab, ArenaPromotionModal, formatLeagueLabel } from "./ArenaLeagueComponents";
+import { ArenaRewardsTab } from "./ArenaRewardsTab";
+import { ARENA_LEAGUE_EMBLEM } from "./arenaLeagueArt";
+import { PointShop } from "./PointShop";
 import { HeroStars } from "./HeroStars";
 import { VipBadge } from "./VipBadge";
 import { effectiveVipLevel } from "@/game/core/vip";
 import { initializeArenaOnce } from "./arenaInitialization";
+import "./arena-leagues.css";
 
-const ACTIONS: { id: ArenaPanel; name: string }[] = [
-  { id: "ranking", name: "arena.ranking" },
-  { id: "rewards", name: "arena.rewards" },
-  { id: "history", name: "arena.history" },
-  { id: "defense", name: "arena.defense" },
-  { id: "shop", name: "arena.shop" },
+type ArenaTab = "battle" | "ranking" | "leagues" | "rewards" | "shop";
+
+const TABS: { id: ArenaTab; key: string }[] = [
+  { id: "battle", key: "arena.tab.battle" },
+  { id: "ranking", key: "arena.ranking" },
+  { id: "leagues", key: "arena.tab.leagues" },
+  { id: "rewards", key: "arena.rewards" },
+  { id: "shop", key: "arena.shop" },
 ];
 
 type ActiveFight = { setup: BattleSetup; payload: ArenaBattlePayload; view: ArenaView; opponentName: string };
+type PromoPopup = { leagueId: ArenaLeagueId; division: ArenaDivision | null; reward: ArenaPromotionReward | null };
 
 export function ArenaScreen() {
   const {t:uiT}=useInterfaceLanguage();
@@ -44,9 +62,11 @@ export function ArenaScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [tab, setTab] = useState<ArenaTab>("battle");
   const [panel, setPanel] = useState<ArenaPanel | null>(null);
   const [pending, setPending] = useState<ArenaPlayer | null>(null);
   const [fight, setFight] = useState<ActiveFight | null>(null);
+  const [promo, setPromo] = useState<PromoPopup | null>(null);
   const [localPower, setLocalPower] = useState(0);
   const [countdown, setCountdown] = useState("");
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
@@ -55,14 +75,45 @@ export function ArenaScreen() {
   const [localDefense, setLocalDefense] = useState<HeroDef[]>([]);
   const currentVip = effectiveVipLevel(g.vip, g.vipExp);
   const selectedAvatarId = profileHero(g)?.id ?? localDefense[0]?.id ?? "";
-  const fallback = useMemo<ArenaView>(() => ({
-    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: selectedAvatarId, defense: localDefense, vip: currentVip },
-    opponents: [], ranking: [], history: [], season: arenaSeason(new Date()),
-    attempts: arenaAttemptStatusPreview(currentVip),
-  }), [g.playerName, g.arenaPoints, currentVip, localPower, localDefense, selectedAvatarId]);
+  const fallback = useMemo<ArenaView>(() => {
+    const res = resolveArenaLeague(g.arenaPoints);
+    return {
+      me: {
+        id: 0,
+        name: g.playerName,
+        rating: g.arenaPoints,
+        rank: 0,
+        wins: 0,
+        losses: 0,
+        defensePower: localPower,
+        avatarHero: selectedAvatarId,
+        defense: localDefense,
+        vip: currentVip,
+        leagueId: res.league.id,
+        division: res.division,
+        highestLeague: res.league.id,
+        seasonHighestLeague: res.league.id,
+        seasonBattles: 0,
+      },
+      opponents: [],
+      ranking: [],
+      supremeRanking: [],
+      history: [],
+      season: arenaSeason(new Date()),
+      leagues: [...ARENA_LEAGUES],
+      claimedPromotions: [],
+      seasonHistory: [],
+      pendingSeasonReward: null,
+      attempts: arenaAttemptStatusPreview(currentVip),
+    };
+  }, [g.playerName, g.arenaPoints, currentVip, localPower, localDefense, selectedAvatarId]);
   const current = view
     ? { ...view, me: { ...view.me, avatarHero: selectedAvatarId || view.me.avatarHero } }
     : fallback;
+  const leagueProgress = useMemo(
+    () => resolveArenaLeague(current.me.rating, { supremeRank: current.me.supremeRank ?? null, leagues: current.leagues }),
+    [current.me.rating, current.me.supremeRank, current.leagues],
+  );
 
   const applyView = useCallback((next: ArenaView) => {
     setView(next);
@@ -178,10 +229,32 @@ export function ArenaScreen() {
     finally { setBusy(false); }
   };
 
+  const handleClaimSeason = async (seasonId: string) => {
+    setBusy(true); setError(null);
+    try {
+      const initData = await syncProgress();
+      const res = await claimArenaSeasonReward({
+        data: { initData, seasonId, requestId: globalThis.crypto.randomUUID() },
+      });
+      replaceGame(JSON.parse(res.save));
+      applyView(res.view);
+      setNote(t("arena.season_claimed_msg", { gold: n(res.receipt.gold), honor: n(res.receipt.honor) }));
+    } catch (cause) {
+      setError(errText(cause, "arena.err_season_claim"));
+    } finally { setBusy(false); }
+  };
+
   const finishBattle = () => {
     if (!fight) return;
     applyView(fight.view);
     const pts = fight.payload.ratingDelta;
+    if (fight.payload.promoted && fight.payload.leagueAfter) {
+      setPromo({
+        leagueId: fight.payload.leagueAfter,
+        division: fight.payload.divisionAfter ?? null,
+        reward: fight.payload.promotionReward ?? null,
+      });
+    }
     setNote(fight.payload.win
       ? fight.payload.repeatCapped
         ? t("arena.win_repeat_msg", { name: fight.opponentName, gold: fight.payload.gold })
@@ -211,65 +284,154 @@ export function ArenaScreen() {
           />
         </header>
 
-        <section className="arn-season" aria-label={t("arena.season_label")}>
-          <b>{t("arena.season", { n: Number(current.season.name.replace(/\D/g, "")) || 1 })}</b>
-          <span>{t("arena.remaining")} {countdown || "—"}</span>
-        </section>
-
-        <section className="arn-league" aria-label={t("arena.your_league")}>
-          <strong>{t("arena.league", { name: t(`arena.league.${arenaLeague(current.me.rating)}`) })}</strong>
-          <span>{t("arena.points", { n: current.me.rating })}</span>
-          <button onClick={() => setPanel("ranking")} aria-label={t("arena.league_info")}>i</button>
-        </section>
-
-        <section className="arn-player" aria-label={t("arena.performance")}>
-          <ArenaAvatar heroId={current.me.avatarHero} name={current.me.name} />
-          <div className="arn-player-name"><h2 className="inline-flex items-center gap-1">{current.me.name}<VipBadge level={current.me.vip ?? effectiveVipLevel(g.vip, g.vipExp)} clickable /></h2><p>{uiT("temple.lv")}{g.playerLevel}</p></div>
-          <PlayerStats view={current} />
-          <button className="arn-defense-button" onClick={() => setPanel("defense")}>{t("arena.defense_formation")}</button>
-          <ArenaTeam team={current.me.defense} showLevel />
-        </section>
-
-        <section className={`arn-opponents${current.opponents.length === 0 ? " is-vacant" : ""}`} aria-label={t("arena.opponents_available")}>
-          <h2>{t("arena.opponents")}</h2>
-          <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()} aria-label={t("arena.refresh")}>↻</button>
-          <div className="arn-opponent-list">
-            {Array.from({ length: Math.max(1, current.opponents.length) }, (_, index) => {
-              const opponent = current.opponents[index];
-              return opponent ? (
-                <article className="arn-opponent" key={opponent.id}>
-                  <ArenaAvatar heroId={opponent.avatarHero} name={opponent.name} />
-                  <div className="arn-opponent-info">
-                    <h3 className="inline-flex items-center gap-1">{opponent.name}<VipBadge level={opponent.vip} /></h3>
-                    <p>{t("arena.rank_label")} <b>{opponent.rank ? t("arena.rank", { n: opponent.rank }) : "—"}</b></p>
-                    <p>{t("arena.power")} <b>{n(opponent.defensePower)}</b></p>
-                  </div>
-                  <ArenaTeam team={opponent.defense} />
-                  <button
-                    className="arn-challenge"
-                    disabled={busy || !online || current.attempts.available <= 0}
-                    onClick={() => { setError(null); setPending(opponent); }}
-                  >{t("tower.challenge")}</button>
-                </article>
-              ) : (
-                <article className="arn-opponent is-empty" key={`empty-${index}`}>
-                  <div className="arn-opponent-info"><h3>{t("arena.waiting")}</h3><p>{t("arena.waiting_d")}</p></div>
-                </article>
-              );
-            })}
+        <section className="arn-league-banner" aria-label={t("arena.your_league")}>
+          <img
+            src={ARENA_LEAGUE_EMBLEM[leagueProgress.league.id]}
+            alt={t(`arena.league_name.${leagueProgress.league.id}`)}
+            className="arn-lb-emblem"
+            onClick={() => setTab("leagues")}
+          />
+          <div className="arn-lb-info">
+            <div className="arn-lb-top">
+              <strong>{formatLeagueLabel(t, leagueProgress.league.id, leagueProgress.division)}</strong>
+              <span dir="ltr">{n(current.me.rating)} pts</span>
+            </div>
+            <div className="arn-lb-bar" aria-hidden>
+              <i style={{ width: `${leagueProgress.progressPct}%` }} />
+            </div>
+            <div className="arn-lb-sub">
+              <span>{t("arena.rank_label")} {current.me.rank ? `#${current.me.rank}` : "—"}</span>
+              <span>
+                {leagueProgress.nextThreshold !== null
+                  ? t("arena.next_tier_pts", { n: n(leagueProgress.pointsToNext) })
+                  : leagueProgress.supremeRank
+                    ? t("arena.supreme_rank_tag", { n: leagueProgress.supremeRank })
+                    : t("arena.max_tier_label")}
+              </span>
+            </div>
           </div>
-          {!online && !loading && <p className="arn-online-note">{t("arena.open_telegram")}</p>}
-          {loading && <p className="arn-online-note">{t("arena.searching")}</p>}
+          <div className="arn-lb-season">
+            <b>{t("arena.season", { n: current.season.seasonNumber })}</b>
+            <span>{countdown || "—"}</span>
+            {current.pendingSeasonReward && (
+              <button type="button" className="arn-pending-dot" onClick={() => setTab("rewards")}>
+                {t("missions.claim")}
+              </button>
+            )}
+          </div>
         </section>
 
-        <nav className="arn-actions" aria-label={t("arena.features")}>
-          {ACTIONS.map((action) => <button key={action.id} onClick={() => { setError(null); setPanel(action.id); }}><span>{t(action.name)}</span></button>)}
+        <nav className="arn-tabs" role="tablist" aria-label={t("arena.features")}>
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              className={tab === item.id ? "is-active" : ""}
+              onClick={() => { setError(null); setTab(item.id); }}
+            >
+              {t(item.key)}
+              {item.id === "rewards" && current.pendingSeasonReward && <i className="arn-tab-pip" aria-hidden />}
+            </button>
+          ))}
         </nav>
+
+        <div className="arn-body">
+          {tab === "battle" && (
+            <>
+              <section className="arn-me-strip" aria-label={t("arena.performance")}>
+                <ArenaAvatar heroId={current.me.avatarHero} name={current.me.name} titleKey={current.me.activeTitle} />
+                <div className="arn-me-meta">
+                  <h2 className="inline-flex items-center gap-1">
+                    {current.me.name}
+                    <VipBadge level={current.me.vip ?? currentVip} clickable />
+                  </h2>
+                  <div className="arn-me-kpis">
+                    <span>{t("arena.power")} <b>{compact(current.me.defensePower)}</b></span>
+                    <span>{t("arena.wl", { w: current.me.wins, l: current.me.losses })} ({arenaWinRate(current.me.wins, current.me.losses)}%)</span>
+                    <span dir="ltr">{t("arena.season_battles")}: <b>{current.me.seasonBattles ?? 0}/{current.season.minBattles}</b></span>
+                  </div>
+                  {current.me.activeTitle && (
+                    <span className="arn-title-chip">{t(`arena.title.${current.me.activeTitle}`)}</span>
+                  )}
+                </div>
+                <button type="button" className="arn-me-def-btn" onClick={() => setPanel("defense")}>
+                  {t("arena.defense")}
+                </button>
+              </section>
+
+              <section className={`arn-opponents${current.opponents.length === 0 ? " is-vacant" : ""}`} aria-label={t("arena.opponents_available")}>
+                <h2>{t("arena.opponents")}</h2>
+                <button className="arn-refresh" disabled={busy || loading || !online} onClick={() => void load()} aria-label={t("arena.refresh")}>↻</button>
+                <div className="arn-opponent-list">
+                  {Array.from({ length: Math.max(1, current.opponents.length) }, (_, index) => {
+                    const opponent = current.opponents[index];
+                    return opponent ? (
+                      <article className="arn-opponent" key={opponent.id}>
+                        <ArenaAvatar heroId={opponent.avatarHero} name={opponent.name} titleKey={opponent.activeTitle} />
+                        <div className="arn-opponent-info">
+                          <h3 className="inline-flex items-center gap-1">{opponent.name}<VipBadge level={opponent.vip} /></h3>
+                          <div className="arn-opp-league">
+                            <ArenaLeagueBadge leagueId={opponent.leagueId} division={opponent.division} size="xs" />
+                            <span>{formatLeagueLabel(t, opponent.leagueId, opponent.division)} · {n(opponent.rating)}</span>
+                          </div>
+                          <p>{t("arena.power")} <b>{n(opponent.defensePower)}</b></p>
+                        </div>
+                        <ArenaTeam team={opponent.defense} />
+                        <button
+                          className="arn-challenge"
+                          disabled={busy || !online || current.attempts.available <= 0}
+                          onClick={() => { setError(null); setPending(opponent); }}
+                        >{t("tower.challenge")}</button>
+                      </article>
+                    ) : (
+                      <article className="arn-opponent is-empty" key={`empty-${index}`}>
+                        <div className="arn-opponent-info"><h3>{t("arena.waiting")}</h3><p>{t("arena.waiting_d")}</p></div>
+                      </article>
+                    );
+                  })}
+                </div>
+                {!online && !loading && <p className="arn-online-note">{t("arena.open_telegram")}</p>}
+                {loading && <p className="arn-online-note">{t("arena.searching")}</p>}
+              </section>
+            </>
+          )}
+
+          {tab === "ranking" && <ArenaRankingTab view={current} online={online} />}
+          {tab === "leagues" && (
+            <ArenaLeaguesTab
+              leagues={current.leagues}
+              currentLeague={leagueProgress.league.id}
+              currentDivision={leagueProgress.division}
+              highestLeague={current.me.highestLeague ?? "iron"}
+              claimedPromotions={current.claimedPromotions}
+              minBattles={current.season.minBattles}
+            />
+          )}
+          {tab === "rewards" && (
+            <ArenaRewardsTab
+              view={current}
+              online={online}
+              busy={busy}
+              countdown={countdown}
+              onClaimSeason={(sid) => void handleClaimSeason(sid)}
+            />
+          )}
+          {tab === "shop" && (
+            <div className="arn-shop-tab">
+              <div className="arn-shop-scroll">
+                <PointShop shop="arena" />
+              </div>
+            </div>
+          )}
+        </div>
 
         {(note || error) && <button className={`arn-note${error ? " is-error" : ""}`} onClick={() => { setNote(null); setError(null); }}>{error ?? note}<span>{t("common.close")}</span></button>}
         {busy && <div className="arn-busy" role="status">{t("arena.validating")}</div>}
         {pending && <BattleFormationModal onClose={() => setPending(null)} onFight={() => void challenge()} />}
         {panel && <ArenaModal panel={panel} view={view} online={online} busy={busy} error={error} onClose={() => setPanel(null)} onSaveDefense={(ids) => void saveDefense(ids)} />}
+        {promo && <ArenaPromotionModal leagueId={promo.leagueId} division={promo.division} reward={promo.reward} onClose={() => setPromo(null)} />}
         {buyOpen && (
           <ArenaBuyAttemptModal
             attempts={current.attempts}

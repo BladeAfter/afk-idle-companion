@@ -1,0 +1,548 @@
+/* Competitive Arena Leagues, Seasons, 5-Tab Bar, Emblems & Supreme Avatar Frames */
+.arn-league-banner {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1.4cqw 2.2cqw;
+  border: 0.3cqw solid var(--arena-gold);
+  border-radius: 2.2cqw;
+  background: radial-gradient(ellipse at 18% 50%, oklch(0.36 0.14 300 / .55), transparent 56%),
+    linear-gradient(180deg, oklch(0.18 0.065 292 / .94), oklch(0.11 0.04 295 / .96));
+  box-shadow: 0 0.8cqw 2cqw oklch(0 0 0 / .45), inset 0 0 1.4cqw oklch(0.84 0.15 84 / .18);
+}
+.arn-lb-emblem {
+  width: 12.5cqw;
+  height: 12.5cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0.4cqw 1.2cqw oklch(0.78 0.16 84 / .5));
+  cursor: pointer;
+}
+.arn-lb-info { min-width: 0; display: flex; flex-direction: column; gap: 0.7cqw; }
+.arn-lb-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1.2cqw; min-width: 0; }
+.arn-lb-top strong {
+  font: 900 3.3cqw/1.05 var(--font-display);
+  color: var(--arena-gold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arn-lb-top span { font: 800 2.55cqw/1 var(--font-ui); color: var(--arena-ink); white-space: nowrap; }
+.arn-lb-bar {
+  position: relative;
+  height: 1.5cqw;
+  border-radius: 999px;
+  background: oklch(0.08 0.03 295 / .9);
+  border: 0.18cqw solid oklch(0.72 0.12 85 / .38);
+  overflow: hidden;
+}
+.arn-lb-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, oklch(0.72 0.17 85), oklch(0.92 0.16 90));
+  transition: width 300ms ease;
+}
+.arn-lb-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  font: 700 2.15cqw/1.1 var(--font-ui);
+  color: var(--ink-dim);
+}
+.arn-lb-season {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5cqw;
+  text-align: right;
+}
+.arn-lb-season b { font: 900 2.5cqw/1 var(--font-display); color: var(--arena-gold); white-space: nowrap; }
+.arn-lb-season span { font: 700 2.1cqw/1 var(--font-ui); color: var(--arena-muted); white-space: nowrap; }
+.arn-lb-season .arn-pending-dot {
+  margin-top: 0.3cqw;
+  padding: 0.35cqw 1.1cqw;
+  border-radius: 999px;
+  background: var(--gradient-gold);
+  color: var(--wood-dark);
+  font: 900 2cqw/1 var(--font-ui);
+  border: 0;
+}
+
+/* 5-Tab Compact Navigation Bar */
+.arn-tabs {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1cqw;
+}
+.arn-tabs button {
+  position: relative;
+  min-width: 0;
+  padding: 1.5cqw 0.6cqw;
+  border: 0.24cqw solid var(--arena-gold-deep);
+  border-radius: 1.6cqw;
+  background: linear-gradient(180deg, oklch(0.2 0.06 296 / .92), oklch(0.12 0.04 298 / .95));
+  color: var(--arena-ink);
+  font: 800 2.4cqw/1.1 var(--font-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arn-tabs button.is-active {
+  color: var(--wood-dark);
+  border-color: var(--parchment-light);
+  background: linear-gradient(180deg, var(--parchment-light), var(--arena-gold) 60%, var(--gold));
+  box-shadow: 0 0.4cqw 1.2cqw oklch(0.78 0.16 85 / .4);
+}
+.arn-tab-pip {
+  position: absolute;
+  top: 0.6cqw;
+  right: 0.7cqw;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  border-radius: 50%;
+  background: oklch(0.68 0.22 25);
+  box-shadow: 0 0 0.8cqw oklch(0.68 0.22 25);
+}
+
+/* Main Tab Content Viewport */
+.arn-body {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  overflow: hidden;
+}
+
+/* Compact Player Card in Battle Tab */
+.arn-me-strip {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.8cqw;
+  padding: 1.4cqw 2cqw;
+  border: 0.26cqw solid var(--arena-gold-deep);
+  border-radius: 2cqw;
+  background: linear-gradient(180deg, oklch(0.18 0.06 296 / .92), oklch(0.11 0.04 298 / .94));
+}
+.arn-me-strip .arn-avatar { width: 11cqw; height: 11cqw; }
+.arn-me-meta { min-width: 0; display: flex; flex-direction: column; gap: 0.5cqw; }
+.arn-me-meta h2 {
+  margin: 0;
+  font: 800 3.2cqw/1.1 var(--font-display);
+  color: var(--arena-gold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arn-me-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6cqw 1.6cqw;
+  font: 700 2.2cqw/1.1 var(--font-ui);
+  color: var(--arena-muted);
+}
+.arn-me-kpis b { color: var(--arena-ink); }
+.arn-me-def-btn {
+  padding: 1.3cqw 2.2cqw;
+  border: 0.24cqw solid var(--arena-gold);
+  border-radius: 1.5cqw;
+  background: oklch(0.24 0.08 296 / .95);
+  color: var(--arena-gold);
+  font: 800 2.35cqw/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+/* Emblem Badges */
+.arn-emblem-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.arn-emblem-wrap.is-xs .arn-emblem-img { width: 4.8cqw; height: 4.8cqw; }
+.arn-emblem-wrap.is-sm .arn-emblem-img { width: 6.2cqw; height: 6.2cqw; }
+.arn-emblem-wrap.is-md .arn-emblem-img { width: 9.5cqw; height: 9.5cqw; }
+.arn-emblem-wrap.is-lg .arn-emblem-img { width: 16cqw; height: 16cqw; }
+.arn-emblem-img { object-fit: contain; filter: drop-shadow(0 0.2cqw 0.5cqw oklch(0 0 0 / .6)); }
+.arn-emblem-div {
+  position: absolute;
+  bottom: -0.4cqw;
+  right: -0.6cqw;
+  padding: 0.1cqw 0.7cqw;
+  border-radius: 999px;
+  background: oklch(0.12 0.04 295 / .95);
+  border: 0.18cqw solid var(--arena-gold);
+  color: var(--arena-gold);
+  font: 900 1.7cqw/1 var(--font-display);
+  font-style: normal;
+}
+
+/* Opponent League Pill */
+.arn-opp-league {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8cqw;
+  margin-top: 0.3cqw;
+  font: 800 2.2cqw/1 var(--font-ui);
+  color: var(--arena-gold);
+}
+
+/* Exclusive Supreme Top 50 Avatar Frames */
+.arn-avatar.is-supreme-emperor {
+  border-color: oklch(0.92 0.18 88);
+  box-shadow: 0 0 0 0.35cqw oklch(0.75 0.22 300), 0 0 1.8cqw oklch(0.92 0.18 88);
+}
+.arn-avatar.is-supreme-sovereign {
+  border-color: oklch(0.84 0.16 215);
+  box-shadow: 0 0 0 0.3cqw oklch(0.88 0.14 86), 0 0 1.5cqw oklch(0.78 0.18 220);
+}
+.arn-avatar.is-supreme-guardian {
+  border-color: oklch(0.78 0.2 310);
+  box-shadow: 0 0 0 0.28cqw oklch(0.85 0.15 86), 0 0 1.3cqw oklch(0.7 0.22 310);
+}
+.arn-avatar.is-supreme-champion {
+  border-color: oklch(0.76 0.2 28);
+  box-shadow: 0 0 0 0.25cqw oklch(0.84 0.14 84), 0 0 1.1cqw oklch(0.68 0.22 28);
+}
+.arn-avatar.is-supreme-elite {
+  border-color: oklch(0.8 0.16 160);
+  box-shadow: 0 0 0 0.22cqw oklch(0.84 0.14 84), 0 0 1cqw oklch(0.72 0.18 160);
+}
+.arn-title-chip {
+  display: inline-block;
+  padding: 0.25cqw 1.1cqw;
+  border-radius: 999px;
+  font: 800 1.95cqw/1.15 var(--font-ui);
+  background: oklch(0.26 0.1 298 / .92);
+  border: 0.18cqw solid var(--arena-gold);
+  color: var(--arena-gold);
+  white-space: nowrap;
+}
+
+/* Subtabs (Ranking Global/Supreme, Rewards Season/History) */
+.arn-subtabs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2cqw;
+}
+.arn-subtabs button {
+  padding: 1.3cqw 1.6cqw;
+  border: 0.22cqw solid var(--arena-gold-deep);
+  border-radius: 1.5cqw;
+  background: oklch(0.15 0.05 296 / .92);
+  color: var(--arena-muted);
+  font: 800 2.45cqw/1 var(--font-ui);
+}
+.arn-subtabs button.is-active {
+  color: var(--arena-gold);
+  border-color: var(--arena-gold);
+  background: oklch(0.24 0.09 296 / .96);
+}
+
+/* Leagues Tab */
+.arn-leagues-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+  overflow-y: auto;
+  padding-bottom: 1cqw;
+}
+.arn-leagues-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2cqw;
+}
+.arn-league-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 1.2cqw 0.6cqw;
+  border: 0.24cqw solid oklch(0.5 0.08 290 / .5);
+  border-radius: 1.8cqw;
+  background: linear-gradient(180deg, oklch(0.19 0.06 296 / .9), oklch(0.11 0.04 298 / .94));
+  color: var(--arena-ink);
+  min-width: 0;
+}
+.arn-league-tile img { width: 11cqw; height: 11cqw; object-fit: contain; }
+.arn-league-tile b {
+  font: 800 2.05cqw/1.1 var(--font-ui);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arn-league-tile small { font: 700 1.85cqw/1 var(--font-ui); color: var(--arena-muted); }
+.arn-league-tile.is-selected { border-color: var(--arena-gold); background: oklch(0.24 0.09 294 / .96); }
+.arn-league-tile.is-current { box-shadow: 0 0 0 0.26cqw var(--arena-gold), 0 0 1.6cqw oklch(0.84 0.16 86 / .45); }
+.arn-tile-tag {
+  position: absolute;
+  top: 0.4cqw;
+  right: 0.4cqw;
+  padding: 0.15cqw 0.7cqw;
+  border-radius: 999px;
+  background: var(--gradient-gold);
+  color: var(--wood-dark);
+  font: 900 1.55cqw/1 var(--font-ui);
+  font-style: normal;
+}
+.arn-tile-check {
+  position: absolute;
+  top: 0.5cqw;
+  right: 0.6cqw;
+  font: 900 2cqw/1 var(--font-ui);
+  color: oklch(0.78 0.18 145);
+  font-style: normal;
+}
+
+.arn-league-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+  padding: 2cqw 2.4cqw;
+  border: 0.28cqw solid var(--arena-gold);
+  border-radius: 2.2cqw;
+  background: linear-gradient(180deg, oklch(0.18 0.065 296 / .95), oklch(0.11 0.04 298 / .97));
+}
+.arn-ld-head { display: flex; align-items: center; gap: 2.2cqw; }
+.arn-ld-emblem { width: 15cqw; height: 15cqw; object-fit: contain; flex: none; filter: drop-shadow(0 0.4cqw 1cqw oklch(0.82 0.16 85 / .45)); }
+.arn-ld-meta { min-width: 0; }
+.arn-ld-meta h3 { margin: 0; font: 900 3.7cqw/1.1 var(--font-display); color: var(--arena-gold); }
+.arn-ld-meta p { margin: 0.5cqw 0 0.3cqw; font: 700 2.45cqw/1.2 var(--font-ui); color: var(--arena-ink); }
+.arn-ld-divs { font: 700 2.15cqw/1.1 var(--font-ui); color: var(--arena-muted); }
+
+.arn-ld-rewards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4cqw; }
+.arn-ld-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9cqw;
+  padding: 1.4cqw 1.6cqw;
+  border: 0.2cqw solid oklch(0.72 0.12 85 / .38);
+  border-radius: 1.6cqw;
+  background: oklch(0.1 0.035 298 / .75);
+}
+.arn-ld-box header { display: flex; align-items: center; justify-content: space-between; gap: 0.8cqw; font: 800 2.15cqw/1.1 var(--font-ui); color: var(--arena-muted); }
+.arn-ld-box header em { font-style: normal; color: var(--arena-gold); }
+.arn-ld-box header em.is-done { color: oklch(0.78 0.18 145); }
+.arn-ld-vals { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2cqw; }
+.arn-ld-vals b, .arn-ld-vals span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6cqw;
+  font: 900 2.65cqw/1 var(--font-display);
+  color: var(--arena-gold);
+}
+.arn-ld-vals img { width: 3.6cqw; height: 3.6cqw; object-fit: contain; }
+.arn-ld-none { font: 700 2.15cqw/1.2 var(--font-ui); color: var(--arena-muted); }
+
+.arn-supreme-titles { border-top: 0.2cqw solid oklch(0.72 0.12 85 / .28); padding-top: 1.2cqw; }
+.arn-supreme-titles h4 { margin: 0 0 0.9cqw; font: 900 2.6cqw/1 var(--font-display); color: var(--arena-gold); }
+.arn-supreme-titles ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.7cqw; }
+.arn-supreme-titles li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8cqw 1.4cqw;
+  border-radius: 1.2cqw;
+  background: oklch(0.14 0.05 298 / .8);
+  border: 0.18cqw solid oklch(0.72 0.12 85 / .35);
+  font: 800 2.35cqw/1.1 var(--font-ui);
+}
+.arn-supreme-titles li strong { color: var(--arena-gold); }
+
+/* Rewards & Archive Tab */
+.arn-rewards-tab, .arn-ranking-tab, .arn-shop-tab {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+  overflow: hidden;
+}
+.arn-rewards-scroll, .arn-ranking-scroll, .arn-shop-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+  padding-bottom: 1cqw;
+}
+.arn-season-claim-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.6cqw;
+  padding: 1.8cqw 2cqw;
+  border: 0.3cqw solid var(--arena-gold);
+  border-radius: 2cqw;
+  background: linear-gradient(135deg, oklch(0.28 0.11 84 / .32), oklch(0.16 0.06 296 / .95));
+}
+.arn-sc-emblem { width: 11cqw; height: 11cqw; object-fit: contain; }
+.arn-sc-body { min-width: 0; display: flex; flex-direction: column; gap: 0.4cqw; }
+.arn-sc-body b { font: 900 2.8cqw/1.1 var(--font-display); color: var(--arena-gold); }
+.arn-sc-body small { font: 700 2.2cqw/1.1 var(--font-ui); color: var(--arena-ink); }
+.arn-season-claim-card button {
+  padding: 1.4cqw 2.4cqw;
+  border-radius: 1.5cqw;
+  border: 0.24cqw solid var(--parchment-light);
+  background: var(--gradient-gold);
+  color: var(--wood-dark);
+  font: 900 2.5cqw/1 var(--font-display);
+}
+
+.arn-season-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  padding: 1.8cqw 2.2cqw;
+  border: 0.24cqw solid var(--arena-gold-deep);
+  border-radius: 2cqw;
+  background: oklch(0.14 0.05 296 / .92);
+}
+.arn-season-summary header { display: flex; justify-content: space-between; align-items: center; gap: 1cqw; }
+.arn-season-summary header b { font: 900 3.1cqw/1 var(--font-display); color: var(--arena-gold); }
+.arn-season-summary header span { font: 700 2.3cqw/1 var(--font-ui); color: var(--arena-muted); }
+.arn-ss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1cqw; }
+.arn-ss-grid p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9cqw 1.4cqw;
+  border-radius: 1.2cqw;
+  background: oklch(0.09 0.03 298 / .72);
+  font: 700 2.25cqw/1.1 var(--font-ui);
+  color: var(--arena-muted);
+}
+.arn-ss-grid p b { color: var(--arena-ink); }
+.arn-ss-grid p b.is-ok { color: oklch(0.78 0.18 145); }
+.arn-ss-projected {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1cqw 1.4cqw;
+  border-radius: 1.2cqw;
+  background: oklch(0.2 0.08 296 / .7);
+  font: 800 2.35cqw/1.1 var(--font-ui);
+  color: var(--arena-ink);
+}
+.arn-ss-note { font: 700 2.1cqw/1.25 var(--font-ui); color: var(--arena-muted); }
+
+.arn-battle-payouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2cqw; }
+.arn-battle-payouts article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+  padding: 1.4cqw;
+  border: 0.22cqw solid var(--arena-gold-deep);
+  border-radius: 1.8cqw;
+  background: oklch(0.14 0.05 296 / .9);
+  text-align: center;
+}
+.arn-battle-payouts img { width: 6cqw; height: 6cqw; }
+.arn-battle-payouts b { font: 900 2.7cqw/1 var(--font-display); color: var(--arena-gold); }
+.arn-battle-payouts span { font: 700 2.2cqw/1.15 var(--font-ui); color: var(--arena-ink); }
+
+.arn-season-archive { display: flex; flex-direction: column; gap: 1cqw; }
+.arn-season-archive h3 { margin: 0; font: 900 2.8cqw/1 var(--font-display); color: var(--arena-gold); }
+.arn-sh-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5cqw;
+  padding: 1.3cqw 1.6cqw;
+  border: 0.2cqw solid var(--arena-gold-deep);
+  border-radius: 1.6cqw;
+  background: oklch(0.14 0.05 296 / .9);
+}
+.arn-sh-row img { width: 8cqw; height: 8cqw; object-fit: contain; }
+.arn-sh-row div { min-width: 0; }
+.arn-sh-row b { display: block; font: 800 2.45cqw/1.15 var(--font-ui); color: var(--arena-gold); }
+.arn-sh-row small { display: block; font: 700 2.1cqw/1.2 var(--font-ui); color: var(--arena-muted); }
+.arn-sh-row em { font-style: normal; font: 800 2.15cqw/1 var(--font-ui); color: var(--arena-muted); }
+.arn-sh-row em.is-claimed { color: oklch(0.78 0.18 145); }
+.arn-sh-row em.is-ready { color: var(--arena-gold); }
+.arn-empty-inline {
+  margin: 0;
+  padding: 3cqw 2cqw;
+  text-align: center;
+  border: 0.2cqw dashed var(--arena-gold-deep);
+  border-radius: 1.8cqw;
+  background: oklch(0.13 0.045 296 / .78);
+  font: 700 2.55cqw/1.3 var(--font-ui);
+  color: var(--arena-muted);
+}
+
+/* Promotion Celebration Modal */
+.arn-promo-backdrop { z-index: 60; }
+.arn-promo-card {
+  width: min(88cqw, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2cqw;
+  padding: 4.5cqw 3.8cqw 3.8cqw;
+  text-align: center;
+  border: 0.45cqw solid var(--arena-gold);
+  border-radius: 3.4cqw;
+  background: radial-gradient(circle at 50% 24%, oklch(0.45 0.18 85 / .38), transparent 58%),
+    linear-gradient(180deg, oklch(0.2 0.075 294 / .98), oklch(0.11 0.045 298 / .99));
+  box-shadow: 0 0 6cqw oklch(0.84 0.18 85 / .45);
+  animation: arn-promo-pop 340ms cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes arn-promo-pop { from { opacity: 0; transform: scale(.86) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.arn-promo-eyebrow {
+  padding: 0.6cqw 2.4cqw;
+  border-radius: 999px;
+  background: var(--gradient-gold);
+  color: var(--wood-dark);
+  font: 900 2.4cqw/1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.arn-promo-aura {
+  width: 28cqw;
+  height: 28cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(0.88 0.16 86 / .35), transparent 68%);
+}
+.arn-promo-aura img { width: 25cqw; height: 25cqw; object-fit: contain; filter: drop-shadow(0 0.6cqw 2cqw oklch(0.86 0.18 86 / .65)); }
+.arn-promo-card h2 { margin: 0; font: 900 5.2cqw/1.05 var(--font-display); color: var(--arena-gold); }
+.arn-promo-card p { margin: 0; font: 700 2.7cqw/1.3 var(--font-ui); color: var(--arena-ink); }
+.arn-promo-rewards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 1.8cqw;
+  border-radius: 2cqw;
+  border: 0.22cqw solid oklch(0.82 0.15 85 / .45);
+  background: oklch(0.1 0.035 298 / .8);
+}
+.arn-promo-rewards small { font: 800 2.2cqw/1 var(--font-ui); color: var(--arena-muted); text-transform: uppercase; }
+.arn-promo-btn {
+  width: 78%;
+  padding: 2.2cqw;
+  border-radius: 999px;
+  border: 0.3cqw solid var(--parchment-light);
+  background: var(--gradient-gold);
+  color: var(--wood-dark);
+  font: 900 3.3cqw/1 var(--font-display);
+  text-transform: uppercase;
+}

@@ -4,6 +4,25 @@ import type { Database, Json } from "@/integrations/supabase/types";
 import type { HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, type BattleResult } from "@/game/core/battle";
 import { arenaAttemptStatusPreview, arenaSeason, type ArenaAttemptStatus } from "@/game/core/arena";
+import {
+  ARENA_DEFAULT_ELO_K,
+  ARENA_DEFAULT_MAX_REPEAT_DAILY,
+  ARENA_DEFAULT_MIN_SEASON_BATTLES,
+  ARENA_DEFAULT_RESET_RATIO,
+  ARENA_DEFAULT_SEASON_DAYS,
+  ARENA_LEAGUES,
+  ARENA_SUPREME_TOP_LIMIT,
+  resolveArenaLeague,
+  selectArenaOpponents,
+  type ArenaDivision,
+  type ArenaLeagueConfig,
+  type ArenaLeagueDef,
+  type ArenaLeagueId,
+  type ArenaPromotionReward,
+  type ArenaSeasonInfo,
+  type ArenaSeasonResult,
+  type ArenaSupremeTitleKey,
+} from "@/game/core/arenaLeagues";
 import { arenaStrongestIds, arenaTeamFromSave, arenaTeamPower, type ArenaSaveData } from "@/game/core/arenaHero";
 import type { ArenaHistoryEntry, ArenaPlayer, ArenaView } from "@/game/core/arena";
 import { effectiveVipLevel } from "@/game/core/vip";
@@ -36,7 +55,17 @@ function snapshots(value: Json): HeroDef[] {
   return valid.slice(0, 5) as unknown as HeroDef[];
 }
 
-function player(row: Profile, rank: number, vip = 0, profileHeroId?: string): ArenaPlayer {
+function player(
+  row: Profile,
+  rank: number,
+  vip = 0,
+  profileHeroId?: string,
+  opts?: { supremeRank?: number | null; leagues?: readonly ArenaLeagueDef[]; repeatBattlesToday?: number },
+): ArenaPlayer {
+  const resolved = resolveArenaLeague(row.rating, {
+    supremeRank: opts?.supremeRank ?? null,
+    ...(opts?.leagues ? { leagues: opts.leagues } : {}),
+  });
   return {
     id: row.telegram_id,
     name: row.player_name,
@@ -48,7 +77,21 @@ function player(row: Profile, rank: number, vip = 0, profileHeroId?: string): Ar
     avatarHero: profileHeroId || row.avatar_hero,
     defense: snapshots(row.defense),
     vip,
+    leagueId: resolved.league.id,
+    division: resolved.division,
+    supremeRank: resolved.supremeRank,
+    activeTitle: (row.active_title as ArenaSupremeTitleKey | null) ?? resolved.titleKey,
+    highestLeague: (row.highest_league as ArenaLeagueId) || "iron",
+    highestRating: row.highest_rating ?? row.rating,
+    seasonHighestLeague: (row.season_highest_league as ArenaLeagueId) || "iron",
+    seasonBattles: row.season_battles ?? 0,
+    ...(opts?.repeatBattlesToday !== undefined ? { repeatBattlesToday: opts.repeatBattlesToday } : {}),
   };
+}
+
+function parseLeagues(raw: Json | null | undefined): ArenaLeagueDef[] {
+  if (!Array.isArray(raw) || raw.length === 0) return [...ARENA_LEAGUES];
+  return raw as unknown as ArenaLeagueDef[];
 }
 
 async function readSave(db: Admin, id: number): Promise<ArenaSaveData & { arenaPoints?: number }> {
@@ -61,7 +104,7 @@ async function ensureProfile(db: Admin, id: number, name: string, save: ArenaSav
   const { data: existing, error } = await db.from("arena_profiles").select("telegram_id").eq("telegram_id", id).maybeSingle();
   if (error) throw new Error("Não foi possível abrir a Arena");
   if (!existing) {
-    const rating = Math.max(0, Math.min(1_000_000, Math.floor(save.arenaPoints ?? 1000)));
+    const rating = Math.max(0, Math.min(1_000_000, Math.floor(save.arenaPoints ?? 0)));
     const { error: insertError } = await db.from("arena_profiles").insert({ telegram_id: id, player_name: name, rating });
     if (insertError && insertError.code !== "23505") throw new Error("Não foi possível entrar na Arena");
   } else {
@@ -86,29 +129,109 @@ async function updateDefense(db: Admin, id: number, name: string, ids: string[],
 }
 
 async function loadView(db: Admin, id: number): Promise<ArenaView> {
-  const [meResult, candidatesResult, rankingResult, historyResult, attemptsResult] = await Promise.all([
+  const { data: activeSeasonRow } = await db.rpc("arena_ensure_active_season");
+  const utcDayStart = new Date();
+  utcDayStart.setUTCHours(0, 0, 0, 0);
+
+  const [
+    meResult,
+    cfgResult,
+    candidatesResult,
+    rankingResult,
+    historyResult,
+    attemptsResult,
+    todayBattlesResult,
+    promoClaimsResult,
+    seasonHistoryResult,
+  ] = await Promise.all([
     db.from("arena_profiles").select("*").eq("telegram_id", id).single(),
-    db.from("arena_profiles").select("*").neq("telegram_id", id).gt("defense_power", 0).order("rating", { ascending: false }).limit(60),
-    db.from("arena_profiles").select("*").order("rating", { ascending: false }).limit(20),
+    db.from("arena_league_config").select("*").eq("id", "default").maybeSingle(),
+    db.from("arena_profiles").select("*").neq("telegram_id", id).gt("defense_power", 0).order("rating", { ascending: false }).order("wins", { ascending: false }).limit(100),
+    db.from("arena_profiles").select("*").order("rating", { ascending: false }).order("wins", { ascending: false }).order("defense_power", { ascending: false }).order("telegram_id", { ascending: true }).limit(50),
     db.from("arena_battles").select("*").or(`attacker_id.eq.${id},defender_id.eq.${id}`).order("created_at", { ascending: false }).limit(30),
     db.rpc("get_arena_attempt_status", { p_telegram_id: id }),
+    db.from("arena_battles").select("defender_id").eq("attacker_id", id).gte("created_at", utcDayStart.toISOString()),
+    db.from("arena_promotion_claims").select("league_id").eq("telegram_id", id),
+    db.from("arena_season_results").select("*").eq("telegram_id", id).order("season_number", { ascending: false }).limit(12),
   ]);
   if (meResult.error || !meResult.data) throw new Error("Perfil da Arena não encontrado");
+
+  const cfg = cfgResult.data;
+  const leagues = parseLeagues(cfg?.leagues);
+  const maxRepeatDaily = cfg?.max_repeat_opponent_daily ?? ARENA_DEFAULT_MAX_REPEAT_DAILY;
+  const supremeTopLimit = cfg?.supreme_top_limit ?? ARENA_SUPREME_TOP_LIMIT;
+  const divineMin = leagues.find((l) => l.id === "divine")?.minRating ?? 10_000;
+
+  const { data: supremeRows } = await db
+    .from("arena_profiles")
+    .select("*")
+    .gte("rating", divineMin)
+    .order("rating", { ascending: false })
+    .order("wins", { ascending: false })
+    .order("defense_power", { ascending: false })
+    .order("telegram_id", { ascending: true })
+    .limit(supremeTopLimit);
+
+  const supremeRankById = new Map<number, number>();
+  (supremeRows ?? []).forEach((row, idx) => supremeRankById.set(row.telegram_id, idx + 1));
+
   const meRating = meResult.data.rating;
-  const { count: higher } = await db.from("arena_profiles").select("telegram_id", { count: "exact", head: true }).gt("rating", meRating);
-  const rankById = new Map((rankingResult.data ?? []).map((row, index) => [row.telegram_id, index + 1]));
-  const candidates = (candidatesResult.data ?? []).sort((a, b) => Math.abs(a.rating - meRating) - Math.abs(b.rating - meRating) || b.rating - a.rating);
-  const topOpponents = candidates.slice(0, 3);
+  const rankingRows = rankingResult.data ?? [];
+  const rankById = new Map(rankingRows.map((row, index) => [row.telegram_id, index + 1]));
+  let myRank = rankById.get(id) ?? 0;
+  if (!myRank) {
+    const { count: higher } = await db.from("arena_profiles").select("telegram_id", { count: "exact", head: true }).gt("rating", meRating);
+    myRank = (higher ?? 0) + 1;
+  }
+
+  const repeatCounts = new Map<number, number>();
+  for (const b of todayBattlesResult.data ?? []) {
+    repeatCounts.set(b.defender_id, (repeatCounts.get(b.defender_id) ?? 0) + 1);
+  }
+  const recentOpponentIds = (historyResult.data ?? []).slice(0, 6).map((row: BattleRow) =>
+    row.attacker_id === id ? row.defender_id : row.attacker_id,
+  );
+
+  const matchedRows = selectArenaOpponents(
+    { id, rating: meRating, defensePower: meResult.data.defense_power },
+    (candidatesResult.data ?? []).map((r) => ({ ...r, id: r.telegram_id, defensePower: r.defense_power })),
+    repeatCounts,
+    maxRepeatDaily,
+    recentOpponentIds,
+    leagues,
+  );
+
   const historyOpponentIds = (historyResult.data ?? []).map((row: BattleRow) => row.attacker_id === id ? row.defender_id : row.attacker_id);
-  const allIds = [...new Set([id, ...topOpponents.map((r) => r.telegram_id), ...(rankingResult.data ?? []).map((r) => r.telegram_id), ...historyOpponentIds])];
+  const allIds = [...new Set([
+    id,
+    ...matchedRows.map((r) => r.telegram_id),
+    ...rankingRows.map((r) => r.telegram_id),
+    ...(supremeRows ?? []).map((r) => r.telegram_id),
+    ...historyOpponentIds,
+  ])];
   const { data: saveRows } = allIds.length
     ? await db.from("game_saves").select("telegram_id, vip:data->vip, vipExp:data->vipExp, profileHeroId:data->>profileHeroId").in("telegram_id", allIds)
     : { data: [] };
   const vipMap = new Map((saveRows ?? []).map((r) => [r.telegram_id, effectiveVipLevel(Number(r.vip ?? 0), Number(r.vipExp ?? 0))] as const));
   const avatarMap = new Map((saveRows ?? []).map((r) => [r.telegram_id, typeof r.profileHeroId === "string" ? r.profileHeroId : ""] as const));
-  const me = player(meResult.data, (higher ?? 0) + 1, vipMap.get(id) ?? 0, avatarMap.get(id));
-  const opponents = topOpponents.map((row) => player(row, rankById.get(row.telegram_id) ?? 0, vipMap.get(row.telegram_id) ?? 0, avatarMap.get(row.telegram_id)));
-  const ranking = (rankingResult.data ?? []).map((row, index) => player(row, index + 1, vipMap.get(row.telegram_id) ?? 0, avatarMap.get(row.telegram_id)));
+
+  const me = player(meResult.data, myRank, vipMap.get(id) ?? 0, avatarMap.get(id), {
+    supremeRank: supremeRankById.get(id) ?? null,
+    leagues,
+  });
+  const opponents = matchedRows.map((row) => player(row, rankById.get(row.telegram_id) ?? 0, vipMap.get(row.telegram_id) ?? 0, avatarMap.get(row.telegram_id), {
+    supremeRank: supremeRankById.get(row.telegram_id) ?? null,
+    leagues,
+    repeatBattlesToday: repeatCounts.get(row.telegram_id) ?? 0,
+  }));
+  const ranking = rankingRows.map((row, index) => player(row, index + 1, vipMap.get(row.telegram_id) ?? 0, avatarMap.get(row.telegram_id), {
+    supremeRank: supremeRankById.get(row.telegram_id) ?? null,
+    leagues,
+  }));
+  const supremeRanking = (supremeRows ?? []).map((row, index) => player(row, index + 1, vipMap.get(row.telegram_id) ?? 0, avatarMap.get(row.telegram_id), {
+    supremeRank: index + 1,
+    leagues,
+  }));
   const history: ArenaHistoryEntry[] = (historyResult.data ?? []).map((row: BattleRow) => {
     const attacking = row.attacker_id === id;
     const oppId = attacking ? row.defender_id : row.attacker_id;
@@ -125,8 +248,69 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
       at: row.created_at,
     };
   });
+
+  const seasonRow = activeSeasonRow as {
+    id: string;
+    season_number: number;
+    name: string;
+    started_at: string;
+    ends_at: string;
+    duration_days: number;
+    reset_ratio: number;
+    status: "active" | "finalized";
+  } | null;
+
+  const season: ArenaSeasonInfo = seasonRow
+    ? {
+        id: seasonRow.id,
+        seasonNumber: seasonRow.season_number,
+        name: seasonRow.name,
+        startedAt: seasonRow.started_at,
+        endsAt: seasonRow.ends_at,
+        durationDays: seasonRow.duration_days ?? ARENA_DEFAULT_SEASON_DAYS,
+        resetRatio: Number(seasonRow.reset_ratio ?? ARENA_DEFAULT_RESET_RATIO),
+        status: seasonRow.status,
+        minBattles: cfg?.min_season_battles ?? ARENA_DEFAULT_MIN_SEASON_BATTLES,
+        eloK: cfg?.elo_k ?? ARENA_DEFAULT_ELO_K,
+        maxRepeatDaily,
+      }
+    : arenaSeason(new Date());
+
+  const claimedPromotions = (promoClaimsResult.data ?? []).map((r) => r.league_id as ArenaLeagueId);
+  const seasonHistory: ArenaSeasonResult[] = (seasonHistoryResult.data ?? []).map((r) => ({
+    id: r.id,
+    seasonId: r.season_id,
+    seasonNumber: r.season_number,
+    finalRank: r.final_rank,
+    finalRating: r.final_rating,
+    finalLeague: r.final_league as ArenaLeagueId,
+    finalDivision: (r.final_division as ArenaDivision | null) ?? null,
+    battlesPlayed: r.battles_played,
+    wins: r.wins,
+    losses: r.losses,
+    supremeRank: r.supreme_rank,
+    titleKey: (r.title_key as ArenaSupremeTitleKey | null) ?? null,
+    rewardGold: r.reward_gold,
+    rewardHonor: r.reward_honor,
+    eligible: r.eligible,
+    claimedAt: r.claimed_at,
+  }));
+  const pendingSeasonReward = seasonHistory.find((r) => r.eligible && !r.claimedAt) ?? null;
+
   const attempts = (attemptsResult.data as ArenaAttemptStatus | null) ?? arenaAttemptStatusPreview(vipMap.get(id) ?? 0);
-  return { me, opponents, ranking, history, season: arenaSeason(new Date()), attempts };
+  return {
+    me,
+    opponents,
+    ranking,
+    supremeRanking,
+    history,
+    season,
+    leagues,
+    claimedPromotions,
+    seasonHistory,
+    pendingSeasonReward,
+    attempts,
+  };
 }
 
 async function prepare(db: Admin, id: number, name: string, defenseIds?: string[]) {
@@ -212,9 +396,21 @@ export const challengeArena = createServerFn({ method: "POST" })
       const code = error?.message ?? "";
       if (code.includes("REQUEST_CONFLICT")) throw new Error("Esta tentativa já foi usada em outra batalha");
       if (code.includes("ARENA_NO_ATTEMPTS")) throw new Error("Sem tentativas disponíveis na Arena hoje");
+      if (code.includes("ARENA_REPEAT_LIMIT")) throw new Error("Limite diário de 2 combates contra este oponente atingido");
       throw new Error("Não foi possível registrar a batalha");
     }
-    const reward = receipt as unknown as { delta: number; gold: number; repeatCapped?: boolean };
+    const reward = receipt as unknown as {
+      delta: number;
+      gold: number;
+      repeatCapped?: boolean;
+      leagueBefore?: ArenaLeagueId;
+      leagueAfter?: ArenaLeagueId;
+      divisionBefore?: ArenaDivision | null;
+      divisionAfter?: ArenaDivision | null;
+      promoted?: boolean;
+      demoted?: boolean;
+      promotionReward?: ArenaPromotionReward | null;
+    };
     const { arenaHonor } = await import("@/game/core/pointShop");
     const { awardPoints } = await import("./point-shop.server");
     const honor = await awardPoints(
@@ -234,6 +430,13 @@ export const challengeArena = createServerFn({ method: "POST" })
         gold: reward.gold,
         honor: honor.granted,
         repeatCapped: Boolean(reward.repeatCapped),
+        ...(reward.leagueBefore ? { leagueBefore: reward.leagueBefore } : {}),
+        ...(reward.leagueAfter ? { leagueAfter: reward.leagueAfter } : {}),
+        ...(reward.divisionBefore !== undefined ? { divisionBefore: reward.divisionBefore } : {}),
+        ...(reward.divisionAfter !== undefined ? { divisionAfter: reward.divisionAfter } : {}),
+        ...(reward.promoted !== undefined ? { promoted: reward.promoted } : {}),
+        ...(reward.demoted !== undefined ? { demoted: reward.demoted } : {}),
+        ...(reward.promotionReward !== undefined ? { promotionReward: reward.promotionReward } : {}),
       },
       view,
       save: JSON.stringify(clientGameSnapshot({ ...updatedSave })),
@@ -265,4 +468,99 @@ export const buyArenaAttempt = createServerFn({ method: "POST" })
       purchaseIndex: payload.purchaseIndex,
       save: JSON.stringify(clientGameSnapshot({ ...(payload.save ?? {}) })),
     };
+  });
+
+export const claimArenaSeasonReward = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: init, seasonId: z.string().uuid(), requestId }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    const db = await admin();
+    const { data: result, error } = await db.rpc("claim_arena_season_reward", {
+      p_telegram_id: user.id,
+      p_season_id: data.seasonId,
+      p_request_id: data.requestId,
+    });
+    if (error || !result) {
+      const code = error?.message ?? "";
+      if (code.includes("SEASON_REWARD_NOT_ELIGIBLE")) throw new Error("É necessário completar o mínimo de combates da temporada");
+      throw new Error("Não foi possível resgatar a recompensa da temporada");
+    }
+    const [view, updatedSave] = await Promise.all([loadView(db, user.id), readSave(db, user.id)]);
+    return {
+      receipt: result as unknown as { alreadyClaimed: boolean; gold: number; honor: number; league: ArenaLeagueId; titleKey: ArenaSupremeTitleKey | null },
+      view,
+      save: JSON.stringify(clientGameSnapshot({ ...updatedSave })),
+    };
+  });
+
+export interface ArenaAdminMetricsDto {
+  config: ArenaLeagueConfig;
+  activeSeason: { season_number: number; name: string; started_at: string; ends_at: string; duration_days: number };
+  totalPlayers: number;
+  battles24h: number;
+  battlesSeason: number;
+  promoGoldTotal: number;
+  promoHonorTotal: number;
+  seasonGoldTotal: number;
+  seasonHonorTotal: number;
+  leagueDistribution: { leagueId: string; count: number }[];
+  vipMonitoring: { vip: number; players: number; avgRating: number; avgBattles: number }[];
+  recentHistory: { id: string; telegram_id: number; event_type: string; delta: number; rating_after: number; league_after: string; created_at: string }[];
+}
+
+export const getAdminArenaDashboard = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: init }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    const db = await admin();
+    const { data: metrics, error } = await db.rpc("admin_get_arena_metrics", { p_actor_id: user.id });
+    if (error || !metrics) {
+      if (error?.message?.includes("ADMIN_FORBIDDEN")) throw new Error("Acesso restrito ao administrador");
+      throw new Error("Não foi possível carregar os dados da Arena");
+    }
+    return metrics as unknown as ArenaAdminMetricsDto;
+  });
+
+export const updateAdminArenaConfig = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({
+    initData: init,
+    patch: z.object({
+      elo_k: z.number().int().min(4).max(128).optional(),
+      season_duration_days: z.number().int().min(1).max(90).optional(),
+      season_reset_ratio: z.number().min(0).max(1).optional(),
+      min_season_battles: z.number().int().min(0).max(500).optional(),
+      max_repeat_opponent_daily: z.number().int().min(1).max(20).optional(),
+      supreme_top_limit: z.number().int().min(1).max(500).optional(),
+      apply_duration_to_active_season: z.boolean().optional(),
+      leagues: z.array(z.record(z.string(), z.unknown())).optional(),
+    }),
+  }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    const db = await admin();
+    const { data: updated, error } = await db.rpc("admin_update_arena_config", {
+      p_actor_id: user.id,
+      p_patch: data.patch as unknown as Json,
+    });
+    if (error || !updated) {
+      if (error?.message?.includes("ADMIN_FORBIDDEN")) throw new Error("Acesso restrito ao administrador");
+      throw new Error("Não foi possível atualizar a configuração da Arena");
+    }
+    return updated as unknown as ArenaLeagueConfig;
+  });
+
+export const finalizeAdminArenaSeason = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: init }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    const db = await admin();
+    const { data: res, error } = await db.rpc("finalize_arena_season", {
+      p_actor_id: user.id,
+      p_force: true,
+    });
+    if (error || !res) {
+      if (error?.message?.includes("ADMIN_FORBIDDEN")) throw new Error("Acesso restrito ao administrador");
+      throw new Error("Não foi possível encerrar a temporada");
+    }
+    return res as unknown as { finalized: boolean; archivedPlayers?: number };
   });

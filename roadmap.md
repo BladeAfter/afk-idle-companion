@@ -1,81 +1,10 @@
-# Roadmap — Correção Global Interface Vertical Premium
-- [x] 69. Corrigido fundo quadrado visível em sprites de heróis (bug de `premultipliedAlpha` e corte de alfa no shader WebGL de `ImportedActor.tsx`), validado em Galdor e Oakren sem alterar nenhuma arte original dos cards.
-- [x] 68. Criado sistema inteligente de apresentação (`HeroLargeDisplay` para 1 herói, `HeroCompactCard`/`HeroPortraitCard` para 2+ heróis e `HeroGroupDisplay` automático), integrado à `SummonResult` com testes unitários e validação visual em 1x e 10x.
-- [x] 67. Reformulada completamente a interface do Inventário com novo fundo cósmico AAA (`vault-aaa.webp` + versões 480/720p), CSS Grid 3×3 responsivo sem cortes/overflow em 390px e 320px, contadores por aba, paginação, painel de detalhes sem sobreposição e ações reais preservadas.
-- [x] 66. Centralizado e ajustado o título do capítulo na placa ornamentada da tela de Campanha ("FLORESTA SARA"), validado visualmente.
-- [x] 65. Sistema real de Qualidade Gráfica (Baixa/Média/Alta/Ultra), Otimização Automática, Economia de Dados, Áudio Web Audio, Reconexão, variantes WebP 480/720p, telemetria admin e testes. Medição real no boot: imagens reduzidas de 3.290,1 KB para 1.204,8 KB (Alta, -63%) e 288,8 KB (Baixa + Economia de Dados, -91%), requisições de 100 para 62 (0 ícones TON no boot).
-- [x] 64. Deletar contas @Rliimaa (7411228057) e @HenryNftNews (8118569391) e remover todos os seus registros de game_saves, Arena, PvP, indicações e VIP ledger (mantendo permissão admin).
-- [x] 63. Missões Sociais na nova aba Especiais (Comunidade, Tesouros e Notícias 10k Ouro cada + Embaixador movido), artes originais, verificação getChatMember, crédito atômico, 10 idiomas e controles admin.
-- [x] 62. Geração sustentável de diamantes: aba Mineração no Templo com artes originais, 5 espaços (fases 30/60/100/200/350), requisitos (conta ≥ 7d, fase 30, herói SR+ Nv.30+), soma das taxas reais SR 100 / SSR 260 / UR 350 / LR 460/dia limitada a 24h de armazenamento, precisão em micro-diamantes, preservação ao trocar/evoluir herói, coleta atômica idempotente, marcos não cumulativos da Campanha (5/15/30), separação contábil (diamantes gratuitos não sacáveis), conveniências VIP sem multiplicador, painel econômico `/admin-economy` autorizado exclusivamente para o ID Telegram 8118569391 e tradução nos 10 idiomas.
-- [x] 61. Arena PvP com tentativas diárias integradas ao VIP (0–15: 5 a 20/dia), compra progressiva de extras com Gemas (2 a 10/dia, 50–600 gemas, idempotente no servidor), renovação 00:00 UTC sem acúmulo, concessão imediata da diferença ao subir VIP, pontuação por diferença de classificação sem multiplicador VIP e limite anti-farm por oponente; cabeçalho compacto, tela VIP 0–15, tutorial e 10 idiomas atualizados. Testes unitários, transação SQL revertida e navegador 320/390/1280 passaram; sessão real Telegram não testada.
-- [x] 60a. Lojas de Pontos: abas Mercado Geral/Arena/Guilda, Pontos de Honra (100/60, 500/dia, proteção contra repetir oponente/defesa fraca), Moedas de Guilda (check-in, missões, chefe, guerras; 500/dia), catálogo na nuvem com preços aprovados, rotação diária/semanal UTC, estoque semanal, VIP 0–15 com cadeado, compra atômica idempotente e histórico; dez idiomas. Teste SQL com reversão e navegador 390/320 passaram. Telegram real não verificado.
-- [ ] 60b. Itens que ainda não existem no jogo (pedras/materiais de aprimoramento, pergaminhos de invocação, materiais de ascensão, cosméticos) e Ouro nas lojas de pontos aguardam criação/preço aprovado; VIP 2, 3, 8, 9, 11 e 13 dependem deles. Painel administrativo segue desligado (somente relatório); integração ao tutorial pendente.
-- [x] 59a. Arsenal/Coleção separados, contador de cópias, contas novas sem equipamentos e invocação sem grants; 53 testes e telas 320/390/1280 passaram. Auditoria read-only: 4 contas, 22 cópias; nenhuma exclusão. Telegram real não verificado.
-- [ ] 59b. Instâncias individuais e armazenamento excedente exigem conversão segura das concessões atuais; reforço/desmonte e novos drops aguardam custos, materiais e chances por atividade. Relatório: docs/economy/equipment-audit.md.
-- [x] 58. Cabeçalho e quatro selos premium compactos com artes exclusivas, emblemas de classe/raridade/poder e requisitos reais em dez idiomas; ascensão no Templo e economia preservadas. 27 testes e navegação local em três tamanhos passaram; português/árabe verificados. Telegram real não testado.
-- [x] 57. Chefes Campanha/Torre: 24 artes exclusivas, seis categorias, geração compartilhada, habilidades reais, fases 70%/30%, introdução/HUD e dez idiomas. 342 testes de regressão passaram; teste adicional e fluxo local confirmaram prêmio único ao pular. Recompensas preservadas; multiplicadores experimentais inativos. Telegram real não verificado.
-- [x] 55. Poções: seleção ×1/×5/×10/×50/MAX e personalizada, prévia/confirmar XP, consumo coletivo em uma intenção atômica, atalho na evolução e presente único do tutorial (20 Básicas + 5 Médias, sem Ouro); 73 testes e fluxo local em três tamanhos passaram. Telegram real não verificado.
-- [ ] 56. Masmorra EXP: aguardando aprovação do limite diário antes de criar novo modo econômico. Ofertas em Ouro e painel continuam desativados.
+# Roadmap — Arena Competitive Leagues & Season 1
 
-- [x] 49. Evolução de níveis: tabela Ouro + EXP aprovada, interpolação proporcional, ×1/×5/×10/MAX, intenção atômica validada, prévia real, poção no inventário/tutorial e dez idiomas. Saldos, níveis e limite 200 preservados; fluxo compra/uso/evolução verificado em três tamanhos. Telegram real não verificado.
-- [x] 50. Hero XP complementar em Campanha/Torre/Arena/Guilda: bases/tetos, participação efetiva, limites e recibos sem duplicação; recompensas antigas intactas. Modos inexistentes não criados. Simulação em docs/economy/hero-exp-simulation.md; validação na nuvem com rollback e 300 testes passaram.
-- [x] 51. Configuração econômica privada guardada na nuvem; painel e acesso administrativo desativados como solicitado.
-- [x] 52. Seis pacotes de poções em Gemas com limites/desbloqueios aprovados, entrega no inventário sem conversão automática e consumo explícito.
-- [x] 53. Ofertas de poções em Ouro deixadas desativadas por enquanto, como solicitado; taxas/ofertas antigas preservadas.
-- [ ] 54. Reequilíbrio da EXP antiga avançada: simulação mostra produção excessiva; aguarda autorização para preparar proposta de redução, sem ativação automática.
-
-- [x] 35. Novas contas sem Ouro, Gemas ou heróis; contas antigas preservadas, coleção/formação vazias verificadas em 390×844 e 902×610.
-- [ ] 36. Tutorial interativo e Jornada do Invocador conforme arquivo; chances iniciais N55/R30/SR15 aprovadas, sem painel administrativo conforme resposta; recompensas opcionais de sete dias não ativadas.
-- [x] 37. Pacote de Fragmentos indicado no Mercado alterado para 100.000 Gemas, sem desconto inventado e sem habilitar compra; testes e navegador confirmados.
-- [ ] 38. Fortuna: 1 giro por 10.000 Diamantes e 10 por 85.000; manter prêmios, chances e marcos e validar cobrança.
-- [ ] 39. Auditar fontes/consumos, saldos/histórico, obrigações TON e reservas reais; comparar economia atual e proposta em 1/7/30/90/180 dias, sem ativar valores nem alterar direitos existentes.
-- [ ] 40. Preparar rebalanceamento do Templo, lojas, convocação básica e produção somente em teste; painel Economia do Multiverso exige conta administradora autorizada e aprovação após relatório.
-- [ ] 41. Restringir Heroica de Gemas a SSR/UR/LR, mantendo Básica e sorteio gratuito; relatório econômico sem painel conforme escolha.
-- [ ] 42. Tela de Equipamentos dos Heróis: aproveitar espaço vertical, aumentar e pousar personagem sobre a plataforma, distribuir 6 slots, painel compacto de atributos reais e botão "Equipar Melhores Itens" com comparação e tradução nos 10 idiomas.
-- [ ] 43. Ligar o card VIP da Home (e pontos de acesso VIP) à tela dedicada de Privilégios VIP (VIP 1–15) com compra direta, presentes únicos, emblemas AAA e traduções nos 10 idiomas.
-- [ ] 44. Tela Jornada do Invocador (/journey): eliminar fundo branco ilegível nos cards dos 12 sistemas, deixar capítulos e botões mais compactos, escuros, legíveis e com acabamento premium AAA.
-- [x] 45. Modal de Comparação de Equipamentos: imagens centralizadas com dimensões fixas, nomes contidos e moldura reservada; espada/cajado/botas verificados em 320×568, 390×844 e 1280×800, sem overflow ou erros. Sete testes passaram; equipamentos e economia intactos. Telegram real não verificado.
-- [ ] 46. Inventário: retratos e selos de fragmentos contidos em molduras premium, com quantidade legível.
-- [ ] 47. Arena: interromper a consulta repetida de inicialização e estabilizar o painel de oponentes, sem alterar ataques ou resultados.
-- [ ] 48. Identificação das classes: selo compacto premium com nome legível e detalhes preservados.
-
-- [x] 20. Remover a janela de Mercado dos cards de ouro e gemas; preservar saldos e Mercado (cliques verificados no navegador).
-- [x] 21. Substituir BAG por inventário premium vertical com categorias, detalhes, ordenação, paginação e recursos reais, sem alterações econômicas; 22 testes passaram e navegação verificada em 390×844, 320×568 e 902×610. Telegram real não testado.
-
-- [x] Redesign exclusivamente visual da tela AFK da Campanha: cenário compacto, molduras, cabeçalho, poder, recompensas e cinco botões; lógica preservada, animações/coleta/entrada na batalha verificadas no navegador (Telegram real não testado).
-
-- [x] 1. Sistema de Batalha (Crítico): eliminar tela branca nos ataques (Phaser Canvas 2D + remoção de 10 contextos WebGL simultâneos em ImportedActor), corrigir heróis invisíveis na transformação SSJ, centralizar equipes e truncar cabeçalho longo.
-- [x] 2. Roleta da Fortuna: roda perfeitamente circular e concêntrica na moldura, prêmios e quantidades centralizados nos 8 segmentos sem encostar no núcleo ou na borda, textos e preços centralizados dentro de Spin 1X / Spin 10X.
-- [x] 3. Mercado: removidos fragmentos residuais de spritesheet em 5 ícones de produtos, `object-fit: contain` padronizado, corrigido corte superior da 1ª linha e uniformizados os cards na grade de 3 colunas.
-- [x] 4. Torre de Provas: todos os blocos (banner, poder, 5 inimigos, 3 recompensas iguais, Challenge e Best Floor) 100% dentro da moldura dourada e abas superiores sem cortes.
-- [x] 5. Arena: painel do jogador compactado, cards de defesa e adversários sem sobreposição de estrelas/níveis/nomes longos, botão Challenge alinhado e 5 botões inferiores proporcionais.
-- [x] 6. Formação de Heróis: redesenhada no estilo premium roxo-escuro e dourado (cabeçalho, zonas Front 2 / Back 3, botão dourado, lista rolável interna, formação sempre visível).
-- [x] 7. Testes em 6 resoluções (320×568, 360×640, 360×800, 390×844, 412×915, 430×932) + verificação de batalha com Dragon Ball (Goku/Vegeta SSJ + especiais) sem tela branca ou heróis invisíveis.
-- [x] 8. Criar `public/tonconnect-manifest.json` para `https://idle-multiverse.lovable.app` e conectar `TonConnectUIProvider` no app.
-- [x] 9. Configurar o link de indicação usando o novo `@secret:TELEGRAM_BOT_TOKEN` do jogo Idle Multiverse.
-- [x] 10. Registrar a hot wallet pública do jogo (`UQAGe-kEE3bzQ81G8iupOJ4q4l4Xt_cx-mq1IRPUBLodLfwH`) na configuração TON.
-- [x] 11. Wallet premium: Depositar/Sacar Gemas em TON (10.000 Gems = 1 TON; saque mín. 5.000, taxa 10%), crédito só após confirmação on-chain, saque automático com reserva atômica, histórico com status.
-- [ ] 12. Saques automáticos: aguardando as 24 palavras corretas da hot wallet (o segredo salvo não é a frase de recuperação).
-- [x] 13. Perfil/Progresso: afastar o herói do banner e do medalhão VIP para evitar cortes em heróis mais largos.
-- [x] 14. Detalhes do Herói: centralizar toda a tela vertical, impedir corte dos recursos no topo e ajustar as abas inferiores (Informação, Habilidades, Equipamento) dentro das molduras.
-- [x] 15. Campanha AFK: reduzir o tamanho dos heróis e inimigos na cena de combate automático.
-- [x] 16. Fortuna: centralizar a placa do título e o texto "Fortuna" na tela vertical.
-- [x] 17. Autoridade do servidor sobre Gemas, Ouro, XP e Heróis: valores salvos na nuvem e validados no servidor, ignorando edições feitas via inspecionar elemento no cliente.
-- [x] 18. Todo o jogo na nuvem: Invocação (1x/10x/100x), Fortuna (1x/10x), energia/batalhas da Campanha, equipamentos do Arsenal, formação, herói do perfil, missões da Guilda, VIP/nível e inicialização confirmada sem armazenamento local de progresso no Telegram.
-- [x] 19. Renderização dos ataques (AFK e batalha 5v5): movida a animação AFK para fora do clipPath de GroundedArt e elevada a camada (z-index) do atacante durante avanço, golpe e retorno sem alterar movimentação ou lógica.
-- [x] 22. Missões reconstruídas, contagem e resgate coletivo verificados em 390×844, 320×568 e 902×610; 46 testes passaram. Resgate real do Telegram não verificado.
-- [x] 23. Embaixador implementado com API oficial e crédito atômico de 2.000 ouros; duplicidade testada na nuvem sem manter dados de teste. Verificação com perfil Telegram real não disponível neste ambiente.
-- [x] 24. Nome Inventário aplicado e verificado na Home.
-- [x] 25. Ascender removido do menu de Equipamento; ascensão no Templo preservada.
-- [x] 26. Convocação Amiga isolada com amigos/corações privados, custos 100/1.000/10.000 e chances N/R/SR/SSR 55/30/12/3; Básica/Heroica preservadas. 21 testes e verificações atômicas na nuvem passaram; tela em 390×844, 320×568, 902×610 sem cortes. Fluxo entre contas Telegram reais não verificado (sem sessões disponíveis).
-- [x] Guilda: cards de ouro e gemas removidos da tela; só o botão de voltar para a Home permanece. Torre intacta.
-- [x] Opção de 100 convocações removida da Invocação e da Convocação Amiga; preços e custos existentes preservados.
-- [x] Convocação Amiga aberta dentro da mesma tela de invocação: coração com brilho e faíscas no lugar do círculo, saldo de corações no topo e amigos/pedidos em janela; Básica e Heroica inalteradas.
-- [x] 27. Wallet reconstruída como Cofre do Multiverso: patrimônio unificado, conexão TON personalizada sem endereço visível, abas compactas e histórico com detalhes; regras financeiras preservadas. Build, tipagem e 19 testes passaram; Chromium verificou 390×844, 320×568 e 902×610 e o seletor oficial TON, sem overflow ou erros. Transações reais e Telegram Android não testados.
-- [x] 28. Foto de perfil do bot @IdleMultiversebot definida pelo Telegram (método oficial setMyProfilePhoto, Bot API 9.4); JPG de 1024×1024 enviado e confirmado com ok:true. Telegram Android não verificado.
-- [ ] 29. Criar fotos premium oficiais para @IdleMultiverseNews, @IdleMultiversePayouts e @IdleMultiverseChat e aplicar via bot administrador no Telegram.
-- [x] 30. Remover a exibição de Ouro na tela Wallet.
-- [x] 31. Refazer o botão Inventário na barra inferior da Home com arte de mochila premium e texto limpo sem sobreposição.
-- [x] 32. Remover os dígitos "0" indesejados que aparecem nos textos.
-- [x] 33. Deixar os cards da Invocação mais premium sem ícones genéricos (usando arte ilustrada de coração) e exibir o card compacto premium de Ouro na Convocação Básica e de Gemas na Convocação Heroica.
-- [x] 34. Garantir que, ao trocar o idioma, todos os textos das telas, placas e ícones da Home mudem para o idioma escolhido.
+- [x] Generate & clean 12 AAA transparent emblems (Iron -> Supreme) and upload via lovable-assets
+- [x] Apply Cloud migration: arena_league_config, arena_seasons (Season 1 = 15 days), arena_season_results, arena_promotion_claims, arena_rating_history, updated arena_profiles (reset to 0 / Ferro III), Elo K=32 RPCs, matchmaking & admin RPCs
+- [x] Build pure Arena Leagues module (`src/game/core/arenaLeagues.ts`) & update `arena.ts` + tests
+- [x] Upgrade `src/lib/arena.functions.ts` with leagues, matchmaking, seasons, claims, promotion data, and admin controls
+- [x] Rebuild Arena UI (compact header with emblem/progress/season/attempts, 5 tabs: Battle, Ranking/Supreme, Leagues, Rewards/History, Arena Shop, promotion modal, Supreme avatar frames)
+- [x] Add Arena Leagues admin section in `/admin-economy` (`AdminArenaSection.tsx`)
+- [x] Translate all new strings in all 10 locales & update Arena interactive tutorial
+- [x] Verify build, unit tests, SQL checks, and Playwright screenshots on mobile & desktop

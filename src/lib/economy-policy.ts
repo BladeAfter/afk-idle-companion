@@ -123,7 +123,7 @@ export function initialCloudSave(nowMs = Date.now(), playerName = "Dragonia"): R
     stage: 1,
     idleSince: nowMs,
     towerFloor: 1,
-    arenaPoints: 1000,
+    arenaPoints: 0,
     heroLevels: {},
     equip: {},
     skills: {},

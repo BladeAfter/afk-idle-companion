@@ -68,7 +68,7 @@ export const freshGame = (): GameState => ({
   tutorial: initialTutorial(),
   languagePreference: null,
   gold: 0, diamonds: 0, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
-  stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 1000, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {}, starAscend: {}, calculatedStats: {}, ascensionHistory: [],
+  stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 0, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {}, starAscend: {}, calculatedStats: {}, ascensionHistory: [],
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, vipExp: 0, vipClaimedGifts: [], missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 }, guildEconomy: emptyGuildEconomy(),
