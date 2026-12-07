@@ -14,6 +14,7 @@ import {
 } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { installImageGuard } from "@/lib/imageGuard";
+import { registerAssetCache } from "@/lib/assetCache";
 import { initLocale, useI18n } from "@/i18n";
 import { getGraphicsConfig, initGraphics } from "@/lib/graphics";
 import { getLivePerfStats, inspectResourceTimings, startPerformanceMonitor } from "@/lib/performanceMonitor";
@@ -199,6 +200,7 @@ function RootComponent() {
     };
   }, []);
   useEffect(() => installImageGuard(), []);
+  useEffect(() => registerAssetCache(), []);
   useEffect(() => {
     // Load Telegram after hydration: its script mutates <html>, which must match SSR first.
     let script = document.querySelector<HTMLScriptElement>("script[data-telegram-web-app]");

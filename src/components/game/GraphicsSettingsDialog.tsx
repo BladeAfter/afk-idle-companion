@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { assetCacheSize, clearAssetCache } from "@/lib/assetCache";
+import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useI18n } from "@/i18n";
@@ -121,6 +122,8 @@ export function GraphicsSettingsDialog({ open, onOpenChange }: { open: boolean; 
               </label>
             </section>
 
+            <StorageSection />
+
             <div className="gfx-metrics-bar">
               <div className="gfx-metric-pill"><span>FPS</span><b>{perf.fps > 0 ? `${perf.fps}` : "—"}</b></div>
               <div className="gfx-metric-pill"><span>{t("gfx.latency")}</span><b>{perf.latencyMs !== null ? `${perf.latencyMs} ms` : "—"}</b></div>
@@ -179,5 +182,26 @@ export function PerfOverlayBar() {
         </div>
       )}
     </>
+  );
+}
+function StorageSection() {
+  const { t } = useI18n();
+  const [bytes, setBytes] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const refresh = () => { void assetCacheSize().then(setBytes); };
+  useEffect(refresh, []);
+  return (
+    <section className="gfx-section">
+      <h3 className="gfx-section-title">{t("gfx.storage_title")}</h3>
+      <div className="gfx-row">
+        <span>{t("gfx.storage_size")}</span>
+        <b>{bytes === null ? "—" : `${(bytes / 1048576).toFixed(1)} MB`}</b>
+      </div>
+      <p className="gfx-row" style={{ fontSize: "0.8em", opacity: 0.75 }}>{t("gfx.storage_hint")}</p>
+      <button type="button" className="gfx-reset-btn" disabled={busy}
+        onClick={() => { playUiClick(); setBusy(true); void clearAssetCache().finally(() => { setBusy(false); refresh(); }); }}>
+        {t("gfx.storage_clear")}
+      </button>
+    </section>
   );
 }

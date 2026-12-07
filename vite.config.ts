@@ -8,11 +8,47 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    plugins: [
+      // Asset-only cache worker: public game art persists across Telegram reopens.
+      // Never caches pages, server functions or APIs, so no private account data is stored.
+      VitePWA({
+        outDir: "dist/client",
+        filename: "sw.js",
+        registerType: "autoUpdate",
+        injectRegister: null,
+        manifest: false,
+        devOptions: { enabled: false },
+        workbox: {
+          navigateFallback: null,
+          globPatterns: [],
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
+          runtimeCaching: [
+            {
+              // Content-hashed bundles and CDN assets never change: serve from device.
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/__l5e/assets-v1/")),
+              handler: "CacheFirst",
+              options: { cacheName: "im-static-v1", expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 60, purgeOnQuotaError: true }, cacheableResponse: { statuses: [0, 200] } },
+            },
+            {
+              // Unhashed public art: instant from device, refreshed in background.
+              urlPattern: ({ url, sameOrigin, request }) => sameOrigin && /^\/(combat|summon|menu|language)\//.test(url.pathname) && ["image", "audio", "font", ""].includes(request.destination),
+              handler: "StaleWhileRevalidate",
+              options: { cacheName: "im-public-art-v1", expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 30, purgeOnQuotaError: true }, cacheableResponse: { statuses: [200] } },
+            },
+          ],
+        },
+      }),
+    ],
   },
 });
