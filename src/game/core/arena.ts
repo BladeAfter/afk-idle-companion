@@ -46,6 +46,8 @@ export interface ArenaBattlePayload {
   win: boolean;
   ratingDelta: number;
   gold: number;
+  /** Honor Points credited by the cloud for this battle (0 when capped or not eligible). */
+  honor?: number;
 }
 
 export const arenaReward = (win: boolean) => ({

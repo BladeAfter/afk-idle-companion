@@ -581,6 +581,155 @@ export type Database = {
           },
         ]
       }
+      point_currency_ledger: {
+        Row: {
+          balance_after: number
+          counterparty: number | null
+          created_at: string
+          currency: string
+          day: string
+          delta: number
+          id: string
+          note: string | null
+          ref: string
+          source: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          balance_after: number
+          counterparty?: number | null
+          created_at?: string
+          currency: string
+          day?: string
+          delta: number
+          id?: string
+          note?: string | null
+          ref: string
+          source: string
+          telegram_id: number
+        }
+        Update: {
+          balance_after?: number
+          counterparty?: number | null
+          created_at?: string
+          currency?: string
+          day?: string
+          delta?: number
+          id?: string
+          note?: string | null
+          ref?: string
+          source?: string
+          telegram_id?: number
+        }
+        Relationships: []
+      }
+      point_shop_offers: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          item_kind: string
+          item_ref: string
+          price: number
+          quantity: number
+          rotation: string
+          rotation_group: string | null
+          shop: string
+          sort: number
+          updated_at: string
+          vip_required: number
+          weekly_limit: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id: string
+          item_kind: string
+          item_ref: string
+          price: number
+          quantity: number
+          rotation: string
+          rotation_group?: string | null
+          shop: string
+          sort?: number
+          updated_at?: string
+          vip_required?: number
+          weekly_limit: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          item_kind?: string
+          item_ref?: string
+          price?: number
+          quantity?: number
+          rotation?: string
+          rotation_group?: string | null
+          shop?: string
+          sort?: number
+          updated_at?: string
+          vip_required?: number
+          weekly_limit?: number
+        }
+        Relationships: []
+      }
+      point_shop_purchases: {
+        Row: {
+          created_at: string
+          id: string
+          item_kind: string
+          item_ref: string
+          offer_id: string
+          price: number
+          quantity: number
+          request_id: string
+          shop: string
+          telegram_id: number
+          vip_level: number
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_kind: string
+          item_ref: string
+          offer_id: string
+          price: number
+          quantity: number
+          request_id: string
+          shop: string
+          telegram_id: number
+          vip_level: number
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_kind?: string
+          item_ref?: string
+          offer_id?: string
+          price?: number
+          quantity?: number
+          request_id?: string
+          shop?: string
+          telegram_id?: number
+          vip_level?: number
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "point_shop_purchases_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "point_shop_offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referral_codes: {
         Row: {
           code: string
@@ -824,7 +973,18 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      point_economy_daily: {
+        Row: {
+          consumed: number | null
+          currency: string | null
+          day: string | null
+          flagged: number | null
+          generated: number | null
+          players: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       ascend_hero_stars: {
@@ -864,6 +1024,40 @@ export type Database = {
           p_request: string
           p_user: number
         }
+        Returns: Json
+      }
+      point_award: {
+        Args: {
+          p_amount: number
+          p_counterparty?: number
+          p_currency: string
+          p_ref: string
+          p_source: string
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
+      point_balance: {
+        Args: { p_currency: string; p_data: Json }
+        Returns: number
+      }
+      point_save_vip: { Args: { p_data: Json }; Returns: number }
+      point_shop_offer_visible: {
+        Args: { p_now: string; p_offer_id: string }
+        Returns: boolean
+      }
+      point_shop_purchase: {
+        Args: {
+          p_offer_id: string
+          p_request_id: string
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
+      point_utc_day: { Args: { p_now: string }; Returns: number }
+      point_week_start: { Args: { p_now: string }; Returns: string }
+      point_with_balance: {
+        Args: { p_balance: number; p_currency: string; p_data: Json }
         Returns: Json
       }
       purchase_market_offer: {

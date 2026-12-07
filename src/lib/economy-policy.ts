@@ -35,6 +35,7 @@ export const ECONOMY_FIELDS = [
   "tutorial",
   "potionInv", "potionShopUsage",
   "heroEconomyRequests",
+  "honorPoints",
 ] as const;
 
 const heroIdSchema = z.string().min(1).max(64);

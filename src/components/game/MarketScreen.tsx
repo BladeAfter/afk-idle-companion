@@ -23,6 +23,7 @@ import coinArt from "@/assets/market/items/coin.webp.asset.json";
 import { heroById } from "@/game/heroes";
 import { Button } from "@/components/ui/button";
 import { PotionShop } from "./PotionShop";
+import { PointShop } from "./PointShop";
 const REF_ITEMS = [
   { id: "frag", name: "Fragmento de Herói", qty: "x10", price: "500.000", cur: "gold", art: "hero", cat: "herois" },
   { id: "asc", name: "Pedra de Ascensão", qty: "x10", price: "120.000", cur: "gold", art: ascensionArt.url, cat: "materiais" },
@@ -38,7 +39,7 @@ const REF_ITEMS = [
 
 
 const CATEGORIES = [["todos", "Todos"], ["herois", "Heróis"], ["equipamentos", "Equipamentos"], ["materiais", "Materiais"], ["outros", "Outros"]] as const;
-const TABS = [["buy", "Comprar"], ["sell", "Vender"], ["auction", "Leilão"], ["trade", "Troca"], ["points", "Loja de Pontos"]] as const;
+const TABS = [["buy", "Mercado Geral"], ["arena", "Loja da Arena"], ["guild", "Loja da Guilda"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 export function MarketScreen() {
@@ -112,7 +113,7 @@ export function MarketScreen() {
         </header>
 
         <nav className="mk2-side" aria-label={t("market.sections")}>
-          {TABS.map(([id, label]) => <button key={id} className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setNote(""); }}><span>{t(`market.tab.${id}`) || label}</span></button>)}
+          {TABS.map(([id, label]) => <button key={id} className={tab === id ? "is-active" : ""} onClick={() => { setTab(id); setNote(""); }}><span>{t(`point.tab.${id}`) || label}</span></button>)}
         </nav>
 
         {tab === "buy" ? <>
@@ -143,7 +144,7 @@ export function MarketScreen() {
             <button className="mk2-buy" onClick={() => soon(t("market.bundle"))}><GameArt name="diamond" />{fmt(FRAGMENT_BUNDLE.diamonds)}</button>
           </aside>
           <div className="mk2-timer"><span className="mk2-hourglass" aria-hidden /><p>{t("market.refresh")}<b>{hhmmss}</b></p></div>
-        </> : <MarketInactive tab={tab} />}
+        </> : <section className="mk2-catalog mk2-points"><PointShop key={tab} shop={tab} /></section>}
 
         {note && <p className="market-note" role="status">{note}</p>}
         {selected && <div className="market-modal-backdrop" onClick={() => !busy && setSelected(null)}>
@@ -159,10 +160,4 @@ export function MarketScreen() {
       </main>
     </div>
   );
-}
-
-function MarketInactive({ tab }: { tab: Exclude<Tab, "buy"> }) {
-  const { t } = useI18n();
-  const copy = [t(`market.${tab}.t`), t(`market.${tab}.d`)];
-  return <section className="market-inactive"><GameArt name={tab === "points" ? "formation" : "chest"} /><h2>{copy[0]}</h2><p>{copy[1]}</p><button disabled>{t("market.unavailable")}</button></section>;
 }

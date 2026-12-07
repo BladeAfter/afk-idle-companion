@@ -206,9 +206,16 @@ export const challengeArena = createServerFn({ method: "POST" })
       throw new Error("Não foi possível registrar a batalha");
     }
     const reward = receipt as unknown as { delta: number; gold: number };
+    const { arenaHonor } = await import("@/game/core/pointShop");
+    const { awardPoints } = await import("./point-shop.server");
+    const honor = await awardPoints(
+      user.id, "honor", result.win ? "arena_win" : "arena_loss",
+      arenaHonor(result.win, arenaTeamPower(allies), arenaTeamPower(enemies)),
+      `arena:${data.requestId}`, data.opponentId,
+    );
     const [view, updatedSave] = await Promise.all([loadView(db, user.id), readSave(db, user.id)]);
     return {
-      battle: { allies, enemies, seed, result, win: result.win, ratingDelta: reward.delta, gold: reward.gold },
+      battle: { allies, enemies, seed, result, win: result.win, ratingDelta: reward.delta, gold: reward.gold, honor: honor.granted },
       view,
       save: JSON.stringify(clientGameSnapshot({ ...updatedSave })),
     };

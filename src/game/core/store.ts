@@ -57,6 +57,8 @@ export interface GameState {
   profileHeroId: string;
   /** Net gems moved by the server Wallet (deposits − withdrawals); lets the cloud save keep server credits/debits. */
   walletNet: number;
+  /** Arena Honor Points; credited and spent only by the cloud point store. */
+  honorPoints: number;
 }
 const KEY = "idle-rpg:state:v1";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -70,7 +72,7 @@ export const freshGame = (): GameState => ({
   lastDaily: "", signinDay: 0, signinLast: "", mailClaimed: [],
   stats: { stagesWon: 0, summons: 0, upgrades: 0, battles: 0, idleClaims: 0 }, questsClaimed: [], playerName: "Dragonia",
   playerLevel: 1, vip: 0, vipExp: 0, vipClaimedGifts: [], missionStats: {}, guild: { wins: 0, losses: 0, points: 1000 }, guildEconomy: emptyGuildEconomy(),
-  gearInv: {}, gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "", walletNet: 0,
+  gearInv: {}, gearOn: {}, resonance: emptyResonance(), fortuneSpins: 0, profileHeroId: "", walletNet: 0, honorPoints: 0,
 });
 
 let state: GameState = freshGame();

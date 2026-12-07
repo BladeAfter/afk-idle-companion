@@ -3,7 +3,7 @@ import { useI18n } from "@/i18n";
 import { gearName } from "@/i18n/gameText";
 import { serverMessage } from "@/i18n/serverMessages";
 import {
-  GUILD_DONATION_LIMIT, GUILD_DONATIONS, GUILD_NOTICE_LIMIT, GUILD_OFFERS, GUILD_SHOP_LIMIT,
+  GUILD_DONATION_LIMIT, GUILD_DONATIONS, GUILD_NOTICE_LIMIT,
   guildDailyUsage, guildDay,
 } from "@/game/core/guildEconomy";
 import { enqueueCloudEconomy, replaceGame, useGame } from "@/game/core/store";
@@ -13,6 +13,7 @@ import { saveGuildNotice, transactGuildEconomy } from "@/lib/guild.functions";
 import { GameArt } from "./GameArt";
 import { GuildSectionHeader, tgInitData, type GuildCtl } from "./GuildOnline";
 import { Modal } from "./Modal";
+import { PointShop } from "./PointShop";
 
 export function GuildNoticeEditor({ guildId, value, ctl, onClose }: {
   guildId: string;
@@ -128,26 +129,7 @@ export function GuildEconomyPanel({ kind, guildId, ctl, onBack }: {
             })}
           </>
         ) : (
-          GUILD_OFFERS.map((offer) => {
-            const gear = gearById(offer.id);
-            if (!gear) return null;
-            const name = gearName(gear, t);
-            const stock = Math.max(0, GUILD_SHOP_LIMIT - guildDailyUsage(economy, "purchase", day, offer.id));
-            const costLabel = coinsLabel(offer.coins);
-            return (
-              <article key={offer.id} className="gd-exchange">
-                <span className="gd-exchange-art" style={{ borderColor: RARITY[gear.rarity].color }}><img src={gearArt(gear)} alt="" /></span>
-                <div>
-                  <h3>{name}</h3>
-                  <p><b style={{ color: RARITY[gear.rarity].color }}>{RARITY[gear.rarity].label}</b> · {statLabel[gear.stat]} +{n(gear.value)}</p>
-                  <p>{t("guild.shop_stock", { n: stock, max: GUILD_SHOP_LIMIT })}</p>
-                  <p>{costLabel}</p>
-                </div>
-                <button type="button" className="gd-action gd-action-primary" disabled={busy || !stock || economy.coins < offer.coins}
-                  onClick={() => choose({ id: offer.id, title: name, coins: offer.coins, costLabel })}>{action}</button>
-              </article>
-            );
-          })
+          <PointShop shop="guild" />
         )}
         {history.length > 0 && (
           <section className="gd-economy-history">

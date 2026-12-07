@@ -40,8 +40,10 @@ describe("hero presentation audit", () => {
   });
   it("shows a worn weapon's actual flat bonus at level zero in the slot dialog", async () => {
     await setLocale("pt-BR", false);
-    replaceGame(freshGame());
     const h = heroById("bc-asta")!;
+    const owned = GEAR.find((g) => g.type === "sword" && canEquip(g, h))!;
+    // New accounts start without equipment, so the test grants one acquired copy.
+    replaceGame({ ...freshGame(), gearInv: { [owned.id]: 1 } });
     const weapon = GEAR.find(
       (g) => g.type === "sword" && canEquip(g, h) && getGame().gearInv[g.id],
     )!;

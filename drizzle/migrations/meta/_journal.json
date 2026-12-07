@@ -113,6 +113,13 @@
       "when": 1796519775122,
       "tag": "0015_hero_xp_potion_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796602362976,
+      "tag": "0016_point_shops",
+      "breakpoints": true
     }
   ]
 }

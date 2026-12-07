@@ -7,7 +7,7 @@ import { clientGameSnapshot } from "./economy-policy";
 import { displayName, verifyInitData } from "./telegram.server";
 import {
   canEditGuildNotice, emptyGuildEconomy, GUILD_DONATION_LIMIT, GUILD_DONATIONS, GUILD_NOTICE_LIMIT,
-  GUILD_OFFERS, GUILD_SHOP_LIMIT, guildDailyUsage, type GuildEconomy,
+  guildDailyUsage, type GuildEconomy,
 } from "@/game/core/guildEconomy";
 import { isVirtualBalance } from "@/game/core/economyReference";
 
@@ -317,8 +317,8 @@ export const transactGuildEconomy = createServerFn({ method: "POST" })
     const now = new Date().toISOString();
     const day = now.slice(0, 10);
     const donation = GUILD_DONATIONS.find((item) => item.id === data.itemId);
-    const offer = GUILD_OFFERS.find((item) => item.id === data.itemId);
-    if (data.kind === "donation" ? !donation : !offer) throw new Error("guild.operation_failed");
+    // The Guild point store (point_shop_purchase) replaced the old coin shop; only donations remain here.
+    if (data.kind !== "donation" || !donation) throw new Error("guild.operation_failed");
 
     const saved = await updateGameSaveJson(user.id, (current) => {
       const economy = (current["guildEconomy"] as GuildEconomy | undefined) ?? emptyGuildEconomy();
@@ -332,29 +332,24 @@ export const transactGuildEconomy = createServerFn({ method: "POST" })
 
       const newEconomy = { ...economy };
       const next = { ...current, guildEconomy: newEconomy };
-      let coins: number;
-      if (data.kind === "donation" && donation) {
-        if (guildDailyUsage(economy, "donation", day) >= GUILD_DONATION_LIMIT) throw new Error("guild.donation_limit");
-        const balance = current[donation.currency];
-        if (!isVirtualBalance(balance) || balance < donation.cost) throw new Error("guild.insufficient_resources");
-        Object.assign(next, { [donation.currency]: balance - donation.cost });
-        coins = donation.coins;
-        newEconomy.contribution = { ...economy.contribution, [data.guildId]: (economy.contribution[data.guildId] ?? 0) + coins };
-      } else if (offer) {
-        if (guildDailyUsage(economy, "purchase", day, offer.id) >= GUILD_SHOP_LIMIT) throw new Error("guild.purchase_limit");
-        if (economy.coins < offer.coins) throw new Error("guild.insufficient_resources");
-        const inventory = (current["gearInv"] as Record<string, number> | undefined) ?? {};
-        Object.assign(next, { gearInv: { ...inventory, [offer.id]: (inventory[offer.id] ?? 0) + 1 } });
-        coins = -offer.coins;
-      } else {
-        throw new Error("guild.operation_failed");
-      }
+      if (guildDailyUsage(economy, "donation", day) >= GUILD_DONATION_LIMIT) throw new Error("guild.donation_limit");
+      const balance = current[donation.currency];
+      if (!isVirtualBalance(balance) || balance < donation.cost) throw new Error("guild.insufficient_resources");
+      Object.assign(next, { [donation.currency]: balance - donation.cost });
+      const coins = donation.coins;
+      newEconomy.contribution = { ...economy.contribution, [data.guildId]: (economy.contribution[data.guildId] ?? 0) + coins };
       newEconomy.coins += coins;
       newEconomy.history = [...economy.history, {
         at: now, kind: data.kind, itemId: data.itemId, coins, requestId: data.requestId, guildId: data.guildId,
       }].slice(-40);
       return next;
     });
+    const after = (saved["guildEconomy"] as GuildEconomy | undefined) ?? emptyGuildEconomy();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("point_currency_ledger").upsert({
+      telegram_id: user.id, currency: "guild", source: "donation", delta: donation.coins,
+      balance_after: after.coins, ref: `donation:${data.requestId}`,
+    }, { onConflict: "telegram_id,currency,ref", ignoreDuplicates: true });
     return { save: JSON.stringify(clientGameSnapshot(saved)) };
   });
 
@@ -411,6 +406,12 @@ export const resolveGuildBattle = createServerFn({ method: "POST" })
       if (error.message.includes("daily")) throw new Error(data.mode === "war" ? "Limite diário de guerras atingido" : "Limite diário de ataques atingido");
       throw new Error("Não foi possível registrar");
     }
+    const { guildBattleCoins } = await import("@/game/core/pointShop");
+    const { awardPoints } = await import("./point-shop.server");
+    const coins = await awardPoints(
+      user.id, "guild", data.mode === "raid" ? "boss" : "collective",
+      guildBattleCoins(data.mode, result.win, participation), `${data.mode}:${data.requestId}`,
+    );
     const saved = await updateGameSaveJson(user.id, (current) => {
       let stats = (current["missionStats"] as MissionStats | undefined) ?? {};
       if (data.mode === "raid") {
@@ -430,5 +431,5 @@ export const resolveGuildBattle = createServerFn({ method: "POST" })
         },
       };
     });
-    return { ...(await view(user.id)), result, damage, save: JSON.stringify(clientGameSnapshot(saved)) };
+    return { ...(await view(user.id)), result, damage, guildCoins: coins.granted, save: JSON.stringify(clientGameSnapshot(saved)) };
   });

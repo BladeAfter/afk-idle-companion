@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { displayName, verifyInitData } from "./telegram.server";
-import { applyEconomyOps, economyOpSchema, type EconomyBalances, type EconomyGrant, type EconomyResult } from "./economy-policy";
+import { MISSIONS, missionClaimId } from "@/game/core/missions";
+import { POINT_RULES } from "@/game/core/pointShop";
+import { applyEconomyOps, clientGameSnapshot, economyOpSchema, type EconomyBalances, type EconomyGrant, type EconomyResult } from "./economy-policy";
 
 export type EconomyCommitResponse =
   | { ok: true; balances: EconomyBalances; grants: EconomyGrant[]; stateJson: string }
@@ -59,7 +61,26 @@ export const commitEconomy = createServerFn({ method: "POST" })
         }));
         await supabaseAdmin.from("vip_exp_ledger").upsert(rows, { onConflict: "telegram_id,source,request_id", ignoreDuplicates: true });
       }
-      return { ok: true, balances: final.balances, grants: final.grants, stateJson: JSON.stringify(final.state) } satisfies EconomyCommitResponse;
+      const guildMissions = data.ops.flatMap((op) => {
+        if (op.kind !== "mission") return [];
+        const mission = MISSIONS.find((m) => m.id === op.id);
+        return mission?.guild && mission.period === "daily" ? [mission] : [];
+      });
+      let stateJson = JSON.stringify(final.state);
+      if (guildMissions.length) {
+        const { awardPoints } = await import("./point-shop.server");
+        let credited = false;
+        for (const mission of guildMissions) {
+          const award = await awardPoints(user.id, "guild", "mission", POINT_RULES.guild.missionEach, `mission:${missionClaimId(mission)}`);
+          credited ||= award.granted > 0;
+        }
+        if (credited) {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: row } = await supabaseAdmin.from("game_saves").select("data").eq("telegram_id", user.id).maybeSingle();
+          if (row?.data) stateJson = JSON.stringify(clientGameSnapshot(row.data as Record<string, unknown>));
+        }
+      }
+      return { ok: true, balances: final.balances, grants: final.grants, stateJson } satisfies EconomyCommitResponse;
     }
     return { ok: false, error: final.error, balances: final.balances, stateJson: JSON.stringify(final.state) } satisfies EconomyCommitResponse;
   });

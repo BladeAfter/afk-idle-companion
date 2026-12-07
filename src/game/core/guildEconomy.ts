@@ -1,17 +1,10 @@
 export const GUILD_DONATION_LIMIT = 3;
-export const GUILD_SHOP_LIMIT = 2;
 export const GUILD_NOTICE_LIMIT = 120;
 
 export const GUILD_DONATIONS = [
   { id: "gold-small", currency: "gold", cost: 25_000, coins: 20 },
   { id: "gold-large", currency: "gold", cost: 100_000, coins: 60 },
   { id: "gems", currency: "diamonds", cost: 250, coins: 100 },
-] as const;
-
-export const GUILD_OFFERS = [
-  { id: "boots-sr-1", coins: 80 },
-  { id: "armor-ssr-1", coins: 180 },
-  { id: "sword-ur-1", coins: 360 },
 ] as const;
 
 export type GuildTransaction = {

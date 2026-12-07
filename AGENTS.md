@@ -76,3 +76,5 @@ use the editor.
 - VIP entry points navigate to the dedicated portrait /vip route; verified Telegram server functions call existing atomic purchase/claim RPCs and reconcile returned snapshots to avoid client-authoritative balances.
 
 - Arsenal counts gearInv, not the catalog.
+
+- Arena/Guild point stores: offers (price, weekly stock, VIP, rotation, on/off) live in the cloud table point_shop_offers; Honor Points (save.honorPoints) and Guild Coins (save.guildEconomy.coins) change only through point_award/point_shop_purchase RPCs with point_currency_ledger, and core/pointShop.ts mirrors rotation/earning rules for display and tests — keeps prices editable without code and balances server-authoritative.

@@ -1,0 +1,59 @@
+/* Arena / Guild point stores — compact premium cards (cqw = stage width). */
+.pts { --pts-gold: oklch(0.86 0.17 86); --pts-ink: oklch(0.97 0.025 92); --pts-panel: oklch(0.16 0.065 305 / .92);
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.4cqw; overflow-y: auto; color: var(--pts-ink);
+  font-family: var(--font-display); padding: .4cqw .4cqw 2cqw; box-sizing: border-box; }
+.pts-head { display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.3fr); gap: 1.4cqw; align-items: center; }
+.pts-balance, .pts-cap, .pts-timers { min-width: 0; display: flex; align-items: center; gap: 1.2cqw; padding: 1.1cqw 1.6cqw; border-radius: 2cqw;
+  background: linear-gradient(oklch(0.24 0.08 305), oklch(0.14 0.055 300)); box-shadow: inset 0 0 0 .18cqw oklch(0.78 0.15 80 / .65); }
+.pts-balance img { width: 7cqw; height: 7cqw; flex: 0 0 auto; object-fit: contain; filter: drop-shadow(0 0 1cqw oklch(0.86 0.17 86 / .45)); }
+.pts-balance > span, .pts-cap { display: flex; flex-direction: column; align-items: flex-start; gap: .2cqw; line-height: 1.1; min-width: 0; }
+.pts-head small { font-size: 2.2cqw; opacity: .82; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pts-head b { font-size: 3.4cqw; color: var(--pts-gold); white-space: nowrap; }
+.pts-timers { flex-direction: column; align-items: stretch; gap: .3cqw; }
+.pts-timers b { font-size: 2.3cqw; font-variant-numeric: tabular-nums; }
+.pts-rule { margin: 0; font-size: 2.3cqw; line-height: 1.3; opacity: .85; text-align: center; }
+.pts-checkin { display: flex; align-items: center; justify-content: center; gap: 1.2cqw; min-height: 8cqw; border-radius: 999px; font: 800 2.8cqw var(--font-display);
+  color: oklch(0.2 0.07 150); background: linear-gradient(oklch(0.9 0.16 140), oklch(0.7 0.18 150)); box-shadow: 0 0 1.2cqw oklch(0.8 0.2 145 / .5); }
+.pts-checkin img { width: 5.4cqw; height: 5.4cqw; }
+.pts-checkin:disabled { filter: grayscale(.6) brightness(.75); box-shadow: none; }
+.pts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4cqw; align-content: start; }
+.pts-card { --pts-tone: var(--pts-gold); position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .5cqw;
+  padding: 1.4cqw 1.1cqw 1.2cqw; border-radius: 2cqw; background: radial-gradient(circle at 50% 22%, color-mix(in oklch, var(--pts-tone) 28%, transparent), transparent 62%), var(--pts-panel);
+  box-shadow: inset 0 0 0 .22cqw color-mix(in oklch, var(--pts-tone) 75%, transparent), 0 .6cqw 1.4cqw oklch(0 0 0 / .45); text-align: center; box-sizing: border-box; }
+.pts-card.is-locked { filter: saturate(.55); }
+.pts-card.is-soldout { opacity: .6; }
+.pts-tag { position: absolute; top: .8cqw; left: .8cqw; z-index: 2; padding: .3cqw 1cqw; border-radius: 999px; font-size: 1.8cqw; font-weight: 800; letter-spacing: .02em;
+  background: oklch(0.3 0.09 300); box-shadow: inset 0 0 0 .14cqw oklch(0.78 0.15 80 / .7); }
+.pts-tag.is-daily { background: oklch(0.42 0.14 240); }
+.pts-tag.is-weekly { background: oklch(0.42 0.16 300); }
+.pts-tag.is-vip { color: oklch(0.22 0.07 55); background: linear-gradient(oklch(0.95 0.13 92), oklch(0.78 0.16 75)); }
+.pts-art { position: relative; width: 100%; aspect-ratio: 1; max-height: 19cqw; display: grid; place-items: center; overflow: hidden; border-radius: 1.6cqw;
+  background: radial-gradient(circle, color-mix(in oklch, var(--pts-tone) 35%, transparent), oklch(0.12 0.05 300 / .6) 70%); }
+.pts-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6%; box-sizing: border-box; }
+.pts-art em { position: absolute; right: .6cqw; bottom: .5cqw; font-style: normal; font-size: 2.3cqw; font-weight: 900; color: var(--pts-ink); text-shadow: 0 .2cqw .4cqw oklch(0 0 0 / .9); }
+.pts-frag { position: absolute; left: .8cqw; bottom: .6cqw; font-style: normal; font-size: 2.6cqw; color: var(--pts-tone); text-shadow: 0 0 .8cqw var(--pts-tone); }
+.pts-card strong { width: 100%; font-size: 2.3cqw; line-height: 1.15; min-height: 2.3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pts-card small { width: 100%; font-size: 1.95cqw; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pts-rarity { font-weight: 900; }
+.pts-classes { opacity: .8; }
+.pts-stock { opacity: .85; }
+.pts-card button { margin-top: auto; width: 100%; min-height: 6.6cqw; display: flex; align-items: center; justify-content: center; gap: .8cqw; border-radius: 999px;
+  font: 800 2.5cqw var(--font-display); color: oklch(0.22 0.07 55); background: linear-gradient(oklch(0.96 0.15 96), var(--pts-gold) 60%, oklch(0.66 0.15 65)); }
+.pts-card button img { width: 3.8cqw; height: 3.8cqw; object-fit: contain; }
+.pts-card button:disabled { color: var(--pts-ink); background: oklch(0.28 0.05 300); }
+.pts-note { margin: 0; padding: 1.2cqw; border-radius: 1.6cqw; font-size: 2.4cqw; text-align: center; background: oklch(0.2 0.07 300 / .85); }
+.pts-note.is-error { color: oklch(0.85 0.12 25); }
+.pts-history-toggle { align-self: center; padding: 1cqw 3cqw; border-radius: 999px; font: 800 2.4cqw var(--font-display); color: var(--pts-ink);
+  background: oklch(0.24 0.08 305); box-shadow: inset 0 0 0 .16cqw oklch(0.78 0.15 80 / .6); }
+.pts-history { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .6cqw; }
+.pts-history li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1cqw; align-items: center; padding: 1cqw 1.4cqw; border-radius: 1.4cqw; font-size: 2.2cqw; background: oklch(0.18 0.06 300 / .85); }
+.pts-history li span { min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.pts-history time { font-size: 1.8cqw; opacity: .7; }
+.pts-history .is-plus { color: oklch(0.85 0.19 140); }
+.pts-history .is-minus { color: oklch(0.8 0.15 30); }
+.pts-confirm .pts-art.is-big { width: 40%; max-height: none; margin: 0 auto; }
+.pts-bound { font-size: .85em; opacity: .75; }
+@media (prefers-reduced-motion: no-preference) {
+  .pts-card:not(.is-locked):not(.is-soldout) { transition: transform .15s ease; }
+  .pts-card:not(.is-locked):not(.is-soldout):active { transform: scale(.97); }
+}
