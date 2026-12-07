@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useServerFn } from "@tanstack/react-start";
 import { X } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
 export const tonText = (nano: string) => (Number(BigInt(nano) / 1_000_000n) / 1000).toString();
 import { useI18n } from "@/i18n";
 import { heroById } from "@/game/heroes";
@@ -10,6 +9,7 @@ import { replaceGame, useGame } from "@/game/core/store";
 import { formatCountdown, promoRemainingMs, promoSoldOut, shouldShowPromoPopup, type LivePromoPack } from "@/game/core/promoPack";
 import { createPromoInvoice, getPromoOrder, getPromoPacks } from "@/lib/promo.functions";
 import { useGraphics } from "@/lib/graphics";
+import { PromoTonDirect } from "./PromoTonDirect";
 import { HeroInsignia } from "./HeroInsignia";
 import { HERO_POTION_ART } from "./HeroPotionArt";
 import { tgInitData } from "./GuildOnline";
@@ -40,10 +40,9 @@ function useTick() { const [, set] = useState(0); useEffect(() => { const id = s
 export function PromoPackDialog({ pack, now, onClose, onDontShow, onBought }: { pack: LivePromoPack; now: () => number; onClose: () => void; onDontShow?: () => void; onBought: () => void }) {
   const { t, n } = useI18n();
   const { caps } = useGraphics();
-  const navigate = useNavigate();
   const invoice = useServerFn(createPromoInvoice);
   const order = useServerFn(getPromoOrder);
-  const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(""); const [busy, setBusy] = useState(false); const [tonRun, setTonRun] = useState(0);
   useTick();
   const hero = pack.heroId ? heroById(pack.heroId) : undefined;
   const r = pack.rewards;
@@ -97,9 +96,10 @@ export function PromoPackDialog({ pack, now, onClose, onDontShow, onBought }: { 
         </ul>
         <p className="promo-timer">{t("promo.ends", { t: formatCountdown(promoRemainingMs(pack, now())) })}</p>
         <button type="button" className="promo-buy" disabled={busy || soldOut} onClick={() => void buy()}>{soldOut ? t("promo.sold_out") : t("promo.buy", { n: n(pack.priceStars) })}</button>
-        {pack.priceTonNano && !soldOut && <button type="button" className="promo-buy is-ton" disabled={busy} onClick={() => { onClose(); void navigate({ to: "/wallet", search: { promo: pack.id } }); }}>{t("promo.buy_ton", { n: tonText(pack.priceTonNano) })}</button>}
+        {pack.priceTonNano && !soldOut && <button type="button" className="promo-buy is-ton" disabled={busy} onClick={() => { if (!tgInitData()) { setNote(t("promo.telegram_only")); return; } setNote(""); setBusy(true); setTonRun(x => x + 1); }}>{t("promo.buy_ton", { n: tonText(pack.priceTonNano) })}</button>}
         {pack.referenceValue && <p className="promo-ref">{t("promo.reference", { v: pack.referenceValue })}</p>}
         <p className="promo-ref">{t("promo.limit", { n: n(pack.purchaseLimit) })}</p>
+        {tonRun > 0 && <PromoTonDirect key={tonRun} packId={pack.id} onNote={setNote} onBusy={setBusy} onDone={onBought} />}
         {note && <p className="promo-note" role="status">{note}</p>}
         {onDontShow && <button type="button" className="promo-dont" onClick={onDontShow}>{t("promo.dont_show")}</button>}
       </Dialog.Content>
