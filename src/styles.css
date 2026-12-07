@@ -2944,11 +2944,6 @@
 .arn-home { right:.15%; width:6.3%; }
 .arn-header h1 { position:absolute; top:.2%; left:14.8%; margin:0; color:var(--parchment-light); font-size:2.75cqw; line-height:1.35; letter-spacing:.02em; text-shadow:0 .16cqw .12cqw var(--wood-dark),0 0 .65cqw oklch(0.75 0.2 85 / .5); }
 .arn-help-button { position:absolute; top:.5%; left:31.25%; display:grid; place-items:center; width:4.3%; aspect-ratio:1; padding:0 0 .2cqw; color:var(--arena-gold); background:transparent; border:0; border-radius:50%; font:900 2.15cqw/1 var(--font-display); text-shadow:0 .12cqw .18cqw var(--wood-dark); }
-.arn-resource { position:absolute; top:1.2%; height:6.4%; display:flex; align-items:center; color:var(--parchment-light); font:900 1.55cqw var(--font-ui); text-shadow:0 .12cqw .16cqw var(--wood-dark); }
-.arn-resource.is-gold { left:62.3%; width:10.5%; }
-.arn-resource.is-diamond { left:81.1%; width:9.4%; }
-.arn-resource span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.arn-resource a { position:absolute; right:-8%; top:-18%; display:grid; place-items:center; width:25%; aspect-ratio:1; color:transparent; background:transparent; border:0; border-radius:50%; }
 .arn-season { position:absolute; z-index:8; top:11.5%; left:2.2%; width:15.4%; height:7.8%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; transform:none; color:var(--parchment-light); background:transparent; border:0; border-radius:0; box-shadow:none; text-shadow:0 .1cqw .18cqw var(--wood-dark); }
 .arn-season b { color:var(--parchment-light); font-size:1.35cqw; line-height:1.2; }
 .arn-season span { margin-top:.3cqw; color:var(--parchment-light); font:800 1cqw var(--font-display); }

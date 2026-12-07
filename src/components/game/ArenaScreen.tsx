@@ -273,8 +273,6 @@ export function ArenaScreen() {
           <Link to="/" className="arn-back" aria-label={t("common.back")}><GameArt name="back" /></Link>
           <h1>{uiT("nav.arena")}</h1>
           <button className="arn-help-button" aria-label={t("common.help")} onClick={() => setPanel("help")}>?</button>
-          <div className="arn-resource is-gold"><GameArt name="gold" className="arn-res-ico" /><span>{n(g.gold)}</span><Link to="/market" aria-label={t("arena.buy_gold")}>+</Link></div>
-          <div className="arn-resource is-diamond"><GameArt name="diamond" className="arn-res-ico" /><span>{n(g.diamonds)}</span><Link to="/market" aria-label={t("arena.buy_diamonds")}>+</Link></div>
           <Link to="/" className="arn-home" aria-label={t("nav.home")}><GameArt name="home" /></Link>
           <ArenaAttemptsBar
             attempts={current.attempts}
