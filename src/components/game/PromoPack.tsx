@@ -114,8 +114,10 @@ export function PromoPackPopup({ blocked }: { blocked: boolean }) {
     if (blocked || tutorialBusy || open) return;
     for (const pack of packs) {
       const raw = localStorage.getItem(key(pack.id)); const saved = raw ? JSON.parse(raw) as { last?: number; off?: boolean } : {};
-      if (shouldShowPromoPopup(pack, now(), saved.last ?? null, !!saved.off)) {
-        localStorage.setItem(key(pack.id), JSON.stringify({ ...saved, last: now() })); setOpen(pack.id); return;
+      // Show on every game entry (once per session) unless the player chose "don't show again".
+      if (sessionStorage.getItem(key(pack.id))) continue;
+      if (shouldShowPromoPopup(pack, now(), null, !!saved.off)) {
+        sessionStorage.setItem(key(pack.id), "1"); localStorage.setItem(key(pack.id), JSON.stringify({ ...saved, last: now() })); setOpen(pack.id); return;
       }
     }
   }, [packs, blocked, tutorialBusy, open, now]);
