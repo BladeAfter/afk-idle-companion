@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useServerFn } from "@tanstack/react-start";
 import { X } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+export const tonText = (nano: string) => (Number(BigInt(nano) / 1_000_000n) / 1000).toString();
 import { useI18n } from "@/i18n";
 import { heroById } from "@/game/heroes";
 import { replaceGame, useGame } from "@/game/core/store";
@@ -38,6 +40,7 @@ function useTick() { const [, set] = useState(0); useEffect(() => { const id = s
 export function PromoPackDialog({ pack, now, onClose, onDontShow, onBought }: { pack: LivePromoPack; now: () => number; onClose: () => void; onDontShow?: () => void; onBought: () => void }) {
   const { t, n } = useI18n();
   const { caps } = useGraphics();
+  const navigate = useNavigate();
   const invoice = useServerFn(createPromoInvoice);
   const order = useServerFn(getPromoOrder);
   const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
@@ -49,6 +52,7 @@ export function PromoPackDialog({ pack, now, onClose, onDontShow, onBought }: { 
     ...(r.gold ? [{ key: "gold", art: coin.url, qty: r.gold, label: t("promo.gold") }] : []),
     ...Object.entries(r.potions ?? {}).map(([id, q]) => ({ key: `p-${id}`, art: HERO_POTION_ART[id as keyof typeof HERO_POTION_ART], qty: q, label: t("promo.potions") })),
     ...Object.entries(r.materials ?? {}).map(([id, q]) => ({ key: `m-${id}`, art: PROMO_MATERIAL_ART[id], qty: q, label: t(`promo.${id}`) })),
+    ...Object.entries(r.shards ?? {}).map(([id, q]) => { const h = heroById(id); return { key: `s-${id}`, art: h?.portrait_image ?? h?.portraitAsset, qty: q, label: t("promo.shards", { name: h?.name ?? id }) }; }),
     ...(hero ? [{ key: "hero", art: hero.portrait_image ?? hero.portraitAsset, qty: 1, label: hero.name }] : []),
   ];
   const soldOut = promoSoldOut(pack);
@@ -93,6 +97,7 @@ export function PromoPackDialog({ pack, now, onClose, onDontShow, onBought }: { 
         </ul>
         <p className="promo-timer">{t("promo.ends", { t: formatCountdown(promoRemainingMs(pack, now())) })}</p>
         <button type="button" className="promo-buy" disabled={busy || soldOut} onClick={() => void buy()}>{soldOut ? t("promo.sold_out") : t("promo.buy", { n: n(pack.priceStars) })}</button>
+        {pack.priceTonNano && !soldOut && <button type="button" className="promo-buy is-ton" disabled={busy} onClick={() => { onClose(); void navigate({ to: "/wallet", search: { promo: pack.id } }); }}>{t("promo.buy_ton", { n: tonText(pack.priceTonNano) })}</button>}
         {pack.referenceValue && <p className="promo-ref">{t("promo.reference", { v: pack.referenceValue })}</p>}
         <p className="promo-ref">{t("promo.limit", { n: n(pack.purchaseLimit) })}</p>
         {note && <p className="promo-note" role="status">{note}</p>}

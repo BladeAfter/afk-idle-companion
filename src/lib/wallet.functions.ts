@@ -182,3 +182,46 @@ export const refreshWallet = createServerFn({ method: "POST" })
     const sessionRaw = data.sessionAddress ? normalizedRaw(data.sessionAddress).raw : undefined;
     return settle(user.id, sessionRaw);
   });
+
+/** Promo pack paid in TON from the player's linked wallet; delivery only after on-chain confirmation. */
+export const createPromoTonOrder = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: initDataSchema, packId: z.string().regex(/^[a-z0-9-]{2,40}$/), walletAddress: z.string().min(40).max(80) }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await player(data.initData, process.env["TELEGRAM_BOT_TOKEN"]);
+    const linked = await authorized(user.id);
+    if (linked.raw !== normalizedRaw(data.walletAddress).raw) throw new Error("WALLET_SESSION_MISMATCH");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { commentPayload } = await import("./wallet.server");
+    const { data: pack } = await supabaseAdmin.from("promo_packs").select("price_ton_nano").eq("id", data.packId).maybeSingle();
+    const nano = Number(pack?.price_ton_nano ?? 0);
+    if (!nano) throw new Error("promo.failed");
+    const { data: order, error } = await supabaseAdmin.rpc("promo_pack_create_order", { p_telegram_id: user.id, p_pack_id: data.packId });
+    if (error) throw new Error(error.message.match(/promo\.[a-z_]+/)?.[0] ?? "promo.failed");
+    const orderId = (order as { orderId: string }).orderId;
+    await supabaseAdmin.from("promo_pack_orders").update({ method: "ton", ton_nano: nano }).eq("id", orderId).eq("telegram_id", user.id);
+    const reference = `IM-PACK-${orderId}`;
+    return { orderId, address: GAME_HOT_WALLET_ADDRESS, amount: String(nano), payload: commentPayload(reference), validUntil: Math.floor((Date.now() + 5 * 60 * 1000) / 1000) };
+  });
+
+export const confirmPromoTonOrder = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: initDataSchema, orderId: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await player(data.initData, process.env["TELEGRAM_BOT_TOKEN"]);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order } = await supabaseAdmin.from("promo_pack_orders").select("status,stars,ton_nano,method").eq("id", data.orderId).eq("telegram_id", user.id).maybeSingle();
+    if (!order || order.method !== "ton") throw new Error("promo.order_mismatch");
+    if (order.status === "pending") {
+      const linked = await authorized(user.id);
+      const { hotWalletTxs, findDeposit } = await import("./wallet.server");
+      const hit = findDeposit(await hotWalletTxs(), `IM-PACK-${data.orderId}`);
+      const fromLinked = hit?.in_msg?.source ? normalizeTonAddress(hit.in_msg.source) : null;
+      if (hit && fromLinked?.ok && fromLinked.raw === linked.raw && BigInt(hit.in_msg?.value ?? "0") >= BigInt(order.ton_nano ?? 0)) {
+        const { error } = await supabaseAdmin.rpc("promo_pack_deliver", { p_order: data.orderId, p_telegram_id: user.id, p_stars: order.stars, p_charge: `ton:${hit.transaction_id.hash}` });
+        if (error) throw new Error("promo.failed");
+      }
+    }
+    const { data: after } = await supabaseAdmin.from("promo_pack_orders").select("status").eq("id", data.orderId).single();
+    if (after?.status !== "delivered") return { status: after?.status ?? "pending", stateJson: null };
+    const { data: save } = await supabaseAdmin.from("game_saves").select("data").eq("telegram_id", user.id).single();
+    return { status: "delivered", stateJson: JSON.stringify(save?.data ?? {}) };
+  });

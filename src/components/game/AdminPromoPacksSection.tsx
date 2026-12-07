@@ -7,7 +7,7 @@ import type { PromoPack } from "@/game/core/promoPack";
 import { tgInitData } from "./GuildOnline";
 
 type Data = Awaited<ReturnType<typeof getAdminPromoPacks>>;
-const blank = (): PromoPack => ({ id: "", title: "", heroId: null, priceStars: 100, referenceValue: "", rewards: {}, imageUrl: null, startsAt: new Date().toISOString(), endsAt: new Date(Date.now() + 7 * 864e5).toISOString(), purchaseLimit: 1, popupEveryHours: 24, active: false });
+const blank = (): PromoPack => ({ id: "", title: "", heroId: null, priceStars: 100, priceTonNano: null, referenceValue: "", rewards: {}, imageUrl: null, startsAt: new Date().toISOString(), endsAt: new Date(Date.now() + 7 * 864e5).toISOString(), purchaseLimit: 1, popupEveryHours: 24, active: false });
 const local = (iso: string) => new Date(iso).toISOString().slice(0, 16);
 
 export function AdminPromoPacksSection() {

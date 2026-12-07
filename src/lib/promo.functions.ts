@@ -23,7 +23,7 @@ async function admin(initData: string) {
 }
 const toPack = (row: Record<string, unknown>): PromoPack => ({
   id: String(row["id"]), title: String(row["title"]), heroId: (row["hero_id"] as string | null) ?? null,
-  priceStars: Number(row["price_stars"]), referenceValue: String(row["reference_value"] ?? ""),
+  priceStars: Number(row["price_stars"]), priceTonNano: row["price_ton_nano"] ? String(row["price_ton_nano"]) : null, referenceValue: String(row["reference_value"] ?? ""),
   rewards: (row["rewards"] ?? {}) as PromoPack["rewards"], imageUrl: (row["image_url"] as string | null) ?? null,
   startsAt: String(row["starts_at"]), endsAt: String(row["ends_at"]), purchaseLimit: Number(row["purchase_limit"]),
   popupEveryHours: Number(row["popup_every_hours"]), active: Boolean(row["active"]),

@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GameArt } from "./GameArt";
+import { PromoTonPay } from "./PromoTonPay";
 import "./wallet.css";
 
 type Tx = { id: string; request_number?: number; kind: string; status: string; gems: number; gross_nano: number; fee_nano: number; net_nano: number; reference: string; tx_hash: string | null; created_at: string; paid_at?: string | null; destination?: string | null; network?: string };
@@ -22,7 +23,7 @@ const rid = () => crypto.randomUUID();
 const initData = () => (typeof window === "undefined" ? "" : window.Telegram?.WebApp?.initData ?? "");
 
 /** Premium Wallet: deposits and manually reviewed withdrawals, with real Mainnet verification. */
-export function WalletScreen({ initialSecurity = NO_WALLET }: { initialSecurity?: WalletSecurity }) {
+export function WalletScreen({ initialSecurity = NO_WALLET, promo }: { initialSecurity?: WalletSecurity; promo?: string | undefined }) {
   const game = useGame(), { t, n, locale } = useI18n();
   const [tonConnectUI] = useTonConnectUI();
   const address = useTonAddress(false), rawAddress = useTonAddress(true);
@@ -148,6 +149,7 @@ export function WalletScreen({ initialSecurity = NO_WALLET }: { initialSecurity?
             <div className="wallet-wealth-heading"><div><span className="wallet-kicker">{t("wallet.wealth")}</span><h2 id="wallet-wealth-title">{t("wallet.gem_balance")}</h2></div><GameArt name="diamond" className="wallet-resource-icon is-gems" /></div>
             <strong className="wallet-gem-total">{n(game.diamonds)}</strong><p className="wallet-ton-equivalent">{t("wallet.gems")} · ≈ {ton(BigInt(game.diamonds) * 100_000n)} TON</p><p className="wallet-rate">{t("wallet.fixed_rate", { n: n(GEMS_PER_TON) })}</p>
           </section>
+          {promo && <PromoTonPay packId={promo} connected={connected} rawAddress={rawAddress} onConnect={requestConnection} />}
           <section className={`wallet-connect${connected ? " is-connected" : ""}`} aria-label={t("wallet.ton_connection")}>
             <div className="wallet-connection-copy"><WalletCards aria-hidden="true" /><div><small>{t("wallet.ton_connection")} · TON Mainnet</small><strong><i aria-hidden="true" />{security.status === "conflict" ? t("wallet.conflict") : connectionLabel}</strong></div></div>
             <button type="button" className="wallet-connect-button" disabled={connectionBusy || !inTelegram} onClick={toggleConnection}>{connectionBusy ? t("wallet.processing") : connected ? t("wallet.disconnect") : t("wallet.connect_short")}</button>

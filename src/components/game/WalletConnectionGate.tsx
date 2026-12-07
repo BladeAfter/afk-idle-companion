@@ -12,7 +12,7 @@ import { WalletScreen } from "./WalletScreen";
 type Ready = { account: string; security: WalletSecurity };
 
 /** Verifies Telegram before constructing TON Connect; a different account reloads the singleton safely. */
-export function WalletConnectionGate() {
+export function WalletConnectionGate({ promo }: { promo?: string | undefined } = {}) {
   const { t } = useI18n();
   const [ready, setReady] = useState<Ready | null>(null);
   const [failed, setFailed] = useState(false);
@@ -62,5 +62,5 @@ export function WalletConnectionGate() {
   if (!ready) return <div className="reference-viewport"><main className="reference-stage virtual-wallet"><section className="wallet-connect"><p className="wallet-note">{t("wallet.connecting")}</p></section></main></div>;
 
   const connector = new TonConnect({ manifestUrl: TON_CONNECT_MANIFEST_URL, storage: tonStorageForAccount(ready.account) });
-  return <TonConnectUIProvider connector={connector} restoreConnection={ready.security.status === "verified"}><WalletScreen initialSecurity={ready.security} /></TonConnectUIProvider>;
+  return <TonConnectUIProvider connector={connector} restoreConnection={ready.security.status === "verified"}><WalletScreen initialSecurity={ready.security} promo={promo} /></TonConnectUIProvider>;
 }

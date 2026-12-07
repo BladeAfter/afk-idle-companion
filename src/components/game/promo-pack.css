@@ -30,3 +30,4 @@
 .promo-market-card small{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:#e9c46a}
 .promo-market-card strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .promo-market-card em{font-style:normal;font-size:.72rem;color:#ffe29a}
+.promo-buy.is-ton{color:#fff;background:linear-gradient(180deg,#3fb4ff,#0a7bd1);box-shadow:0 0 0 1px #bfe6ff inset,0 6px 18px rgb(10 123 209/.4)}

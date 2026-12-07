@@ -1591,6 +1591,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          method: string
           pack_id: string
           paid_at: string | null
           rewards: Json | null
@@ -1598,11 +1599,13 @@ export type Database = {
           status: string
           telegram_charge_id: string | null
           telegram_id: number
+          ton_nano: number | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
+          method?: string
           pack_id: string
           paid_at?: string | null
           rewards?: Json | null
@@ -1610,10 +1613,12 @@ export type Database = {
           status?: string
           telegram_charge_id?: string | null
           telegram_id: number
+          ton_nano?: number | null
         }
         Update: {
           created_at?: string
           id?: string
+          method?: string
           pack_id?: string
           paid_at?: string | null
           rewards?: Json | null
@@ -1621,6 +1626,7 @@ export type Database = {
           status?: string
           telegram_charge_id?: string | null
           telegram_id?: number
+          ton_nano?: number | null
         }
         Relationships: [
           {
@@ -1642,6 +1648,7 @@ export type Database = {
           image_url: string | null
           popup_every_hours: number
           price_stars: number
+          price_ton_nano: number | null
           purchase_limit: number
           reference_value: string
           rewards: NonNullable<Json>
@@ -1659,6 +1666,7 @@ export type Database = {
           image_url?: string | null
           popup_every_hours?: number
           price_stars: number
+          price_ton_nano?: number | null
           purchase_limit?: number
           reference_value?: string
           rewards?: NonNullable<Json>
@@ -1675,6 +1683,7 @@ export type Database = {
           image_url?: string | null
           popup_every_hours?: number
           price_stars?: number
+          price_ton_nano?: number | null
           purchase_limit?: number
           reference_value?: string
           rewards?: NonNullable<Json>

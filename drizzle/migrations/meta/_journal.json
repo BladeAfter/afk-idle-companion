@@ -260,6 +260,20 @@
       "when": 1796665412365,
       "tag": "0036_block_bc_db_in_common_summons",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796666271932,
+      "tag": "0037_promo_pack_ton_payment",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796666320446,
+      "tag": "0038_promo_pack_deliver_shards",
+      "breakpoints": true
     }
   ]
 }

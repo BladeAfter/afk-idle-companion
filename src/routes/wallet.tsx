@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { WalletConnectionGate } from "@/components/game/WalletConnectionGate";
 
 function WalletRouteView() {
-  return <WalletConnectionGate />;
+  const { promo } = Route.useSearch();
+  return <WalletConnectionGate promo={promo} />;
 }
 
 export const Route = createFileRoute("/wallet")({
@@ -14,5 +15,6 @@ export const Route = createFileRoute("/wallet")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
+  validateSearch: (s: Record<string, unknown>): { promo?: string } => (typeof s["promo"] === "string" && /^[a-z0-9-]{2,40}$/.test(s["promo"]) ? { promo: s["promo"] } : {}),
   component: WalletRouteView,
 });

@@ -1,7 +1,7 @@
 /** Client-safe promo pack shape and pure display rules. */
-export type PromoRewards = { diamonds?: number; gold?: number; potions?: Record<string, number>; materials?: Record<string, number> };
+export type PromoRewards = { diamonds?: number; shards?: Record<string, number>; gold?: number; potions?: Record<string, number>; materials?: Record<string, number> };
 export type PromoPack = {
-  id: string; title: string; heroId: string | null; priceStars: number; referenceValue: string; rewards: PromoRewards;
+  id: string; title: string; heroId: string | null; priceStars: number; priceTonNano: string | null; referenceValue: string; rewards: PromoRewards;
   imageUrl: string | null; startsAt: string; endsAt: string; purchaseLimit: number; popupEveryHours: number; active: boolean;
 };
 export type LivePromoPack = PromoPack & { purchased: number };
