@@ -9,6 +9,7 @@ import {
   updateAdminDiamondConfig,
 } from "@/lib/mining.functions";
 import type { AdminDiamondConfig, AdminEconomyMetrics, AdminSuspiciousFlag } from "@/game/core/diamondMining";
+import { AdminSocialMissionsSection } from "./AdminSocialMissionsSection";
 import { GameArt } from "./GameArt";
 
 export function AdminEconomyScreen() {
@@ -129,6 +130,7 @@ export function AdminEconomyScreen() {
                 </div>
               ))}
             </section>
+            <AdminSocialMissionsSection />
           </>
         )}
       </main>

@@ -141,6 +141,13 @@
       "when": 1796604461770,
       "tag": "0019_diamond_mining_rates_and_admin_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796606673578,
+      "tag": "0020_social_missions_system",
+      "breakpoints": true
     }
   ]
 }

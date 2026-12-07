@@ -1243,6 +1243,89 @@ export type Database = {
         }
         Relationships: []
       }
+      social_mission_claims: {
+        Row: {
+          claimed_at: string
+          mission_id: string
+          reward_gold: number
+          telegram_id: number
+          verified_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          mission_id: string
+          reward_gold: number
+          telegram_id: number
+          verified_status: string
+        }
+        Update: {
+          claimed_at?: string
+          mission_id?: string
+          reward_gold?: number
+          telegram_id?: number
+          verified_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_mission_claims_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "social_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_mission_claims_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      social_missions: {
+        Row: {
+          active: boolean
+          channel_url: string
+          channel_username: string
+          created_at: string
+          description: string
+          icon_key: string
+          id: string
+          reward_gold: number
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          channel_url: string
+          channel_username: string
+          created_at?: string
+          description: string
+          icon_key?: string
+          id: string
+          reward_gold: number
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          channel_url?: string
+          channel_username?: string
+          created_at?: string
+          description?: string
+          icon_key?: string
+          id?: string
+          reward_gold?: number
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       vip_audit_logs: {
         Row: {
           action: string
@@ -1466,8 +1549,27 @@ export type Database = {
         Args: { p_actor_id: number; p_flag_id: string; p_status: string }
         Returns: Json
       }
+      admin_toggle_social_mission: {
+        Args: { p_active: boolean; p_actor_id: number; p_id: string }
+        Returns: Json
+      }
       admin_update_diamond_config: {
         Args: { p_actor_id: number; p_patch: Json }
+        Returns: Json
+      }
+      admin_upsert_social_mission: {
+        Args: {
+          p_active?: boolean
+          p_actor_id: number
+          p_channel_url: string
+          p_channel_username: string
+          p_description: string
+          p_icon_key?: string
+          p_id: string
+          p_reward_gold: number
+          p_sort_order?: number
+          p_title: string
+        }
         Returns: Json
       }
       arena_attempt_purchase_cost: {
@@ -1514,6 +1616,14 @@ export type Database = {
       claim_referral: {
         Args: { p_code: string; p_invitee: number }
         Returns: string
+      }
+      claim_social_mission: {
+        Args: {
+          p_mission_id: string
+          p_telegram_id: number
+          p_verified_status: string
+        }
+        Returns: Json
       }
       friendship_action: {
         Args: { p_action: string; p_target?: number; p_user: number }
