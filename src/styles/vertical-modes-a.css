@@ -226,7 +226,15 @@
 .arn-player-stats > p b { font-size: 2.5cqw; color: var(--arena-gold); }
 .arn-team.is-player { position: relative; inset: auto; grid-column: 1 / -1; width: 100%; height: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2cqw; }
 .arn-team-slot { position: relative; width: 100%; min-width: 0; aspect-ratio: 0.84; overflow: hidden; padding: 0.8cqw 0.6cqw 3.2cqw; border: 0.25cqw solid var(--arena-gold-deep); background: oklch(0.1 0.035 303 / .85); border-radius: 1.6cqw; box-sizing: border-box; }
-.arn-team-slot > img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.arn-team-slot > img {
+  position: absolute;
+  inset: 0.8cqw 0.6cqw 3.2cqw;
+  width: calc(100% - 1.2cqw);
+  height: calc(100% - 4cqw);
+  transform: none;
+  object-fit: contain;
+  object-position: center bottom;
+}
 .arn-team-slot > b { position: absolute; top: 0.4cqw; right: 0.5cqw; font-size: 1.85cqw; padding: 0.15cqw 0.65cqw; border-radius: 0.7cqw; background: oklch(0.08 0.03 303 / .82); }
 .arn-team-slot .hero-evolution-stars { position: absolute; inset-inline: 0.3cqw; bottom: 0.4cqw; display: flex; flex-direction: row; justify-content: center; gap: 0; font-size: 1.45cqw; line-height: 1; white-space: nowrap; overflow: hidden; }
 .arn-opponents {

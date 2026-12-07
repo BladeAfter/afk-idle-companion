@@ -71,7 +71,7 @@ export function AdvisorPanel({ onApply, onClose, stage: initialStage }: { onAppl
         <div className="grid grid-cols-5 gap-1.5">
           {ownedHeroes(g).map((h) => (
             <button key={h.id} onClick={() => toggle(h.id)} className={`overflow-hidden rounded-md border-2 ${picked.includes(h.id) ? "border-gold glow-gold" : "border-transparent opacity-60"}`}>
-              <img src={h.portraitAsset} alt={h.name} className="aspect-[3/4] w-full object-cover" />
+              <img src={h.portraitAsset} alt={h.name} className="aspect-[3/4] w-full object-contain p-1" />
             </button>
           ))}
         </div>
