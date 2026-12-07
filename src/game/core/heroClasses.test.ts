@@ -38,7 +38,7 @@ describe("hero combat classes", () => {
   });
 
   it("assigns an official class and a technique-based reason to every catalog unit", () => {
-    expect(ALL_HEROES).toHaveLength(206);
+    expect(ALL_HEROES).toHaveLength(236);
     expect(MONSTERS).toHaveLength(130);
     expect(MONSTERS.filter((hero) => unitCategory(hero) === "boss")).toHaveLength(30);
     expect(MONSTERS.filter((hero) => unitCategory(hero) === "elite")).toHaveLength(5);
