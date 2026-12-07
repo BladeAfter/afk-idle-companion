@@ -17,6 +17,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { claimReferral } from "@/lib/referral.functions";
 import { tgInitData } from "./GuildOnline";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { PromoPackPopup } from "./PromoPack";
 
 const HOME_PLAQUE_LABELS = [
   { id: "arena", key: "nav.arena", x: 11.73, y: 22.59, w: 12.77, h: 2.06, variant: "" },
@@ -140,6 +141,7 @@ export function GameHome() {
           <ResourceCard resource="diamonds" value={g.diamonds} />
         </header>
       {panel && <HomePanel id={panel} onClose={() => setPanel(null)} startBattle={(setup, onResult) => { setBattle(setup); setOnBattleResult(() => onResult); setPanel(null); }} />}
+      <PromoPackPopup blocked={!!battle || !!panel} />
       {battle && (
         <BattleView
           setup={battle}

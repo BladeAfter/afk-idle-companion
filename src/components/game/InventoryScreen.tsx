@@ -21,6 +21,7 @@ import { GameArt, type GameArtName } from "./GameArt";
 import fragment from "@/assets/market/items/fragment.webp.asset.json";
 import energy from "@/assets/ui/energy.webp.asset.json";
 import exp from "@/assets/ui/exp.webp.asset.json";
+import { PROMO_MATERIAL_ART } from "./PromoPack";
 import "./inventory.css";
 
 const RESOURCE_ART: Record<string, string> = { energy: energy.url, exp: HERO_POTION_ART.basic };
@@ -29,6 +30,7 @@ const CATEGORY_ART: Record<InventoryCategory, GameArtName> = { all: "home", reso
 const PAGE_SIZE = 9;
 function itemArt(item: InventoryItem) {
   if (item.kind === "potion") { const potion = HERO_POTIONS.find(p => p.id === item.sourceId); return potion ? HERO_POTION_ART[potion.id] : exp.url; }
+  if (item.kind === "material") return PROMO_MATERIAL_ART[item.sourceId] ?? fragment.url;
   if (item.kind === "resource") return RESOURCE_ART[item.sourceId] ?? fragment.url;
   if (item.kind === "fragment") { const h = heroById(item.sourceId); return h?.portrait_image ?? h?.portraitAsset ?? fragment.url; }
   const gear = gearById(item.sourceId);
@@ -65,6 +67,7 @@ export function InventoryScreen() {
   const selected = list.find(i => i.id === selectedId) ?? list[0];
   const name = (item: InventoryItem) => {
     if (item.kind === "potion") return t(`potion.${item.sourceId}`);
+    if (item.kind === "material") return t(`promo.${item.sourceId}`);
     if (item.kind === "resource") return t(RESOURCE_KEYS[item.sourceId] ?? "inventory.resource");
     if (item.kind === "fragment") return t("inventory.fragment_name", { hero: heroById(item.sourceId)?.name ?? item.sourceId });
     const gear = gearById(item.sourceId);
@@ -81,6 +84,7 @@ export function InventoryScreen() {
       if (!potion) return null;
       return <div className="potion-use-actions"><Button variant="ghost" onClick={() => setPotionDialog(potion.id)}>{t("potion.consume")}</Button><Button variant="ghost" onClick={() => setPotionDialog("all")}>{t("potion.all_types")}</Button></div>;
     }
+    if (item.kind === "material") return null;
     const label = item.kind === "fragment" ? "view_temple" : item.kind === "gear" ? "view_arsenal" : ({ energy: "view_campaign", exp: "view_heroes" } as Record<string, string>)[item.sourceId];
     if (item.kind === "fragment") {
       const hero = heroById(item.sourceId);
@@ -147,7 +151,7 @@ export function InventoryScreen() {
               <div className="inv-detail-meta">
                 {selected.kind !== "fragment" && <small className="inv-detail-badge">{selected.kind === "resource" ? t("inventory.resource") : `${t("inventory.rarity")} · ${RARITY[selected.rarity].label}`}</small>}
                 <h2>{name(selected)}</h2>
-                <p>{selected.kind === "resource" ? t(`inventory.${selected.sourceId}_desc`) : selected.kind === "fragment" ? t("inventory.fragment_desc", { hero: heroById(selected.sourceId)?.name ?? selected.sourceId }) : selected.kind === "potion" ? t("potion.xp", { n: n(HERO_POTIONS.find(p => p.id === selected.sourceId)?.xp ?? 0) }) : t("inventory.gear_desc")}</p>
+                <p>{selected.kind === "resource" ? t(`inventory.${selected.sourceId}_desc`) : selected.kind === "fragment" ? t("inventory.fragment_desc", { hero: heroById(selected.sourceId)?.name ?? selected.sourceId }) : selected.kind === "material" ? t("promo.material_desc") : selected.kind === "potion" ? t("potion.xp", { n: n(HERO_POTIONS.find(p => p.id === selected.sourceId)?.xp ?? 0) }) : t("inventory.gear_desc")}</p>
               </div>
             </div>
             <div className="inv-detail-quantity"><span>{t("inventory.quantity")}</span><strong dir="ltr">{n(selected.quantity)}</strong></div>

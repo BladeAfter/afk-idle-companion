@@ -23,6 +23,7 @@ import coinArt from "@/assets/market/items/coin.webp.asset.json";
 import { heroById } from "@/game/heroes";
 import { Button } from "@/components/ui/button";
 import { PotionShop } from "./PotionShop";
+import { PromoPackMarketCards } from "./PromoPack";
 import { PointShop } from "./PointShop";
 import { ShopStockIndicator, useShopStock } from "./ShopStock";
 import { tgInitData } from "./GuildOnline";
@@ -154,6 +155,7 @@ export function MarketScreen() {
         </nav>
 
         {tab === "buy" ? <>
+          <PromoPackMarketCards />
           <section className="mk2-catalog" aria-label={t("market.catalog")}>
             <div className="mk2-cats">{CATEGORIES.map(([id, label]) => <button key={id} className={!showPotions && category === id ? "is-active" : ""} onClick={() => { setCategory(id); setShowPotions(false); }}>{t(`market.cat.${id}`) || label}</button>)}<Button variant="ghost" className={showPotions ? "is-active" : ""} onClick={() => setShowPotions(true)}>{t("potion.shop")}</Button></div>
             {showPotions ? <PotionShop /> : <>

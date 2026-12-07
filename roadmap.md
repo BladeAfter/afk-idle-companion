@@ -1,5 +1,10 @@
 # Roadmap
 
+## Astra Exclusive Pack (Telegram Stars)
+- [x] Pacote configurável no Cloud, cobrança em Stars, entrega atômica só após confirmação do Telegram, 1 por conta
+- [x] Pop-up diário com contagem, Mercado, Inventário (pedras sem uso), painel admin, dez idiomas
+- [ ] Publicar o app e ativar o pacote; testar compra real no Telegram
+
 ## Goku adulto LR
 - [x] Criar Goku Adulto como herói separado com raridade-base LR e arte nova em arquivos próprios, sem alterar o Goku atual, atributos de outros heróis ou invocações comuns
 - [x] Validar catálogo, retrato, enquadramento e telas em Chromium; 485 testes passaram, sem recompensa ou forma de obtenção inventada

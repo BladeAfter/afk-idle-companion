@@ -33,6 +33,7 @@ import { effectiveHeroLevel, emptyResonance, normalizeResonance, type ResonanceS
 import { effectiveVipLevel, vipDef, vipDirectCost, vipLevelForExp } from "./vip";
 export interface GameState {
   potionInv: PotionInventory;
+  materialInv?: Record<string, number>;
   potionShopUsage?: { day: string; purchases: Record<string, number> };
   heroOwnership: "earned" | "legacy";
   ownedHeroIds: string[];

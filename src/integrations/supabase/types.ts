@@ -1587,6 +1587,103 @@ export type Database = {
           },
         ]
       }
+      promo_pack_orders: {
+        Row: {
+          created_at: string
+          id: string
+          pack_id: string
+          paid_at: string | null
+          rewards: Json | null
+          stars: number
+          status: string
+          telegram_charge_id: string | null
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          pack_id: string
+          paid_at?: string | null
+          rewards?: Json | null
+          stars: number
+          status?: string
+          telegram_charge_id?: string | null
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          pack_id?: string
+          paid_at?: string | null
+          rewards?: Json | null
+          stars?: number
+          status?: string
+          telegram_charge_id?: string | null
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promo_pack_orders_pack_id_fkey"
+            columns: ["pack_id"]
+            isOneToOne: false
+            referencedRelation: "promo_packs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promo_packs: {
+        Row: {
+          active: boolean
+          created_at: string
+          ends_at: string
+          hero_id: string | null
+          id: string
+          image_url: string | null
+          popup_every_hours: number
+          price_stars: number
+          purchase_limit: number
+          reference_value: string
+          rewards: NonNullable<Json>
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          ends_at: string
+          hero_id?: string | null
+          id: string
+          image_url?: string | null
+          popup_every_hours?: number
+          price_stars: number
+          purchase_limit?: number
+          reference_value?: string
+          rewards?: NonNullable<Json>
+          starts_at?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          ends_at?: string
+          hero_id?: string | null
+          id?: string
+          image_url?: string | null
+          popup_every_hours?: number
+          price_stars?: number
+          purchase_limit?: number
+          reference_value?: string
+          rewards?: NonNullable<Json>
+          starts_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pve_battle_history: {
         Row: {
           created_at: string
@@ -2729,6 +2826,23 @@ export type Database = {
       point_with_balance: {
         Args: { p_balance: number; p_currency: string; p_data: Json }
         Returns: Json
+      }
+      promo_pack_create_order: {
+        Args: { p_pack_id: string; p_telegram_id: number }
+        Returns: Json
+      }
+      promo_pack_deliver: {
+        Args: {
+          p_charge: string
+          p_order: string
+          p_stars: number
+          p_telegram_id: number
+        }
+        Returns: string
+      }
+      promo_pack_precheck: {
+        Args: { p_order: string; p_stars: number; p_telegram_id: number }
+        Returns: boolean
       }
       purchase_market_offer: {
         Args: {

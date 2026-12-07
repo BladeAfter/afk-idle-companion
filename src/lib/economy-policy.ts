@@ -34,7 +34,7 @@ export const ECONOMY_FIELDS = [
   "playerLevel", "vip", "vipExp", "vipClaimedGifts", "guild", "profileHeroId", "formation",
   "heroOwnership", "ownedHeroIds",
   "tutorial", "summonPity",
-  "potionInv", "potionShopUsage",
+  "potionInv", "potionShopUsage", "materialInv",
   "heroEconomyRequests",
   "honorPoints",
 ] as const;

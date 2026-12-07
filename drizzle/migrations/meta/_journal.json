@@ -239,6 +239,13 @@
       "when": 1796659280282,
       "tag": "0033_telegram_wallet_identity_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796662295460,
+      "tag": "0034_promo_packs",
+      "breakpoints": true
     }
   ]
 }

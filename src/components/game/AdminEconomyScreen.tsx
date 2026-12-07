@@ -16,6 +16,7 @@ import { AdminSummonSection } from "./AdminSummonSection";
 import { AdminArenaSection } from "./AdminArenaSection";
 import { AdminWithdrawalsSection } from "./AdminWithdrawalsSection";
 import { AdminShopSection } from "./AdminShopSection";
+import { AdminPromoPacksSection } from "./AdminPromoPacksSection";
 import { GameArt } from "./GameArt";
 
 export function AdminEconomyScreen() {
@@ -90,6 +91,7 @@ export function AdminEconomyScreen() {
           <>
             <AdminWithdrawalsSection />
             <AdminShopSection />
+            <AdminPromoPacksSection />
             <section className="grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-lg border border-border bg-card p-2"><span>{t("admin.gen_24h")}</span><b className="block text-sm text-primary">{numVal(metrics.generated24h)}</b></div>
               <div className="rounded-lg border border-border bg-card p-2"><span>{t("admin.gen_7d_30d")}</span><b className="block text-sm text-primary">{numVal(metrics.generated7d)} / {numVal(metrics.generated30d)}</b></div>
