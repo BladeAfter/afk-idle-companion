@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { compact } from "@/lib/format";
 import { useHydrated } from "@/lib/useHydrated";
 import { GameArt } from "./GameArt";
-import bg from "@/assets/fortune/bg.webp.asset.json";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
 import frame from "@/assets/fortune/frame.webp.asset.json";
 import hub from "@/assets/fortune/hub.webp.asset.json";
 import crest from "@/assets/fortune/crest.webp.asset.json";
@@ -68,6 +69,8 @@ export function FortuneScreen() {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
+  const { caps } = useGraphics();
+  const fortuneBgUrl = sceneUrl("fortune-bg", caps);
   const prizeLabel = usePrizeLabel();
   const hydrated = useHydrated();
   const [angle, setAngle] = useState(-SEG / 2);
@@ -90,9 +93,9 @@ export function FortuneScreen() {
 
   return (
     <div className="reference-viewport">
-      <img src={bg.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+      {caps.animatedBackgrounds && <img src={fortuneBgUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
       <main className="reference-stage ftn2" aria-label={t("fortune.title")}>
-        <img src={bg.url} alt="" aria-hidden className="ftn2-bg" />
+        <img src={fortuneBgUrl} alt="" aria-hidden className="ftn2-bg" />
 
         <header className="ftn2-top">
           <Link to="/" className="ftn2-nav" aria-label={t("common.back_home")}><GameArt name="back" className="h-full w-full" /></Link>

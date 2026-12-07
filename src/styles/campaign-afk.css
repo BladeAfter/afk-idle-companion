@@ -88,7 +88,7 @@
   justify-content: center;
   min-width: 0;
   height: 100%;
-  padding: 2.2cqw 22% 0;
+  padding: 5.2cqw 18% 0.4cqw;
 }
 .campaign-portrait-stage .campaign-reference-title > span {
   display: inline-flex;
@@ -97,13 +97,16 @@
   gap: 1.2cqw;
   max-width: 100%;
   color: var(--ink);
-  font: 800 3.8cqw/1.05 var(--font-display);
+  font: 800 3.35cqw/1.05 var(--font-display);
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-shadow: 0 0.35cqw 0.8cqw var(--panel-strong);
 }
 .campaign-afk-region-icon {
-  width: 4.2cqw;
-  height: 4.2cqw;
+  width: 3.6cqw;
+  height: 3.6cqw;
   color: var(--energy);
   flex: none;
   filter: drop-shadow(0 0 0.6cqw var(--energy));

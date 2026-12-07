@@ -20,7 +20,8 @@ import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 import { availableMissionIds, collectMissionIds, missionCountdown } from "./missionPresentation";
 import { SpecialMissionsSection } from "./SpecialMissionsSection";
-import journal from "@/assets/missions/journal.webp.asset.json";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
 import campaign from "@/assets/missions/campaign.webp.asset.json";
 import upgrade from "@/assets/missions/upgrade.webp.asset.json";
 import idle from "@/assets/missions/idle.webp.asset.json";
@@ -54,6 +55,7 @@ function saveVisitedSocial(missionId: string) {
 export function MissionsPanel({ onClose, initialPeriod = "daily" }: { onClose: () => void; initialPeriod?: MissionTab }) {
   const g = useGame();
   const { t } = useI18n();
+  const { caps } = useGraphics();
   const [tab, setTab] = useState<MissionTab>(initialPeriod);
   const [now, setNow] = useState(() => new Date());
   const [busy, setBusy] = useState(false);
@@ -208,7 +210,7 @@ export function MissionsPanel({ onClose, initialPeriod = "daily" }: { onClose: (
       <Dialog.Portal>
         <Dialog.Overlay className="mission-overlay" />
         <Dialog.Content className="mission-journal" aria-describedby={undefined}>
-          <img className="mission-scenery" src={journal.url} alt="" aria-hidden />
+          <img className="mission-scenery" src={sceneUrl("mission-journal", caps)} alt="" aria-hidden />
           <header className="mission-heading">
             <span className="mission-brand">Idle Multiverse</span>
             <Dialog.Title className="mission-title">{t("missions.title")}</Dialog.Title>

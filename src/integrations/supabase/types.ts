@@ -257,6 +257,61 @@ export type Database = {
           },
         ]
       }
+      client_perf_metrics: {
+        Row: {
+          auto_optimize: boolean
+          avg_fps: number
+          connection_errors: number
+          created_at: string
+          data_saver: boolean
+          heaviest_asset: string
+          heaviest_asset_kb: number
+          heaviest_screen: string
+          id: string
+          load_failures: number
+          load_ms: number
+          quality: string
+          reconnects: number
+          screen_render_ms: number
+          transfer_kb: number
+        }
+        ComputedFields: never
+        Insert: {
+          auto_optimize?: boolean
+          avg_fps: number
+          connection_errors?: number
+          created_at?: string
+          data_saver?: boolean
+          heaviest_asset?: string
+          heaviest_asset_kb?: number
+          heaviest_screen?: string
+          id?: string
+          load_failures?: number
+          load_ms: number
+          quality: string
+          reconnects?: number
+          screen_render_ms?: number
+          transfer_kb?: number
+        }
+        Update: {
+          auto_optimize?: boolean
+          avg_fps?: number
+          connection_errors?: number
+          created_at?: string
+          data_saver?: boolean
+          heaviest_asset?: string
+          heaviest_asset_kb?: number
+          heaviest_screen?: string
+          id?: string
+          load_failures?: number
+          load_ms?: number
+          quality?: string
+          reconnects?: number
+          screen_render_ms?: number
+          transfer_kb?: number
+        }
+        Relationships: []
+      }
       diamond_accounts: {
         Row: {
           campaign_diamonds: number
@@ -1646,6 +1701,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_perf_telemetry_summary: { Args: { p_days?: number }; Returns: Json }
       is_admin_telegram_user: {
         Args: { p_telegram_id: number }
         Returns: boolean

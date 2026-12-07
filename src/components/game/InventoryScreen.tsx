@@ -13,8 +13,10 @@ import { RARITY } from "@/game/core/rarity";
 import { inventoryItems, organizeInventory, INVENTORY_CATEGORIES, type InventoryItem, type InventoryCategory } from "@/game/core/inventory";
 import { useI18n } from "@/i18n";
 import { gearName } from "@/i18n/gameText";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
+import { playUiClick } from "@/lib/audio";
 import { GameArt, type GameArtName } from "./GameArt";
-import vault from "@/assets/inventory/vault.webp.asset.json";
 import fragment from "@/assets/market/items/fragment.webp.asset.json";
 import energy from "@/assets/ui/energy.webp.asset.json";
 import exp from "@/assets/ui/exp.webp.asset.json";
@@ -23,11 +25,11 @@ import "./inventory.css";
 const RESOURCE_ART: Record<string, string> = { energy: energy.url, exp: HERO_POTION_ART.basic };
 const RESOURCE_KEYS: Record<string, string> = { energy: "ui.energy", exp: "ui.hero_exp" };
 const CATEGORY_ART: Record<InventoryCategory, GameArtName> = { all: "home", resources: "exp", consumables: "energy", fragments: "heroes", special: "amulet", chests: "chest" };
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 9;
 function itemArt(item: InventoryItem) {
   if (item.kind === "potion") { const potion = HERO_POTIONS.find(p => p.id === item.sourceId); return potion ? HERO_POTION_ART[potion.id] : exp.url; }
   if (item.kind === "resource") return RESOURCE_ART[item.sourceId] ?? fragment.url;
-  if (item.kind === "fragment") return heroById(item.sourceId)?.portraitAsset ?? fragment.url;
+  if (item.kind === "fragment") { const h = heroById(item.sourceId); return h?.portrait_image ?? h?.portraitAsset ?? fragment.url; }
   const gear = gearById(item.sourceId);
   return (gear && gearArt(gear)) || fragment.url;
 }
@@ -35,6 +37,8 @@ function itemArt(item: InventoryItem) {
 export function InventoryScreen() {
   const g = useGame();
   const { t, n } = useI18n();
+  const { caps } = useGraphics();
+  const bgUrl = sceneUrl("inventory-vault", caps);
   const [category, setCategory] = useState<InventoryCategory>("all");
   const [sort, setSort] = useState<"rarity" | "quantity">("quantity");
   const [page, setPage] = useState(0);
@@ -66,6 +70,7 @@ export function InventoryScreen() {
     return gear ? gearName(gear, t) : item.sourceId;
   };
   const choose = (item: InventoryItem) => {
+    playUiClick();
     setSelectedId(item.id);
     setNewItems(current => { const next = new Set(current); next.delete(item.id); return next; });
   };
@@ -83,27 +88,68 @@ export function InventoryScreen() {
     const to = item.kind === "gear" ? "/arsenal" : item.sourceId === "energy" ? "/campaign" : "/heroes";
     return <Button asChild className="inv-action"><Link to={to}>{t(`inventory.${label}`)}</Link></Button>;
   };
+  const categoryCount = (cat: InventoryCategory) => (cat === "all" ? items.length : items.filter(i => i.category === cat).length);
   return <div className="reference-viewport inv-viewport">
+    {caps.animatedBackgrounds && <img src={bgUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />}
     <main className="reference-stage inv-stage" aria-label={t("inventory.title")}>
-      <img className="inv-scenery" src={vault.url} alt="" aria-hidden />
+      <img className="inv-scenery" src={bgUrl} alt="" aria-hidden />
       <div className="inv-layout">
-        <header className="inv-header"><GameArt name="chest" className="inv-emblem" /><h1>{t("inventory.title")}</h1><Button asChild variant="ghost" size="icon" className="inv-close" title={t("common.close")}><Link to="/" aria-label={t("common.close")}><X /></Link></Button></header>
+        <header className="inv-header">
+          <span className="inv-emblem-wrap" aria-hidden><GameArt name="chest" className="inv-emblem" /></span>
+          <h1>{t("inventory.title")}</h1>
+          <Button asChild variant="ghost" size="icon" className="inv-close" title={t("common.close")}><Link to="/" aria-label={t("common.close")}><X /></Link></Button>
+        </header>
         <nav className="inv-categories" aria-label={t("inventory.title")}>
-          {INVENTORY_CATEGORIES.map(cat => <Button key={cat} variant="ghost" className={`inv-tab${category === cat ? " is-active" : ""}`} aria-pressed={category === cat} onClick={() => { setCategory(cat); setPage(0); }}><GameArt name={CATEGORY_ART[cat]} className="inv-tab-icon" /><span>{t(`inventory.${cat}`)}</span></Button>)}
+          {INVENTORY_CATEGORIES.map(cat => {
+            const count = categoryCount(cat);
+            return <Button key={cat} variant="ghost" className={`inv-tab${category === cat ? " is-active" : ""}`} aria-pressed={category === cat} onClick={() => { playUiClick(); setCategory(cat); setPage(0); }}>
+              <GameArt name={CATEGORY_ART[cat]} className="inv-tab-icon" />
+              <span className="inv-tab-label">{t(`inventory.${cat}`)}</span>
+              {count > 0 && <em className="inv-tab-count" dir="ltr">{count}</em>}
+            </Button>;
+          })}
         </nav>
-        <div className="inv-toolbar"><span>{t("inventory.items", { n: list.length })}</span><div><Button variant="ghost" size="icon" title={t("inventory.sort_rarity")} aria-label={t("inventory.sort_rarity")} aria-pressed={sort === "rarity"} onClick={() => { setSort("rarity"); setPage(0); }}><ArrowUpDown /></Button><Button variant="ghost" size="icon" title={t("inventory.sort_quantity")} aria-label={t("inventory.sort_quantity")} aria-pressed={sort === "quantity"} onClick={() => { setSort("quantity"); setPage(0); }}><ArrowDownWideNarrow /></Button></div></div>
-        <section className="inv-grid" aria-label={t(`inventory.${category}`)}>
-          {visible.map(item => <Button key={item.id} variant="ghost" data-inventory-id={item.id} data-rarity={item.rarity} data-kind={item.kind} className={`inv-item${selected?.id === item.id ? " is-selected" : ""}`} aria-pressed={selected?.id === item.id} aria-label={`${name(item)}: ${n(item.quantity)}`} title={name(item)} onClick={() => choose(item)}>
-            <span className="inv-item-art"><img src={itemArt(item)} alt="" draggable={false} />{item.kind === "fragment" && <img className="inv-shard-mark" src={fragment.url} alt="" />}</span>
-            {item.kind !== "resource" && <small className="inv-rarity">{RARITY[item.rarity].label}</small>}
-            {newItems.has(item.id) && <span className="inv-new" aria-label={t("inventory.new")} title={t("inventory.new")} />}
-            <b className="inv-item-quantity" dir="ltr">{n(item.quantity)}</b>
-          </Button>)}
-          {!list.length && <div className="inv-empty"><GameArt name={CATEGORY_ART[category]} className="inv-empty-art" /><p>{t("inventory.empty")}</p></div>}
-        </section>
-        <nav className="inv-pagination" aria-label={t("inventory.title")}><Button variant="ghost" size="icon" aria-label={t("inventory.previous")} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft /></Button><span dir="ltr">{t("inventory.page", { page: currentPage + 1, total })}</span><Button variant="ghost" size="icon" aria-label={t("inventory.next")} disabled={currentPage >= total - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight /></Button></nav>
-        <aside className="inv-details" aria-label={t("inventory.details")}>
-          {selected ? <><div className="inv-detail-top"><img src={itemArt(selected)} alt={name(selected)} /><div><small>{selected.kind === "resource" ? t("inventory.resource") : `${t("inventory.rarity")} · ${RARITY[selected.rarity].label}`}</small><h2>{name(selected)}</h2><p>{selected.kind === "resource" ? t(`inventory.${selected.sourceId}_desc`) : selected.kind === "fragment" ? t("inventory.fragment_desc", { hero: heroById(selected.sourceId)?.name ?? selected.sourceId }) : selected.kind === "potion" ? t("potion.xp", { n: n(HERO_POTIONS.find(p => p.id === selected.sourceId)?.xp ?? 0) }) : t("inventory.gear_desc")}</p></div></div><div className="inv-detail-quantity"><span>{t("inventory.quantity")}</span><strong dir="ltr">{n(selected.quantity)}</strong></div>{action(selected)}</> : <p className="inv-detail-empty">{t("inventory.empty")}</p>}
+        <div className="inv-toolbar">
+          <span className="inv-count-pill">{t("inventory.items", { n: list.length })}</span>
+          <div className="inv-sort-group">
+            <Button variant="ghost" size="icon" title={t("inventory.sort_rarity")} aria-label={t("inventory.sort_rarity")} aria-pressed={sort === "rarity"} onClick={() => { playUiClick(); setSort("rarity"); setPage(0); }}><ArrowUpDown /></Button>
+            <Button variant="ghost" size="icon" title={t("inventory.sort_quantity")} aria-label={t("inventory.sort_quantity")} aria-pressed={sort === "quantity"} onClick={() => { playUiClick(); setSort("quantity"); setPage(0); }}><ArrowDownWideNarrow /></Button>
+          </div>
+        </div>
+        <div className="inv-grid-shell">
+          <section className="inv-grid" aria-label={t(`inventory.${category}`)}>
+            {visible.map(item => <Button key={item.id} variant="ghost" data-inventory-id={item.id} data-rarity={item.rarity} data-kind={item.kind} className={`inv-item${selected?.id === item.id ? " is-selected" : ""}`} aria-pressed={selected?.id === item.id} aria-label={`${name(item)}: ${n(item.quantity)}`} title={name(item)} onClick={() => choose(item)}>
+              <span className="inv-item-art">
+                <img src={itemArt(item)} alt="" loading="lazy" decoding="async" draggable={false} />
+                {item.kind === "fragment" && <img className="inv-shard-mark" src={fragment.url} alt="" loading="lazy" decoding="async" />}
+              </span>
+              {item.kind !== "resource" && <small className="inv-rarity">{RARITY[item.rarity].label}</small>}
+              {newItems.has(item.id) && <span className="inv-new" aria-label={t("inventory.new")} title={t("inventory.new")} />}
+              <b className="inv-item-quantity" dir="ltr">{n(item.quantity)}</b>
+            </Button>)}
+            {!list.length && <div className="inv-empty"><GameArt name={CATEGORY_ART[category]} className="inv-empty-art" /><p>{t("inventory.empty")}</p></div>}
+          </section>
+        </div>
+        <nav className="inv-pagination" aria-label={t("inventory.title")}>
+          <Button variant="ghost" size="icon" aria-label={t("inventory.previous")} disabled={currentPage === 0} onClick={() => { playUiClick(); setPage(currentPage - 1); }}><ChevronLeft /></Button>
+          <span className="inv-page-pill" dir="ltr">{t("inventory.page", { page: currentPage + 1, total })}</span>
+          <Button variant="ghost" size="icon" aria-label={t("inventory.next")} disabled={currentPage >= total - 1} onClick={() => { playUiClick(); setPage(currentPage + 1); }}><ChevronRight /></Button>
+        </nav>
+        <aside className="inv-details" data-rarity={selected?.rarity ?? "n"} aria-label={t("inventory.details")}>
+          {selected ? <>
+            <div className="inv-detail-top">
+              <div className="inv-detail-frame" data-rarity={selected.rarity}>
+                <img src={itemArt(selected)} alt={name(selected)} decoding="async" />
+              </div>
+              <div className="inv-detail-meta">
+                <small className="inv-detail-badge">{selected.kind === "resource" ? t("inventory.resource") : `${t("inventory.rarity")} · ${RARITY[selected.rarity].label}`}</small>
+                <h2>{name(selected)}</h2>
+                <p>{selected.kind === "resource" ? t(`inventory.${selected.sourceId}_desc`) : selected.kind === "fragment" ? t("inventory.fragment_desc", { hero: heroById(selected.sourceId)?.name ?? selected.sourceId }) : selected.kind === "potion" ? t("potion.xp", { n: n(HERO_POTIONS.find(p => p.id === selected.sourceId)?.xp ?? 0) }) : t("inventory.gear_desc")}</p>
+              </div>
+            </div>
+            <div className="inv-detail-quantity"><span>{t("inventory.quantity")}</span><strong dir="ltr">{n(selected.quantity)}</strong></div>
+            <div className="inv-detail-actions">{action(selected)}</div>
+          </> : <p className="inv-detail-empty">{t("inventory.empty")}</p>}
         </aside>
       </div>
     </main>

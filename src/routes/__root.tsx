@@ -3,7 +3,6 @@ import { startViewportSync } from "@/lib/viewport";
 import { startOrientationSync } from "@/lib/orientation";
 import { RotateOverlay } from "@/components/game/RotateOverlay";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import {
   Outlet,
   Link,
@@ -16,7 +15,10 @@ import {
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { installImageGuard } from "@/lib/imageGuard";
 import { initLocale, useI18n } from "@/i18n";
-import { TON_CONNECT_MANIFEST_URL } from "@/lib/ton";
+import { getGraphicsConfig, initGraphics } from "@/lib/graphics";
+import { getLivePerfStats, inspectResourceTimings, startPerformanceMonitor } from "@/lib/performanceMonitor";
+import { getNetworkStatus, startNetworkRecovery } from "@/lib/networkRecovery";
+import { reportClientPerfMetric } from "@/lib/perfTelemetry.functions";
 
 import appCss from "../styles.css?url";
 import verticalCoreCss from "../styles/vertical-core.css?url";
@@ -30,7 +32,9 @@ import mobilePolishCss from "../styles/mobile-polish.css?url";
 import guildPremiumCss from "../styles/guild-premium.css?url";
 import vipCss from "../styles/vip.css?url";
 import playerAvatarCss from "../styles/player-avatar.css?url";
+import graphicsCss from "../styles/graphics.css?url";
 import { LoadingScreen } from "@/components/game/LoadingScreen";
+import { PerfOverlayBar } from "@/components/game/GraphicsSettingsDialog";
 import { TutorialGuide } from "@/components/game/tutorial/TutorialGuide";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -123,6 +127,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: guildPremiumCss },
       { rel: "stylesheet", href: vipCss },
       { rel: "stylesheet", href: playerAvatarCss },
+      { rel: "stylesheet", href: graphicsCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" },
@@ -155,6 +160,40 @@ function RootComponent() {
   const onBootComplete = useCallback(() => setBootReady(true), []);
   const { queryClient } = Route.useRouteContext();
   useEffect(() => { initLocale(); }, []);
+  useEffect(() => {
+    initGraphics();
+    const stopPerf = startPerformanceMonitor();
+    const stopNet = startNetworkRecovery();
+    const timer = window.setTimeout(() => {
+      if (sessionStorage.getItem("perf-reported") || getNetworkStatus().state === "offline") return;
+      sessionStorage.setItem("perf-reported", "1");
+      inspectResourceTimings();
+      const cfg = getGraphicsConfig();
+      const s = getLivePerfStats();
+      void reportClientPerfMetric({
+        data: {
+          quality: cfg.quality,
+          dataSaver: cfg.dataSaver,
+          autoOptimize: cfg.autoOptimize,
+          loadMs: s.bootLoadMs,
+          avgFps: s.fps,
+          transferKb: s.transferKb,
+          loadFailures: s.loadFailures,
+          connectionErrors: s.connectionErrors,
+          reconnects: s.reconnects,
+          heaviestScreen: s.heaviestScreen,
+          screenRenderMs: s.screenRenderMs,
+          heaviestAsset: s.heaviestAsset,
+          heaviestAssetKb: s.heaviestAssetKb,
+        },
+      }).catch(() => undefined);
+    }, 12_000);
+    return () => {
+      window.clearTimeout(timer);
+      stopPerf();
+      stopNet();
+    };
+  }, []);
   useEffect(() => installImageGuard(), []);
   useEffect(() => {
     // Load Telegram after hydration: its script mutates <html>, which must match SSR first.
@@ -174,12 +213,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TonConnectUIProvider manifestUrl={TON_CONNECT_MANIFEST_URL}>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <LanguageGate ready={bootReady}><Outlet /><TutorialGuide /></LanguageGate>
-        <RotateOverlay />
-        <LoadingScreen onComplete={onBootComplete} />
-      </TonConnectUIProvider>
+      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <LanguageGate ready={bootReady}><Outlet /><TutorialGuide /></LanguageGate>
+      <PerfOverlayBar />
+      <RotateOverlay />
+      <LoadingScreen onComplete={onBootComplete} />
     </QueryClientProvider>
   );
 }

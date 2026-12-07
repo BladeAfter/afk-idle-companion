@@ -9,7 +9,8 @@ import nextFloorCrystals from "@/assets/tower/next-floor-crystals.webp";
 import lockEmblem from "@/assets/landscape/tw-lock-emblem.webp";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import scene from "@/assets/landscape/tower-scene.webp.asset.json";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
 import challengePanel from "@/assets/tower/challenge-panel-royal.webp.asset.json";
 import challengeButton from "@/assets/tower/challenge-button-royal.webp.asset.json";
 import sectionRibbon from "@/assets/tower/section-ribbon-royal.webp.asset.json";
@@ -50,6 +51,8 @@ export function TowerScreen() {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t, n } = useI18n();
+  const { caps } = useGraphics();
+  const towerSceneUrl = sceneUrl("tower-scene", caps);
   const tuning = useClassTuning();
   const floor = g.towerFloor;
   const [battle, setBattle] = useState<BattleSetup | null>(null);
@@ -101,7 +104,7 @@ export function TowerScreen() {
   return (
     <div className="reference-viewport">
       <main className="reference-stage tw" aria-label={t("tower.title")}>
-        <img src={scene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <img src={towerSceneUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         <div className={`battle-ambience is-${atmo.ambience.kind} is-tower`} aria-hidden>
           <span className="battle-ambience-light" />
           {Array.from({ length: atmo.ambience.count }, (_, i) => (
@@ -139,7 +142,7 @@ export function TowerScreen() {
               <h2>{t("tower.floor", { n: floor })}</h2>
             </div>
             <div className="tw-world-banner">
-              <img src={scene.url} alt="" aria-hidden />
+              <img src={towerSceneUrl} alt="" aria-hidden />
               <p className="tw-world">{t(`tower_world.${Math.floor((floor - 1) / 10) % 9}.name`)}{boss ? ` · ${heroName(boss, t)}` : ""}</p>
             </div>
             <p className="tw-prog">

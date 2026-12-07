@@ -1,17 +1,19 @@
 import type { HeroDef } from "@/game/heroes";
+import { getGraphicsCapabilities } from "@/lib/graphics";
 
 /** Every image/rig a battle can show for these heroes: idle art, Saiyan forms and joint profiles. */
 export function battleAssetList(heroes: HeroDef[]): { images: string[]; rigs: string[] } {
+  const caps = getGraphicsCapabilities();
   const images = new Set<string>();
   const rigs = new Set<string>();
   for (const h of heroes) {
-    if (["bc-asta", "bc-yuno", "bc-noelle", "bc-yami", "bc-magna", "bc-luck"].includes(h.id)) {
+    if (caps.combatSpriteFx !== "none" && ["bc-asta", "bc-yuno", "bc-noelle", "bc-yami", "bc-magna", "bc-luck"].includes(h.id)) {
       images.add("/combat/assets/black-clover/vfx/signature-spells.png");
     }
     if (h.battleAsset) images.add(h.battleAsset);
     else images.add(h.portraitAsset);
-    if (h.combatRig) rigs.add(h.combatRig);
-    if (h.sourceId === 106 || h.sourceId === 107) {
+    if (caps.complexHeroAnim && h.combatRig) rigs.add(h.combatRig);
+    if (caps.complexHeroAnim && (h.sourceId === 106 || h.sourceId === 107)) {
       images.add(`/combat/units/form-${h.sourceId}-ssj.png`);
       rigs.add(`/combat/rigs/${h.sourceId}-ssj.json`);
     }

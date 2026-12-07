@@ -11,6 +11,8 @@ import campaign from "@/assets/landscape/campaign-ai-bar-clean.webp.asset.json";
 import formation from "@/assets/landscape/formation-no-guide.webp.asset.json";
 import { useGame } from "@/game/core/store";
 import { compact } from "@/lib/format";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
 import { GameArt } from "./GameArt";
 
 const SCENES = { forest: forest.url, map: map.url, battle: battle.url, summon: summon.url, summonPortrait: summonPortrait.url, kingdom: kingdom.url, campaign: campaign.url, formation: formation.url } as const;
@@ -29,12 +31,15 @@ export function LandscapeStage({ scene, portraitScene, stageClassName = "", titl
 }) {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
+  const { caps } = useGraphics();
+  const resolveScene = (key: keyof typeof SCENES) => (key === "summonPortrait" ? sceneUrl("summon-portrait", caps) : SCENES[key]);
+  const mainUrl = resolveScene(portrait && portraitScene ? portraitScene : scene);
   return (
     <div className="reference-viewport">
-      <img src={SCENES[scene]} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
+      {caps.animatedBackgrounds && <img src={mainUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />}
       <main className={`reference-stage${portrait ? " portrait-fill" : ""}${stageClassName ? ` ${stageClassName}` : ""}`} aria-label={label ?? title ?? "Aetherfall"}>
-        <img src={SCENES[scene]} alt="" aria-hidden className="landscape-stage-scene absolute inset-0 h-full w-full object-cover" />
-        {portraitScene && <img src={SCENES[portraitScene]} alt="" aria-hidden className="portrait-stage-scene absolute inset-0 h-full w-full object-cover" />}
+        {!(portrait && portraitScene) && <img src={resolveScene(scene)} alt="" aria-hidden className="landscape-stage-scene absolute inset-0 h-full w-full object-cover" />}
+        {portraitScene && <img src={resolveScene(portraitScene)} alt="" aria-hidden className="portrait-stage-scene absolute inset-0 h-full w-full object-cover" />}
         {(title || resources) && (
           <header className="pointer-events-none absolute inset-x-[1.5%] top-[2%] z-40 flex h-[8%] items-center justify-between">
             <div className="pointer-events-auto flex min-w-0 items-center gap-[1cqw]">

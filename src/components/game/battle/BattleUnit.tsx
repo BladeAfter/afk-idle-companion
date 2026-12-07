@@ -4,6 +4,7 @@ import { depthScale } from "./arenaLayout";
 import { ImportedActor } from "./ImportedActor";
 import { GroundedArt } from "./GroundedArt";
 import { spriteFootprint } from "./spriteFootprint";
+import { useGraphics } from "@/lib/graphics";
 export type UnitAnim = "idle" | "run" | "attack" | "skill" | "hit" | "death" | "victory";
 /** Position is always the ground contact, independent of alpha padding or animation state. */
 export function BattleUnit({
@@ -33,6 +34,7 @@ export function BattleUnit({
   externalHealthBars?: boolean;
   bossPhase?: number;
 }) {
+  const { caps } = useGraphics();
   const size = 14.5 * depthScale(y) * (hero.bossProfile ? 1.2 : 1),
     flying = spriteFootprint(hero.battleAsset).flying;
   const cls =
@@ -88,7 +90,7 @@ export function BattleUnit({
           </span>
         </div>
       )}
-      <div
+      {caps.dynamicShadows && <div
         data-combat-shadow={id}
         aria-hidden
         style={{
@@ -103,7 +105,7 @@ export function BattleUnit({
           filter: "blur(1px)",
           opacity: flying ? 0.5 : 1,
         }}
-      />
+      />}
       <div
         data-combat-body={id}
         style={{
@@ -118,7 +120,7 @@ export function BattleUnit({
           style={{ position: "absolute", inset: 0, overflow: "visible", transformOrigin: "50% 100%" }}
         >
           {hero.battleAsset ? (
-            hero.combatRig ? (
+            hero.combatRig && caps.complexHeroAnim ? (
               <ImportedActor hero={hero} state={anim} autoTransform grounded />
             ) : (
               <GroundedArt asset={hero.battleAsset}>

@@ -3,6 +3,7 @@ import { loadCloudSave } from "@/lib/cloudsave.functions";
 import { claimReferral } from "@/lib/referral.functions";
 import { hydrateFormation, setFormationCloudMode, type Formation } from "@/game/heroes/formation";
 import { flushCloudEconomy, getGame, replaceGame, setCloudMode, setPlayerName, type GameState } from "./store";
+import { runWithRecovery } from "@/lib/networkRecovery";
 
 type TgWebApp = { initData: string; ready: () => void; expand: () => void };
 declare global { interface Window { Telegram?: { WebApp?: TgWebApp } } }
@@ -27,7 +28,7 @@ export async function startCloudSync() {
   setFormationCloudMode(true);
   setStatus("loading");
   try {
-    const res = await loadCloudSave({ data: { initData } });
+    const res = await runWithRecovery(() => loadCloudSave({ data: { initData } }), { maxAttempts: 3, baseDelayMs: 1200 });
     if (res.data) {
       const { formation, ...game } = JSON.parse(res.data) as Partial<GameState> & { formation?: Formation };
       replaceGame(game);

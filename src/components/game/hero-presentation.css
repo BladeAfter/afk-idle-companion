@@ -1,0 +1,176 @@
+/* Smart hero presentation: HeroLargeDisplay (1 hero) + HeroCompactCard grid (2+ heroes) */
+.hero-large-display {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-group-panel {
+  position: absolute;
+  z-index: 3;
+  left: 4.5%;
+  right: 4.5%;
+  top: 47%;
+  transform: translateY(-50%);
+  max-height: calc(100% - max(22%, calc(var(--safe-top, 0px) + var(--safe-bottom, 0px) + 104px)));
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(240, 194, 96, 0.58);
+  background: linear-gradient(180deg, rgba(20, 13, 46, 0.88) 0%, rgba(11, 7, 28, 0.94) 100%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 163, 0.2);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(240, 194, 96, 0.45) transparent;
+}
+
+.hero-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+  width: 100%;
+}
+
+@media (min-width: 520px) {
+  .hero-group-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.hero-compact-card {
+  --card-rarity: #87bfff;
+  position: relative;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 11px;
+  border: 1.5px solid color-mix(in oklab, var(--card-rarity) 78%, rgba(255, 218, 128, 0.5));
+  background: linear-gradient(180deg, rgba(35, 22, 76, 0.94) 0%, rgba(17, 11, 40, 0.97) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 10px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hero-compact-card[data-rarity="n"] { --card-rarity: var(--rarity-n, #9aa4b2); }
+.hero-compact-card[data-rarity="r"] { --card-rarity: var(--rarity-r, #60a5fa); }
+.hero-compact-card[data-rarity="sr"] { --card-rarity: var(--rarity-sr, #c084fc); }
+.hero-compact-card[data-rarity="ssr"] { --card-rarity: var(--rarity-ssr, #fbbf24); }
+.hero-compact-card[data-rarity="ur"] { --card-rarity: var(--rarity-ur, #fb923c); }
+.hero-compact-card[data-rarity="lr"] { --card-rarity: var(--rarity-lr, #fb3a6f); }
+
+.hero-compact-card.has-glow {
+  box-shadow:
+    inset 0 0 12px color-mix(in oklab, var(--card-rarity) 28%, transparent),
+    0 0 10px color-mix(in oklab, var(--card-rarity) 30%, transparent),
+    0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.hero-compact-card.is-selected {
+  border-color: #fff0b3;
+  background: linear-gradient(180deg, rgba(58, 36, 118, 0.96) 0%, rgba(28, 16, 62, 0.98) 100%);
+  box-shadow: 0 0 0 1.5px #ffd672, 0 0 16px rgba(255, 206, 98, 0.55);
+}
+
+.hcc-avatar-wrap {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+}
+.hcc-avatar {
+  width: 54px !important;
+  height: 54px !important;
+  border-radius: 10px !important;
+  border: 1.5px solid var(--card-rarity);
+}
+.hcc-rarity-badge {
+  position: absolute;
+  top: -3px;
+  inset-inline-start: -3px;
+  z-index: 2;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: var(--card-rarity);
+  background: rgba(10, 6, 24, 0.94);
+  border: 1px solid color-mix(in oklab, var(--card-rarity) 80%, transparent);
+}
+.hcc-stars-pill {
+  position: absolute;
+  bottom: -3px;
+  inset-inline-end: -3px;
+  z-index: 2;
+  padding: 1px 4px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #ffe380;
+  background: rgba(12, 8, 28, 0.94);
+  border: 1px solid rgba(240, 194, 96, 0.65);
+}
+
+.hcc-meta {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+}
+.hcc-name {
+  margin: 0;
+  font: 700 12.5px / 1.15 var(--font-display);
+  color: #fff2ce;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hcc-class-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.hcc-class-wrap .hero-class-badge,
+.hcc-class-wrap button {
+  max-width: 100%;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  min-height: 20px !important;
+}
+
+.hero-group-grid.is-dense .hero-compact-card {
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 6px;
+  padding: 5px 6px;
+}
+.hero-group-grid.is-dense .hcc-avatar-wrap,
+.hero-group-grid.is-dense .hcc-avatar {
+  width: 46px !important;
+  height: 46px !important;
+}
+.hero-group-grid.is-dense .hcc-name {
+  font-size: 11.5px;
+}
+
+@media (max-width: 350px) {
+  .hero-group-panel { padding: 8px 6px; }
+  .hero-group-grid { gap: 6px; }
+  .hero-compact-card { grid-template-columns: 44px minmax(0, 1fr); gap: 6px; padding: 5px; }
+  .hcc-avatar-wrap, .hcc-avatar { width: 44px !important; height: 44px !important; }
+  .hcc-name { font-size: 11px; }
+}
+
+:root[data-graphics="low"] .hero-compact-card,
+:root[data-graphics="low"] .hero-group-panel {
+  box-shadow: none !important;
+  transition: none !important;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { heroById, preloadAvatarPortrait, type HeroDef } from "@/game/heroes";
+import { useGraphics } from "@/lib/graphics";
 import { GameArt } from "./GameArt";
 
 export type PlayerAvatarSize = "xs" | "sm" | "md" | "lg" | "fill";
@@ -33,6 +34,7 @@ export function PlayerAvatar({
   fallbackInitial,
   className = "",
 }: PlayerAvatarProps) {
+  const { caps } = useGraphics();
   const resolved = hero ?? (heroId ? heroById(heroId) : undefined);
   const primarySrc = resolved?.portrait_image ?? (src || undefined);
   const fallbackSrc = resolved?.portraitAsset;
@@ -45,8 +47,8 @@ export function PlayerAvatar({
 
   useEffect(() => {
     setFailed(null);
-    if (eager && primarySrc) preloadAvatarPortrait(primarySrc);
-  }, [primarySrc, eager]);
+    if (eager && caps.eagerAvatars && primarySrc) preloadAvatarPortrait(primarySrc);
+  }, [primarySrc, eager, caps.eagerAvatars]);
 
   const classes = [
     "player-avatar",
@@ -67,9 +69,9 @@ export function PlayerAvatar({
           src={imgSrc}
           alt={altText}
           aria-hidden={decorative ? true : undefined}
-          loading={eager ? "eager" : "lazy"}
+          loading={eager && caps.eagerAvatars ? "eager" : "lazy"}
           decoding="async"
-          fetchPriority={eager ? "high" : undefined}
+          fetchPriority={eager && caps.eagerAvatars ? "high" : undefined}
           draggable={false}
           onError={() => {
             if (imgSrc) setFailed(imgSrc);

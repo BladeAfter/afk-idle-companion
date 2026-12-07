@@ -12,6 +12,7 @@ import { GameArt, type GameArtName } from "./GameArt";
 import { MissionsPanel } from "./MissionsPanel";
 import { useI18n } from "@/i18n";
 import { LanguageButton } from "./LanguageSelector";
+import { GraphicsQuickButton } from "./GraphicsSettingsDialog";
 
 function ProfilePanel({ onClose }: { onClose: () => void }) {
   const g = useGame();
@@ -27,6 +28,9 @@ function ProfilePanel({ onClose }: { onClose: () => void }) {
       <Row><span className="flex-1">{t("profile.battles")}</span><b>{n(g.stats.battles)}</b></Row>
       <Row>
         <span className="flex-1">{t("lang.title")}</span><LanguageButton />
+      </Row>
+      <Row>
+        <span className="flex-1">{t("gfx.title")}</span><GraphicsQuickButton />
       </Row>
     </Modal>
   );

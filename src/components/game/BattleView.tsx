@@ -9,8 +9,10 @@ import auraFrame from "@/assets/ui/battle-aura-frame.webp.asset.json";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { type HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, summarizeBattle, type BattleEffect, type BattleEvent, type BattleResult, type BattleSummary, type Unit } from "@/game/core/battle";
-import arenaDefault from "@/assets/landscape/battle-forest.webp.asset.json";
 import { sceneIndex } from "@/game/core/scenes";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
+import { playCombatVictory } from "@/lib/audio";
 import type { WorldAmbience } from "@/game/core/ambience";
 const SCENES = Object.entries(import.meta.glob("/src/assets/battle/scenes/*.webp", { eager: true, import: "default" }) as Record<string, string>).sort(([a], [b]) => a.localeCompare(b)).map(([, u]) => u);
 import { BattleUnit, type UnitAnim } from "./battle/BattleUnit";
@@ -34,8 +36,10 @@ const AURA_SOCKETS: [number, number][] = [[50, 18.5], [75.9, 31.7], [74.7, 54.2]
 
 export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEnd: (win: boolean, summary: BattleSummary) => void; overlay?: ReactNode }) {
   const { t: tr, n } = useI18n();
+  const { caps, backgrounded } = useGraphics();
   const layout=battleLayout();
-  const arenaUrl = setup.sceneUrl ?? (setup.scene ? SCENES[sceneIndex(setup.scene)] ?? arenaDefault.url : arenaDefault.url);
+  const defaultArena = sceneUrl("battle-forest", caps);
+  const arenaUrl = setup.sceneUrl ?? (setup.scene ? SCENES[sceneIndex(setup.scene)] ?? defaultArena : defaultArena);
   const result = useMemo(() => setup.result ?? simulate(
     setup.allies.map((h, i) => makeUnit(h, "ally", i, 1)),
     setup.enemies.map((h, i) => makeUnit(h, "enemy", i, setup.enemyScale)), setup.seed), [setup]);
@@ -43,8 +47,9 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
   const summary = useMemo(() => summarizeBattle(result), [result]);
 
   const hasDragonBall=useMemo(()=>result.units.some(u=>!!u.hero.specialId),[result]);
+  const usePhaser = hasDragonBall && caps.phaserSpecials;
   const phaserUnits=useMemo<PhaserUnit[]>(()=>result.units.map(u=>({id:u.uid,form:u.hero.specialId === "goku" ? "goku" : u.hero.specialId === "vegeta" ? "vegeta" : undefined,asset:u.hero.battleAsset??u.hero.portraitAsset,width:10.5*depthScale(slotPos(u.side,u.slot,layout).y),flip:u.side==="enemy"&&u.hero.universe!=="monsters"})),[result,layout]);
-  const [phaserReady,setPhaserReady]=useState(!hasDragonBall);
+  const [phaserReady,setPhaserReady]=useState(!usePhaser);
   // Every sprite is decoded before the fight starts: no blank boxes or broken-image icons on slow Android/Telegram WebViews.
   const [assetsReady,setAssetsReady]=useState(false);
   useEffect(()=>{let live=true;void preloadBattleAssets(result.units.map(u=>u.hero)).then(()=>{if(live)setAssetsReady(true);});return()=>{live=false;};},[result]);
@@ -92,6 +97,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
     if (!claimCompletion(result)) return;
     const win = result.win;
     setEnded(win);
+    if (win) playCombatVictory();
     setAnim((a) => { const n = { ...a }; for (const u of result.units) if (u.side === (win ? "ally" : "enemy") && n[u.uid] !== "death") n[u.uid] = "victory"; return n; });
     later(win ? 1500 : 2600, () => onEnd(win, summary));
   }, [result, summary, later, onEnd, claimCompletion]);
@@ -220,27 +226,29 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
 
   return (
     <div className="reference-viewport battle-viewport fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-panel-strong">
-      <img src={arenaUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+      {caps.animatedBackgrounds && <img src={arenaUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />}
       <main className="reference-stage battle-portrait-stage" data-battle-layout={layout}>
         <section ref={arenaRef} data-phaser-battle data-assets-ready={assetsReady} className="battle-arena-view" aria-label={tr("battle.aria", { title: setup.title })}>
         {/* Arena */}
         <img src={arenaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        {setup.ambience && <div className={`battle-ambience is-${setup.ambience.kind}`} aria-hidden><span className="battle-ambience-light" /></div>}
-        <div className="pointer-events-none absolute inset-0">
-          {Array.from({ length: 14 }, (_, i) => (
-            <span key={i} className="absolute h-1 w-1 rounded-full bg-gold-soft/80 blur-[1px]"
-              style={{ left: `${(i * 37) % 100}%`, top: `${40 + ((i * 23) % 50)}%`, animation: `ambient-mote ${5 + (i % 4)}s linear ${i * 0.6}s infinite` }} />
-          ))}
-        </div>
+        {setup.ambience && caps.atmosphericFx && <div className={`battle-ambience is-${setup.ambience.kind}`} aria-hidden><span className="battle-ambience-light" /></div>}
+        {caps.particles !== "none" && (
+          <div className="pointer-events-none absolute inset-0">
+            {Array.from({ length: caps.particles === "reduced" ? 5 : 14 }, (_, i) => (
+              <span key={i} className="absolute h-1 w-1 rounded-full bg-gold-soft/80 blur-[1px]"
+                style={{ left: `${(i * 37) % 100}%`, top: `${40 + ((i * 23) % 50)}%`, animation: `ambient-mote ${5 + (i % 4)}s linear ${i * 0.6}s infinite` }} />
+            ))}
+          </div>
+        )}
 
         {/* Units */}
-        {hasDragonBall&&<PhaserSpecials units={phaserUnits} cast={phaserCast} paused={paused} onReady={onPhaserReady}/>}
+        {usePhaser && <PhaserSpecials units={phaserUnits} cast={phaserCast} paused={paused || backgrounded} onReady={onPhaserReady}/>}
         {result.units.map((u) => {
           const p = where(u);
           return <BattleUnit key={u.uid} combatId={u.uid} externalHealthBars bossPhase={u.uid === boss?.uid ? bossPhase : 1} moveDuration={moveDuration[u.uid] ?? 260} hero={u.hero} name={heroName(u.hero, tr)} side={u.side} x={p.x} y={p.y} anim={anim[u.uid] ?? "idle"} moving={!!pos[u.uid]} hpPct={((hp.get(u.uid) ?? 0) / u.maxHp) * 100} />;
         })}
 
-        {setup.ambience && (
+        {setup.ambience && caps.atmosphericFx && caps.particles !== "none" && (
           <div className={`battle-ambience is-${setup.ambience.kind} is-particles`} aria-hidden>
             {Array.from({ length: setup.ambience.count }, (_, i) => (
               <i key={i} style={{
@@ -254,7 +262,7 @@ export function BattleView({ setup, onEnd, overlay }: { setup: BattleSetup; onEn
         )}
 
         {/* VFX */}
-        <CombatSpriteEffects effects={fx} speed={speed} paused={paused}/>
+        {caps.combatSpriteFx !== "none" && <CombatSpriteEffects effects={fx} speed={speed} paused={paused || backgrounded} />}
         <CombatHealthBars units={result.units.map(u=>({id:u.uid,hero:u.hero,hpPct:((hp.get(u.uid)??0)/u.maxHp)*100,shieldPct:Math.min(100,((shields.get(u.uid)??0)/u.maxHp)*100)}))} />
         {dmg.map((d) => (
           <span key={d.id} className={`battle-damage-number pointer-events-none absolute z-[2100] font-display font-black italic text-shadow-game is-${d.kind} ${d.crit ? "is-crit" : ""}`}

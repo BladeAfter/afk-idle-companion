@@ -1,9 +1,12 @@
 import { useEffect, useRef } from "react";
+import { useGraphics } from "@/lib/graphics";
 const cache = new Map<string, HTMLImageElement>();
 /** Eight authored flame frames, not procedural outlines. Feet remain anchored. */
 export function SaiyanAura({ form, grounded = false }: { form: string; grounded?: boolean }) {
+  const { caps } = useGraphics();
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
+    if (!caps.saiyanAura) return;
     const node = canvas.current,
       ctx = node?.getContext("2d");
     if (!node || !ctx) return;
@@ -36,7 +39,8 @@ export function SaiyanAura({ form, grounded = false }: { form: string; grounded?
       disposed = true;
       cancelAnimationFrame(frame);
     };
-  }, [form]);
+  }, [form, caps.saiyanAura]);
+  if (!caps.saiyanAura) return null;
   return (
     <canvas
       ref={canvas}

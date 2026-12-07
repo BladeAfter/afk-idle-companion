@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n";
 import { battleTeam, profileHero } from "@/game/core/store";
 import { cloudStatus, startCloudSync } from "@/game/core/cloud";
+import { getGraphicsCapabilities, initGraphics, useGraphics } from "@/lib/graphics";
+import { recordBootLoadMs, recordLoadFailure } from "@/lib/performanceMonitor";
+import { scenePreviewUrl, sceneUrl } from "@/lib/responsiveAssets";
+import { useHydrated } from "@tanstack/react-router";
 import { battleAssetList } from "./battle/preloadBattleAssets";
-import splashVertical from "@/assets/loading/splash-vertical.webp.asset.json";
-import splashDesktop from "@/assets/loading/splash-desktop.webp.asset.json";
-import homeArt from "@/assets/landscape/home-vertical-clean.webp.asset.json";
 import profileFrame from "@/assets/hud/profile.webp.asset.json";
-import avatarArt from "@/assets/hud/avatar.webp.asset.json";
 
 const DESKTOP_MEDIA = "(min-aspect-ratio: 6/5)";
 const TIP_COUNT = 6;
@@ -41,7 +41,10 @@ function loadImage(src: string, retry = 1): Promise<void> {
     const im = new Image();
     im.decoding = "async";
     im.onload = () => { void (im.decode?.() ?? Promise.resolve()).catch(() => undefined).then(() => resolve()); };
-    im.onerror = () => { if (retry > 0) setTimeout(() => void loadImage(src, retry - 1).then(resolve), 400); else resolve(); };
+    im.onerror = () => {
+      if (retry > 0) setTimeout(() => void loadImage(src, retry - 1).then(resolve), 400);
+      else { recordLoadFailure(); resolve(); }
+    };
     im.src = src;
   });
 }
@@ -65,6 +68,8 @@ type Phase = "loading" | "done" | "leaving" | "gone" | "error";
  */
 export function LoadingScreen({ onComplete }: { onComplete?: () => void }) {
   const { t } = useI18n();
+  const { caps } = useGraphics();
+  const hydrated = useHydrated();
   const [phase, setPhase] = useState<Phase>("loading");
   const [stage, setStage] = useState(0);
   const [done, setDone] = useState(0);
@@ -76,16 +81,21 @@ export function LoadingScreen({ onComplete }: { onComplete?: () => void }) {
   const start = useCallback(async () => {
     const token = ++run.current;
     const alive = () => token === run.current;
+    const bootStarted = performance.now();
+    initGraphics();
+    const bootCaps = getGraphicsCapabilities();
     setPhase("loading"); setDone(0); setStage(0);
     let count = 0;
     const tick = () => { if (alive()) setDone(++count); };
     const track = (ps: Promise<unknown>[]) => Promise.all(ps.map((p) => p.then(tick)));
 
     // Task list is fixed up front so the percentage only moves on real completions.
-    const splashUrl = window.matchMedia(DESKTOP_MEDIA).matches ? splashDesktop.url : splashVertical.url;
-    const team = battleTeam();
-    const { images, rigs } = battleAssetList(team);
-    const gameArt = [homeArt.url, profileFrame.url, avatarArt.url];
+    const splashUrl = window.matchMedia(DESKTOP_MEDIA).matches
+      ? sceneUrl("splash-desktop", bootCaps)
+      : sceneUrl("splash-vertical", bootCaps);
+    const team = bootCaps.preloadBattleOnBoot ? battleTeam() : [];
+    const { images, rigs } = bootCaps.preloadBattleOnBoot ? battleAssetList(team) : { images: [], rigs: [] };
+    const gameArt = [sceneUrl("home-vertical", bootCaps), profileFrame.url];
     setTotal(1 + 1 + 2 + images.length + rigs.length + gameArt.length + 1);
 
     // 0 · Initializing: unified splash art + web fonts.
@@ -113,14 +123,17 @@ export function LoadingScreen({ onComplete }: { onComplete?: () => void }) {
     setStage(5);
     await track(gameArt.map((s) => capped(loadImage(s), 9000)));
     if (!alive()) return;
-    // 6 · Preparing the adventure: the rest of the formation the cloud save brought in.
+    // 6 · Preparing the adventure: only preload extra formation sprites when allowed by graphics/data settings.
     setStage(6);
-    const fresh = battleAssetList(battleTeam()).images.filter((s) => !images.includes(s));
+    const fresh = bootCaps.preloadBattleOnBoot
+      ? battleAssetList(battleTeam()).images.filter((s) => !images.includes(s))
+      : [];
     const avatarPortrait = profileHero()?.portrait_image;
     if (avatarPortrait && !fresh.includes(avatarPortrait)) fresh.push(avatarPortrait);
     await capped(Promise.all(fresh.map((s) => loadImage(s, 0))), 5000);
     tick();
     if (!alive()) return;
+    recordBootLoadMs(performance.now() - bootStarted);
     setStage(7);
     setPhase("done");
   }, []);
@@ -129,10 +142,12 @@ export function LoadingScreen({ onComplete }: { onComplete?: () => void }) {
 
   // 100% → "Adventure Awaits!" glow, then a short fade into the game.
   useEffect(() => {
-    if (phase === "done") { const id = setTimeout(() => setPhase("leaving"), 900); return () => clearTimeout(id); }
-    if (phase === "leaving") { const id = setTimeout(() => { onComplete?.(); setPhase("gone"); }, 750); return () => clearTimeout(id); }
+    const holdMs = caps.uiAnimations === "none" ? 120 : 750;
+    const leaveMs = caps.uiAnimations === "none" ? 60 : 600;
+    if (phase === "done") { const id = setTimeout(() => setPhase("leaving"), holdMs); return () => clearTimeout(id); }
+    if (phase === "leaving") { const id = setTimeout(() => { onComplete?.(); setPhase("gone"); }, leaveMs); return () => clearTimeout(id); }
     return undefined;
-  }, [phase, onComplete]);
+  }, [phase, onComplete, caps.uiAnimations]);
 
   useEffect(() => { setTipsPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   useEffect(() => {
@@ -148,14 +163,16 @@ export function LoadingScreen({ onComplete }: { onComplete?: () => void }) {
   return (
     <div className={`ld-root is-${phase}`} role="status" aria-label={t("load.label")} aria-busy={phase === "loading"}>
       <picture className="ld-art-wrap">
-        <source media={DESKTOP_MEDIA} srcSet={splashDesktop.url} />
-        <img className="ld-art" src={splashVertical.url} alt="Idle Multiverse" fetchPriority="high" />
+        <source media={DESKTOP_MEDIA} srcSet={hydrated ? sceneUrl("splash-desktop", caps) : scenePreviewUrl("splash-desktop")} />
+        <img className="ld-art" src={hydrated ? sceneUrl("splash-vertical", caps) : scenePreviewUrl("splash-vertical")} alt="Idle Multiverse" fetchPriority="high" />
       </picture>
-      <div className="ld-aura" aria-hidden="true" />
+      {caps.lighting && <div className="ld-aura" aria-hidden="true" />}
       <div className="ld-vignette" aria-hidden="true" />
-      <div className="ld-sparks" aria-hidden="true">
-        {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}
-      </div>
+      {caps.particles !== "none" && (
+        <div className="ld-sparks" aria-hidden="true">
+          {Array.from({ length: caps.particles === "reduced" ? 6 : 18 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}
+        </div>
+      )}
       <div className="ld-dock">
         {phase === "error" ? (
           <div className="ld-lost" role="alert">

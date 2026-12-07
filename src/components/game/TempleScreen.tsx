@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useI18n } from "@/i18n";
-import templeScene from "@/assets/temple/sacred-temple.png.asset.json";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
 import ascensionArt from "@/assets/temple/ascension.webp.asset.json";
 import transcendenceArt from "@/assets/temple/transcendence.webp.asset.json";
 import resonanceArt from "@/assets/temple/resonance.webp.asset.json";
@@ -53,6 +54,8 @@ export function TempleScreen() {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
+  const { caps } = useGraphics();
+  const templeBgUrl = sceneUrl("sacred-temple", caps);
   const tier = (n: number) => t(`stars.tier.${n}`);
   const search = useSearch({ from: "/temple" });
   const cloudResonance = useServerFn(setTempleResonance);
@@ -77,7 +80,7 @@ export function TempleScreen() {
   if (!hydrated) return <div className="reference-viewport" aria-label={uiT("ui.loading_temple")} />;
 
   const roster = ownedHeroes(g);
-  if (!roster.length && tab !== "mining") return <div className="reference-viewport"><main className="reference-stage temple" aria-label={t("temple.sacred")}><img src={templeScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" /><header className="temple-top"><div className="temple-titlebar"><Link to="/" className="temple-back" aria-label={t("common.back_home")}><GameArt name="back" /></Link><h1><img src={titleTempleIcon.url} alt="" aria-hidden />{t("temple.title")}</h1></div></header><nav className="temple-menu" aria-label={t("temple.systems")}>{FEATURES.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} onClick={() => setTab(item.id)}><img src={MENU_ICONS[item.id]} alt="" aria-hidden /><span>{t(item.label)}</span></button>)}</nav><section className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4"><p className="temple-message">{t("heroes.empty")}</p><Link to="/summon" className="integrated-art-button">{t("summon.title")}</Link></section></main></div>;
+  if (!roster.length && tab !== "mining") return <div className="reference-viewport"><main className="reference-stage temple" aria-label={t("temple.sacred")}><img src={templeBgUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" /><header className="temple-top"><div className="temple-titlebar"><Link to="/" className="temple-back" aria-label={t("common.back_home")}><GameArt name="back" /></Link><h1><img src={titleTempleIcon.url} alt="" aria-hidden />{t("temple.title")}</h1></div></header><nav className="temple-menu" aria-label={t("temple.systems")}>{FEATURES.map((item) => <button key={item.id} type="button" className={tab === item.id ? "is-active" : ""} onClick={() => setTab(item.id)}><img src={MENU_ICONS[item.id]} alt="" aria-hidden /><span>{t(item.label)}</span></button>)}</nav><section className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4"><p className="temple-message">{t("heroes.empty")}</p><Link to="/summon" className="integrated-art-button">{t("summon.title")}</Link></section></main></div>;
 
   const validIds = new Set(roster.map((hero) => hero.id));
   const saved = normalizeResonance(g.resonance, validIds);
@@ -161,9 +164,9 @@ export function TempleScreen() {
   };
   return (
     <div className="reference-viewport">
-      <img src={templeScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+      {caps.animatedBackgrounds && <img src={templeBgUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
       <main className="reference-stage temple" aria-label={t("temple.sacred")}>
-        <img src={templeScene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <img src={templeBgUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         <div className="temple-light" aria-hidden />
         <header className="temple-top">
           <div className="temple-titlebar">

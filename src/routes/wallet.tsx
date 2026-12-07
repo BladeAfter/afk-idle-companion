@@ -1,5 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import { WalletScreen } from "@/components/game/WalletScreen";
+import { TON_CONNECT_MANIFEST_URL } from "@/lib/ton";
+
+function WalletRouteView() {
+  return (
+    <TonConnectUIProvider manifestUrl={TON_CONNECT_MANIFEST_URL}>
+      <WalletScreen />
+    </TonConnectUIProvider>
+  );
+}
+
 export const Route = createFileRoute("/wallet")({
   head: () => ({ meta: [
     { title: "Cofre do Multiverso — Idle Multiverse" },
@@ -9,5 +20,5 @@ export const Route = createFileRoute("/wallet")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: WalletScreen,
+  component: WalletRouteView,
 });

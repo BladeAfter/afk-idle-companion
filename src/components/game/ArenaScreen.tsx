@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
 import { Link } from "@tanstack/react-router";
-import scene from "@/assets/arena/arena-coliseum.webp.asset.json";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
 import { GameArt } from "./GameArt";
 import { buyArenaAttempt, challengeArena, getArena, saveArenaDefense } from "@/lib/arena.functions";
 import { flushCloudEconomy, profileHero, replaceGame, teamPower, useGame } from "@/game/core/store";
@@ -34,6 +35,8 @@ export function ArenaScreen() {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t, n } = useI18n();
+  const { caps } = useGraphics();
+  const arenaSceneUrl = sceneUrl("arena-coliseum", caps);
   const errText = (cause: unknown, key: string) => cause instanceof Error ? serverMessage(t, cause.message) : t(key);
   const [view, setView] = useState<ArenaView | null>(null);
   const [online, setOnline] = useState(false);
@@ -166,7 +169,7 @@ export function ArenaScreen() {
           seed: payload.seed,
           result: payload.result,
           title: t("arena.battle_title", { name: pending.name }),
-          sceneUrl: scene.url,
+          sceneUrl: arenaSceneUrl,
         },
       });
       setPending(null);
@@ -189,9 +192,9 @@ export function ArenaScreen() {
 
   return (
     <div className="reference-viewport">
-      <img src={scene.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+      {caps.animatedBackgrounds && <img src={arenaSceneUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
       <main className="reference-stage arn" aria-label={t("arena.pvp")}>
-        <img src={scene.url} alt="" aria-hidden className="arn-reference-plate" />
+        <img src={arenaSceneUrl} alt="" aria-hidden className="arn-reference-plate" />
 
         <header className="arn-header">
           <Link to="/" className="arn-back" aria-label={t("common.back")}><GameArt name="back" /></Link>

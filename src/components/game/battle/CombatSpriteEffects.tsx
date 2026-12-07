@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { actorGeometry, effectSize, palm, torso } from "./combatGeometry";
 import { toElement } from "@/game/core/elements";
+import { getGraphicsCapabilities } from "@/lib/graphics";
 export type CombatSpriteFx = {
   id: number;
   kind: "burst" | "slash" | "bolt";
@@ -49,7 +50,9 @@ export function CombatSpriteEffects({
     const draw = (now: number) => {
       if (disposed) return;
       frame = requestAnimationFrame(draw);
-      if (now - last < 1000 / 30) return;
+      if (document.hidden) return;
+      const caps = getGraphicsCapabilities();
+      if (now - last < Math.max(1000 / 30, caps.frameIntervalMs)) return;
       const delta = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       const rect = node.getBoundingClientRect(),
@@ -129,7 +132,7 @@ export function CombatSpriteEffects({
           size,
           size,
         );
-        if (signatureRow < 0 && f.kind === "slash" && families.complete && families.naturalWidth) {
+        if (caps.combatSpriteFx === "full" && signatureRow < 0 && f.kind === "slash" && families.complete && families.naturalWidth) {
           const cw = families.naturalWidth / 4,
             ch = families.naturalHeight / 5;
           ctx.rotate(-0.4);

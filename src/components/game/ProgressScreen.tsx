@@ -1,5 +1,8 @@
 import { useI18n as useInterfaceLanguage } from "@/i18n";
 import { LanguageButton } from "./LanguageSelector";
+import { GraphicsQuickButton } from "./GraphicsSettingsDialog";
+import { useGraphics } from "@/lib/graphics";
+import { sceneUrl } from "@/lib/responsiveAssets";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
@@ -15,7 +18,6 @@ import { GameArt } from "./GameArt";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { rarityVars } from "./RarityBadge";
 import { tgInitData } from "./GuildOnline";
-import bg from "@/assets/profile/profile-bg.webp.asset.json";
 import vipFrame from "@/assets/profile/vip-frame.webp.asset.json";
 import icXp from "@/assets/profile/ic-xp.webp.asset.json";
 import icCrown from "@/assets/profile/ic-crown.webp.asset.json";
@@ -36,10 +38,11 @@ const tgUserId = () => (typeof window === "undefined" ? undefined : (window as u
 
 /** Eases a number from 0 to its value once it changes; respects reduced motion. */
 function useCountUp(value: number, ms = 900) {
+  const { caps } = useGraphics();
   const [shown, setShown] = useState(value);
   const from = useRef(0);
   useEffect(() => {
-    if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setShown(value); return; }
+    if (typeof window === "undefined" || caps.uiAnimations !== "full" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setShown(value); from.current = value; return; }
     const start = performance.now(); const a = from.current;
     let raf = 0;
     const step = (now: number) => {
@@ -49,7 +52,7 @@ function useCountUp(value: number, ms = 900) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [value, ms]);
+  }, [value, ms, caps.uiAnimations]);
   return shown;
 }
 
@@ -61,6 +64,7 @@ export function ProgressScreen() {
   const {t:uiT}=useInterfaceLanguage();
   const g = useGame();
   const { t } = useI18n();
+  const { caps } = useGraphics();
   const navigate = useNavigate();
   const [picking, setPicking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -92,8 +96,12 @@ export function ProgressScreen() {
   return (
     <div className="reference-viewport">
       <main className="reference-stage pf" aria-label={t("pf.title")}>
-        <img className="pf-bg" src={bg.url} alt="" aria-hidden />
-        <div className="pf-motes" aria-hidden>{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ left: `${(i * 37) % 97}%`, animationDelay: `${(i * 0.9) % 9}s`, animationDuration: `${8 + (i % 5)}s` }} />)}</div>
+        <img className="pf-bg" src={sceneUrl("profile-bg", caps)} alt="" aria-hidden />
+        {caps.particles !== "none" && (
+          <div className="pf-motes" aria-hidden>
+            {Array.from({ length: caps.particles === "reduced" ? 5 : 14 }).map((_, i) => <i key={i} style={{ left: `${(i * 37) % 97}%`, animationDelay: `${(i * 0.9) % 9}s`, animationDuration: `${8 + (i % 5)}s` }} />)}
+          </div>
+        )}
 
         <div className="pf-scroll">
           <header className="pf-top">
@@ -102,7 +110,7 @@ export function ProgressScreen() {
             <Link to="/campaign" className="pf-campaign"><img src={swords.url} alt="" aria-hidden /><span>{t("pf.campaign")}</span></Link>
           </header>
 
-          <div className="pf-language-slot" style={{display:"flex",justifyContent:"flex-end",marginBottom:"8px"}}><LanguageButton /></div>
+          <div className="pf-language-slot" style={{display:"flex",justifyContent:"flex-end",gap:"6px",marginBottom:"8px"}}><GraphicsQuickButton /><LanguageButton /></div>
           <section className="pf-banner pf-in">
             {featured && <img key={featured.id} className="pf-hero" src={featuredArt} alt={heroName(featured, t)} />}
             <button className={`pf-medal is-t${tier}`} onClick={() => void navigate({ to: "/vip" })} aria-label={`${t("pf.vip_title")}: VIP ${curVip}`}>

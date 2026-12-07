@@ -3,6 +3,7 @@ import type { HeroDef } from "@/game/heroes";
 import { SaiyanAura } from "./SaiyanAura";
 import { GroundedArt } from "./GroundedArt";
 import { spriteFootprint } from "./spriteFootprint";
+import { useGraphics } from "@/lib/graphics";
 
 type Bone = {
   name: string;
@@ -49,7 +50,7 @@ function rig(src: string) {
   return rigs.get(src)!;
 }
 const vertex = `attribute vec2 p; attribute vec2 uv; varying vec2 v; void main(){v=uv;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);}`;
-const fragment = `precision mediump float; varying vec2 v; uniform sampler2D tex; void main(){gl_FragColor=texture2D(tex,v);}`;
+const fragment = `precision mediump float; varying vec2 v; uniform sampler2D tex; void main(){vec4 c=texture2D(tex,v);if(c.a<0.06)discard;gl_FragColor=vec4(c.rgb*c.a,c.a);}`;
 
 /** Original texture + independently articulated joints. One indexed draw, 30 Hz, no CSS bobbing. */
 export function ImportedActor({
@@ -63,6 +64,7 @@ export function ImportedActor({
   autoTransform?: boolean;
   grounded?: boolean;
 }) {
+  const { caps } = useGraphics();
   const [form, setForm] = useState(false);
   const [powering, setPowering] = useState(false);
   useEffect(() => {
@@ -94,7 +96,7 @@ export function ImportedActor({
     // In battle (grounded=true), up to 10 units render simultaneously. Opening 10 separate
     // WebGL contexts exceeds Android/Telegram WebView's 8-context limit, evicting older heroes
     // (turning them invisible inside their aura) and crashing Phaser's canvas to solid white.
-    if (grounded || !node || !asset || !profileUrl) return;
+    if (grounded || !caps.complexHeroAnim || !node || !asset || !profileUrl) return;
     let disposed = false,
       frame = 0;
     let release = () => {};
@@ -103,11 +105,13 @@ export function ImportedActor({
         if (disposed) return;
         const gl = node.getContext("webgl", {
           alpha: true,
-          premultipliedAlpha: false,
+          premultipliedAlpha: true,
           antialias: false,
           preserveDrawingBuffer: false,
         });
         if (!gl) return;
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         const shader = (type: number, code: string) => {
           const s = gl.createShader(type)!;
           gl.shaderSource(s, code);
@@ -332,7 +336,7 @@ export function ImportedActor({
       cancelAnimationFrame(frame);
       release();
     };
-  }, [asset, profileUrl, hero.sourceId, grounded]);
+  }, [asset, profileUrl, hero.sourceId, grounded, caps.complexHeroAnim]);
   const art = (
     <span
       data-saiyan-form={form ? "ssj" : powering ? "charging" : "base"}

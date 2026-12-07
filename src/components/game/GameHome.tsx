@@ -8,7 +8,9 @@ import { ResourceCard } from "./ResourceCard";
 import { HomePanel } from "./HomePanels";
 import { effectiveVipLevel, vipUnclaimedGiftLevels } from "@/game/core/vip";
 import { BattleView, type BattleSetup } from "./BattleView";
-import homeArt from "@/assets/landscape/home-vertical-clean.webp.asset.json";
+import { useGraphics } from "@/lib/graphics";
+import { scenePreviewUrl, sceneUrl } from "@/lib/responsiveAssets";
+import { useHydrated } from "@tanstack/react-router";
 import { PORTRAIT_SPOTS } from "./homeLayout";
 import profileFrame from "@/assets/hud/profile.webp.asset.json";
 import { useServerFn } from "@tanstack/react-start";
@@ -42,6 +44,9 @@ export function GameHome() {
   const homeLabel = (id:string) => uiT(({arena:"nav.arena",campaign:"nav.campaign",tower:"nav.tower",events:"fortune.title","nav-guild":"guild.title",welfare:"temple.title","nav-summon":"summon.title","nav-heroes":"nav.heroes","nav-wallet":"nav.wallet","nav-market":"market.title",invites:"ui.invite_short","nav-battle":"nav.campaign","nav-home":"nav.home",quests:"missions.title","nav-bag":"inventory.title"} as Record<string,string>)[id] ?? "nav.home");
 
   const g = useGame();
+  const { caps } = useGraphics();
+  const hydrated = useHydrated();
+  const homeBgUrl = hydrated ? sceneUrl("home-vertical", caps) : scenePreviewUrl("home-vertical");
   const avatar = profileHero(g);
   const stage = useRef<HTMLElement>(null);
   const [size,setSize] = useState({width:0,height:0});
@@ -53,7 +58,7 @@ export function GameHome() {
 
   useEffect(() => {
     actions.tick();
-    const timer = setInterval(actions.tick, 5000);
+    const timer = setInterval(() => { if (!document.hidden) actions.tick(); }, 5000);
     return () => clearInterval(timer);
   }, []);
 
@@ -89,9 +94,9 @@ export function GameHome() {
 
   return (
     <div className="reference-viewport">
-      <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+      {caps.animatedBackgrounds && <img src={homeBgUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />}
       <main ref={stage} className="portrait-stage home-stage" aria-label="Idle Multiverse">
-        <img src={homeArt.url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        <img src={homeBgUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
         {HOME_PLAQUE_LABELS.map((item) => {
           const pos = homeProjection({ id: item.id, label: item.id, x: item.x, y: item.y, w: item.w, h: item.h }, size.width, size.height);
           return (
@@ -100,7 +105,7 @@ export function GameHome() {
             </span>
           );
         })}
-        <div className="home-footer-art" aria-hidden style={{backgroundImage:`url(${homeArt.url})`}} />
+        <div className="home-footer-art" aria-hidden style={{backgroundImage:`url(${homeBgUrl})`}} />
         <div className="home-footer-labels" aria-hidden>
           {HOME_BAR_LABELS.map((item) => (
             <span key={item.id} className={`home-bar-label${item.isHome ? " is-home" : ""}`} style={{ left: `${item.left}%`, width: `${item.width}%` }}>
