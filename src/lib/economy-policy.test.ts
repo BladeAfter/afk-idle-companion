@@ -80,7 +80,7 @@ describe("server-authoritative economy", () => {
     expect(data["heroLevels"]).toEqual({});
   });
   it("charges a five-level batch atomically and counts five upgrades", () => {
-    const { data, result } = run({ ...base(), gold: 5200, exp: 2600, heroLevels: { "clover-8": 10 } }, [{ kind: "upgrade_hero", heroId: "bc-noelle", count: 5, expectedLevel: 10 }]);
+    const { data, result } = run({ ...base(), gold: 5200, exp: 2600, heroLevels: { "bc-noelle": 10 } }, [{ kind: "upgrade_hero", heroId: "bc-noelle", count: 5, expectedLevel: 10 }]);
     expect(result.ok).toBe(true);
     expect(result.balances).toEqual({ gold: 0, exp: 0, diamonds: 500 });
     expect(data["heroLevels"]).toEqual({ "bc-noelle": 15 });
