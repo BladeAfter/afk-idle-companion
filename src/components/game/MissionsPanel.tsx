@@ -112,9 +112,9 @@ export function MissionsPanel({ onClose, initialPeriod = "daily" }: { onClose: (
   };
   const handleSocialJoin = (mission: SocialMissionDto) => {
     setMessage("");
-    openTelegramChannel(mission.channelUrl);
     saveVisitedSocial(mission.id);
     setSocialStates((prev) => (prev[mission.id] === "claimed" || prev[mission.id] === "eligible" ? prev : { ...prev, [mission.id]: "awaiting" }));
+    openTelegramChannel(mission.channelUrl);
   };
   const handleSocialVerify = async (missionId: string) => {
     const initData = window.Telegram?.WebApp?.initData;

@@ -61,9 +61,10 @@
 .mission-status.is-done { color: var(--mission-gold-light); }
 .mission-status.is-special-done { color: var(--mission-emerald); background: var(--mission-emerald-bg); border: 1px solid var(--mission-emerald); border-radius: 999px; padding: .8cqw 2cqw; font-weight: 800; }
 .mission-claim { background: var(--mission-gold-gradient); border: 1px solid var(--mission-gold-light); color: var(--mission-night); box-shadow: var(--mission-glow); font-family: var(--font-display); font-size: 2.7cqw; font-weight: 900; text-transform: uppercase; height: 8cqw; padding: 0 2cqw; gap: 1cqw; border-radius: 5px; }
-.mission-join-btn { background: linear-gradient(180deg, var(--mission-violet-light), var(--mission-violet)); border-color: var(--mission-violet-light); color: var(--mission-night); }
-.mission-verify-btn { background: linear-gradient(180deg, var(--mission-raised), var(--mission-night)); border-color: var(--mission-gold); color: var(--mission-gold-light); box-shadow: none; }
-.mission-verify-btn:hover { background: linear-gradient(180deg, var(--mission-raised), var(--mission-violet)); }
+.mission-claim.mission-join-btn { background: linear-gradient(180deg, var(--mission-violet), oklch(0.34 0.16 295)); border-color: var(--mission-violet-light); color: var(--mission-gold-light); box-shadow: 0 0 12px oklch(0.59 0.24 300 / 40%); }
+.mission-claim.mission-join-btn:hover { background: linear-gradient(180deg, var(--mission-violet-light), var(--mission-violet)); color: var(--mission-night); }
+.mission-claim.mission-verify-btn { background: linear-gradient(180deg, var(--mission-raised), var(--mission-night)); border-color: var(--mission-gold); color: var(--mission-gold-light); box-shadow: none; }
+.mission-claim.mission-verify-btn:hover { background: linear-gradient(180deg, var(--mission-raised), oklch(0.32 0.14 295)); color: var(--mission-gold-light); }
 .mission-social-actions { display: inline-flex; align-items: center; gap: 1cqw; }
 .mission-reopen { width: 7.5cqw; height: 7.5cqw; min-width: 24px; min-height: 24px; padding: 0; border-radius: 5px; border: 1px solid var(--mission-gold-dark); background: var(--mission-night); color: var(--mission-gold-light); }
 .mission-reopen svg { width: 3.4cqw; height: 3.4cqw; }

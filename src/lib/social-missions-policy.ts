@@ -93,13 +93,21 @@ export function openTelegramChannel(url: string): boolean {
   if (!isValidTelegramChannelUrl(url)) return false;
   if (typeof window === "undefined") return false;
   const tg = (window as unknown as {
-    Telegram?: { WebApp?: { openTelegramLink?: (target: string) => void; openLink?: (target: string) => void } };
+    Telegram?: {
+      WebApp?: {
+        initData?: string;
+        platform?: string;
+        openTelegramLink?: (target: string) => void;
+        openLink?: (target: string) => void;
+      };
+    };
   }).Telegram?.WebApp;
-  if (tg?.openTelegramLink) {
+  const inTelegram = Boolean(tg?.initData) || (typeof tg?.platform === "string" && tg.platform !== "" && tg.platform !== "unknown");
+  if (inTelegram && tg?.openTelegramLink) {
     tg.openTelegramLink(url);
     return true;
   }
-  if (tg?.openLink) {
+  if (inTelegram && tg?.openLink) {
     tg.openLink(url);
     return true;
   }
