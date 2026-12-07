@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { translate, useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
 import { MISSIONS, missionClaimId, missionFragmentHero, missionProgress, type MissionPeriod } from "@/game/core/missions";
-import { actions, useGame } from "@/game/core/store";
+import { actions, enqueueCloudEconomy, replaceGame, useGame } from "@/game/core/store";
+import { GUILD_CREATION_COST } from "@/game/core/guildEconomy";
 import { gearArt, gearById } from "@/game/equipment/catalog";
 import { RARITY } from "@/game/core/rarity";
 import { compact } from "@/lib/format";
@@ -46,7 +47,11 @@ export function useGuild() {
     }
     finally { setLoading(false); }
   }, [locale]);
-  const refresh = useCallback(() => run(() => getGuild({ data: { initData } })), [initData, run]);
+  const refresh = useCallback(() => run(() => enqueueCloudEconomy(async () => {
+    const next = await getGuild({ data: { initData } });
+    if (next.save) replaceGame(JSON.parse(next.save));
+    return next;
+  })), [initData, run]);
   useEffect(() => { if (initData) void refresh(); else setLoading(false); }, [initData, refresh]);
   return { view, error, loading, online: !!initData, run, refresh };
 }
@@ -73,7 +78,8 @@ export function GuildSectionHeader({ title, subtitle, art, onBack }: { title: st
 
 /** Guild creation form. All fields are validated again by the server action. */
 export function GuildCreateModal({ ctl, onClose, onCreated }: { ctl: GuildCtl; onClose: () => void; onCreated: () => void }) {
-  const { t } = useI18n();
+  const { t, n } = useI18n();
+  const canAfford = useGame().diamonds >= GUILD_CREATION_COST;
   const [name, setName] = useState("");
   const [emblem, setEmblem] = useState("lion");
   const [description, setDescription] = useState("");
@@ -82,13 +88,20 @@ export function GuildCreateModal({ ctl, onClose, onCreated }: { ctl: GuildCtl; o
   const [minLevel, setMinLevel] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const submit = async () => {
-    if (submitting) return;
+    if (submitting || !canAfford || name.trim().length < 3) return;
     setSubmitting(true);
-    const result = await ctl.run(() => createGuild({ data: {
-      initData: tgInitData(), name: name.trim(), emblem, description: description.trim(), language, entry, minLevel,
-    } }));
-    setSubmitting(false);
-    if (result?.guild) onCreated();
+    try {
+      const result = await ctl.run(() => enqueueCloudEconomy(async () => {
+        const next = await createGuild({ data: {
+          initData: tgInitData(), name: name.trim(), emblem, description: description.trim(), language, entry, minLevel,
+        } });
+        if (next.save) replaceGame(JSON.parse(next.save));
+        return next;
+      }));
+      if (result?.guild) onCreated();
+    } finally {
+      setSubmitting(false);
+    }
   };
   return (
     <Modal title={t("guild.create")} onClose={onClose} variant="guild">
@@ -134,8 +147,9 @@ export function GuildCreateModal({ ctl, onClose, onCreated }: { ctl: GuildCtl; o
               ))}
             </div>
           </div>
-          <p className="gd-form-note">{t("guild.create_free")}</p>
-          <button type="button" className="gd-action gd-action-primary gd-form-submit" disabled={name.trim().length < 3 || submitting} onClick={submit}>
+          <p className="gd-form-note">{t("guild.create_cost", { cost: n(GUILD_CREATION_COST) })}</p>
+          {!canAfford && !ctl.error && <p className="gd-inline-note is-error">{t("common.no_diamonds")}</p>}
+          <button type="button" className="gd-action gd-action-primary gd-form-submit" disabled={name.trim().length < 3 || submitting || !canAfford} onClick={submit}>
             {t("guild.confirm_create")}
           </button>
         </div>

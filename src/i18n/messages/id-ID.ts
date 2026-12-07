@@ -993,7 +993,7 @@ const messages: Record<string, string> = {
  "guild.entry": "Keanggotaan",
  "guild.free": "Terbuka",
  "guild.approval": "Perlu persetujuan",
- "guild.create_free": "Biaya pembuatan: Gratis",
+ "guild.create_cost": "Membuat guild memerlukan {cost} permata",
  "guild.confirm_create": "Konfirmasi",
  "guild.search_ph": "Cari berdasarkan nama",
  "guild.loading": "Memuat…",

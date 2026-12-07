@@ -93,7 +93,7 @@ export { ENERGY_MAX };
 
 const INTERNAL_SERVER_KEYS = new Set([
   "economyOwned", "economyCounters", "economyApplied", "virtualCurrencyHistory", "marketHistory",
-  "pveRequests", "pveReplay", "guildBattleClaims", "combatTuning",
+  "pveRequests", "pveReplay", "guildBattleClaims", "guildCreationPayment", "combatTuning",
   "heroEconomyRequests",
 ]);
 
@@ -184,7 +184,7 @@ export function takeEconomyOwnership(incoming: Record<string, unknown>): Record<
 /** Keeps the server's authoritative copy; the client can never write these fields directly. */
 export function preserveServerEconomy(incoming: Record<string, unknown>, current: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...incoming };
-  for (const key of ["pveRequests", "pveReplay", "guildBattleClaims", "combatTuning"]) {
+  for (const key of ["pveRequests", "pveReplay", "guildBattleClaims", "guildCreationPayment", "combatTuning"]) {
     delete out[key];
     if (key in current) out[key] = current[key];
   }

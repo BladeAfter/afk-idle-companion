@@ -29,12 +29,14 @@ describe("server-authoritative economy", () => {
     const receipts = {
       combatTuning: { units: { "bc-asta": { class: "Tank" } } },
       pveRequests: ["server-reward"], pveReplay: { requestId: "server-reward" }, guildBattleClaims: ["server-war"],
+      guildCreationPayment: { guildId: "server-guild", paid: true },
     };
     const merged = preserveServerEconomy({ ...base(), combatTuning: {}, pveRequests: [] }, { ...base(), ...receipts });
     expect(merged).toMatchObject(receipts);
     expect(merged["heroLevels"]).toEqual(base().heroLevels);
     for (const key of Object.keys(receipts)) expect(clientGameSnapshot(merged)).not.toHaveProperty(key);
     expect(preserveServerEconomy({ ...base(), ...receipts }, {})).not.toHaveProperty("combatTuning");
+    expect(preserveServerEconomy({ ...base(), ...receipts }, {})).not.toHaveProperty("guildCreationPayment");
   });
   it("computes the AFK payout from the server's own stage and clock", () => {
     const { result } = run(base(), [{ kind: "afk" }]);

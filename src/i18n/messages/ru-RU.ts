@@ -993,7 +993,7 @@ const messages: Record<string, string> = {
  "guild.entry": "Вступление",
  "guild.free": "Свободное",
  "guild.approval": "По заявке",
- "guild.create_free": "Создание: бесплатно",
+ "guild.create_cost": "Создание гильдии стоит {cost} самоцветов",
  "guild.confirm_create": "Подтвердить создание",
  "guild.search_ph": "Поиск по названию",
  "guild.loading": "Загрузка…",

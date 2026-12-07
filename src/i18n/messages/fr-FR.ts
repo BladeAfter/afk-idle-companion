@@ -993,7 +993,7 @@ const messages: Record<string, string> = {
  "guild.entry": "Admission",
  "guild.free": "Libre",
  "guild.approval": "Approbation requise",
- "guild.create_free": "Coût de création : gratuit",
+ "guild.create_cost": "Créer une guilde coûte {cost} gemmes",
  "guild.confirm_create": "Confirmer la création",
  "guild.search_ph": "Rechercher par nom",
  "guild.loading": "Chargement…",

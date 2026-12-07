@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { updateGameSaveJson } from "./game-save-json.server";
 import { initialCloudSave } from "./economy-policy";
 import { applyTutorialIntent, tutorialState } from "@/game/core/tutorial";
+import { GUILD_CREATION_COST } from "@/game/core/guildEconomy";
+import { guildCreationPayment, recordGuildCreationPayment } from "./guild-creation-policy";
 const db = vi.hoisted(() => ({
   row: { data: { gold: 50 } as Record<string, unknown>, updated_at: "2026-12-02T12:00:00.000Z" },
   conflict: false,
@@ -42,6 +44,49 @@ beforeEach(() => {
   db.conflict = false;
   db.alwaysConflict = false;
   db.concurrentData = null;
+});
+
+describe("guild creation charge", () => {
+  it("charges exactly 30,000 gems at the balance boundary and journals the debit", async () => {
+    expect(GUILD_CREATION_COST).toBe(30_000);
+    db.row.data = { gold: 50, diamonds: 30_000 };
+    const save = await updateGameSaveJson(1, current => recordGuildCreationPayment(current, "guild-one", undefined));
+    expect(save["diamonds"]).toBe(0);
+    expect(save["gold"]).toBe(50);
+    expect(guildCreationPayment(save)).toEqual({ guildId: "guild-one", paid: true });
+    expect(save["virtualCurrencyHistory"]).toEqual([expect.objectContaining({ currency: "gems", delta: -30_000 })]);
+  });
+
+  it("reuses an existing debit after a simultaneous request settles the same guild", async () => {
+    db.row.data = { diamonds: 60_000 };
+    db.conflict = true;
+    db.concurrentData = {
+      ...recordGuildCreationPayment(db.row.data, "guild-one", undefined),
+      virtualCurrencyHistory: [{ currency: "gems", delta: -30_000 }],
+    };
+    const save = await updateGameSaveJson(1, current => recordGuildCreationPayment(current, "guild-one", undefined));
+    expect(save["diamonds"]).toBe(30_000);
+    expect(save["virtualCurrencyHistory"]).toHaveLength(1);
+    expect(guildCreationPayment(save)?.paid).toBe(true);
+  });
+
+  it("rejects consistently if a concurrent spend leaves fewer than 30,000 gems", async () => {
+    db.row.data = { diamonds: 30_000 };
+    db.conflict = true;
+    db.concurrentData = { diamonds: 29_999 };
+    const save = await updateGameSaveJson(1, current => recordGuildCreationPayment(current, "guild-one", undefined));
+    expect(save["diamonds"]).toBe(29_999);
+    expect(guildCreationPayment(save)).toEqual({ guildId: "guild-one", paid: false });
+    expect(save["virtualCurrencyHistory"]).toEqual([]);
+    const replenished = { ...save, diamonds: 60_000 };
+    expect(recordGuildCreationPayment(replenished, "guild-one", "guild-one")).toBe(replenished);
+  });
+
+  it("rejects an action superseded by a different founding receipt", () => {
+    const current = { diamonds: 60_000, guildCreationPayment: { guildId: "new-guild", paid: true } };
+    expect(() => recordGuildCreationPayment(current, "old-guild", undefined)).toThrow("guild.operation_failed");
+    expect(current.diamonds).toBe(60_000);
+  });
 });
 describe("account preference JSON concurrency", () => {
   it("re-reads a concurrent starter claim instead of crediting another five heroes", async () => {

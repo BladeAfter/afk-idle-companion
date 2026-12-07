@@ -993,7 +993,7 @@ const messages: Record<string, string> = {
  "guild.entry": "Katılım",
  "guild.free": "Açık",
  "guild.approval": "Onay gerekli",
- "guild.create_free": "Kuruluş bedeli: Ücretsiz",
+ "guild.create_cost": "Lonca kurmak {cost} mücevher tutar",
  "guild.confirm_create": "Kuruluşu Onayla",
  "guild.search_ph": "Ada göre ara",
  "guild.loading": "Yükleniyor…",

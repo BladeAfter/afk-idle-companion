@@ -993,7 +993,7 @@ const messages: Record<string, string> = {
  "guild.entry": "شرایط عضویت",
  "guild.free": "آزاد",
  "guild.approval": "نیازمند تأیید",
- "guild.create_free": "هزینهٔ ساخت: رایگان",
+ "guild.create_cost": "ایجاد صنف {cost} جواهر هزینه دارد",
  "guild.confirm_create": "تأیید ساخت",
  "guild.search_ph": "جستجو بر اساس نام",
  "guild.loading": "در حال بارگذاری…",

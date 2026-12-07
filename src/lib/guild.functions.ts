@@ -4,9 +4,10 @@ import { guildScore } from "@/game/core/guild";
 import { addMissionProgress, type MissionStats } from "@/game/core/missions";
 import { effectiveVipLevel, vipGuildBossLimit } from "@/game/core/vip";
 import { clientGameSnapshot } from "./economy-policy";
+import { guildCreationPayment, recordGuildCreationPayment } from "./guild-creation-policy";
 import { displayName, verifyInitData } from "./telegram.server";
 import {
-  canEditGuildNotice, emptyGuildEconomy, GUILD_DONATION_LIMIT, GUILD_DONATIONS, GUILD_NOTICE_LIMIT,
+  canEditGuildNotice, emptyGuildEconomy, GUILD_CREATION_COST, GUILD_DONATION_LIMIT, GUILD_DONATIONS, GUILD_NOTICE_LIMIT,
   GUILD_OFFERS, GUILD_SHOP_LIMIT, guildDailyUsage, type GuildEconomy,
 } from "@/game/core/guildEconomy";
 import { isVirtualBalance } from "@/game/core/economyReference";
@@ -25,6 +26,7 @@ export const GUILD_LIMIT = 30;
 export const EMBLEMS = ["lion", "dragon", "phoenix", "wolf"] as const;
 export const LANGUAGES = ["pt", "en", "es"] as const;
 export const ENTRIES = ["free", "approval"] as const;
+const FOUNDING_ROLE = "founding";
 
 export interface GuildInfo {
   id: string; name: string; emblem: string; description: string; language: string;
@@ -52,7 +54,7 @@ async function membership(tgId: number) {
 
 async function requireMembership(tgId: number, guildId: string) {
   const member = await membership(tgId);
-  if (!member || member.guild_id !== guildId) throw new Error("guild.no_membership");
+  if (!member || member.role === FOUNDING_ROLE || member.guild_id !== guildId) throw new Error("guild.no_membership");
   return member;
 }
 
@@ -76,13 +78,14 @@ function info(g: GuildRow, members: number, power: number): GuildInfo {
 }
 
 /** Real membership + derived level/xp/power, all read server-side. */
-async function view(tgId: number): Promise<GuildView> {
+async function view(tgId: number, existing?: Awaited<ReturnType<typeof membership>>): Promise<GuildView> {
   const db = await admin();
   const today = new Date().toISOString().slice(0, 10);
-  const m = await membership(tgId);
+  const rawMember = existing === undefined ? await membership(tgId) : existing;
+  const m = rawMember?.role === FOUNDING_ROLE ? null : rawMember;
   const [{ data: rank }, { data: contribs }, { data: reqs }] = await Promise.all([
     db.from("guilds").select("id, name, points, wins, losses, emblem, description, language, entry, min_level").order("points", { ascending: false }).limit(30),
-    db.from("guild_members").select("guild_id, contribution"),
+    db.from("guild_members").select("guild_id, contribution").neq("role", FOUNDING_ROLE),
     db.from("guild_requests").select("guild_id").eq("telegram_id", tgId),
   ]);
   const powerBy = new Map<string, number>();
@@ -92,7 +95,8 @@ async function view(tgId: number): Promise<GuildView> {
     countBy.set(c.guild_id, (countBy.get(c.guild_id) ?? 0) + 1);
   }
   const pending = (reqs ?? []).map((r) => r.guild_id);
-  const ranking = (rank ?? []).map((g) => info(g as GuildRow, countBy.get(g.id) ?? 0, powerBy.get(g.id) ?? 0));
+  const ranking = (rank ?? []).filter((g) => countBy.has(g.id))
+    .map((g) => info(g as GuildRow, countBy.get(g.id) ?? 0, powerBy.get(g.id) ?? 0));
 
   if (!m) return { me: { guildId: null, role: null, warsLeft: 0, hitsLeft: 0, bossLimit: 3, pending }, guild: null, members: [], requests: [], ranking, bossDamage: 0, bossRanking: [] };
 
@@ -150,9 +154,63 @@ async function view(tgId: number): Promise<GuildView> {
   };
 }
 
+async function readGuildCreationSave(tgId: number) {
+  const db = await admin();
+  const { data, error } = await db.from("game_saves").select("data").eq("telegram_id", tgId).maybeSingle();
+  if (error || !data) throw new Error("Save failed");
+  return (data.data ?? {}) as Record<string, unknown>;
+}
+
+/** A founding membership reserves the account before any charge. The save records a single
+ * settlement so a retry can publish the guild or release its name without charging again. */
+async function settleGuildCreation(
+  tgId: number,
+  guildId: string,
+): Promise<{ paid: true; save: string } | { paid: false; save?: string }> {
+  const before = await readGuildCreationSave(tgId);
+  const previous = guildCreationPayment(before);
+  const founder = await membership(tgId);
+  if (founder?.guild_id !== guildId || founder.role !== FOUNDING_ROLE) {
+    if (founder?.guild_id === guildId && founder.role === "leader") {
+      const latest = await readGuildCreationSave(tgId);
+      const payment = guildCreationPayment(latest);
+      if (payment?.guildId === guildId && payment.paid) {
+        return { paid: true, save: JSON.stringify(clientGameSnapshot(latest)) };
+      }
+    }
+    // Another request may have already released an unaffordable draft.
+    if (previous?.guildId === guildId && !previous.paid) return { paid: false };
+    throw new Error("guild.operation_failed");
+  }
+
+  const db = await admin();
+  const { updateGameSaveJson } = await import("./game-save-json.server");
+  const saved = await updateGameSaveJson(tgId, (current) =>
+    recordGuildCreationPayment(current, guildId, previous?.guildId)
+  );
+  const save = JSON.stringify(clientGameSnapshot(saved));
+  if (guildCreationPayment(saved)?.paid) {
+    const { error } = await db.from("guild_members").update({ role: "leader" })
+      .eq("telegram_id", tgId).eq("guild_id", guildId).eq("role", FOUNDING_ROLE);
+    assertGuildSuccess(error);
+    return { paid: true, save };
+  }
+  // Deleting this unpaid draft also releases its founding membership.
+  const { error } = await db.from("guilds").delete().eq("id", guildId).eq("created_by", tgId);
+  assertGuildSuccess(error);
+  return { paid: false, save };
+}
+
 export const getGuild = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ initData: init }).parse(d))
-  .handler(async ({ data }) => view((await auth(data.initData)).id));
+  .handler(async ({ data }) => {
+    const { id } = await auth(data.initData);
+    const member = await membership(id);
+    if (member?.role !== FOUNDING_ROLE) return view(id, member);
+    const receipt = await settleGuildCreation(id, member.guild_id);
+    const next = await view(id);
+    return receipt.save === undefined ? next : { ...next, save: receipt.save };
+  });
 
 export const createGuild = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({
@@ -166,18 +224,59 @@ export const createGuild = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data }) => {
     const u = await auth(data.initData);
-    const db = await admin();
-    const { data: cur } = await db.from("guild_members").select("telegram_id").eq("telegram_id", u.id).maybeSingle();
+    const cur = await membership(u.id);
+    if (cur?.role === FOUNDING_ROLE) {
+      const receipt = await settleGuildCreation(u.id, cur.guild_id);
+      if (!receipt.paid) throw new Error("guild.insufficient_resources");
+      return { ...(await view(u.id)), save: receipt.save };
+    }
+    if (cur?.role === "leader") {
+      const save = await readGuildCreationSave(u.id);
+      const payment = guildCreationPayment(save);
+      if (payment?.guildId === cur.guild_id && payment.paid) {
+        const existing = await view(u.id, cur);
+        if (existing.guild?.name === data.name) return { ...existing, save: JSON.stringify(clientGameSnapshot(save)) };
+      }
+    }
     if (cur) throw new Error("Você já está em uma guilda");
-    const { data: g, error } = await db.from("guilds")
-      .insert({
-        name: data.name, created_by: u.id, emblem: data.emblem, description: data.description,
-        language: data.language, entry: data.entry, min_level: data.minLevel,
-      })
-      .select("id").single();
-    if (error || !g) throw new Error(error?.code === "23505" ? "Nome já usado" : "Não foi possível criar");
-    await db.from("guild_members").insert({ telegram_id: u.id, guild_id: g.id, role: "leader", player_name: displayName(u).slice(0, 64) });
-    return view(u.id);
+
+    const balance = (await readGuildCreationSave(u.id))["diamonds"];
+    if (!isVirtualBalance(balance) || balance < GUILD_CREATION_COST) throw new Error("guild.insufficient_resources");
+
+    const db = await admin();
+    const draft = {
+      name: data.name, created_by: u.id, emblem: data.emblem, description: data.description,
+      language: data.language, entry: data.entry, min_level: data.minLevel,
+    };
+    const { data: created, error } = await db.from("guilds").insert(draft).select("id").single();
+    let guildId = created?.id;
+    if (error?.code === "23505") {
+      // A response may be interrupted after creating the row but before reserving membership.
+      const { data: previous, error: lookupError } = await db.from("guilds")
+        .select("id, name, created_by, emblem, description, language, entry, min_level").eq("name", data.name).maybeSingle();
+      assertGuildSuccess(lookupError);
+      if (!previous || Object.entries(draft).some(([key, value]) => previous[key as keyof typeof draft] !== value)) {
+        throw new Error("Nome já usado");
+      }
+      const { count, error: countError } = await db.from("guild_members")
+        .select("telegram_id", { head: true, count: "exact" }).eq("guild_id", previous.id).neq("role", FOUNDING_ROLE);
+      assertGuildSuccess(countError);
+      if (count !== 0) throw new Error("Nome já usado");
+      guildId = previous.id;
+    }
+    if (!guildId) throw new Error("Não foi possível criar");
+
+    const reservation = await db.from("guild_members").insert({
+      telegram_id: u.id, guild_id: guildId, role: FOUNDING_ROLE, player_name: displayName(u).slice(0, 64),
+    });
+    if (reservation.error) {
+      if (reservation.error.code !== "23505") throw new Error("guild.operation_failed");
+      const existing = await membership(u.id);
+      if (existing?.guild_id !== guildId) throw new Error("Você já está em uma guilda");
+    }
+    const receipt = await settleGuildCreation(u.id, guildId);
+    if (!receipt.paid) throw new Error("guild.insufficient_resources");
+    return { ...(await view(u.id)), save: receipt.save };
   });
 
 /** Free guilds admit immediately; approval guilds record a pending request instead. */
@@ -189,8 +288,10 @@ export const joinGuild = createServerFn({ method: "POST" })
     const { data: g } = await db.from("guilds").select("entry, min_level").eq("id", data.guildId).single();
     if (!g) throw new Error("Guilda não encontrada");
     if (await membership(u.id)) throw new Error("Você já está em uma guilda");
-    const { count, error: countError } = await db.from("guild_members").select("telegram_id", { count: "exact", head: true }).eq("guild_id", data.guildId);
+    const { count, error: countError } = await db.from("guild_members")
+      .select("telegram_id", { count: "exact", head: true }).eq("guild_id", data.guildId).neq("role", FOUNDING_ROLE);
     assertGuildSuccess(countError);
+    if (!count) throw new Error("Guilda não encontrada");
     if ((count ?? 0) >= GUILD_LIMIT) throw new Error("Guilda cheia");
     if (g.entry === "approval") {
       const { error } = await db.from("guild_requests").insert({ guild_id: data.guildId, telegram_id: u.id, player_name: displayName(u).slice(0, 64) });
@@ -224,6 +325,7 @@ export const leaveGuild = createServerFn({ method: "POST" })
     const u = await auth(data.initData);
     const db = await admin();
     const { data: m } = await db.from("guild_members").select("guild_id, role").eq("telegram_id", u.id).maybeSingle();
+    if (m?.role === FOUNDING_ROLE) throw new Error("guild.operation_failed");
     if (m) {
       await db.from("guild_members").delete().eq("telegram_id", u.id);
       await db.from("guild_requests").delete().eq("telegram_id", u.id);
@@ -367,7 +469,7 @@ export const resolveGuildBattle = createServerFn({ method: "POST" })
     const user = await auth(data.initData);
     const db = await admin();
     const guild = await membership(user.id);
-    if (!guild) throw new Error("guild.no_membership");
+    if (!guild || guild.role === FOUNDING_ROLE) throw new Error("guild.no_membership");
     const { updateGameSaveJson } = await import("./game-save-json.server");
     const { readCombatTuning } = await import("./combat-tuning.server");
     const { GUILD_BOSS, GUILD_BOSS_HP, runEncounter } = await import("@/game/core/battleEncounter");

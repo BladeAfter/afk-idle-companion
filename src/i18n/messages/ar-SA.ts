@@ -993,7 +993,7 @@ const messages: Record<string, string> = {
  "guild.entry": "الانضمام",
  "guild.free": "مفتوح",
  "guild.approval": "يتطلب موافقة",
- "guild.create_free": "تكلفة الإنشاء: مجانًا",
+ "guild.create_cost": "يتطلب إنشاء نقابة {cost} جوهرة",
  "guild.confirm_create": "تأكيد الإنشاء",
  "guild.search_ph": "البحث بالاسم",
  "guild.loading": "جارٍ التحميل…",

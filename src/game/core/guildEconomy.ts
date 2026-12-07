@@ -1,3 +1,4 @@
+export const GUILD_CREATION_COST = 30_000;
 export const GUILD_DONATION_LIMIT = 3;
 export const GUILD_SHOP_LIMIT = 2;
 export const GUILD_NOTICE_LIMIT = 120;
