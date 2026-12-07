@@ -85,7 +85,7 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
     if (earned.diamonds > 0) {
       await supabaseAdmin.rpc("record_diamond_accounting", {
         p_telegram_id: user.id, p_bucket: "campaign", p_amount: earned.diamonds,
-        p_source: earned.source, p_request_id: `pve:${data.requestId}`, p_meta: { mode: encounter.mode, index: encounter.index },
+        p_source: earned.source, p_request_id: `pve:${data.requestId}`, p_meta: { mode: encounter.mode },
       });
     }
     const replay = { ...(saved["pveReplay"] as Replay) };
