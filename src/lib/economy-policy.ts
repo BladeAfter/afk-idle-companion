@@ -16,6 +16,7 @@ import { emptyResonance } from "@/game/core/resonance";
 import { ownedHeroes } from "@/game/core/heroOwnership";
 import { initialTutorial, syncTutorial } from "@/game/core/tutorial";
 import { summonPool } from "@/game/core/summonPool";
+import { emptySummonPity } from "@/game/core/summonSystem";
 import { effectiveVipLevel, vipLevelForExp, type VipEligibleSource } from "@/game/core/vip";
 
 /**
@@ -32,7 +33,7 @@ export const ECONOMY_FIELDS = [
   "fortuneSpins", "walletNet", "missionStats", "energy", "energyAt",
   "playerLevel", "vip", "vipExp", "vipClaimedGifts", "guild", "profileHeroId", "formation",
   "heroOwnership", "ownedHeroIds",
-  "tutorial",
+  "tutorial", "summonPity",
   "potionInv", "potionShopUsage",
   "heroEconomyRequests",
   "honorPoints",
@@ -114,6 +115,7 @@ export function initialCloudSave(nowMs = Date.now(), playerName = "Dragonia"): R
     potionInv: {},
     ownedHeroIds: [],
     tutorial: initialTutorial(),
+    summonPity: emptySummonPity(),
     languagePreference: null,
     gold: 0,
     diamonds: 0,

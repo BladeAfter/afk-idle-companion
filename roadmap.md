@@ -1,11 +1,16 @@
-# Roadmap — Dificuldade progressiva da Campanha e Torre
+# Roadmap
 
-- [x] Auditar geração de encontros, combate, recompensas e configuração administrativa existentes
-- [x] Criar progressão determinística por fase/andar com faixas de crescimento e chefes por modo
-- [x] Integrar composição, atributos e mecânicas reais sem alterar Guilda ou Arena
-- [x] Adicionar configuração de balanceamento no servidor e no painel administrativo existente
-- [x] Exibir poder recomendado, equipe, dificuldade, chefes, habilidades e recompensas reais
-- [x] Preservar recompensas atuais e marcos de diamantes; registrar progresso sem duplicação
-- [x] Atualizar tutorial e traduzir as novas informações nos dez idiomas
-- [x] Testar fórmulas, combate, economia, responsividade e fluxo local; simular 2.000 estágios antes de ativar
+## Dificuldade progressiva da Campanha e Torre
+- [x] Implementar configuração, combate, painel, histórico, traduções e simulações
 - [ ] Ativar a curva corrigida no jogo real — aguardando aprovação do proprietário e validação em conta Telegram real
+
+## Reformulação das invocações
+- [x] Auditar pools, custos, garantias, banners e RPCs sem alterar recompensas ou mineração
+- [x] Criar configuração validada de probabilidades, pity independente, UP, períodos e seleção individual
+- [x] Persistir contadores e histórico com sorteios server-side, transações atômicas e idempotência testada
+- [x] Adicionar janela real de probabilidades, heróis, UP, garantias e efeitos visuais por raridade
+- [x] Adicionar controles administrativos e indicadores econômicos, preservando custos e limites sociais atuais
+- [x] Simular 1 milhão de invocações por modalidade com pool completo de teste e todas as garantias
+- [x] Traduzir, testar fluxos locais e preservar heróis, saldos, equipamentos e mineração
+- [ ] Simular o novo balanceamento com o catálogo real e ativá-lo — aguardando decisão sobre Black Clover/Dragon Ball Z
+- [ ] Resolver a divergência Julius/Gogeta — aguardando resposta do proprietário; nenhum LR foi alterado

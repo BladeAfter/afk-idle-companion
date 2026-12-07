@@ -1733,6 +1733,124 @@ export type Database = {
         }
         Relationships: []
       }
+      summon_batches: {
+        Row: {
+          cost: number
+          count: number
+          created_at: string
+          currency: string
+          mode: string
+          request_id: string
+          result_state: NonNullable<Json>
+          results: NonNullable<Json>
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          cost: number
+          count: number
+          created_at?: string
+          currency: string
+          mode: string
+          request_id: string
+          result_state: NonNullable<Json>
+          results: NonNullable<Json>
+          telegram_id: number
+        }
+        Update: {
+          cost?: number
+          count?: number
+          created_at?: string
+          currency?: string
+          mode?: string
+          request_id?: string
+          result_state?: NonNullable<Json>
+          results?: NonNullable<Json>
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "summon_batches_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
+      summon_config: {
+        Row: {
+          config: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          config: NonNullable<Json>
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          config?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      summon_history: {
+        Row: {
+          banner: string | null
+          cost: number
+          created_at: string
+          currency: string
+          guarantee: string | null
+          hero_id: string
+          id: number
+          mode: string
+          pull_index: number
+          rarity: string
+          request_id: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          banner?: string | null
+          cost: number
+          created_at?: string
+          currency: string
+          guarantee?: string | null
+          hero_id: string
+          id?: never
+          mode: string
+          pull_index: number
+          rarity: string
+          request_id: string
+          telegram_id: number
+        }
+        Update: {
+          banner?: string | null
+          cost?: number
+          created_at?: string
+          currency?: string
+          guarantee?: string | null
+          hero_id?: string
+          id?: never
+          mode?: string
+          pull_index?: number
+          rarity?: string
+          request_id?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "summon_history_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
       vip_audit_logs: {
         Row: {
           action: string
@@ -2290,6 +2408,21 @@ export type Database = {
           p_hero_ids: string[]
           p_team_ids: string[]
           p_telegram_id: number
+        }
+        Returns: Json
+      }
+      summon_commit: {
+        Args: {
+          p_cost: number
+          p_count: number
+          p_currency: string
+          p_expected_updated_at: string
+          p_mode: string
+          p_next_state: Json
+          p_pity: Json
+          p_request: string
+          p_results: Json
+          p_user: number
         }
         Returns: Json
       }

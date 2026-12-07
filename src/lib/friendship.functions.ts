@@ -1,11 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { verifyInitData } from "./telegram.server";
-import { clientGameSnapshot } from "./economy-policy";
 import { ALL_HEROES, heroById, power } from "@/game/heroes";
 import { applyProgress, type Equip, type SkillLv } from "@/game/core/progression";
 import { currentStars } from "@/game/core/stars";
-import { friendshipPick } from "@/game/core/friendship";
 import { effectiveVipLevel } from "@/game/core/vip";
 
 const input = z.object({ initData: z.string().min(1).max(4096), action: z.enum(["list","search","request","accept","decline","cancel","remove","send","send_all","collect_all","summon"]), target: z.number().int().positive().optional(), search: z.string().max(64).optional(), count: z.union([z.literal(1),z.literal(10),z.literal(100)]).optional(), requestId: z.string().uuid().optional() });
@@ -22,17 +20,13 @@ export const friendship = createServerFn({ method: "POST" }).inputValidator(data
   const { supabaseAdmin: db }=await import("@/integrations/supabase/client.server");
   try {
     if (data.action==="summon") {
-      if (!data.count || !data.requestId) return {...out,error:"invalid"};
-      const random=()=> (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) / 4294967296;
-      const ids=Array.from({length:data.count},()=>friendshipPick(random).id);
-      const {data:result,error}=await db.rpc("friendship_summon",{p_user:user.id,p_request:data.requestId,p_count:data.count,p_heroes:ids});
-      if(error) return {...out,error:error.message.includes("Not enough hearts")?"balance":"unavailable"};
-      if(!result || typeof result!=="object" || Array.isArray(result)) return {...out,error:"unavailable"};
-      const value=result as Record<string,unknown>;
-      out.hearts=Number(value["hearts"]??0);
-      out.heroes=Array.isArray(value["heroes"])?value["heroes"].filter((id):id is string=>typeof id==="string"):[];
-      const save=value["data"];
-      if(save && typeof save==="object" && !Array.isArray(save)) out.stateJson=JSON.stringify(clientGameSnapshot(save as Record<string,unknown>));
+      if (!data.count || !data.requestId || data.count===100) return {...out,error:"invalid"};
+      const { executeSummon } = await import("./summon.server");
+      const result = await executeSummon(user.id,data.requestId,"friendship",data.count);
+      if(!result.ok) return {...out,error:result.error};
+      out.hearts=result.hearts;
+      out.heroes=result.results.map(item=>item.heroId);
+      out.stateJson=JSON.stringify(result.state);
       return out;
     }
     if(data.action!=="list" && data.action!=="search") {

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Info } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { actions, performTutorialAction, useGame } from "@/game/core/store";
 import { heroById } from "@/game/heroes";
 import { Button } from "@/components/ui/button";
-import { HEROIC_SUMMON_SINGLE_DIAMONDS, summonPrice } from "@/game/core/economy";
+import { summonPrice } from "@/game/core/economy";
 import { friendshipCost } from "@/game/core/friendship";
 import { GameArt } from "./GameArt";
 import { HeroStars } from "./HeroStars";
@@ -17,6 +18,9 @@ import { LandscapeStage } from "./LandscapeStage";
 import { useI18n } from "@/i18n";
 import { useFriendship } from "./useFriendship";
 import { FriendshipBalance, FriendshipDialog } from "./FriendshipDialog";
+import { SummonOddsDialog } from "./SummonOddsDialog";
+import { useSummonConfig } from "@/game/core/summonClient";
+import { activeBannerRule } from "@/game/core/summonSystem";
 import "@/styles/friendship.css";
 
 type SummonType = "basic" | "heroic" | "friendship";
@@ -31,8 +35,9 @@ const TYPES: { id: SummonType; name: string; shortName: string; art: HeroDef | u
 export function SummonScreen() {
   const g = useGame();
   const { t, n, locale } = useI18n();
-  const featured = ALL_HEROES.find((hero) => hero.id === "bc-yuno") ?? ALL_HEROES[0];
+  const summonConfig = useSummonConfig();
   const [activeType, setActiveType] = useState<SummonType>(g.tutorial && !g.tutorial.starterClaimedAt ? "basic" : "heroic");
+  const [oddsOpen, setOddsOpen] = useState(false);
   const [starterBusy, setStarterBusy] = useState(false);
   const [starterReveal, setStarterReveal] = useState(false);
   const showStarter = activeType === "basic" && g.tutorial && (g.tutorial.starterClaimedAt === null || (!g.tutorial.completed.includes("formation") && !starterReveal));
@@ -47,6 +52,11 @@ export function SummonScreen() {
 
   const friend = useFriendship({ enabled: activeType === "friendship", skip });
   const isFriend = activeType === "friendship";
+  const activeRule = activeBannerRule(summonConfig.modes[activeType]);
+  const featured = ALL_HEROES.find(hero => hero.id === activeRule.featuredHeroId);
+  const pityRarity = activeType === "heroic" ? "lr" : "sr";
+  const pityTarget = activeRule.pity[pityRarity];
+  const pityCurrent = Math.min(pityTarget, g.summonPity?.[activeType]?.[pityRarity] ?? 0);
 
   useEffect(() => {
     if (g.tutorial && !g.tutorial.completed.includes("formation")) setActiveType("basic");
@@ -133,8 +143,7 @@ export function SummonScreen() {
             <Link to="/heroes" role="menuitem" onClick={() => setMenuOpen(false)}>{t("nav.heroes")}</Link>
             <button type="button" role="menuitem" onClick={() => {
               setMenuOpen(false);
-              if (isFriend) friend.setModal("info");
-              else setMessage(t("summon.info_text", { n: HEROIC_SUMMON_SINGLE_DIAMONDS }));
+              setOddsOpen(true);
             }}>{t("summon.info")}</button>
             <button type="button" role="menuitem" onClick={() => {
               setMenuOpen(false);
@@ -157,24 +166,26 @@ export function SummonScreen() {
               <b dir="ltr">{n(g.diamonds)}</b>
             </span>
           )}
-          <span className="summon-counter"><i style={{ width: ((g.stats.summons % 1000) / 10) + "%" }} aria-hidden /><b>{g.stats.summons % 1000}/1000</b></span>
+          {pityTarget > 0 && <span className="summon-counter"><i style={{ width: (pityCurrent / pityTarget * 100) + "%" }} aria-hidden /><b>{pityCurrent}/{pityTarget}</b></span>}
         </div>
       </div>
 
       <div className="summon-reference-types">
         {TYPES.map((type) => (
-          <button
-            key={type.id}
-            type="button"
-            onClick={() => selectType(type.id)}
-            aria-label={t(type.name)}
-            aria-pressed={activeType === type.id}
-            className={`summon-reference-type is-${type.id}`}
-            data-type={type.id}
-          >
-            <span className="summon-type-copy"><strong>{t(type.shortName)}</strong></span>
-            {type.art && <img src={type.art.summonAsset ?? type.art.portraitAsset} alt="" aria-hidden className="summon-type-hero" />}
-          </button>
+          <div className="summon-type-slot" key={type.id}>
+            <button
+              type="button"
+              onClick={() => selectType(type.id)}
+              aria-label={t(type.name)}
+              aria-pressed={activeType === type.id}
+              className={`summon-reference-type is-${type.id}`}
+              data-type={type.id}
+            >
+              <span className="summon-type-copy"><strong>{t(type.shortName)}</strong></span>
+              {type.art && <img src={type.art.summonAsset ?? type.art.portraitAsset} alt="" aria-hidden className="summon-type-hero" />}
+            </button>
+            <button type="button" className="summon-type-info" aria-label={t("summon.odds_open", { mode: t(type.shortName) })} onClick={() => { selectType(type.id); setOddsOpen(true); }}><Info /></button>
+          </div>
         ))}
       </div>
 
@@ -200,7 +211,7 @@ export function SummonScreen() {
             <span className="summon-reference-feature-plus" aria-hidden>+</span>
             <img src={featured.portraitAsset} alt={featured.name} />
             <HeroStars baseStars={featured.stars} ascension={g.starAscend?.[featured.id] ?? 0} className="summon-reference-feature-stars" />
-            <strong>{g.stats.summons % 500}/500</strong>
+            {pityTarget > 0 && <strong>{pityCurrent}/{pityTarget}</strong>}
           </Link>}
         </section>
       )}
@@ -237,6 +248,7 @@ export function SummonScreen() {
       {friend.message && <p role="status" className="summon-reference-message">{friend.message}</p>}
 
       <FriendshipDialog f={friend} />
+      <SummonOddsDialog mode={activeType} open={oddsOpen} onOpenChange={setOddsOpen} />
     </LandscapeStage>
   );
 }

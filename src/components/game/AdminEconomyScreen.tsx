@@ -12,6 +12,7 @@ import type { AdminDiamondConfig, AdminEconomyMetrics, AdminSuspiciousFlag } fro
 import { AdminSocialMissionsSection } from "./AdminSocialMissionsSection";
 import { AdminPerfMetricsSection } from "./AdminPerfMetricsSection";
 import { AdminPveDifficultySection } from "./AdminPveDifficultySection";
+import { AdminSummonSection } from "./AdminSummonSection";
 import { AdminArenaSection } from "./AdminArenaSection";
 import { GameArt } from "./GameArt";
 
@@ -134,6 +135,7 @@ export function AdminEconomyScreen() {
               ))}
             </section>
             <AdminPveDifficultySection />
+            <AdminSummonSection />
             <AdminSocialMissionsSection />
             <AdminArenaSection />
             <AdminPerfMetricsSection />

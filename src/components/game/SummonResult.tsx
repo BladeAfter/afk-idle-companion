@@ -1,6 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { HeroDef } from "@/game/heroes";
-import { currentRarity } from "@/game/core/rarity";
 import { useI18n } from "@/i18n";
 import { useGraphics } from "@/lib/graphics";
 import { HeroGroupDisplay } from "./HeroPresentation";
@@ -20,7 +19,7 @@ export function SummonResult({ heroes, ascensions, starAscensions, onConfirm }: 
   const confirm = useRef<HTMLButtonElement>(null);
   const multiple = heroes.length > 1;
   const first = heroes[0]!;
-  const rarity = currentRarity(first.rarity, ascensions[first.id] ?? 0);
+  const rarity = first.rarity;
   useEffect(() => {
     confirm.current?.focus({ preventScroll: true });
   }, []);

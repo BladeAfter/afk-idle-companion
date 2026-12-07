@@ -28,6 +28,15 @@ export const commitEconomy = createServerFn({ method: "POST" })
     if (!token) throw new Error("Telegram not configured");
     const user = await verifyInitData(data.initData, token);
     if (!user) throw new Error("Invalid Telegram session");
+    if (data.ops.some((op) => op.kind === "summon")) {
+      const op = data.ops[0];
+      if (data.ops.length !== 1 || op?.kind !== "summon" || op.count === 100 || op.count === 5 && op.mode === "basic") return { ok: false, error: "invalid", balances: { gold: 0, diamonds: 0, exp: 0 }, stateJson: "" } satisfies EconomyCommitResponse;
+      const { executeSummon } = await import("./summon.server");
+      const result = await executeSummon(user.id, data.requestId, op.mode ?? "heroic", op.count ?? 1);
+      const balances = { gold: Number(result.state["gold"] ?? 0), diamonds: Number(result.state["diamonds"] ?? 0), exp: Number(result.state["exp"] ?? 0) };
+      if (!result.ok) return { ok: false, error: result.error, balances, stateJson: JSON.stringify(result.state) } satisfies EconomyCommitResponse;
+      return { ok: true, balances, grants: result.results.map(item => ({ heroId: item.heroId })), stateJson: JSON.stringify(result.state) } satisfies EconomyCommitResponse;
+    }
     if (data.ops.some((op) => ["stage_win", "battle_loss", "tower", "guild_battle", "arena"].includes(op.kind))) {
       throw new Error("class.battle_changed");
     }

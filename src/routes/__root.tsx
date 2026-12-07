@@ -34,6 +34,7 @@ import vipCss from "../styles/vip.css?url";
 import playerAvatarCss from "../styles/player-avatar.css?url";
 import graphicsCss from "../styles/graphics.css?url";
 import pveDifficultyCss from "../styles/pve-difficulty.css?url";
+import summonOddsCss from "../styles/summon-odds.css?url";
 import { LoadingScreen } from "@/components/game/LoadingScreen";
 import { PerfOverlayBar } from "@/components/game/GraphicsSettingsDialog";
 import { TutorialGuide } from "@/components/game/tutorial/TutorialGuide";
@@ -130,6 +131,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: playerAvatarCss },
       { rel: "stylesheet", href: graphicsCss },
       { rel: "stylesheet", href: pveDifficultyCss },
+      { rel: "stylesheet", href: summonOddsCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" },

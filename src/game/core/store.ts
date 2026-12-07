@@ -3,7 +3,10 @@ import { migrateRoster } from "@/game/heroes/migrateRoster";
 import { ownedHeroes } from "./heroOwnership";
 import { applyTutorialIntent, initialTutorial, syncTutorial, type TutorialIntent, type TutorialMode, type TutorialState } from "./tutorial";
 import { tutorialAction } from "@/lib/tutorial.functions";
-import { summonPool } from "./summonPool";
+import { prepareSummon } from "./summonEngine";
+import { currentSummonConfig } from "./summonClient";
+import { emptySummonPity, type SummonPityState } from "./summonSystem";
+import { summonRequest } from "@/lib/summon.functions";
 import { useSyncExternalStore } from "react";
 import { ALL_HEROES, heroById, power, type HeroDef } from "@/game/heroes";
 import { hydrateFormation, loadFormation, onFormationChange, type Formation } from "@/game/heroes/formation";
@@ -34,6 +37,7 @@ export interface GameState {
   heroOwnership: "earned" | "legacy";
   ownedHeroIds: string[];
   tutorial: TutorialState | null;
+  summonPity: SummonPityState;
   languagePreference: LanguagePreference | null;
   gold: number; diamonds: number; energy: number; energyAt: number; exp: number;
   stage: number; idleSince: number; towerFloor: number; arenaPoints: number;
@@ -65,7 +69,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 export const freshGame = (): GameState => ({
   potionInv: {},
   heroOwnership: "earned", ownedHeroIds: [],
-  tutorial: initialTutorial(),
+  tutorial: initialTutorial(), summonPity: emptySummonPity(),
   languagePreference: null,
   gold: 0, diamonds: 0, energy: ENERGY_MAX, energyAt: Date.now(), exp: 0,
   stage: 1, idleSince: Date.now(), towerFloor: 1, arenaPoints: 0, heroLevels: {}, equip: {}, skills: {}, shards: {}, ascend: {}, starAscend: {}, calculatedStats: {}, ascensionHistory: [],
@@ -274,28 +278,17 @@ export const profileHero = (game: GameState = getGame()) => {
   return owned.find((hero) => hero.id === game.profileHeroId) ?? (game === getGame() ? battleTeam()[0] : owned[0]);
 };
 
-/** Device-only roll (no Telegram session): the same rules, applied locally. */
-function localSummon(mode: SummonMode, count: number, price: NonNullable<ReturnType<typeof summonPrice>>): HeroDef[] {
+/** Device-only preview fallback; verified Telegram summons always use the server transaction. */
+function localSummon(mode: SummonMode, count: 1 | 5 | 10, price: NonNullable<ReturnType<typeof summonPrice>>): HeroDef[] {
   const game = getGame();
-  const pool = summonPool(mode, game.ascend);
-  if (!pool.length) return [];
-  const heroes = Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]!);
-  set((state) => {
-    const shards = { ...state.shards };
-    for (const hero of heroes) shards[hero.id] = (shards[hero.id] ?? 0) + 10;
-    const gainedVipExp = price.currency === "diamonds" ? price.cost : 0;
-    const nextVipExp = (state.vipExp ?? 0) + gainedVipExp;
-    return {
-      [price.currency]: state[price.currency] - price.cost,
-      vipExp: nextVipExp,
-      vip: effectiveVipLevel(state.vip, nextVipExp),
-      shards,
-      stats: { ...state.stats, summons: state.stats.summons + count },
-      missionStats: addMissionProgress(state.missionStats, "summons", count),
-    };
-  });
-  return heroes;
+  if (game[price.currency] < price.cost) return [];
+  try {
+    const prepared = prepareSummon(game as unknown as Record<string, unknown>, mode, count, currentSummonConfig(), Math.random);
+    set(prepared.next as Partial<GameState>);
+    return prepared.results.map(item => heroById(item.heroId)).filter((hero): hero is HeroDef => !!hero);
+  } catch { return []; }
 }
+const summonRequestIds = new Map<string, string>();
 
 /** Device-only Fortuna roll: the same approved odds, applied locally. */
 function localFortune(count: 1 | 10): { slot: number; label: string; heroId?: string; milestone?: number }[] | null {
@@ -510,13 +503,21 @@ export const actions = {
   },
   /** A multi-pull is one commit: the server rolls every hero in it. */
   async summonMany(count: 1 | 5 | 10 | 100, mode: SummonMode = "heroic"): Promise<HeroDef[]> {
+    if (count === 100) return [];
     const price = summonPrice(mode, count);
     if (!price || getGame()[price.currency] < price.cost) return [];
     let heroes: HeroDef[];
     if (economyInitData()) {
-      const result = await commitEconomyOps([{ kind: "summon", count, mode }]);
-      if (!result?.ok) return [];
-      heroes = result.grants.map((grant) => grant.heroId ? heroById(grant.heroId) : undefined).filter((hero): hero is HeroDef => !!hero);
+      const key = `${mode}:${count}`;
+      const requestId = summonRequestIds.get(key) ?? crypto.randomUUID();
+      summonRequestIds.set(key, requestId);
+      try {
+        const result = await summonRequest({ data: { initData: economyInitData()!, requestId, mode, count } });
+        if (!result.ok) { if (result.error === "balance" || result.error === "invalid" || result.error === "pool") summonRequestIds.delete(key); return []; }
+        summonRequestIds.delete(key);
+        if (result.stateJson) replaceGame(JSON.parse(result.stateJson) as Partial<GameState>);
+        heroes = result.heroes.map(heroById).filter((hero): hero is HeroDef => !!hero);
+      } catch { return []; }
     } else {
       heroes = localSummon(mode, count, price);
     }

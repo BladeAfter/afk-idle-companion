@@ -1,25 +1,33 @@
 .reference-stage.summon-result-stage {
-  --reveal-color: #87bfff;
+  --reveal-color: var(--rarity-r);
   isolation: isolate;
   overflow: hidden;
   background: #101426 url("/summon/reveal-chamber.png") center / 100% 100% no-repeat;
   color: #fff0ce;
 }
+.summon-result-stage[data-rarity="n"],
+.summon-reveal-grid [data-rarity="n"] {
+  --reveal-color: var(--rarity-n);
+}
 .summon-result-stage[data-rarity="sr"],
 .summon-reveal-grid [data-rarity="sr"] {
-  --reveal-color: #be7eff;
+  --reveal-color: var(--rarity-sr);
 }
 .summon-result-stage[data-rarity="ssr"],
 .summon-reveal-grid [data-rarity="ssr"] {
-  --reveal-color: #ffd16d;
+  --reveal-color: var(--rarity-ssr);
 }
 .summon-result-stage[data-rarity="ur"],
 .summon-reveal-grid [data-rarity="ur"] {
-  --reveal-color: #ff985c;
+  --reveal-color: var(--rarity-ur);
 }
 .summon-result-stage[data-rarity="lr"],
 .summon-reveal-grid [data-rarity="lr"] {
-  --reveal-color: #ff4671;
+  --reveal-color: var(--rarity-lr);
+}
+.summon-result-stage[data-rarity="lr"] .summon-reveal-light {
+  background: radial-gradient(ellipse at 35% 75%, color-mix(in srgb, var(--rarity-lr) 48%, transparent), transparent 58%), radial-gradient(ellipse at 70% 60%, color-mix(in srgb, var(--rarity-ssr) 42%, transparent), transparent 60%), conic-gradient(from 90deg at 50% 80%, transparent, color-mix(in srgb, var(--rarity-sr) 24%, transparent), transparent, color-mix(in srgb, var(--rarity-ssr) 30%, transparent), transparent);
+  filter: saturate(1.35);
 }
 .summon-reveal-light {
   position: absolute;
