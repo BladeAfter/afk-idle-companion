@@ -40,7 +40,7 @@ describe("visual foot layout", () => {
     expect(depthScale(-50)).toBe(depthScale(55));
     expect(depthScale(500)).toBe(depthScale(91));
   });
-  it("provides measured soles and visual bounds for all 256 units without replacing artwork", () => {
+  it("provides measured soles and visual bounds for all 257 units without replacing artwork", () => {
     for (const h of [...ALL_HEROES, ...MONSTERS]) {
       const m = spriteFootprint(h.battleAsset);
       expect(m.width).toBeGreaterThan(1);

@@ -5,9 +5,9 @@ describe("approved friendship rules", () => {
   it("allows 30 friends", () => { expect(FRIEND_LIMIT).toBe(30); });
   it("gifts 10 hearts", () => { expect(FRIEND_GIFT).toBe(10); });
   it("collects at most 300 per day", () => { expect(DAILY_HEARTS_LIMIT).toBe(300); });
-  it("uses exactly 55/30/12/3 percent from existing pools", () => {
-    expect(FRIEND_ODDS.map(x=>x.chance)).toEqual([55,30,12,3]);
-    for (const [roll,rarity] of [[0,"n"],[54.999/88,"n"],[55/88,"r"],[85/88,"ssr"],[0.999,"ssr"]] as const) {
+  it("uses exactly 75/23/2 percent from existing pools", () => {
+    expect(FRIEND_ODDS.map(x=>x.chance)).toEqual([75,23,2]);
+    for (const [roll,rarity] of [[0,"n"],[0.74999,"n"],[0.75,"r"],[0.97999,"r"],[0.98,"sr"],[0.999,"sr"]] as const) {
       let call=0;
       const picked = friendshipPick(()=>call++===0?roll:0);
       expect(picked.rarity).toBe(rarity);

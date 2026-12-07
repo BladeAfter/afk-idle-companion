@@ -4,7 +4,7 @@ import { freshGame, getGame, profileHero, replaceGame, setProfileHero } from "./
 beforeEach(() => replaceGame({ ...freshGame(), ownedHeroIds: ["bc-yuno", "db-pan"] }));
 describe("shared profile avatar", () => {
   it("provides independent full_body_image and WebP portrait_image for every registered hero", () => {
-    expect(ALL_HEROES.length).toBe(126);
+    expect(ALL_HEROES.length).toBe(127);
     for (const hero of ALL_HEROES) {
       expect(hero.full_body_image).toContain("/combat/units/hero-");
       expect(hero.portrait_image).toMatch(/\.webp$/);

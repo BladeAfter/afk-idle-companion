@@ -1,7 +1,11 @@
 # Roadmap
 
+## Goku adulto LR
+- [x] Criar Goku Adulto como herói separado com raridade-base LR e arte nova em arquivos próprios, sem alterar o Goku atual, atributos de outros heróis ou invocações comuns
+- [x] Validar catálogo, retrato, enquadramento e telas em Chromium; 485 testes passaram, sem recompensa ou forma de obtenção inventada
+
 ## Crédito administrativo — @Jack_The_R1pp3r
-- [ ] Adicionar 300.000 diamantes uma única vez, com auditoria, sem movimentar TON ou alterar Ouro/progresso — bloqueado: nenhuma conta Jack encontrada; aguarda Telegram ID ou primeiro acesso ao jogo
+- [x] Adicionar 300.000 diamantes uma única vez à única conta “Jack Sparrow”, com uma entrada de auditoria, saldo conferido, zero TON movimentado e Ouro inalterado
 
 ## Isolamento de wallets por conta Telegram — prioridade de segurança
 - [x] Rastrear restauração TON Connect, criar backup financeiro privado e auditar registros existentes sem expor endereços ou segredos
@@ -37,8 +41,8 @@
 ## Pedidos prioritários de segurança e invocação
 - [ ] Auditar isolamento Telegram, início zerado e troca de contas no mesmo dispositivo
 - [ ] Corrigir restauração de dados locais e impedir respostas antigas de outra conta
-- [ ] Aplicar probabilidades Ouro 65/28/6,5/0,5/0/0 e Premium 35/40/20/4,85/0,14/0,01, sem garantias ocultas
-- [ ] Validar catálogo excluindo Dragon Ball Z/Black Clover, histórico, atomicidade, painel e simulações
+- [x] Aplicar probabilidades Ouro 65/28/6,5/0,5/0/0 e Premium 35/40/20/4,85/0,14/0,01, sem garantias ocultas
+- [x] Validar catálogo excluindo Dragon Ball Z/Black Clover, histórico, atomicidade, painel e simulações
 - [ ] Confirmar backup antes de qualquer migração — exportação precisa ser feita pelo proprietário
 - [ ] Testar duas contas Telegram reais — requer sessões/dispositivos dos jogadores
 
@@ -90,7 +94,7 @@
 - [x] Adicionar controles administrativos e indicadores econômicos, preservando custos e limites sociais atuais
 - [x] Simular 1 milhão de invocações por modalidade com pool completo de teste e todas as garantias
 - [x] Traduzir, testar fluxos locais e preservar heróis, saldos, equipamentos e mineração
-- [ ] Simular o novo balanceamento com o catálogo real e ativá-lo — aguardando decisão sobre Black Clover/Dragon Ball Z
+- [x] Simular o novo balanceamento com o catálogo real e ativá-lo após a aprovação das 12 promoções; universos exclusivos continuam fora das invocações comuns
 - [ ] Resolver a divergência Julius/Gogeta — aguardando resposta do proprietário; nenhum LR foi alterado
 
 ## Correção de saques TON e pagamentos administrativos
@@ -110,4 +114,4 @@
 - [ ] Definir drops de materiais — aguardando quantidades e chances do proprietário
 - [ ] Definir ofertas das lojas — aguardando preços, estoques e limites do proprietário
 
-- [ ] Ativar chances Ouro 65/28/6,5/0,5 e Premium 35/40/20/4,85/0,14/0,01 — lista de 12 promoções apresentada; aguarda aprovação antes de alterar catálogo ou simular/ativar.
+- [x] Ativar chances Ouro 65/28/6,5/0,5 e Premium 35/40/20/4,85/0,14/0,01 — 12 promoções aplicadas, 1 milhão simulado por modalidade, 19 testes aprovados e configuração ativa conferida no Cloud.

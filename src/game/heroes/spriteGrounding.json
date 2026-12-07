@@ -2519,6 +2519,21 @@
     ],
     "flying": false
   },
+  "hero-127.png": {
+    "width": 427,
+    "height": 640,
+    "bounds": [
+      0.154567,
+      0.009375,
+      0.812646,
+      0.990625
+    ],
+    "foot": [
+      0.482436,
+      0.98125
+    ],
+    "flying": false
+  },
   "hero-13.png": {
     "width": 250,
     "height": 253,

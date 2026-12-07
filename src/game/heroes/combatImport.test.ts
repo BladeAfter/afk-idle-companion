@@ -6,15 +6,27 @@ import { enemyTeam } from "../core/enemies";
 import { migrateRoster, rosterId } from "./migrateRoster";
 import aliases from "./legacyAliases.json";
 describe("imported combat package", () => {
-  it("ships all 126 heroes and their original joint profiles", () => {
-    expect(ALL_HEROES).toHaveLength(126);
-    expect(ALL_HEROES.filter((h) => h.universe === "dragon-ball")).toHaveLength(20);
+  it("ships all 127 heroes and their original joint profiles when available", () => {
+    expect(ALL_HEROES).toHaveLength(127);
+    expect(ALL_HEROES.filter((h) => h.universe === "dragon-ball")).toHaveLength(21);
     for (const h of ALL_HEROES) {
       expect(existsSync(`public${h.battleAsset}`)).toBe(true);
+      if (!h.combatRig) {
+        expect(h.animationConfig.states.attack).toBeNull();
+        continue;
+      }
       expect(existsSync(`public${h.combatRig}`)).toBe(true);
       const rig = JSON.parse(readFileSync(`public${h.combatRig}`, "utf8"));
       expect(rig.bones.length).toBeGreaterThanOrEqual(28);
     }
+  });
+  it("adds adult Goku as a separate LR hero without changing the existing Goku", () => {
+    const adult = heroById("db-goku-adult");
+    const original = heroById("db-goku");
+    expect(adult).toMatchObject({ name: "Goku Adulto", rarity: "lr", level: 1, portraitAsset: "/combat/units/hero-127.png" });
+    expect(original).toMatchObject({ name: "Goku", rarity: "ur", portraitAsset: "/combat/units/hero-106.png" });
+    expect(adult?.portraitAsset).not.toBe(original?.portraitAsset);
+    expect(existsSync(`public${adult?.battleAsset}`)).toBe(true);
   });
   it("replaces all creatures with 100 regular enemies and 30 bosses", () => {
     expect(REGULARS).toHaveLength(100);

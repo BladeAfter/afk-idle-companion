@@ -31,6 +31,7 @@ const HEROES: Record<string, Assignment> = {
   "bc-magna": row("Mage", "Bola de Fogo Explosiva", { effect: "burn" }),
   "bc-luck": row("Assassin", "Botas do Deus do Trovão e investidas rápidas"),
   "db-goku": row("Mage", "Kamehameha canalizado, ataque de ki"),
+  "db-goku-adult": row("Mage", "Kamehameha adulto canalizado, ataque de ki"),
   "db-vegeta": row("Mage", "Final Flash, rajada de ki em área"),
   "db-gohan": row("Mage", "Masenko, rajada de energia"),
   "db-piccolo": row("Ranger", "Makankosappo de longo alcance e perfuração", { damage: "magic", effect: "defense-down" }),

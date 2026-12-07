@@ -39,8 +39,8 @@ const mode = (values: number[], sr = 0, ssr = 0, ur = 0, lr = 0): SummonModeConf
 export const PROPOSED_SUMMON_CONFIG: SummonConfig = {
   active: false,
   modes: {
-    basic: mode([65, 32, 3, 0, 0, 0], 50),
-    heroic: { ...mode([10, 50, 30, 8.5, 1.3, 0.2], 10, 50, 200, 1000), featuredHeroId: "bc-yuno" },
+    basic: mode([65, 28, 6.5, 0.5, 0, 0]),
+    heroic: mode([35, 40, 20, 4.85, 0.14, 0.01]),
     friendship: mode([75, 23, 2, 0, 0, 0], 100),
   },
 };

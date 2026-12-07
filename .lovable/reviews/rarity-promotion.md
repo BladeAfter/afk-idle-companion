@@ -1,6 +1,6 @@
-# Proposta de raridades para aprovação
+# Promoções de raridade aprovadas e aplicadas
 
-Nenhuma raridade, probabilidade ou recompensa foi alterada.
+O proprietário aprovou os 12 heróis; os atributos permanecem exatamente iguais.
 
 Critério: poder real atual, seguido de cobertura de elementos. Os atributos permanecem exatamente iguais. Black Clover e Dragon Ball Z continuam fora das invocações comuns.
 
@@ -29,9 +29,9 @@ Critério: poder real atual, seguido de cobertura de elementos. Os atributos per
 - LR: Cindra será a única LR elegível fora dos universos exclusivos.
 - N: 20 existentes, sem mudanças.
 
-## Ativação somente depois da aprovação
+## Ativação concluída
 
-Depois da sua aprovação, a próxima etapa será recriar o catálogo no Cloud, validar os seis níveis e simular as chances já solicitadas:
+O catálogo foi atualizado, os seis níveis foram validados e cada modalidade passou por 1 milhão de sorteios simulados antes da ativação no Cloud:
 
 - Ouro: N 65%, R 28%, SR 6,5%, SSR 0,5%, UR 0%, LR 0%.
 - Premium: N 35%, R 40%, SR 20%, SSR 4,85%, UR 0,14%, LR 0,01%.

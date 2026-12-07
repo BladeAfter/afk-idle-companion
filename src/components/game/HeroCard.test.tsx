@@ -9,8 +9,9 @@ describe("hero rarity frame and evolution stars", () => {
     render(<HeroCard hero={yuno} />);
     expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Yuno,/ })).toHaveAttribute("data-rarity", "lr");
-    expect(screen.getByLabelText("6 estrelas · Mítico")).toHaveTextContent("★★★★★★");
-    expect(screen.getByRole("img", { name: "Yuno" })).toHaveAttribute("src", yuno.portrait_image);
+    expect(screen.getByLabelText("Raridade LR")).toHaveTextContent("LR");
+    expect(screen.getByText("★★★★", { selector: ".hero-rarity-stars > span" }).closest(".hero-rarity-stars")).toHaveAttribute("data-rarity-stars", "4");
+    expect(screen.getByRole("img", { name: "Yuno" })).toHaveAttribute("src", yuno.portraitAsset);
   });
 
   it("keeps every compact card at level 1 on a new account", () => {
@@ -25,10 +26,12 @@ describe("hero rarity frame and evolution stars", () => {
     const { rerender } = render(<HeroCard hero={noelle} />);
     expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Noelle/ })).toHaveAttribute("data-rarity", "ssr");
-    expect(screen.getByLabelText("4 estrelas · Épico")).toHaveTextContent("★★★★");
+    expect(screen.getByLabelText("Raridade SSR")).toHaveTextContent("SSR");
+    expect(screen.getByText("★★", { selector: ".hero-rarity-stars > span" }).closest(".hero-rarity-stars")).toHaveAttribute("data-rarity-stars", "2");
     rerender(<HeroCard hero={yami} />);
     expect(screen.queryByTestId("rarity-badge")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Yami/ })).toHaveAttribute("data-rarity", "ur");
-    expect(screen.getByLabelText("5 estrelas · Lendário")).toHaveTextContent("★★★★★");
+    expect(screen.getByLabelText("Raridade UR")).toHaveTextContent("UR");
+    expect(screen.getByText("★★★", { selector: ".hero-rarity-stars > span" }).closest(".hero-rarity-stars")).toHaveAttribute("data-rarity-stars", "3");
   });
 });
