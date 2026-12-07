@@ -6,7 +6,7 @@ import { effectiveVipLevel, vipGuildBossLimit } from "@/game/core/vip";
 import { clientGameSnapshot } from "./economy-policy";
 import { displayName, verifyInitData } from "./telegram.server";
 import {
-  canEditGuildNotice, emptyGuildEconomy, GUILD_DONATION_LIMIT, GUILD_DONATIONS, GUILD_NOTICE_LIMIT,
+  canEditGuildNotice, emptyGuildEconomy, GUILD_CREATE_COST, GUILD_DONATION_LIMIT, GUILD_DONATIONS, GUILD_NOTICE_LIMIT,
   guildDailyUsage, type GuildEconomy,
 } from "@/game/core/guildEconomy";
 import { isVirtualBalance } from "@/game/core/economyReference";
@@ -58,6 +58,15 @@ async function requireMembership(tgId: number, guildId: string) {
 
 function assertGuildSuccess(error: unknown) {
   if (error) throw new Error("guild.operation_failed");
+}
+
+/** Stable texts for the client to translate; the atomic function raises these codes. */
+function guildCreateError(message: string) {
+  const m = message ?? "";
+  if (m.includes("INSUFFICIENT_DIAMONDS")) return "guild.insufficient_gems";
+  if (m.includes("ALREADY_IN_GUILD")) return "Você já está em uma guilda";
+  if (m.includes("NAME_TAKEN")) return "Nome já usado";
+  return "Não foi possível criar";
 }
 
 type GuildRow = {
@@ -169,21 +178,29 @@ export const createGuild = createServerFn({ method: "POST" })
     language: z.enum(LANGUAGES),
     entry: z.enum(ENTRIES),
     minLevel: z.number().int().min(1).max(999),
+    requestId: z.string().regex(/^[a-zA-Z0-9-]{8,80}$/),
   }).parse(d))
   .handler(async ({ data }) => {
     const u = await auth(data.initData);
     const db = await admin();
-    const { data: cur } = await db.from("guild_members").select("telegram_id").eq("telegram_id", u.id).maybeSingle();
-    if (cur) throw new Error("Você já está em uma guilda");
-    const { data: g, error } = await db.from("guilds")
-      .insert({
-        name: data.name, created_by: u.id, emblem: data.emblem, description: data.description,
-        language: data.language, entry: data.entry, min_level: data.minLevel,
-      })
-      .select("id").single();
-    if (error || !g) throw new Error(error?.code === "23505" ? "Nome já usado" : "Não foi possível criar");
-    await db.from("guild_members").insert({ telegram_id: u.id, guild_id: g.id, role: "leader", player_name: displayName(u).slice(0, 64) });
-    return view(u.id);
+    // One atomic step: the database checks the balance, charges it and founds the guild,
+    // so a repeated or concurrent request can neither pay twice nor create twice.
+    const { data: paid, error } = await db.rpc("create_guild_paid", {
+      p_telegram_id: u.id,
+      p_name: data.name,
+      p_emblem: data.emblem,
+      p_description: data.description,
+      p_language: data.language,
+      p_entry: data.entry,
+      p_min_level: data.minLevel,
+      p_player_name: displayName(u).slice(0, 64),
+      p_request_id: data.requestId,
+      p_expected_cost: GUILD_CREATE_COST,
+    });
+    if (error) throw new Error(guildCreateError(error.message));
+    const saved = (paid as { data?: Record<string, unknown> } | null)?.data;
+    const next = await view(u.id);
+    return saved ? { ...next, save: JSON.stringify(clientGameSnapshot(saved)) } : next;
   });
 
 /** Free guilds admit immediately; approval guilds record a pending request instead. */

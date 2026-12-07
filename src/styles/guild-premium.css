@@ -238,6 +238,9 @@ html[data-telegram="true"][data-fullscreen="false"][data-content-insets="false"]
 .gd-entry-options button { min-height:36px; padding:6px; border:1px solid #7087a258; border-radius:9px; color:#c1d0e3; background:#0b1830; font:800 9px/1.2 var(--font-display,serif); }
 .gd-entry-options button.is-selected { border-color:#ddbf6b; color:#ffe5a0; background:#1d3553; }
 .gd-form-note { margin:0; color:#a9bdd6; font-size:9px; text-align:center; }
+.gd-form-cost { display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 8px; border:1px solid #7087a258; border-radius:9px; background:#0b1830; }
+.gd-form-cost b { display:inline-flex; align-items:center; gap:4px; color:#ffe8a9; font-size:10px; font-weight:800; }
+.gd-form-cost b img { width:13px; height:13px; }
 .gd-form-submit { width:100%; }
 .gd-search-card { display:grid; grid-template-columns:38px minmax(0,1fr) auto; align-items:center; gap:8px; min-width:0; padding:8px; border:1px solid #7589a85a; border-radius:11px; background:linear-gradient(115deg,#152440,#0a172b); }
 .gd-search-copy { min-width:0; }

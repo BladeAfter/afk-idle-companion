@@ -1,6 +1,9 @@
 export const GUILD_DONATION_LIMIT = 3;
 export const GUILD_NOTICE_LIMIT = 120;
 
+/** Approved price for founding a guild, paid in diamonds and charged by the database. */
+export const GUILD_CREATE_COST = 30_000;
+
 export const GUILD_DONATIONS = [
   { id: "gold-small", currency: "gold", cost: 25_000, coins: 20 },
   { id: "gold-large", currency: "gold", cost: 100_000, coins: 60 },

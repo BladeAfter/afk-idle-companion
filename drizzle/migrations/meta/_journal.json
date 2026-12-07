@@ -162,6 +162,20 @@
       "when": 1796610910763,
       "tag": "0022_arena_competitive_leagues_and_season_1",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796612421573,
+      "tag": "0023_guild_creation_cost",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796612512006,
+      "tag": "0024_guild_creation_cost_name_check",
+      "breakpoints": true
     }
   ]
 }

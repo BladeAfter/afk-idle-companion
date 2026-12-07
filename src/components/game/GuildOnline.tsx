@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { translate, useI18n } from "@/i18n";
 import { serverMessage } from "@/i18n/serverMessages";
 import { MISSIONS, missionClaimId, missionFragmentHero, missionProgress, type MissionPeriod } from "@/game/core/missions";
-import { actions, useGame } from "@/game/core/store";
+import { actions, replaceGame, useGame } from "@/game/core/store";
+import { GUILD_CREATE_COST } from "@/game/core/guildEconomy";
 import { gearArt, gearById } from "@/game/equipment/catalog";
 import { RARITY } from "@/game/core/rarity";
 import { compact } from "@/lib/format";
@@ -74,7 +75,8 @@ export function GuildSectionHeader({ title, subtitle, art, onBack }: { title: st
 
 /** Guild creation form. All fields are validated again by the server action. */
 export function GuildCreateModal({ ctl, onClose, onCreated }: { ctl: GuildCtl; onClose: () => void; onCreated: () => void }) {
-  const { t } = useI18n();
+  const { t, n } = useI18n();
+  const g = useGame();
   const [name, setName] = useState("");
   const [emblem, setEmblem] = useState("lion");
   const [description, setDescription] = useState("");
@@ -82,13 +84,16 @@ export function GuildCreateModal({ ctl, onClose, onCreated }: { ctl: GuildCtl; o
   const [entry, setEntry] = useState<"free" | "approval">("free");
   const [minLevel, setMinLevel] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const [requestId] = useState(() => globalThis.crypto?.randomUUID?.() ?? `guild-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const missing = g.diamonds < GUILD_CREATE_COST;
   const submit = async () => {
-    if (submitting) return;
+    if (submitting || missing) return;
     setSubmitting(true);
     const result = await ctl.run(() => createGuild({ data: {
-      initData: tgInitData(), name: name.trim(), emblem, description: description.trim(), language, entry, minLevel,
+      initData: tgInitData(), name: name.trim(), emblem, description: description.trim(), language, entry, minLevel, requestId,
     } }));
     setSubmitting(false);
+    if (result?.save) replaceGame(JSON.parse(result.save) as Record<string, unknown>);
     if (result?.guild) onCreated();
   };
   return (
@@ -135,9 +140,12 @@ export function GuildCreateModal({ ctl, onClose, onCreated }: { ctl: GuildCtl; o
               ))}
             </div>
           </div>
-          <p className="gd-form-note">{t("guild.create_free")}</p>
-          <button type="button" className="gd-action gd-action-primary gd-form-submit" disabled={name.trim().length < 3 || submitting} onClick={submit}>
-            {t("guild.confirm_create")}
+          <p className="gd-form-note gd-form-cost">
+            <span>{t("guild.create_cost", { cost: GUILD_CREATE_COST })}</span>
+            <b><GameArt name="diamond" />{n(GUILD_CREATE_COST)}</b>
+          </p>
+          <button type="button" className="gd-action gd-action-primary gd-form-submit" disabled={name.trim().length < 3 || submitting || missing} onClick={submit}>
+            {missing ? t("guild.not_enough_gems") : t("guild.confirm_create")}
           </button>
         </div>
       )}

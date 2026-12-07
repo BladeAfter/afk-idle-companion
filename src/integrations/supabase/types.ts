@@ -2023,6 +2023,21 @@ export type Database = {
         }
         Returns: Json
       }
+      create_guild_paid: {
+        Args: {
+          p_description: string
+          p_emblem: string
+          p_entry: string
+          p_expected_cost: number
+          p_language: string
+          p_min_level: number
+          p_name: string
+          p_player_name: string
+          p_request_id: string
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
       finalize_arena_season: {
         Args: { p_actor_id?: number; p_force?: boolean }
         Returns: Json

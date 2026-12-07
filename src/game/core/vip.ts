@@ -35,6 +35,7 @@ export const VIP_ELIGIBLE_SOURCES = [
   "fortune",
   "shop_buy",
   "arena_attempt",
+  "guild_creation",
 ] as const;
 
 export type VipEligibleSource = (typeof VIP_ELIGIBLE_SOURCES)[number];

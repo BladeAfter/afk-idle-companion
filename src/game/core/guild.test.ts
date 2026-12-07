@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { guildRanking, guildScore } from "./guild";
+import { GUILD_CREATE_COST } from "./guildEconomy";
 
 describe("guild battle ranking", () => {
   it("adds thirty points for a victory", () => {
@@ -13,5 +14,11 @@ describe("guild battle ranking", () => {
 
   it("sorts the player's guild by current points", () => {
     expect(guildRanking(2000)[0]?.id).toBe("player");
+  });
+});
+
+describe("guild creation price", () => {
+  it("charges the approved thirty thousand gems", () => {
+    expect(GUILD_CREATE_COST).toBe(30000);
   });
 });
