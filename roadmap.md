@@ -23,3 +23,11 @@
 - [x] Exibir confirmação completa ao jogador e traduzir os textos
 - [x] Testar endereços, taxa, duplicidade, saldo, concorrência e fluxos administrativos
 - [ ] Validar ton_proof e abertura do link na Gram Wallet com conta Telegram real — requer dispositivo e carteira reais
+
+## Fortalecimento de equipamentos
+- [ ] Auditar equipamentos, atributos e progressão existentes
+- [ ] Implementar e simular custos, estrelas, materiais e atributos reais antes da ativação
+- [ ] Criar interface, persistência atômica, traduções, efeitos e controles administrativos
+- [ ] Definir recompensas-base de desmontagem — aguardando valores do proprietário
+- [ ] Definir drops de materiais — aguardando quantidades e chances do proprietário
+- [ ] Definir ofertas das lojas — aguardando preços, estoques e limites do proprietário
