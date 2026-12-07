@@ -1,0 +1,1 @@
+- Competitive player queries read administrative IDs fresh through competitionEligibility.server.ts and exclude them before limits and ranking; database battle/season functions repeat the check so direct calls cannot bypass it.

@@ -28,6 +28,7 @@ import type { ArenaHistoryEntry, ArenaPlayer, ArenaView } from "@/game/core/aren
 import { effectiveVipLevel } from "@/game/core/vip";
 import { displayName, verifyInitData } from "./telegram.server";
 import { clientGameSnapshot } from "./economy-policy";
+import { assertCompetitiveBattle, competitionExclusionFilter, readCompetitionExclusions } from "./competitionEligibility.server";
 
 const init = z.string().min(1).max(4096);
 const requestId = z.string().regex(/^[a-zA-Z0-9-]{8,80}$/);
@@ -129,6 +130,9 @@ async function updateDefense(db: Admin, id: number, name: string, ids: string[],
 }
 
 async function loadView(db: Admin, id: number): Promise<ArenaView> {
+  const excluded = await readCompetitionExclusions(db);
+  const excludedFilter = competitionExclusionFilter(excluded);
+  const isCompetitive = !excluded.has(id);
   const { data: activeSeasonRow } = await db.rpc("arena_ensure_active_season");
   const utcDayStart = new Date();
   utcDayStart.setUTCHours(0, 0, 0, 0);
@@ -146,8 +150,8 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
   ] = await Promise.all([
     db.from("arena_profiles").select("*").eq("telegram_id", id).single(),
     db.from("arena_league_config").select("*").eq("id", "default").maybeSingle(),
-    db.from("arena_profiles").select("*").neq("telegram_id", id).gt("defense_power", 0).order("rating", { ascending: false }).order("wins", { ascending: false }).limit(100),
-    db.from("arena_profiles").select("*").order("rating", { ascending: false }).order("wins", { ascending: false }).order("defense_power", { ascending: false }).order("telegram_id", { ascending: true }).limit(50),
+    db.from("arena_profiles").select("*").not("telegram_id", "in", excludedFilter).neq("telegram_id", id).gt("defense_power", 0).order("rating", { ascending: false }).order("wins", { ascending: false }).limit(100),
+    db.from("arena_profiles").select("*").not("telegram_id", "in", excludedFilter).order("rating", { ascending: false }).order("wins", { ascending: false }).order("defense_power", { ascending: false }).order("telegram_id", { ascending: true }).limit(50),
     db.from("arena_battles").select("*").or(`attacker_id.eq.${id},defender_id.eq.${id}`).order("created_at", { ascending: false }).limit(30),
     db.rpc("get_arena_attempt_status", { p_telegram_id: id }),
     db.from("arena_battles").select("defender_id").eq("attacker_id", id).gte("created_at", utcDayStart.toISOString()),
@@ -165,6 +169,7 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
   const { data: supremeRows } = await db
     .from("arena_profiles")
     .select("*")
+    .not("telegram_id", "in", excludedFilter)
     .gte("rating", divineMin)
     .order("rating", { ascending: false })
     .order("wins", { ascending: false })
@@ -179,8 +184,8 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
   const rankingRows = rankingResult.data ?? [];
   const rankById = new Map(rankingRows.map((row, index) => [row.telegram_id, index + 1]));
   let myRank = rankById.get(id) ?? 0;
-  if (!myRank) {
-    const { count: higher } = await db.from("arena_profiles").select("telegram_id", { count: "exact", head: true }).gt("rating", meRating);
+  if (!myRank && isCompetitive) {
+    const { count: higher } = await db.from("arena_profiles").select("telegram_id", { count: "exact", head: true }).not("telegram_id", "in", excludedFilter).gt("rating", meRating);
     myRank = (higher ?? 0) + 1;
   }
 
@@ -194,7 +199,7 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
 
   const matchedRows = selectArenaOpponents(
     { id, rating: meRating, defensePower: meResult.data.defense_power },
-    (candidatesResult.data ?? []).map((r) => ({ ...r, id: r.telegram_id, defensePower: r.defense_power })),
+    (isCompetitive ? candidatesResult.data ?? [] : []).map((r) => ({ ...r, id: r.telegram_id, defensePower: r.defense_power })),
     repeatCounts,
     maxRepeatDaily,
     recentOpponentIds,
@@ -219,6 +224,7 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
     supremeRank: supremeRankById.get(id) ?? null,
     leagues,
   });
+  if (!isCompetitive) { me.rank = 0; me.supremeRank = null; me.activeTitle = null; }
   const opponents = matchedRows.map((row) => player(row, rankById.get(row.telegram_id) ?? 0, vipMap.get(row.telegram_id) ?? 0, avatarMap.get(row.telegram_id), {
     supremeRank: supremeRankById.get(row.telegram_id) ?? null,
     leagues,
@@ -295,7 +301,7 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
     eligible: r.eligible,
     claimedAt: r.claimed_at,
   }));
-  const pendingSeasonReward = seasonHistory.find((r) => r.eligible && !r.claimedAt) ?? null;
+  const pendingSeasonReward = isCompetitive ? seasonHistory.find((r) => r.eligible && !r.claimedAt) ?? null : null;
 
   const attempts = (attemptsResult.data as ArenaAttemptStatus | null) ?? arenaAttemptStatusPreview(vipMap.get(id) ?? 0);
   return {
@@ -362,6 +368,7 @@ export const challengeArena = createServerFn({ method: "POST" })
     const user = await auth(data.initData);
     if (user.id === data.opponentId) throw new Error("Você não pode desafiar sua própria defesa");
     const db = await admin();
+    assertCompetitiveBattle(user.id, data.opponentId, await readCompetitionExclusions(db));
     const name = displayName(user).slice(0, 64);
     const save = await readSave(db, user.id);
     await ensureProfile(db, user.id, name, save);
@@ -395,6 +402,7 @@ export const challengeArena = createServerFn({ method: "POST" })
     if (error || !receipt) {
       const code = error?.message ?? "";
       if (code.includes("REQUEST_CONFLICT")) throw new Error("Esta tentativa já foi usada em outra batalha");
+      if (code.includes("ARENA_ADMIN_EXCLUDED")) throw new Error("Oponente não encontrado");
       if (code.includes("ARENA_NO_ATTEMPTS")) throw new Error("Sem tentativas disponíveis na Arena hoje");
       if (code.includes("ARENA_REPEAT_LIMIT")) throw new Error("Limite diário de 2 combates contra este oponente atingido");
       throw new Error("Não foi possível registrar a batalha");

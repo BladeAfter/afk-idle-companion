@@ -10,6 +10,7 @@ import {
   guildDailyUsage, type GuildEconomy,
 } from "@/game/core/guildEconomy";
 import { isVirtualBalance } from "@/game/core/economyReference";
+import { competitiveRows, readCompetitionExclusions } from "./competitionEligibility.server";
 
 const init = z.string().min(1).max(4096);
 async function auth(initData: string) {
@@ -87,6 +88,7 @@ function info(g: GuildRow, members: number, power: number): GuildInfo {
 /** Real membership + derived level/xp/power, all read server-side. */
 async function view(tgId: number): Promise<GuildView> {
   const db = await admin();
+  const excluded = await readCompetitionExclusions(db);
   const today = new Date().toISOString().slice(0, 10);
   const m = await membership(tgId);
   const [{ data: rank }, { data: contribs }, { data: reqs }] = await Promise.all([
@@ -151,7 +153,7 @@ async function view(tgId: number): Promise<GuildView> {
   for (const hit of todayHits) {
     damageByPlayer.set(hit.telegram_id, (damageByPlayer.get(hit.telegram_id) ?? 0) + Number(hit.damage));
   }
-  const bossRanking = roster
+  const bossRanking = competitiveRows(roster, excluded)
     .map((item) => ({ name: item.player_name, vip: vipByPlayer.get(item.telegram_id) ?? 0, avatarHero: avatarByPlayer.get(item.telegram_id) ?? "", damage: damageByPlayer.get(item.telegram_id) ?? 0 }))
     .filter((item) => item.damage > 0)
     .sort((a, b) => b.damage - a.damage)

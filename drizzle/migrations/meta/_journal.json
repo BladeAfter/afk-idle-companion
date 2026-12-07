@@ -197,6 +197,13 @@
       "when": 1796614873485,
       "tag": "0027_manual_ton_withdrawal_review",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796640001340,
+      "tag": "0028_exclude_administrators_from_arena_competition",
+      "breakpoints": true
     }
   ]
 }

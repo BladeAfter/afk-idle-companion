@@ -1,5 +1,11 @@
 # Roadmap
 
+## Administradores fora da competição
+- [x] Excluir administradores dos rankings global/Supremo, ranking de chefes da Guilda e adversários da Arena no servidor
+- [x] Bloquear desafios diretos e classificação sazonal administrativa sem apagar progresso
+- [x] Testar filtros, bloqueios atômicos e consultas reais; Henry identificado na lista administrativa
+- [ ] Conferir listas na sessão Telegram real — requer sessão/dispositivo do jogador
+
 ## Retratos compactos em grupos
 - [x] Padronizar retratos quadrados, raridade real e estrelas sem nomes cortados
 - [x] Aplicar aos grupos de coleção, formação, Arena, Conselheiro, Templo, perfil e resultados, preservando ações
