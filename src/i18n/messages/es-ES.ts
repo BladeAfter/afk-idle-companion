@@ -365,6 +365,8 @@ const messages: Record<string, string> = {
   "wallet.deposit_hint": "Las Gemas llegan automáticamente tras la confirmación en la blockchain.",
   "wallet.min": "Mín.",
   "wallet.max": "Máx.",
+  "wallet.withdrawable": "Retirable: {n} diamantes.",
+  "wallet.withdrawable_hint": "Solo los diamantes de Campaña, Torre y Referidos se pueden retirar. Los créditos de administrador y otros no son retirables.",
   "wallet.gross": "Importe bruto",
   "wallet.fee": "Comisión del {n}%",
   "wallet.net": "Recibes",

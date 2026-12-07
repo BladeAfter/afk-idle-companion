@@ -365,6 +365,8 @@ const messages: Record<string, string> = {
   "wallet.deposit_hint": "Permata masuk otomatis setelah konfirmasi blockchain.",
   "wallet.min": "Min",
   "wallet.max": "Maks",
+  "wallet.withdrawable": "Dapat ditarik: {n} berlian.",
+  "wallet.withdrawable_hint": "Hanya berlian dari Kampanye, Menara dan Referal yang dapat ditarik. Kredit admin dan lainnya tidak dapat ditarik.",
   "wallet.gross": "Jumlah kotor",
   "wallet.fee": "Biaya {n}%",
   "wallet.net": "Kamu terima",

@@ -365,6 +365,8 @@ const messages: Record<string, string> = {
   "wallet.deposit_hint": "As Gemas entram automaticamente após a confirmação na blockchain.",
   "wallet.min": "Mínimo",
   "wallet.max": "Máximo",
+  "wallet.withdrawable": "Sacável: {n} diamantes.",
+  "wallet.withdrawable_hint": "Só diamantes da Campanha, Torre e Indicação podem ser sacados. Créditos de administrador e outros não são sacáveis.",
   "wallet.gross": "Valor bruto",
   "wallet.fee": "Taxa de {n}%",
   "wallet.net": "Valor recebido",

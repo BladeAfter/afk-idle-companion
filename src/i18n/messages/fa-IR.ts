@@ -365,6 +365,8 @@ const messages: Record<string, string> = {
   "wallet.deposit_hint": "جواهر پس از تأیید بلاکچین خودکار اضافه می‌شود.",
   "wallet.min": "حداقل",
   "wallet.max": "حداکثر",
+  "wallet.withdrawable": "قابل برداشت: {n} الماس.",
+  "wallet.withdrawable_hint": "فقط الماس\u200cهای کمپین، برج و دعوت قابل برداشت هستند. اعتبارهای مدیر و سایر منابع قابل برداشت نیستند.",
   "wallet.gross": "مبلغ ناخالص",
   "wallet.fee": "کارمزد {n}٪",
   "wallet.net": "دریافتی شما",

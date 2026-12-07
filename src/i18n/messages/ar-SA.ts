@@ -365,6 +365,8 @@ const messages: Record<string, string> = {
   "wallet.deposit_hint": "تُضاف الجواهر تلقائيًا بعد التأكيد على البلوكشين.",
   "wallet.min": "الأدنى",
   "wallet.max": "الأقصى",
+  "wallet.withdrawable": "قابل للسحب: {n} ماسة.",
+  "wallet.withdrawable_hint": "يمكن سحب الماس من الحملة والبرج والإحالات فقط. أرصدة المشرف والمصادر الأخرى غير قابلة للسحب.",
   "wallet.gross": "المبلغ الإجمالي",
   "wallet.fee": "رسوم {n}%",
   "wallet.net": "ستستلم",

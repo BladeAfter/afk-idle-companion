@@ -15,7 +15,7 @@ import "./wallet.css";
 
 type Tx = { id: string; request_number?: number; kind: string; status: string; gems: number; gross_nano: number; fee_nano: number; net_nano: number; reference: string; tx_hash: string | null; created_at: string; paid_at?: string | null; destination?: string | null; network?: string };
 type WalletProof = { address: string; network: string; publicKey?: string; proof: { timestamp: number; domain: { lengthBytes: number; value: string }; payload: string; signature: string; stateInit: string } };
-type WalletResult = { history: unknown[]; walletNet: number; wallet: WalletSecurity };
+type WalletResult = { history: unknown[]; walletNet: number; withdrawable?: number; wallet: WalletSecurity };
 const SUGGESTED = [10_000, 50_000, 100_000, 500_000];
 const STATUSES = new Set(["pending", "processing", "confirmed", "failed", "cancelled", "reviewing", "approved", "awaiting_payment", "paid", "rejected"]);
 const rid = () => crypto.randomUUID();
@@ -29,7 +29,7 @@ export function WalletScreen({ initialSecurity = NO_WALLET }: { initialSecurity?
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const [gems, setGems] = useState(10_000);
   const [busy, setBusy] = useState(false), [connectionBusy, setConnectionBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null), [history, setHistory] = useState<Tx[]>([]);
+  const [msg, setMsg] = useState<string | null>(null), [history, setHistory] = useState<Tx[]>([]), [withdrawable, setWithdrawable] = useState<number | null>(null);
   const [selected, setSelected] = useState<Tx | null>(null), [reviewing, setReviewing] = useState(false);
   const [changeConfirm, setChangeConfirm] = useState(false);
   const [proof, setProof] = useState<WalletProof | null>(null);
@@ -40,6 +40,7 @@ export function WalletScreen({ initialSecurity = NO_WALLET }: { initialSecurity?
 
   const apply = useCallback((result: WalletResult) => {
     setHistory(result.history as Tx[]);
+    if (typeof result.withdrawable === "number") setWithdrawable(result.withdrawable);
     setSecurity(result.wallet);
     applyWalletBalance(result.walletNet);
   }, []);
@@ -169,10 +170,12 @@ export function WalletScreen({ initialSecurity = NO_WALLET }: { initialSecurity?
                 <dl className="wallet-quote"><dt>{t("wallet.you_pay")}</dt><dd>{dq ? ton(dq.tonNano) : "—"} TON</dd></dl>
                 <button type="button" className="wallet-confirm" disabled={!dq || busy || connectionBusy || !inTelegram || security.status === "conflict"} onClick={deposit}>{busy ? t("wallet.processing") : connected ? t("wallet.confirm_deposit") : t("wallet.connect_short")}</button><p className="wallet-note">{t("wallet.deposit_hint")}</p>
               </> : <>
+                <p className="wallet-note"><b>{t("wallet.withdrawable", { n: withdrawable === null ? "—" : n(withdrawable) })}</b> {t("wallet.withdrawable_hint")}</p>
                 <dl className="wallet-quote"><dt>{t("wallet.gross")}</dt><dd>{wq ? ton(wq.grossNano) : "—"} TON</dd><dt>{t("wallet.fee", { n: WITHDRAW_FEE_PERCENT })}</dt><dd>−{wq ? ton(wq.feeNano) : "—"} TON</dd><dt className="is-net">{t("wallet.net")}</dt><dd className="is-net">{wq ? ton(wq.netNano) : "—"} TON</dd></dl>
                 {valid && gems < MIN_WITHDRAW_GEMS && <p className="wallet-error" role="alert">{t("wallet.min_error", { n: n(MIN_WITHDRAW_GEMS) })}</p>}
                 {valid && gems > game.diamonds && <p className="wallet-error" role="alert">{t("server.m22")}</p>}
-                <button type="button" className="wallet-confirm" disabled={!wq?.eligible || gems > game.diamonds || busy || connectionBusy || !inTelegram || withdrawalLocked || security.status === "conflict"} onClick={reviewWithdrawal}>{busy ? t("wallet.processing") : withdrawalLocked ? t("wallet.withdrawal_locked_short") : !connected ? t("wallet.connect_short") : !proof ? t("wallet.verify_wallet") : t("wallet.confirm_withdrawal")}</button>
+                {valid && gems <= game.diamonds && withdrawable !== null && gems > withdrawable && <p className="wallet-error" role="alert">{t("mining.err_non_withdrawable")}</p>}
+                <button type="button" className="wallet-confirm" disabled={!wq?.eligible || gems > game.diamonds || (withdrawable !== null && gems > withdrawable) || busy || connectionBusy || !inTelegram || withdrawalLocked || security.status === "conflict"} onClick={reviewWithdrawal}>{busy ? t("wallet.processing") : withdrawalLocked ? t("wallet.withdrawal_locked_short") : !connected ? t("wallet.connect_short") : !proof ? t("wallet.verify_wallet") : t("wallet.confirm_withdrawal")}</button>
               </>}
             </div>
           </section>

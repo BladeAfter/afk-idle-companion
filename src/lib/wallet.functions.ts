@@ -93,13 +93,14 @@ async function settle(telegramId: number, sessionRaw?: string) {
       }
     }
   }
-  const [{ data: history }, { data: save }, wallet] = await Promise.all([
+  const [{ data: history }, { data: save }, wallet, { data: acc }] = await Promise.all([
     supabaseAdmin.from("wallet_transactions").select("id,request_number,kind,status,gems,gross_nano,fee_nano,net_nano,reference,tx_hash,created_at,paid_at,network,address_valid").eq("telegram_id", telegramId).order("created_at", { ascending: false }).limit(50),
     supabaseAdmin.from("game_saves").select("data").eq("telegram_id", telegramId).maybeSingle(),
     security(telegramId, sessionRaw),
+    supabaseAdmin.from("diamond_accounts").select("withdrawable_diamonds").eq("telegram_id", telegramId).maybeSingle(),
   ]);
   const saveData = (save?.data ?? {}) as Record<string, unknown>;
-  return { history: history ?? [], diamonds: Number(saveData["diamonds"] ?? 0), walletNet: Number(saveData["walletNet"] ?? 0), wallet };
+  return { history: history ?? [], diamonds: Number(saveData["diamonds"] ?? 0), walletNet: Number(saveData["walletNet"] ?? 0), withdrawable: Math.max(0, Math.min(Number(saveData["diamonds"] ?? 0), Number(acc?.withdrawable_diamonds ?? 0))), wallet };
 }
 
 export const createWalletProof = createServerFn({ method: "POST" })

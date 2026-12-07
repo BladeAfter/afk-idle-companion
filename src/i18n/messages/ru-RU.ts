@@ -365,6 +365,8 @@ const messages: Record<string, string> = {
   "wallet.deposit_hint": "Самоцветы зачисляются автоматически после подтверждения в блокчейне.",
   "wallet.min": "Мин.",
   "wallet.max": "Макс.",
+  "wallet.withdrawable": "Доступно к выводу: {n} алмазов.",
+  "wallet.withdrawable_hint": "Выводить можно только алмазы из Кампании, Башни и Рефералов. Начисления админа и прочие — нельзя.",
   "wallet.gross": "Сумма брутто",
   "wallet.fee": "Комиссия {n}%",
   "wallet.net": "Вы получите",

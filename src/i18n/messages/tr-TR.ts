@@ -365,6 +365,8 @@ const messages: Record<string, string> = {
   "wallet.deposit_hint": "Mücevherler blokzincir onayından sonra otomatik eklenir.",
   "wallet.min": "Min",
   "wallet.max": "Maks",
+  "wallet.withdrawable": "Çekilebilir: {n} elmas.",
+  "wallet.withdrawable_hint": "Yalnızca Sefer, Kule ve Davet elmasları çekilebilir. Yönetici kredileri ve diğerleri çekilemez.",
   "wallet.gross": "Brüt tutar",
   "wallet.fee": "%{n} ücret",
   "wallet.net": "Alacağın",

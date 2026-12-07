@@ -365,6 +365,8 @@ const messages: Record<string, string> = {
   "wallet.deposit_hint": "Edelsteine werden nach Blockchain-Bestätigung automatisch gutgeschrieben.",
   "wallet.min": "Min",
   "wallet.max": "Max",
+  "wallet.withdrawable": "Auszahlbar: {n} Diamanten.",
+  "wallet.withdrawable_hint": "Nur Diamanten aus Kampagne, Turm und Empfehlungen sind auszahlbar. Admin-Gutschriften und andere Quellen nicht.",
   "wallet.gross": "Bruttobetrag",
   "wallet.fee": "{n} % Gebühr",
   "wallet.net": "Du erhältst",

@@ -35,6 +35,8 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
     const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
     const encounter: Encounter = data.encounter;
     let campaignStageWon: number | null = null;
+    // Campaign stage and Tower diamond rewards are withdrawable (bucket "campaign").
+    const earned = { diamonds: 0, source: "" };
     const history: { current?: { mode: "campaign" | "tower" | "skirmish"; stage: number; won: boolean; playerPower: number; enemyPower: number } } = {};
     const saved = await updateGameSaveJson(user.id, (current) => {
       const previous = current["pveReplay"] as Replay | undefined;
@@ -69,6 +71,10 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
       }
       const outcome = ops.length ? applyEconomyOps(current, ops, data.requestId, now, Math.random, settings) : null;
       if (outcome && !outcome.result.ok) throw new Error(outcome.result.error);
+      if (outcome && (encounter.mode === "campaign" || encounter.mode === "tower")) {
+        earned.diamonds = Math.max(0, Number(outcome.data["diamonds"] ?? 0) - Number(current["diamonds"] ?? 0));
+        earned.source = encounter.mode === "tower" ? "tower" : "campaign_stage";
+      }
       return {
         ...(outcome?.data ?? current),
         pveRequests: [...(alreadyApplied ?? []), data.requestId].slice(-150),
@@ -76,6 +82,12 @@ export const resolvePveBattle = createServerFn({ method: "POST" })
       };
     });
     let finalSave = saved;
+    if (earned.diamonds > 0) {
+      await supabaseAdmin.rpc("record_diamond_accounting", {
+        p_telegram_id: user.id, p_bucket: "campaign", p_amount: earned.diamonds,
+        p_source: earned.source, p_request_id: `pve:${data.requestId}`, p_meta: { mode: encounter.mode, index: encounter.index },
+      });
+    }
     const replay = { ...(saved["pveReplay"] as Replay) };
     if (campaignStageWon !== null && campaignMilestoneDiamonds(campaignStageWon) > 0) {
       const { data: claim } = await supabaseAdmin.rpc("record_campaign_milestone", {
