@@ -109,7 +109,7 @@ export function PromoPackPopup({ blocked }: { blocked: boolean }) {
   const g = useGame();
   const { packs, refresh, now } = usePromoPacks();
   const [open, setOpen] = useState<string | null>(null);
-  const tutorialBusy = !!g.tutorial && !g.tutorial.finished;
+  const tutorialBusy = !!g.tutorial && !g.tutorial.finished && !g.tutorial.paused && g.tutorial.starterHeroIds.length < 5 && g.tutorial.step !== "welcome";
   useEffect(() => {
     if (blocked || tutorialBusy || open) return;
     for (const pack of packs) {
