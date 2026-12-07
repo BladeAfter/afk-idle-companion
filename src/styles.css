@@ -359,12 +359,13 @@
   --rarity-r-soft: oklch(0.86 0.09 230);
   --rarity-sr: oklch(0.6 0.22 305);
   --rarity-sr-soft: oklch(0.82 0.12 310);
-  --rarity-ssr: oklch(0.58 0.23 295);
+  --rarity-ssr: oklch(0.84 0.16 85);
   --rarity-ssr-soft: oklch(0.84 0.16 85);
-  --rarity-ur: oklch(0.82 0.15 82);
-  --rarity-ur-soft: oklch(0.95 0.09 95);
-  --rarity-lr: oklch(0.58 0.24 28);
-  --rarity-lr-soft: oklch(0.86 0.16 82);
+  --rarity-ur: oklch(0.7 0.21 28);
+  --rarity-ur-soft: oklch(0.86 0.12 28);
+  --rarity-lr: oklch(0.8 0.1 200);
+  --rarity-lr-soft: oklch(0.92 0.04 200);
+  --rarity-prismatic: linear-gradient(110deg, var(--rarity-ur-soft), var(--rarity-ssr-soft), var(--rarity-lr-soft), var(--rarity-r-soft), var(--rarity-sr-soft));
 }
 @utility rarity-frame {
   border: 2px solid var(--r);
@@ -785,7 +786,7 @@
 .hero-equipment-hint { margin-top: 0.4cqw; text-align: center; font-size: 0.7cqw; font-weight: 800; }
 
 /* Evolution stars are independent from rarity; 6–10 stars wrap into two compact rows. */
-.hero-evolution-stars { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gold-soft); font-weight: 900; line-height: 0.9; letter-spacing: 0.04em; text-align: center; text-shadow: 0 0.1cqw 0.2cqw var(--wood-dark), 0 0 0.5cqw currentColor; }
+.hero-evolution-stars { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gold-soft); font-weight: 900; line-height: 1; letter-spacing: 0; text-align: center; text-shadow: none; }
 .hero-evolution-stars > span { display: block; white-space: nowrap; }
 .hero-details-name .hero-evolution-stars { margin-top: 0.25cqw; font-size: 1.25cqw; }
 .battle-unit-stars { position: absolute; left: 50%; top: -12%; z-index: 4; transform: translateX(-50%); font-size: 0.65cqw; letter-spacing: -0.04em; }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { HeroDef } from "@/game/heroes";
 import { RARITY, currentRarity } from "@/game/core/rarity";
 import { currentStars } from "@/game/core/stars";
@@ -9,7 +9,7 @@ import { GroundedArt } from "./battle/GroundedArt";
 import { ImportedActor } from "./battle/ImportedActor";
 import { ClassBadge } from "./ClassBadge";
 import { PlayerAvatar } from "./PlayerAvatar";
-import { HeroStars } from "./HeroStars";
+import { HeroInsignia } from "./HeroInsignia";
 import { Button } from "@/components/ui/button";
 import "./hero-presentation.css";
 
@@ -38,7 +38,6 @@ export function HeroLargeDisplay({
 }) {
   const { t } = useI18n();
   const { caps } = useGraphics();
-  const stars = currentStars(hero.stars, starAscension);
   const actualRarity = currentRarity(hero.rarity, ascension);
   const asset =
     hero.summonAsset ??
@@ -49,16 +48,8 @@ export function HeroLargeDisplay({
   return (
     <div className="hero-large-display" data-display="large" data-rarity={actualRarity}>
       <div className="summon-reveal-identity">
-        <p className="summon-reveal-rarity">{RARITY[actualRarity].label}</p>
         <h1>{hero.name}</h1>
         <ClassBadge hero={hero} />
-        <div className="summon-reveal-stars" aria-label={t("temple.n_stars_up", { n: stars })}>
-          {Array.from({ length: stars }, (_, i) => (
-            <span aria-hidden key={i} style={{ "--star-order": i } as CSSProperties}>
-              ★
-            </span>
-          ))}
-        </div>
       </div>
       <div className="summon-reveal-contact" aria-hidden />
       <div className="summon-reveal-actor" role="img" aria-label={hero.name}>
@@ -81,6 +72,7 @@ export function HeroLargeDisplay({
             />
           )}
         </GroundedArt>
+        <HeroInsignia hero={hero} ascension={ascension} starAscension={starAscension} />
       </div>
     </div>
   );
@@ -128,8 +120,7 @@ export function HeroCompactCard({
         aria-pressed={selected}
         onClick={() => { if (onSelect) { playUiClick(); onSelect(); } }}>
         <PlayerAvatar hero={portraitSrc ? { ...hero, portrait_image: portraitSrc } : hero} className="hcc-avatar" />
-        <span className="hcc-rarity-badge">{RARITY[actualRarity].label}</span>
-        <HeroStars baseStars={hero.stars} ascension={starAscension} className="hcc-stars" />
+        <HeroInsignia hero={hero} ascension={ascension} starAscension={starAscension} />
       </Button>
     </article>
   );

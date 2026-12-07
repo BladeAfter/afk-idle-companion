@@ -79,3 +79,4 @@ use the editor.
 
 - Point stores: offers live in cloud table point_shop_offers; honor/guild coins change only via point_award/point_shop_purchase RPCs + ledger (core/pointShop.ts mirrors rules) — editable prices, server-authoritative balances.
 - Official-shop stock is enforced by a shared database catalog/receipt engine with account row locks, UTC periods and audited reset cutoffs; legacy purchase entry points delegate to it so alternate APIs cannot bypass limits. Display uses server time anchored to monotonic elapsed time, never the device wall clock.
+- HeroInsignia renders rarity and evolution stars from separate existing progress fields; HeroArtFrame is the read-only shop/inventory adapter, keeping decorative labels independent of grants and summon rules.

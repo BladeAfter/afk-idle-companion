@@ -426,7 +426,10 @@
 .temple-altar .temple-comparison { position: relative; inset: auto; width: 100%; padding: 0 8cqw; gap: 3cqw; }
 .temple-altar .temple-hero-card-v2 { width: 31cqw; height: auto; }
 .temple-altar .temple-card-v2 { width: 100%; height: auto; border-width: 0.5cqw; border-radius: 2cqw; }
-.temple-card-v2 > strong { font-size: 5.5cqw; top: 1.2cqw; left: 1.8cqw; }
+.temple-card-v2 > .temple-image-rarity { position: absolute; z-index: 4; font-size: 2.5cqw; top: 1cqw; left: 1cqw; }
+.temple-altar .temple-card-v2 { border: 1px solid var(--temple-rarity); box-shadow: none; }
+.temple-altar .temple-card-v2::before, .temple-altar .temple-card-v2::after { display: none; }
+.temple-altar .temple-card-v2 > img { inset: 14% 0 30%; height: 56%; }
 .temple-card-v2 > .hero-evolution-stars { bottom: 6.5cqw; font-size: 3cqw; }
 .temple-card-v2 > b { font-size: 3.2cqw; padding: 1cqw 0; }
 .temple-card-label.is-bottom { margin-top: 1.2cqw; font-size: 2.4cqw; padding: 0.5cqw 2.4cqw; }

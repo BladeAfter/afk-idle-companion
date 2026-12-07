@@ -1,5 +1,11 @@
 # Roadmap
 
+## Raridade e estrelas na imagem do herói
+- [x] Unificar selos superiores discretos e estrelas inferiores com dados reais
+- [x] Ajustar Mercado/Oferta Especial, lojas de pontos e fragmentos do Inventário sem alterar compras
+- [x] Conferir grupos, invocação, formação, Arena e telas estreitas; 23 testes passaram, sem sobreposição em 320/390 px e desktop
+- [ ] Conferir no Telegram real — requer dispositivo/sessão do jogador; compras e contas não foram alteradas
+
 ## Estoque individual das lojas oficiais
 - [x] Persistir catálogo, limites diários/semanais/mensais, grupos compartilhados e compras atômicas
 - [x] Integrar Mercado, Poções, Arena e Guilda com relógio do servidor e estoque real

@@ -35,6 +35,7 @@ import menuInheritance from "@/assets/temple/ui/menu_inheritance.webp.asset.json
 import menuMining from "@/assets/temple/ui/menu_mining.webp.asset.json";
 import miningAltarArt from "@/assets/temple/mining-altar.webp.asset.json";
 import { HeroStars } from "./HeroStars";
+import { RarityBadge } from "./RarityBadge";
 import { ElementIcon } from "./ElementIcon";
 import { ownedHeroes } from "@/game/core/heroOwnership";
 import { TempleMiningSection } from "./TempleMiningSection";
@@ -285,7 +286,7 @@ function TempleHeroCard({ hero, level, stars, rarity, label, locked = false, nex
   return <div className={`temple-hero-card temple-hero-card-v2 ${locked ? "is-locked" : ""} ${next ? "is-next" : ""}`} title={label} style={{ "--temple-rarity": RARITY[rarity].color } as CSSProperties}>
     <div className={`temple-card-v2 ${art ? "has-art" : ""}`}>
       <img src={art ?? hero.portraitAsset} alt={hero.name} />
-      <strong>{RARITY[rarity].label}</strong>
+      <RarityBadge rarity={rarity} className="temple-image-rarity" />
       <HeroStars baseStars={stars} />
       <b>{uiT("temple.lv")}{level}</b>
     </div>

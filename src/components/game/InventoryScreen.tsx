@@ -9,7 +9,8 @@ import { PotionUseDialog } from "./PotionUseDialog";
 import "./potion-shop.css";
 import { heroById } from "@/game/heroes";
 import { gearArt, gearById } from "@/game/equipment/catalog";
-import { RARITY } from "@/game/core/rarity";
+import { RARITY, currentRarity } from "@/game/core/rarity";
+import { HeroArtFrame } from "./HeroInsignia";
 import { inventoryItems, organizeInventory, INVENTORY_CATEGORIES, type InventoryItem, type InventoryCategory } from "@/game/core/inventory";
 import { useI18n } from "@/i18n";
 import { gearName } from "@/i18n/gameText";
@@ -89,6 +90,9 @@ export function InventoryScreen() {
     return <Button asChild className="inv-action"><Link to={to}>{t(`inventory.${label}`)}</Link></Button>;
   };
   const categoryCount = (cat: InventoryCategory) => (cat === "all" ? items.length : items.filter(i => i.category === cat).length);
+  const fragmentHero = (item: InventoryItem) => item.kind === "fragment" ? heroById(item.sourceId) : undefined;
+  const shownRarity = (item: InventoryItem) => { const hero = fragmentHero(item); return hero ? currentRarity(hero.rarity, g.ascend[hero.id] ?? 0) : item.rarity; };
+  const art = (item: InventoryItem) => { const hero = fragmentHero(item); return hero ? <HeroArtFrame hero={hero} /> : <img src={itemArt(item)} alt={name(item)} loading="lazy" decoding="async" draggable={false} />; };
   return <div className="reference-viewport inv-viewport">
     {caps.animatedBackgrounds && <img src={bgUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />}
     <main className="reference-stage inv-stage" aria-label={t("inventory.title")}>
@@ -118,12 +122,11 @@ export function InventoryScreen() {
         </div>
         <div className="inv-grid-shell">
           <section className="inv-grid" aria-label={t(`inventory.${category}`)}>
-            {visible.map(item => <Button key={item.id} variant="ghost" data-inventory-id={item.id} data-rarity={item.rarity} data-kind={item.kind} className={`inv-item${selected?.id === item.id ? " is-selected" : ""}`} aria-pressed={selected?.id === item.id} aria-label={`${name(item)}: ${n(item.quantity)}`} title={name(item)} onClick={() => choose(item)}>
+            {visible.map(item => <Button key={item.id} variant="ghost" data-inventory-id={item.id} data-rarity={shownRarity(item)} data-kind={item.kind} className={`inv-item${selected?.id === item.id ? " is-selected" : ""}`} aria-pressed={selected?.id === item.id} aria-label={`${name(item)}: ${n(item.quantity)}`} title={name(item)} onClick={() => choose(item)}>
               <span className="inv-item-art">
-                <img src={itemArt(item)} alt="" loading="lazy" decoding="async" draggable={false} />
-                {item.kind === "fragment" && <img className="inv-shard-mark" src={fragment.url} alt="" loading="lazy" decoding="async" />}
+                {art(item)}
               </span>
-              {item.kind !== "resource" && <small className="inv-rarity">{RARITY[item.rarity].label}</small>}
+              {item.kind !== "resource" && item.kind !== "fragment" && <small className="inv-rarity">{RARITY[item.rarity].label}</small>}
               {newItems.has(item.id) && <span className="inv-new" aria-label={t("inventory.new")} title={t("inventory.new")} />}
               <b className="inv-item-quantity" dir="ltr">{n(item.quantity)}</b>
             </Button>)}
@@ -138,11 +141,11 @@ export function InventoryScreen() {
         <aside className="inv-details" data-rarity={selected?.rarity ?? "n"} aria-label={t("inventory.details")}>
           {selected ? <>
             <div className="inv-detail-top">
-              <div className="inv-detail-frame" data-rarity={selected.rarity}>
-                <img src={itemArt(selected)} alt={name(selected)} decoding="async" />
+              <div className="inv-detail-frame" data-rarity={shownRarity(selected)}>
+                {art(selected)}
               </div>
               <div className="inv-detail-meta">
-                <small className="inv-detail-badge">{selected.kind === "resource" ? t("inventory.resource") : `${t("inventory.rarity")} · ${RARITY[selected.rarity].label}`}</small>
+                {selected.kind !== "fragment" && <small className="inv-detail-badge">{selected.kind === "resource" ? t("inventory.resource") : `${t("inventory.rarity")} · ${RARITY[selected.rarity].label}`}</small>}
                 <h2>{name(selected)}</h2>
                 <p>{selected.kind === "resource" ? t(`inventory.${selected.sourceId}_desc`) : selected.kind === "fragment" ? t("inventory.fragment_desc", { hero: heroById(selected.sourceId)?.name ?? selected.sourceId }) : selected.kind === "potion" ? t("potion.xp", { n: n(HERO_POTIONS.find(p => p.id === selected.sourceId)?.xp ?? 0) }) : t("inventory.gear_desc")}</p>
               </div>

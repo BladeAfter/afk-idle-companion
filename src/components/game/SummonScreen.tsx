@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { summonPrice } from "@/game/core/economy";
 import { friendshipCost } from "@/game/core/friendship";
 import { GameArt } from "./GameArt";
-import { HeroStars } from "./HeroStars";
+import { HeroArtFrame } from "./HeroInsignia";
 import { compact } from "@/lib/format";
 import { ALL_HEROES, type HeroDef } from "@/game/heroes";
 import ringOuter from "@/assets/landscape/summon-ring-outer.png.asset.json";
@@ -209,8 +209,7 @@ export function SummonScreen() {
           {featured && <Link to="/heroes" aria-label={t("summon.featured", { name: featured.name })} className="summon-reference-feature">
             <span className="summon-reference-feature-up">UP</span>
             <span className="summon-reference-feature-plus" aria-hidden>+</span>
-            <img src={featured.portraitAsset} alt={featured.name} />
-            <HeroStars baseStars={featured.stars} ascension={g.starAscend?.[featured.id] ?? 0} className="summon-reference-feature-stars" />
+            <span className="summon-feature-art"><HeroArtFrame hero={featured} fullBody /></span>
             {pityTarget > 0 && <strong>{pityCurrent}/{pityTarget}</strong>}
           </Link>}
         </section>

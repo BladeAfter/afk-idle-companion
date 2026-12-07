@@ -147,6 +147,7 @@
   --item-rarity: var(--rarity-n);
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 20px;
   height: 100%;
   min-height: 0;

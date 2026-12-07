@@ -13,7 +13,7 @@ import { HeroLevelUpgrade } from "./HeroLevelUpgrade";
 import { EQUIP_SLOTS, MAX_EQUIP_LEVEL, MAX_SKILL_LEVEL, baseSkills, emptyEquip, equipCost, skillCost, skillMult, ultMult } from "@/game/core/progression";
 import { useNavigate } from "@tanstack/react-router";
 import { RARITY, ascendCost, currentRarity } from "@/game/core/rarity";
-import { HeroStars } from "./HeroStars";
+import { HeroInsignia } from "./HeroInsignia";
 import { fxColor } from "./battle/arenaLayout";
 import { GameArt, type GameArtName } from "./GameArt";
 import { heroScene } from "@/game/heroes/heroScenes";
@@ -22,7 +22,7 @@ import { makeUnit } from "@/game/core/battle";
 import { useClassTuning } from "@/game/core/classTuningClient";
 import { ClassBadge } from "./ClassBadge";
 import { HeroAscensionSeals } from "./HeroAscensionSeals";
-import { COMBAT_POWER_ART, RARITY_FRAME_ART } from "./heroSealArt";
+import { COMBAT_POWER_ART } from "./heroSealArt";
 
 const EQUIP_ART: Record<string, GameArtName> = { weapon: "weapon", armor: "armor", accessory: "amulet", boots: "boots" };
 
@@ -87,11 +87,11 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
         <section className="hero-details-showcase" aria-label={t("hd.showcase", { name: hero.name })}>
           <div className="hero-details-name">
             <div className="hero-details-titlebar"><ElementIcon element={hero.element} className="h-[2.6cqw] w-[2.6cqw]" /><h2>{hero.name}</h2></div>
-            <HeroStars baseStars={base.stars} ascension={starAscension} />
           </div>
           <div className="hd-ground-glow" style={{ left: `${scene.footX}%`, top: `${scene.footY}%`, width: `${scene.shadow * 1.6}%`, ["--scene-light" as string]: scene.light }} aria-hidden />
           <div className="hd-contact-shadow" style={{ left: `${scene.footX}%`, top: `${scene.footY}%`, width: `${scene.shadow}%` }} aria-hidden />
           <img key={pulse} src={base.battleAsset ?? base.showcaseAsset ?? hero.portraitAsset} alt={hero.name} className={`hd-scene-hero ${pulse ? "is-elevated" : ""}`} style={{ left: `${scene.footX}%`, top: `${scene.footY}%`, height: `${scene.height}%`, ["--scene-light" as string]: scene.light }} />
+          <div className="hd-showcase-insignia"><HeroInsignia hero={base} ascension={g.ascend[base.id] ?? 0} starAscension={starAscension} /></div>
           {onChange && heroes.length > 1 && <>
             <button onClick={() => cycleHero(-1)} className="hero-details-arrow is-previous" aria-label={t("temple.prev")}><span aria-hidden /></button>
             <button onClick={() => cycleHero(1)} className="hero-details-arrow is-next" aria-label={t("temple.next")}><span aria-hidden /></button>
@@ -105,7 +105,7 @@ export function HeroDetails({ hero: base, heroes = ALL_HEROES, onChange, onClose
           <div className="reference-panel-inner hero-details-inner mt-[2%] min-h-0 flex-1 overflow-y-auto rounded-[1.2cqw] p-[3%]">
             {tab === "info" && <div className="hd-info">
               <header className="hd-head">
-                <div><strong>{hero.name}</strong><span className="hd-rarity-chip" style={{ ["--rc" as string]: RARITY[rarity].color }}><img src={RARITY_FRAME_ART} alt="" /><b>{RARITY[rarity].label}</b></span><ClassBadge hero={hero} illustrated /></div>
+                <div><strong>{hero.name}</strong><ClassBadge hero={hero} illustrated /></div>
                 <div><span className="hd-lv">{t("temple.lv")} <b>{hero.level}</b>/{levelCap}</span><span className="hd-power"><img src={COMBAT_POWER_ART} alt="" />{n(power(hero))}</span></div>
               </header>
               <HeroAscensionSeals base={base} />

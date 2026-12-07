@@ -3,9 +3,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { useI18n } from "@/i18n";
 import { gearName } from "@/i18n/gameText";
 import { serverMessage } from "@/i18n/serverMessages";
-import { enqueueCloudEconomy, replaceGame } from "@/game/core/store";
+import { enqueueCloudEconomy, replaceGame, useGame } from "@/game/core/store";
 import { HERO_POTIONS } from "@/game/core/heroPotions";
-import { RARITY } from "@/game/core/rarity";
+import { RARITY, currentRarity } from "@/game/core/rarity";
+import { HeroArtFrame } from "./HeroInsignia";
 import { gearArt, gearById } from "@/game/equipment/catalog";
 import { heroById } from "@/game/heroes";
 import type { Rarity } from "@/game/heroes/types";
@@ -26,6 +27,7 @@ type Display = { name: string; art: string; rarity: Rarity; fragment: boolean; c
 
 function useDisplay() {
   const { t } = useI18n();
+  const g = useGame();
   return (offer: PointShopOfferView): Display => {
     if (offer.itemKind === "potion") {
       const potion = HERO_POTIONS.find((p) => p.id === offer.itemRef);
@@ -33,7 +35,7 @@ function useDisplay() {
     }
     if (offer.itemKind === "fragment") {
       const hero = heroById(offer.itemRef);
-      return { name: t("point.fragment_of", { name: hero?.name ?? offer.itemRef }), art: hero?.portraitAsset ?? "", rarity: hero?.rarity ?? "r", fragment: true, classes: [] };
+      return { name: t("point.fragment_of", { name: hero?.name ?? offer.itemRef }), art: hero?.portraitAsset ?? "", rarity: hero ? currentRarity(hero.rarity, g.ascend[hero.id] ?? 0) : "r", fragment: true, classes: [] };
     }
     const gear = gearById(offer.itemRef);
     return gear
@@ -140,6 +142,7 @@ export function PointShop({ shop }: { shop: PointShopId }) {
       <div className="pts-grid">
         {offers.map((offer) => {
           const item = display(offer);
+          const hero = item.fragment ? heroById(offer.itemRef) : undefined;
           const tone = RARITY[item.rarity];
           const product = stock.product(offer.id);
           const soldOut = product ? stockRemaining(product) === 0 : offer.remaining === 0;
@@ -147,9 +150,9 @@ export function PointShop({ shop }: { shop: PointShopId }) {
           return (
             <article key={offer.id} className={`pts-card${offer.locked ? " is-locked" : ""}${soldOut ? " is-soldout" : ""}`} style={{ ["--pts-tone" as string]: tone.color }}>
               <span className={`pts-tag is-${offer.rotation}`}>{offer.rotation === "vip" ? `VIP ${offer.vipRequired}` : t(`point.rotation.${offer.rotation}`)}</span>
-              <span className="pts-art">{item.art && <img src={item.art} alt="" loading="lazy" />}{item.fragment && <i className="pts-frag" aria-hidden>◆</i>}<em>×{n(product?.quantity ?? offer.quantity)}</em></span>
+              <span className={`pts-art${hero ? " pts-fragment-art" : ""}`}>{hero ? <HeroArtFrame hero={hero} /> : item.art && <img src={item.art} alt="" loading="lazy" />}<em>×{n(product?.quantity ?? offer.quantity)}</em></span>
               <strong title={item.name}>{item.name}</strong>
-              <small className="pts-rarity" style={{ color: tone.color }}>{tone.label}</small>
+              {!hero && <small className="pts-rarity" style={{ color: tone.color }}>{tone.label}</small>}
               {item.classes.length > 0 && <small className="pts-classes" title={item.classes.join(" · ")}>{item.classes.join(" · ")}</small>}
               {product && <ShopStockIndicator product={product} />}
               <Button variant="ghost" disabled={busy || locked || soldOut || !view || view.guest || !product || !!stock.error} onClick={() => { if (!product) return; setSelected({ ...offer, price: product.price, quantity: product.quantity }); requestId.current = ""; setNote(""); }}>
@@ -171,7 +174,7 @@ export function PointShop({ shop }: { shop: PointShopId }) {
       {selected && <div className="market-modal-backdrop" onClick={() => !busy && setSelected(null)}>
         <section className="market-modal pts-confirm" role="dialog" aria-modal="true" aria-label={t("point.confirm_title")} onClick={(event) => event.stopPropagation()}>
           {(() => { const item = display(selected); return <>
-            <span className="pts-art is-big" style={{ ["--pts-tone" as string]: RARITY[item.rarity].color }}>{item.art && <img src={item.art} alt="" />}<em>×{n(selected.quantity)}</em></span>
+            <span className={`pts-art is-big${item.fragment ? " pts-fragment-art" : ""}`} style={{ ["--pts-tone" as string]: RARITY[item.rarity].color }}>{(() => { const hero = item.fragment ? heroById(selected.itemRef) : undefined; return hero ? <HeroArtFrame hero={hero} /> : item.art && <img src={item.art} alt="" />; })()}<em>×{n(selected.quantity)}</em></span>
             <h2>{item.name}</h2>
             <p>{t("point.confirm_body", { n: n(selected.price), currency: t(`point.currency.${currency}`) })}</p>
             <p className="pts-bound">{t("point.bound")}</p>

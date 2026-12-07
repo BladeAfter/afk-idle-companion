@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { PotionShop } from "./PotionShop";
 import { PointShop } from "./PointShop";
 import { ShopStockIndicator, useShopStock } from "./ShopStock";
+import { HeroArtFrame } from "./HeroInsignia";
 const REF_ITEMS = [
   { id: "frag", name: "Fragmento de Herói", qty: "x10", price: "500.000", cur: "gold", art: "hero", cat: "herois" },
   { id: "asc", name: "Pedra de Ascensão", qty: "x10", price: "120.000", cur: "gold", art: ascensionArt.url, cat: "materiais" },
@@ -92,7 +93,8 @@ export function MarketScreen() {
     } finally { setBusy(false); }
   };
 
-  const asta = heroById("bc-asta")?.portraitAsset;
+  const offerHero = heroById("bc-asta");
+  const asta = offerHero?.portraitAsset;
   const hhmmss = stock.clock.label;
   const soon = (name: string) => setNote(t("market.soon", { name }));
   const refShown = category === "todos" ? REF_ITEMS : REF_ITEMS.filter((i) => i.cat === category);
@@ -124,9 +126,9 @@ export function MarketScreen() {
               {refShown.map((item) => <Button variant="ghost" key={item.id} className="mk2-item" disabled onClick={() => {
                 soon(t(`market.item.${item.id}`));
               }}>
-                <span className="mk2-art">{item.art === "hero" ? <>{asta && <img src={asta} alt="" />}<em className="mk2-ssr">SSR</em></> : <img src={item.art} alt="" />}</span>
+                <span className="mk2-art">{item.art === "hero" ? offerHero && <HeroArtFrame hero={offerHero} fullBody /> : <img src={item.art} alt="" />}</span>
                 <strong>{t(`market.item.${item.id}`)}</strong>
-                <small>★ {item.qty}</small>
+                <small>{item.qty}</small>
                 {(() => { const product = stock.product(`ref-${item.id}`); return product && <ShopStockIndicator product={product} />; })()}
                 <span className="mk2-price">{t("shop.unavailable")}</span>
               </Button>)}
@@ -134,16 +136,17 @@ export function MarketScreen() {
             </>}
           </section>
           <aside className="mk2-offer">
-            <h2>{t("market.special")}</h2>
-            <div className="mk2-offer-hero">{asta && <img src={asta} alt="Asta" />}<em className="mk2-ssr is-big">SSR<span>★★★★★</span></em></div>
-            <h3>{t("market.bundle")}</h3>
+            <div className="mk2-offer-hero">{offerHero && <HeroArtFrame hero={offerHero} fullBody />}</div>
+            <div className="mk2-offer-copy"><h2>{t("market.special")}</h2><h3>{t("market.bundle")}</h3></div>
             <div className="mk2-bundle">
               <span>{asta && <img src={asta} alt="" />}<i>x50</i></span>
               <span><img src={awakenArt.url} alt="" /><i>x20</i></span>
               <span><img src={bookArt.url} alt="" /><i>x10</i></span>
             </div>
-            <Button variant="ghost" className="mk2-buy" disabled>{t("shop.unavailable")}</Button>
-            {(() => { const product = stock.product("fragment-bundle"); return product && <ShopStockIndicator product={product} />; })()}
+            <div className="mk2-offer-purchase">
+              <Button variant="ghost" className="mk2-buy" disabled title={t("shop.unavailable")} aria-label={`${t("shop.unavailable")} · ${fmt(FRAGMENT_BUNDLE.diamonds)}`}><GameArt name="diamond" />{fmt(FRAGMENT_BUNDLE.diamonds)}</Button>
+              {(() => { const product = stock.product("fragment-bundle"); return product && <ShopStockIndicator product={product} />; })()}
+            </div>
           </aside>
           <div className="mk2-timer"><span className="mk2-hourglass" aria-hidden /><p>{t("market.refresh")}<b>{hhmmss}</b></p></div>
         </> : <section className="mk2-catalog mk2-points"><PointShop key={tab} shop={tab} /></section>}
