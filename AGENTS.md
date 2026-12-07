@@ -53,7 +53,7 @@ use the editor.
 - Temple screen cards use Temple-only bust portraits (src/assets/heroes/temple/<heroId>.webp.asset.json via game/heroes/templePortraits.ts), falling back to portraitAsset — so Temple art can change without touching battle sprites or card art.
 
 - Fortuna uses its own layered scene and transparent wheel/reward assets; interactive labels remain DOM elements so scene art cannot duplicate controls.
-- Invites reserves the illustrated frame's inner area with explicit grid rows, including a permanent status row; content must not depend on flex overflow or negative offsets to fit the artwork.
+- Invites: explicit grid rows (with a permanent status row) inside the frame; never rely on flex overflow or negative offsets.
 - Translations: all visible text goes through src/i18n (useI18n().t with keys; one messages/<locale>.ts per language, lazy-loaded, pt-BR base, en-US fallback); i18n.test.ts enforces key/variable parity — keeps 10 languages in sync.
 - Server error texts stay stable on the server and are translated on the client via src/i18n/serverMessages.ts (serverMessage(t, msg)) — no server contract change needed; data catalogs (missions, market, fortune prizes, star tiers, equipment) are translated by id keys in the UI, keeping data files language-neutral.
 - Profile/Progress is its own vertical stage (ProgressScreen.tsx + src/styles/profile.css, art in src/assets/profile/); featured hero is GameState.profileHeroId (cosmetic only) and the VIP frame tier derives from GameState.vip — no VIP rules live there.
@@ -68,11 +68,11 @@ use the editor.
 - Tutorials use core/tutorial.ts for pure validated state transitions, tutorial.functions.ts for verified Telegram CAS updates, and stable existing selectors for overlays; starter results persist in game_saves JSON and CAS retries reuse server entropy, preventing duplicate grants without resetting legacy saves.
 - core/economyProposal.ts is audit-only and must not be imported into live resource handlers; proposed changes remain inactive until simulation, six-tier mapping, atomic RPC conformance and financial review are approved.
 - Local and cloud summons share core/summonPool.ts so eligible tiers cannot diverge between display and authoritative rolls.
-- Equipment summaries and recommendations are read-only projections in core/equipmentSummary.ts; confirmation uses existing equip actions and excludes copies worn by other heroes to preserve inventory authority.
-- Equipment comparison art uses fixed square frames with absolutely inset, contain-fit images; explicit dimensions prevent tall weapon assets from expanding grid rows and crossing card borders.
+- Equipment summaries/recommendations are read-only projections (core/equipmentSummary.ts); confirming uses existing equip actions and skips copies worn by others.
+- Equipment comparison art: fixed square frames with inset contain-fit images, so tall weapons never stretch rows or cross borders.
 - Hero leveling uses core/heroLeveling quotes and a single dual-resource cloud intent with expected-level validation; permanent levels, not Temple resonance levels, determine charges.
 - Hero potions are inventory consumables; core/heroPotions defines presentation defaults, hero_economy_config supplies server rules, and explicit use credits existing EXP. Battle receipt triggers/wrappers award complementary potions atomically without changing existing rewards; no administrative write endpoint is exposed.
-- Potion consumption uses a shared checked quote and one idempotent economy batch for inventory and hero-level dialogs; every selected count must succeed together so bulk use cannot lose items on partial failure.
+- Potion use: one shared checked quote and one idempotent economy batch for every dialog, so bulk use never loses items on partial failure.
 - VIP entry points navigate to the dedicated portrait /vip route; verified Telegram server functions call existing atomic purchase/claim RPCs and reconcile returned snapshots to avoid client-authoritative balances.
 
 - Arsenal counts gearInv, not the catalog.
