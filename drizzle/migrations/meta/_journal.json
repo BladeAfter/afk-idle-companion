@@ -253,6 +253,13 @@
       "when": 1796664998961,
       "tag": "0035_withdrawable_campaign_tower_referral",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796665412365,
+      "tag": "0036_block_bc_db_in_common_summons",
+      "breakpoints": true
     }
   ]
 }
