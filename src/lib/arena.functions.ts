@@ -36,7 +36,7 @@ function snapshots(value: Json): HeroDef[] {
   return valid.slice(0, 5) as unknown as HeroDef[];
 }
 
-function player(row: Profile, rank: number, vip = 0): ArenaPlayer {
+function player(row: Profile, rank: number, vip = 0, profileHeroId?: string): ArenaPlayer {
   return {
     id: row.telegram_id,
     name: row.player_name,
@@ -45,7 +45,7 @@ function player(row: Profile, rank: number, vip = 0): ArenaPlayer {
     wins: row.wins,
     losses: row.losses,
     defensePower: row.defense_power,
-    avatarHero: row.avatar_hero,
+    avatarHero: profileHeroId || row.avatar_hero,
     defense: snapshots(row.defense),
     vip,
   };
@@ -73,11 +73,12 @@ async function ensureProfile(db: Admin, id: number, name: string, save: ArenaSav
 async function updateDefense(db: Admin, id: number, name: string, ids: string[], save: ArenaSaveData) {
   const team = arenaTeamFromSave(ids, save);
   if (!team.length) throw new Error("Escolha pelo menos um herói válido");
+  const chosenAvatar = typeof save.profileHeroId === "string" && save.profileHeroId ? save.profileHeroId : team[0]!.id;
   const { error } = await db.from("arena_profiles").update({
     player_name: name,
     defense: team as unknown as NonNullable<Json>,
     defense_power: arenaTeamPower(team),
-    avatar_hero: team[0]!.id,
+    avatar_hero: chosenAvatar,
     updated_at: new Date().toISOString(),
   }).eq("telegram_id", id);
   if (error) throw new Error("Não foi possível salvar a defesa");
@@ -98,20 +99,24 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
   const rankById = new Map((rankingResult.data ?? []).map((row, index) => [row.telegram_id, index + 1]));
   const candidates = (candidatesResult.data ?? []).sort((a, b) => Math.abs(a.rating - meRating) - Math.abs(b.rating - meRating) || b.rating - a.rating);
   const topOpponents = candidates.slice(0, 3);
-  const allIds = [...new Set([id, ...topOpponents.map((r) => r.telegram_id), ...(rankingResult.data ?? []).map((r) => r.telegram_id)])];
-  const { data: vipRows } = allIds.length
-    ? await db.from("game_saves").select("telegram_id, vip:data->vip, vipExp:data->vipExp").in("telegram_id", allIds)
+  const historyOpponentIds = (historyResult.data ?? []).map((row: BattleRow) => row.attacker_id === id ? row.defender_id : row.attacker_id);
+  const allIds = [...new Set([id, ...topOpponents.map((r) => r.telegram_id), ...(rankingResult.data ?? []).map((r) => r.telegram_id), ...historyOpponentIds])];
+  const { data: saveRows } = allIds.length
+    ? await db.from("game_saves").select("telegram_id, vip:data->vip, vipExp:data->vipExp, profileHeroId:data->>profileHeroId").in("telegram_id", allIds)
     : { data: [] };
-  const vipMap = new Map((vipRows ?? []).map((r) => [r.telegram_id, effectiveVipLevel(Number(r.vip ?? 0), Number(r.vipExp ?? 0))] as const));
-  const me = player(meResult.data, (higher ?? 0) + 1, vipMap.get(id) ?? 0);
-  const opponents = topOpponents.map((row) => player(row, rankById.get(row.telegram_id) ?? 0, vipMap.get(row.telegram_id) ?? 0));
-  const ranking = (rankingResult.data ?? []).map((row, index) => player(row, index + 1, vipMap.get(row.telegram_id) ?? 0));
+  const vipMap = new Map((saveRows ?? []).map((r) => [r.telegram_id, effectiveVipLevel(Number(r.vip ?? 0), Number(r.vipExp ?? 0))] as const));
+  const avatarMap = new Map((saveRows ?? []).map((r) => [r.telegram_id, typeof r.profileHeroId === "string" ? r.profileHeroId : ""] as const));
+  const me = player(meResult.data, (higher ?? 0) + 1, vipMap.get(id) ?? 0, avatarMap.get(id));
+  const opponents = topOpponents.map((row) => player(row, rankById.get(row.telegram_id) ?? 0, vipMap.get(row.telegram_id) ?? 0, avatarMap.get(row.telegram_id)));
+  const ranking = (rankingResult.data ?? []).map((row, index) => player(row, index + 1, vipMap.get(row.telegram_id) ?? 0, avatarMap.get(row.telegram_id)));
   const history: ArenaHistoryEntry[] = (historyResult.data ?? []).map((row: BattleRow) => {
     const attacking = row.attacker_id === id;
+    const oppId = attacking ? row.defender_id : row.attacker_id;
     return {
       id: row.id,
-      opponentId: attacking ? row.defender_id : row.attacker_id,
+      opponentId: oppId,
       opponentName: attacking ? row.defender_name : row.attacker_name,
+      opponentAvatarHero: avatarMap.get(oppId) || undefined,
       attacking,
       win: attacking ? row.attacker_win : !row.attacker_win,
       ratingDelta: attacking ? row.rating_delta : -row.rating_delta,

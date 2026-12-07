@@ -8,6 +8,7 @@ import { ownedHeroes } from "@/game/core/heroOwnership";
 import { compact } from "@/lib/format";
 import { GameArt } from "./GameArt";
 import { HeroStars } from "./HeroStars";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { VipBadge } from "./VipBadge";
 import { useI18n } from "@/i18n";
 
@@ -73,6 +74,7 @@ function History({ view }: { view: ArenaView | null }) {
   return <div className="arn-history">{view.history.map((row) => (
     <article key={row.id}>
       <span className={row.win ? "is-win" : "is-loss"}>{row.win ? t("arena.victory_up") : t("arena.defeat_up")}</span>
+      {row.opponentAvatarHero && <ArenaAvatar heroId={row.opponentAvatarHero} name={row.opponentName} />}
       <div><b>{row.opponentName}</b><small>{row.attacking ? t("arena.attack") : t("arena.defense")} · {new Date(row.at).toLocaleString(locale)}</small></div>
       <strong>{row.ratingDelta > 0 ? "+" : ""}{t("arena.pts", { n: row.ratingDelta })}</strong>
     </article>
@@ -128,7 +130,7 @@ function DefenseEditor({ view, busy, error, onSave }: { view: ArenaView | null; 
 
 export function ArenaAvatar({ heroId, name }: { heroId: string; name: string }) {
   const hero = heroById(heroId) ?? ALL_HEROES[0]!;
-  return <span className="arn-avatar"><img src={hero.portraitAsset} alt={name} /></span>;
+  return <PlayerAvatar hero={hero} name={name} className="arn-avatar" />;
 }
 
 export function PlayerStats({ view }: { view: ArenaView }) {

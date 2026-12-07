@@ -1,0 +1,130 @@
+/* ===== Reusable PlayerAvatar — dedicated close-up circular portraits ===== */
+.player-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  isolation: isolate;
+  background: radial-gradient(circle at 50% 38%, oklch(0.34 0.12 295), oklch(0.15 0.06 280) 76%);
+}
+
+.player-avatar.is-xs { width: 24px; height: 24px; }
+.player-avatar.is-sm { width: 34px; height: 34px; }
+.player-avatar.is-md { width: 46px; height: 46px; }
+.player-avatar.is-lg { width: 64px; height: 64px; }
+
+.player-avatar.is-framed {
+  border: 1.5px solid var(--gold, oklch(0.8 0.14 85));
+  box-shadow: 0 0 0 1px oklch(0.24 0.06 55 / 0.9), inset 0 0 8px oklch(0.08 0.03 280 / 0.7);
+}
+
+.player-avatar > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.player-avatar-initial {
+  font: 900 14px/1 var(--font-display, serif);
+  color: var(--ink, oklch(0.96 0.02 90));
+}
+
+.player-avatar-fallback {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+/* Home top-bar profile circular cutout: preserve exact frame size, remove legacy scale hack */
+.hud2-profile .player-avatar.hud2-avatar {
+  position: absolute;
+  z-index: 2;
+  left: 6.4%;
+  top: 22.8%;
+  width: 23.2%;
+  height: auto;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 38%, oklch(0.32 0.12 295), oklch(0.14 0.05 280) 78%);
+}
+
+.hud2-profile .player-avatar.hud2-avatar > img {
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform: scale(1.06);
+  transform-origin: 50% 50%;
+}
+
+/* Profile VIP medallion: crisp portrait tucked cleanly behind the VIP laurel frame */
+.pf-medal .player-avatar.pf-medal-avatar {
+  position: absolute;
+  z-index: 1;
+  left: 22%;
+  top: 19%;
+  width: 56%;
+  height: 56%;
+}
+
+.pf-medal .player-avatar.pf-medal-avatar > img {
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform: scale(1.05);
+  transform-origin: 50% 50%;
+}
+
+.pf-medal .pf-medal-frame { z-index: 2; }
+.pf-medal .pf-medal-vip { z-index: 3; }
+
+/* Profile avatar picker tiles */
+.pf-pick .player-avatar.pf-pick-avatar {
+  width: 86%;
+  margin: 7% auto 0;
+  border: 0.3cqw solid color-mix(in oklab, var(--r, var(--gold)) 75%, transparent);
+}
+
+/* Arena circular avatars: remove legacy full-body zoom hack */
+.player-avatar.arn-avatar > img {
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform: scale(1.04);
+  transform-origin: 50% 50%;
+}
+
+.arn-history .player-avatar.arn-avatar {
+  width: 9cqw;
+  height: 9cqw;
+  border: 0.3cqw solid var(--arena-gold);
+}
+
+/* Guild member & boss ranking avatars */
+.gd-member .player-avatar.gd-member-avatar {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+@media (max-width: 420px) {
+  .gd-member .player-avatar.gd-member-avatar {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.gd-boss-rank-avatar {
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 4px;
+}
+
+/* Friends & player search circular avatar */
+.friend-player .player-avatar.friend-player-avatar {
+  width: 48px;
+  height: 48px;
+}

@@ -39,6 +39,7 @@ export interface ArenaHistoryEntry {
   id: string;
   opponentId: number;
   opponentName: string;
+  opponentAvatarHero?: string;
   attacking: boolean;
   win: boolean;
   ratingDelta: number;

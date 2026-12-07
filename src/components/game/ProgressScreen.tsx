@@ -12,6 +12,7 @@ import { getGuild } from "@/lib/guild.functions";
 import { useI18n } from "@/i18n";
 import { heroName } from "@/i18n/gameText";
 import { GameArt } from "./GameArt";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { rarityVars } from "./RarityBadge";
 import { tgInitData } from "./GuildOnline";
 import bg from "@/assets/profile/profile-bg.webp.asset.json";
@@ -79,7 +80,7 @@ export function ProgressScreen() {
   const ascended = heroes.filter((item) => item.ascensions > 0);
   const completedStages = Math.max(0, g.stage - 1);
   const featured = profileHero();
-  const featuredArt = featured?.summonAsset ?? featured?.battleAsset ?? featured?.portraitAsset;
+  const featuredArt = featured?.full_body_image ?? featured?.summonAsset ?? featured?.battleAsset ?? featured?.portraitAsset;
   const curVip = effectiveVipLevel(g.vip, g.vipExp);
   const tier = vipTier(curVip);
 
@@ -105,7 +106,7 @@ export function ProgressScreen() {
           <section className="pf-banner pf-in">
             {featured && <img key={featured.id} className="pf-hero" src={featuredArt} alt={heroName(featured, t)} />}
             <button className={`pf-medal is-t${tier}`} onClick={() => void navigate({ to: "/vip" })} aria-label={`${t("pf.vip_title")}: VIP ${curVip}`}>
-              <span className="pf-medal-avatar">{featured ? <img src={featured.portraitAsset} alt="" aria-hidden /> : <GameArt name="home" />}</span>
+              <PlayerAvatar hero={featured} decorative className="pf-medal-avatar" eager />
               <img className="pf-medal-frame" src={vipFrame.url} alt="" aria-hidden />
               <span className="pf-medal-vip">{"VIP "+uiT("temple.lv")}{curVip}</span>
             </button>
@@ -154,7 +155,7 @@ export function ProgressScreen() {
               <div className="pf-pick-grid">
                 {ownedHeroes(g).map((hero) => (
                   <button key={hero.id} className={`pf-pick${hero.id === featured?.id ? " is-on" : ""}`} style={rarityVars(currentRarity(hero.rarity, g.ascend[hero.id] ?? 0)) as CSSProperties} onClick={() => { setProfileHero(hero.id); setPicking(false); }} aria-pressed={hero.id === featured?.id}>
-                    <img src={hero.portraitAsset} alt="" aria-hidden /><span>{heroName(hero, t)}</span>
+                    <PlayerAvatar hero={hero} decorative className="pf-pick-avatar" /><span>{heroName(hero, t)}</span>
                   </button>
                 ))}
               </div>

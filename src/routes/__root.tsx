@@ -29,6 +29,7 @@ import campaignAfkCss from "../styles/campaign-afk.css?url";
 import mobilePolishCss from "../styles/mobile-polish.css?url";
 import guildPremiumCss from "../styles/guild-premium.css?url";
 import vipCss from "../styles/vip.css?url";
+import playerAvatarCss from "../styles/player-avatar.css?url";
 import { LoadingScreen } from "@/components/game/LoadingScreen";
 import { TutorialGuide } from "@/components/game/tutorial/TutorialGuide";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -121,6 +122,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: mobilePolishCss },
       { rel: "stylesheet", href: guildPremiumCss },
       { rel: "stylesheet", href: vipCss },
+      { rel: "stylesheet", href: playerAvatarCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" },

@@ -9,7 +9,7 @@ import { friendshipPick } from "@/game/core/friendship";
 import { effectiveVipLevel } from "@/game/core/vip";
 
 const input = z.object({ initData: z.string().min(1).max(4096), action: z.enum(["list","search","request","accept","decline","cancel","remove","send","send_all","collect_all","summon"]), target: z.number().int().positive().optional(), search: z.string().max(64).optional(), count: z.union([z.literal(1),z.literal(10),z.literal(100)]).optional(), requestId: z.string().uuid().optional() });
-export interface FriendPlayer { id: number; name: string; level: number; vip: number; power: number; avatar: string; lastActive: string; sent: boolean }
+export interface FriendPlayer { id: number; name: string; level: number; vip: number; power: number; avatar: string; avatarHero: string; lastActive: string; sent: boolean }
 export interface FriendshipResponse { error: string; hearts: number; collected: number; pending: number; players: FriendPlayer[]; incoming: FriendPlayer[]; outgoing: FriendPlayer[]; heroes: string[]; stateJson: string; amount: number; history: { count: number; cost: number; at: string }[] }
 const empty = (): FriendshipResponse => ({error:"",hearts:0,collected:0,pending:0,players:[],incoming:[],outgoing:[],heroes:[],stateJson:"",amount:0,history:[]});
 
@@ -74,7 +74,7 @@ export const friendship = createServerFn({ method: "POST" }).inputValidator(data
       const equip=(save["equip"]??{}) as Record<string,Equip>;
       const skills=(save["skills"]??{}) as Record<string,SkillLv>;
       const stars=(save["starAscend"]??{}) as Record<string,number>;
-      return {id:row.telegram_id,name:row.player_name,level:Number(save["playerLevel"]??1),vip:effectiveVipLevel(Number(save["vip"]??0),Number(save["vipExp"]??0)),power:hero?power(applyProgress(hero,levels[hero.id]??1,equip[hero.id],skills[hero.id],currentStars(hero.stars,stars[hero.id]??0))):0,avatar:hero?.portraitAsset??"",lastActive:row.updated_at,sent:(sent.data??[]).some(gift=>gift.receiver_id===row.telegram_id)};
+      return {id:row.telegram_id,name:row.player_name,level:Number(save["playerLevel"]??1),vip:effectiveVipLevel(Number(save["vip"]??0),Number(save["vipExp"]??0)),power:hero?power(applyProgress(hero,levels[hero.id]??1,equip[hero.id],skills[hero.id],currentStars(hero.stars,stars[hero.id]??0))):0,avatar:hero?.portrait_image??hero?.portraitAsset??"",avatarHero:hero?.id??"",lastActive:row.updated_at,sent:(sent.data??[]).some(gift=>gift.receiver_id===row.telegram_id)};
     });
     out.players=data.action==="search"?players:players.filter(row=>friendIds.includes(row.id));
     out.incoming=players.filter(row=>incomingIds.includes(row.id));out.outgoing=players.filter(row=>outgoingIds.includes(row.id));

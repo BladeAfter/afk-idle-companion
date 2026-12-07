@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import { heroById, preloadAvatarPortrait, type HeroDef } from "@/game/heroes";
+import { GameArt } from "./GameArt";
+
+export type PlayerAvatarSize = "xs" | "sm" | "md" | "lg" | "fill";
+
+export interface PlayerAvatarProps {
+  hero?: Pick<HeroDef, "id" | "name" | "portraitAsset" | "portrait_image"> | null;
+  heroId?: string | null;
+  src?: string | null;
+  name?: string;
+  size?: PlayerAvatarSize;
+  framed?: boolean;
+  eager?: boolean;
+  decorative?: boolean;
+  fallbackInitial?: string;
+  className?: string;
+}
+
+/**
+ * Reusable circular player avatar displaying each hero's dedicated close-up WebP portrait_image
+ * (face and shoulders centered inside the circular frame, never a shrunken full-body sprite).
+ */
+export function PlayerAvatar({
+  hero,
+  heroId,
+  src,
+  name,
+  size = "fill",
+  framed = false,
+  eager = false,
+  decorative = false,
+  fallbackInitial,
+  className = "",
+}: PlayerAvatarProps) {
+  const resolved = hero ?? (heroId ? heroById(heroId) : undefined);
+  const primarySrc = resolved?.portrait_image ?? (src || undefined);
+  const fallbackSrc = resolved?.portraitAsset;
+  const [imgSrc, setImgSrc] = useState<string | undefined>(primarySrc);
+
+  useEffect(() => {
+    setImgSrc(primarySrc);
+    if (eager && primarySrc) preloadAvatarPortrait(primarySrc);
+  }, [primarySrc, eager]);
+
+  const classes = [
+    "player-avatar",
+    size !== "fill" ? `is-${size}` : "is-fill",
+    framed ? "is-framed" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const altText = decorative ? "" : (name ?? resolved?.name ?? "");
+
+  return (
+    <span className={classes} aria-hidden={decorative ? true : undefined}>
+      {imgSrc ? (
+        <img
+          key={resolved?.id ?? imgSrc}
+          src={imgSrc}
+          alt={altText}
+          aria-hidden={decorative ? true : undefined}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={eager ? "high" : undefined}
+          draggable={false}
+          onError={() => {
+            if (fallbackSrc && imgSrc !== fallbackSrc) setImgSrc(fallbackSrc);
+            else setImgSrc(undefined);
+          }}
+        />
+      ) : fallbackInitial ? (
+        <span className="player-avatar-initial" aria-hidden={decorative ? true : undefined}>{fallbackInitial}</span>
+      ) : (
+        <GameArt name="home" className="player-avatar-fallback" />
+      )}
+    </span>
+  );
+}

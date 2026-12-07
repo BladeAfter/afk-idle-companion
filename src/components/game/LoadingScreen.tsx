@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n";
-import { battleTeam } from "@/game/core/store";
+import { battleTeam, profileHero } from "@/game/core/store";
 import { cloudStatus, startCloudSync } from "@/game/core/cloud";
 import { battleAssetList } from "./battle/preloadBattleAssets";
 import splashVertical from "@/assets/loading/splash-vertical.webp.asset.json";
@@ -116,6 +116,8 @@ export function LoadingScreen({ onComplete }: { onComplete?: () => void }) {
     // 6 · Preparing the adventure: the rest of the formation the cloud save brought in.
     setStage(6);
     const fresh = battleAssetList(battleTeam()).images.filter((s) => !images.includes(s));
+    const avatarPortrait = profileHero()?.portrait_image;
+    if (avatarPortrait && !fresh.includes(avatarPortrait)) fresh.push(avatarPortrait);
     await capped(Promise.all(fresh.map((s) => loadImage(s, 0))), 5000);
     tick();
     if (!alive()) return;

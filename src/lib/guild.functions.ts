@@ -35,12 +35,12 @@ export interface GuildInfo {
 export interface GuildView {
   me: { guildId: string | null; role: string | null; warsLeft: number; hitsLeft: number; bossLimit?: number; pending: string[] };
   guild: GuildInfo | null;
-  members: { name: string; role: string; vip?: number; contribution: number; me: boolean; manageId: number | null }[];
+  members: { name: string; role: string; vip?: number; avatarHero?: string; contribution: number; me: boolean; manageId: number | null }[];
   requests: { id: string; name: string }[];
   ranking: GuildInfo[];
   bossDamage: number;
   save?: string;
-  bossRanking: { name: string; vip?: number; damage: number }[];
+  bossRanking: { name: string; vip?: number; avatarHero?: string; damage: number }[];
 }
 
 async function membership(tgId: number) {
@@ -105,7 +105,7 @@ async function view(tgId: number): Promise<GuildView> {
   const roster = mem ?? [];
   const [saved, requests] = await Promise.all([
     roster.length
-      ? db.from("game_saves").select("telegram_id, contributions:data->guildEconomy->contribution, vip:data->vip, vipExp:data->vipExp").in("telegram_id", roster.map((item) => item.telegram_id))
+      ? db.from("game_saves").select("telegram_id, contributions:data->guildEconomy->contribution, vip:data->vip, vipExp:data->vipExp, profileHeroId:data->>profileHeroId, ownedHeroIds:data->ownedHeroIds").in("telegram_id", roster.map((item) => item.telegram_id))
       : Promise.resolve({ data: [], error: null }),
     m.role === "leader"
       ? db.from("guild_requests").select("id, player_name").eq("guild_id", m.guild_id).order("created_at")
@@ -120,10 +120,16 @@ async function view(tgId: number): Promise<GuildView> {
     item.telegram_id,
     effectiveVipLevel(Number(item.vip ?? 0), Number(item.vipExp ?? 0)),
   ] as const));
+  const avatarByPlayer = new Map((saved.data ?? []).map((item) => {
+    const direct = typeof item.profileHeroId === "string" ? item.profileHeroId : "";
+    const owned = Array.isArray(item.ownedHeroIds) ? item.ownedHeroIds.find((v): v is string => typeof v === "string") ?? "" : "";
+    return [item.telegram_id, direct || owned] as const;
+  }));
   const members = roster.map((item) => ({
     name: item.player_name,
     role: item.role,
     vip: vipByPlayer.get(item.telegram_id) ?? 0,
+    avatarHero: avatarByPlayer.get(item.telegram_id) ?? "",
     contribution: item.contribution + (donated.get(item.telegram_id) ?? 0),
     me: item.telegram_id === tgId,
     manageId: m.role === "leader" && item.telegram_id !== tgId && item.role !== "leader" ? item.telegram_id : null,
@@ -137,7 +143,7 @@ async function view(tgId: number): Promise<GuildView> {
     damageByPlayer.set(hit.telegram_id, (damageByPlayer.get(hit.telegram_id) ?? 0) + Number(hit.damage));
   }
   const bossRanking = roster
-    .map((item) => ({ name: item.player_name, vip: vipByPlayer.get(item.telegram_id) ?? 0, damage: damageByPlayer.get(item.telegram_id) ?? 0 }))
+    .map((item) => ({ name: item.player_name, vip: vipByPlayer.get(item.telegram_id) ?? 0, avatarHero: avatarByPlayer.get(item.telegram_id) ?? "", damage: damageByPlayer.get(item.telegram_id) ?? 0 }))
     .filter((item) => item.damage > 0)
     .sort((a, b) => b.damage - a.damage)
     .slice(0, 5);

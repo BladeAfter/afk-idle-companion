@@ -12,6 +12,7 @@ import {
 } from "@/lib/guild.functions";
 import { GameArt, type GameArtName } from "./GameArt";
 import { ClassBadge } from "./ClassBadge";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { VipBadge } from "./VipBadge";
 import { GUILD_BOSS, GUILD_BOSS_HP as BOSS_HP } from "@/game/core/battleEncounter";
 import { Modal } from "./Modal";
@@ -209,6 +210,7 @@ export function GuildSearchModal({ ctl, onClose, onJoined }: { ctl: GuildCtl; on
 
 export function GuildMembersPanel({ ctl, onClose }: { ctl: GuildCtl; onClose: () => void }) {
   const { t, n } = useI18n();
+  const g = useGame();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showRequests, setShowRequests] = useState(false);
@@ -258,10 +260,11 @@ export function GuildMembersPanel({ ctl, onClose }: { ctl: GuildCtl; onClose: ()
         {view.members.map((item, index) => {
           const leader = item.role === "leader";
           const initial = item.name.trim().charAt(0).toLocaleUpperCase() || "?";
+          const avatarHero = item.me ? (g.profileHeroId || item.avatarHero) : item.avatarHero;
           return (
             <article key={item.name + index} className={"gd-member" + (leader ? " is-leader" : "") + (item.me ? " is-me" : "")}>
               <span className="gd-member-rank">{String(index + 1).padStart(2, "0")}</span>
-              <span className="gd-member-avatar">{initial}</span>
+              <PlayerAvatar heroId={avatarHero} name={item.name} fallbackInitial={initial} className="gd-member-avatar" />
               <span className="gd-member-copy">
                 <b className="inline-flex items-center gap-1">{item.name}<VipBadge level={item.vip} clickable={item.me} /></b>
                 <small>{t(leader ? "guild.leader" : item.role === "deputy" ? "guild.deputy" : "guild.member")}</small>
@@ -393,7 +396,7 @@ export function GuildBossPanel({ ctl, onClose, onFight }: { ctl: GuildCtl; onClo
       {view.bossRanking.length > 0 && (
         <section className="gd-economy-history">
           <h3>{t("arena.ranking")}</h3>
-          {view.bossRanking.map((item, index) => <p key={item.name + index}><span className="inline-flex items-center gap-1">{index + 1}. {item.name}<VipBadge level={item.vip} /></span><b>{compact(item.damage)}</b></p>)}
+          {view.bossRanking.map((item, index) => <p key={item.name + index}><span className="inline-flex items-center gap-1.5">{index + 1}. <PlayerAvatar heroId={item.avatarHero} name={item.name} fallbackInitial={item.name.trim().charAt(0).toLocaleUpperCase() || "?"} size="xs" framed className="gd-boss-rank-avatar" />{item.name}<VipBadge level={item.vip} /></span><b>{compact(item.damage)}</b></p>)}
         </section>
       )}
     </section>

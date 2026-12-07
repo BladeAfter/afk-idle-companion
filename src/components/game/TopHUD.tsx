@@ -1,8 +1,9 @@
 import { useI18n as useInterfaceLanguage } from "@/i18n";
+import { profileHero } from "@/game/core/store";
 import type { PlayerState } from "./types";
 import { TapButton } from "./TapButton";
 import { GameArt, type GameArtName } from "./GameArt";
-const profile = "/combat/units/hero-0.png";
+import { PlayerAvatar } from "./PlayerAvatar";
 
 const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`);
 
@@ -13,11 +14,12 @@ function Resource({ art, value }: { art: GameArtName; value: string }) {
 export function TopHUD({ player }: { player: PlayerState }) {
   const {t:uiT}=useInterfaceLanguage();
   const pct = Math.round((player.xp / player.xpMax) * 100);
+  const avatar = profileHero();
   return (
     <header className="pt-safe relative z-20 flex flex-col gap-1.5 px-2.5">
       <div className="flex items-center gap-2">
         <div className="relative">
-          <div className="h-12 w-12 overflow-hidden rounded-xl bg-gold-gradient p-[2px] glow-gold"><img src={profile} alt="Perfil" className="h-full w-full rounded-[10px] object-cover" /></div>
+          <div className="h-12 w-12 overflow-hidden rounded-full bg-gold-gradient p-[2px] glow-gold"><PlayerAvatar hero={avatar} name={player.name} className="h-full w-full" eager /></div>
           <span className="absolute -bottom-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full border border-gold bg-panel-strong px-1 font-display text-[10px] font-bold text-gold">{player.level}</span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">

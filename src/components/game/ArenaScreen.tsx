@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import scene from "@/assets/arena/arena-coliseum.webp.asset.json";
 import { GameArt } from "./GameArt";
 import { buyArenaAttempt, challengeArena, getArena, saveArenaDefense } from "@/lib/arena.functions";
-import { flushCloudEconomy, replaceGame, teamPower, useGame } from "@/game/core/store";
+import { flushCloudEconomy, profileHero, replaceGame, teamPower, useGame } from "@/game/core/store";
 import { heroById, type HeroDef } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
 import { arenaAttemptStatusPreview, arenaLeague, arenaSeason, type ArenaBattlePayload, type ArenaPlayer, type ArenaView } from "@/game/core/arena";
@@ -51,12 +51,15 @@ export function ArenaScreen() {
 
   const [localDefense, setLocalDefense] = useState<HeroDef[]>([]);
   const currentVip = effectiveVipLevel(g.vip, g.vipExp);
+  const selectedAvatarId = profileHero()?.id ?? localDefense[0]?.id ?? "";
   const fallback = useMemo<ArenaView>(() => ({
-    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: localDefense[0]?.id ?? "", defense: localDefense, vip: currentVip },
+    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: selectedAvatarId, defense: localDefense, vip: currentVip },
     opponents: [], ranking: [], history: [], season: arenaSeason(new Date()),
     attempts: arenaAttemptStatusPreview(currentVip),
-  }), [g.playerName, g.arenaPoints, currentVip, localPower, localDefense]);
-  const current = view ?? fallback;
+  }), [g.playerName, g.arenaPoints, currentVip, localPower, localDefense, selectedAvatarId]);
+  const current = view
+    ? { ...view, me: { ...view.me, avatarHero: selectedAvatarId || view.me.avatarHero } }
+    : fallback;
 
   const applyView = useCallback((next: ArenaView) => {
     setView(next);

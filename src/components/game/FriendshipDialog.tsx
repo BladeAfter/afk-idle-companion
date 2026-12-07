@@ -6,6 +6,7 @@ import { compact } from "@/lib/format";
 import type { FriendPlayer } from "@/lib/friendship.functions";
 import heartAsset from "@/assets/summon/friend-heart.png.asset.json";
 import type { FriendshipState } from "./useFriendship";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { VipBadge } from "./VipBadge";
 
 /** Friends, requests, search, odds and history panel for the friendship summon. */
@@ -13,7 +14,7 @@ export function FriendshipDialog({ f }: { f: FriendshipState }) {
   const { t, locale, data, searchData, modal, setModal, tab, setTab, search, setSearch, busy, run } = f;
   const player = (row: FriendPlayer, kind: "friend" | "incoming" | "outgoing" | "search") => (
     <article className="friend-player" key={row.id}>
-      <img src={row.avatar} alt="" />
+      <PlayerAvatar heroId={row.avatarHero} src={row.avatar} name={row.name} framed className="friend-player-avatar" />
       <div>
         <b className="inline-flex items-center gap-1">{row.name}<VipBadge level={row.vip} /></b>
         <small>ID {row.id} · {t("temple.lv")}{row.level} · {t("friend.power", { n: compact(row.power) })}</small>

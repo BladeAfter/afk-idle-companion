@@ -17,6 +17,7 @@ export interface ArenaSaveData extends HeroOwnership {
   starAscend?: Record<string, number>;
   gearOn?: Record<string, GearOn>;
   resonance?: ResonanceState;
+  profileHeroId?: string;
 }
 
 const integer = (value: unknown, fallback: number, min: number, max: number) =>
