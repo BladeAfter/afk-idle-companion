@@ -28,6 +28,14 @@ export const commitEconomy = createServerFn({ method: "POST" })
     if (!token) throw new Error("Telegram not configured");
     const user = await verifyInitData(data.initData, token);
     if (!user) throw new Error("Invalid Telegram session");
+    if (data.ops.some(op => op.kind === "purchase_potions" || op.kind === "buy")) {
+      const op = data.ops[0];
+      if (data.ops.length !== 1 || !op || (op.kind !== "purchase_potions" && op.kind !== "buy")) throw new Error("shop.invalid");
+      const { executeShopPurchase } = await import("./shop-stock.server");
+      const productId = op.kind === "purchase_potions" ? `potion-${op.potionId}` : op.offer === "gold-1-2m" ? "gold-1200k" : op.offer;
+      const state = await executeShopPurchase(user.id, productId, data.requestId);
+      return { ok: true, balances: { gold: Number(state["gold"] ?? 0), diamonds: Number(state["diamonds"] ?? 0), exp: Number(state["exp"] ?? 0) }, grants: [], stateJson: JSON.stringify(state) } satisfies EconomyCommitResponse;
+    }
     if (data.ops.some((op) => op.kind === "summon")) {
       const op = data.ops[0];
       if (data.ops.length !== 1 || op?.kind !== "summon" || op.count === 100 || op.count === 5 && op.mode === "basic") return { ok: false, error: "invalid", balances: { gold: 0, diamonds: 0, exp: 0 }, stateJson: "" } satisfies EconomyCommitResponse;
@@ -75,7 +83,7 @@ export const commitEconomy = createServerFn({ method: "POST" })
         const rows = final.vipEvents.map((ev, idx) => ({
           telegram_id: user.id,
           source: ev.source,
-          request_id: final.vipEvents!.length === 1 ? data.requestId : `${data.requestId}:${idx}`,
+          request_id: (final.vipEvents?.length ?? 0) === 1 ? data.requestId : `${data.requestId}:${idx}`,
           diamonds_spent: ev.diamonds,
           vip_exp_delta: ev.diamonds,
           vip_exp_after: ev.vipExpAfter,

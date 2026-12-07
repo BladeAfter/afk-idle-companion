@@ -4,7 +4,7 @@ import { applyEconomyOps, initialCloudSave } from "@/lib/economy-policy";
 const now = Date.UTC(2026, 11, 6, 12);
 describe("approved Hero XP potions", () => {
   for (const [id, quantity, xp, gems, dailyLimit, chapter] of [
-    ["basic",20,2000,200,10,1], ["medium",20,10000,900,8,2], ["advanced",10,25000,2000,5,5],
+    ["basic",20,2000,200,10,1], ["medium",20,10000,900,5,2], ["advanced",10,25000,2000,3,5],
     ["superior",10,50000,3800,4,10], ["legendary",10,100000,7200,3,15], ["divine",5,250000,17000,2,25],
   ] as const) {
     it(`${id} has the approved pack, price, daily limit and chapter`, () => {

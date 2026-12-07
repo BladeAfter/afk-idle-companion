@@ -14,6 +14,7 @@ import { MissionsPanel } from "./MissionsPanel";
 import { useI18n } from "@/i18n";
 import { LanguageButton } from "./LanguageSelector";
 import { GraphicsQuickButton } from "./GraphicsSettingsDialog";
+import { HomeResourceShop } from "./HomeResourceShop";
 
 function ProfilePanel({ onClose }: { onClose: () => void }) {
   const g = useGame();
@@ -54,14 +55,7 @@ export function HomePanel({ id, onClose, startBattle }: { id: string; onClose: (
   if (id === "quests") return <MissionsPanel onClose={onClose} />;
   switch (id) {
     case "profile": return <ProfilePanel onClose={onClose} />;
-    case "energy": case "nav-market": return (
-      <Modal title={uiT("market.title")} onClose={onClose}>
-        <Row><span className="flex-1"><Res name="gold" />{uiT("fortune.prize_gold",{n:100000})}</span><GoldBtn onClick={() => flash(actions.buy(100, { gold: 100_000 }) ? "+100,000 gold" : uiT("server.m22"))}><Res name="diamond" /> 100</GoldBtn></Row>
-        <Row><span className="flex-1"><Res name="gold" />{uiT("fortune.prize_gold",{n:1200000})}</span><GoldBtn onClick={() => flash(actions.buy(1000, { gold: 1_200_000 }) ? "+1,200,000 gold" : uiT("server.m22"))}><Res name="diamond" /> 1000</GoldBtn></Row>
-        <Row><span className="flex-1"><Res name="energy" />{uiT("fortune.prize_energy",{n:60})}</span><GoldBtn onClick={() => flash(actions.buy(50, { energy: 60 }) ? "+60 energia" : uiT("server.m22"))}><Res name="diamond" /> 50</GoldBtn></Row>
-        <Row><span className="flex-1"><Res name="energy" />{uiT("fortune.prize_energy",{n:240})}</span><GoldBtn onClick={() => flash(actions.buy(180, { energy: 240 }) ? "+240 energia" : uiT("server.m22"))}><Res name="diamond" /> 180</GoldBtn></Row>
-        <p className="text-xs text-ink-dim">{uiT("ui.energy_hint")}</p><Note />
-      </Modal>);
+    case "energy": case "nav-market": return <HomeResourceShop onClose={onClose} />;
     case "daily": return (
       <Modal title={uiT("ui.daily")} onClose={onClose}>
         <Row><span className="flex-1">{uiT("fortune.prize_gold",{n:50000})+" · 100"}<Res name="diamond" /> · 60 <Res name="energy" />{" · 10 "+uiT("ui.shards")}</span><GoldBtn disabled={actions.isToday(g.lastDaily)} onClick={() => flash(actions.claimDaily() ? uiT("missions.claimed_msg") : "Já recebido hoje")}>{actions.isToday(g.lastDaily) ? uiT("missions.received") : uiT("missions.claim")}</GoldBtn></Row><Note />

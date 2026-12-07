@@ -16,6 +16,9 @@ import { tgInitData } from "./GuildOnline";
 import honorArt from "@/assets/currency/honor-coin.webp.asset.json";
 import guildArt from "@/assets/currency/guild-coin.webp.asset.json";
 import "./point-shop-store.css";
+import { ShopStockIndicator, useShopStock } from "./ShopStock";
+import { stockRemaining } from "@/game/core/shopStock";
+import { Button } from "@/components/ui/button";
 
 export const POINT_CURRENCY_ART = { honor: honorArt.url, guild: guildArt.url } as const;
 
@@ -39,13 +42,13 @@ function useDisplay() {
   };
 }
 
-function useCountdown(target: string | undefined) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
-  const left = Math.max(0, Math.floor(((target ? Date.parse(target) : now) - now) / 1000));
+function useCountdown(target: string | undefined, serverNow: string | undefined) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => { const start = performance.now(); setElapsed(0); const id = setInterval(() => setElapsed(performance.now() - start), 1000); return () => clearInterval(id); }, [target, serverNow]);
+  const left = target && serverNow ? Math.max(0, Math.ceil((Date.parse(target) - Date.parse(serverNow) - elapsed) / 1000)) : 0;
   const d = Math.floor(left / 86400);
   const hms = [Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60].map((v) => String(v).padStart(2, "0")).join(":");
-  return { expired: target !== undefined && left === 0, label: d > 0 ? `${d}d ${hms}` : hms };
+  return { expired: target !== undefined && serverNow !== undefined && left === 0, label: !serverNow ? "—" : d > 0 ? `${d}d ${hms}` : hms };
 }
 
 export function PointShop({ shop }: { shop: PointShopId }) {
@@ -62,8 +65,9 @@ export function PointShop({ shop }: { shop: PointShopId }) {
   const [showHistory, setShowHistory] = useState(false);
   const requestId = useRef("");
   const currency = shopCurrency(shop);
-  const daily = useCountdown(view?.dailyResetAt);
-  const weekly = useCountdown(view?.weeklyResetAt);
+  const stock = useShopStock();
+  const daily = stock.clock;
+  const weekly = useCountdown(view?.weeklyResetAt, stock.view?.serverNow);
 
   const refresh = async () => {
     try {
@@ -86,12 +90,14 @@ export function PointShop({ shop }: { shop: PointShopId }) {
         const result = await buy({ data: { initData, offerId: selected.id, requestId: requestId.current } });
         replaceGame(JSON.parse(result.save) as Record<string, unknown>);
         setView(result.view);
+        await stock.refresh();
       });
       window.__lovableEvents?.track?.("project.point_shop_purchase", { offer_id: selected.id, shop, price: selected.price });
       setNote(t("point.done", { name: display(selected).name }));
       setSelected(null); requestId.current = "";
     } catch (cause) {
       setNote(cause instanceof Error ? serverMessage(t, cause.message) : t("point.failed"));
+      await stock.refresh();
     } finally { setBusy(false); }
   };
 
@@ -135,18 +141,20 @@ export function PointShop({ shop }: { shop: PointShopId }) {
         {offers.map((offer) => {
           const item = display(offer);
           const tone = RARITY[item.rarity];
-          const soldOut = offer.remaining === 0;
+          const product = stock.product(offer.id);
+          const soldOut = product ? stockRemaining(product) === 0 : offer.remaining === 0;
+          const locked = offer.locked || product?.locked || !product?.active;
           return (
             <article key={offer.id} className={`pts-card${offer.locked ? " is-locked" : ""}${soldOut ? " is-soldout" : ""}`} style={{ ["--pts-tone" as string]: tone.color }}>
               <span className={`pts-tag is-${offer.rotation}`}>{offer.rotation === "vip" ? `VIP ${offer.vipRequired}` : t(`point.rotation.${offer.rotation}`)}</span>
-              <span className="pts-art">{item.art && <img src={item.art} alt="" loading="lazy" />}{item.fragment && <i className="pts-frag" aria-hidden>◆</i>}<em>×{n(offer.quantity)}</em></span>
+              <span className="pts-art">{item.art && <img src={item.art} alt="" loading="lazy" />}{item.fragment && <i className="pts-frag" aria-hidden>◆</i>}<em>×{n(product?.quantity ?? offer.quantity)}</em></span>
               <strong title={item.name}>{item.name}</strong>
               <small className="pts-rarity" style={{ color: tone.color }}>{tone.label}</small>
               {item.classes.length > 0 && <small className="pts-classes" title={item.classes.join(" · ")}>{item.classes.join(" · ")}</small>}
-              <small className="pts-stock">{t("point.stock", { n: offer.remaining, max: offer.weeklyLimit })}</small>
-              <button type="button" disabled={busy || offer.locked || soldOut || !view || view.guest} onClick={() => { setSelected(offer); requestId.current = ""; setNote(""); }}>
-                {offer.locked ? <>🔒 VIP {offer.vipRequired}</> : soldOut ? t("point.sold_out") : <><img src={POINT_CURRENCY_ART[currency]} alt="" />{n(offer.price)}</>}
-              </button>
+              {product && <ShopStockIndicator product={product} />}
+              <Button variant="ghost" disabled={busy || locked || soldOut || !view || view.guest || !product || !!stock.error} onClick={() => { if (!product) return; setSelected({ ...offer, price: product.price, quantity: product.quantity }); requestId.current = ""; setNote(""); }}>
+                {locked ? offer.locked ? <>🔒 VIP {offer.vipRequired}</> : t("shop.locked") : soldOut ? t("shop.sold_out") : <><img src={POINT_CURRENCY_ART[currency]} alt="" />{n(product?.price ?? offer.price)}</>}
+              </Button>
             </article>
           );
         })}

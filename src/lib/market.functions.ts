@@ -25,7 +25,7 @@ export const purchaseMarketOfferCloud = createServerFn({ method: "POST" })
       p_request_id: data.requestId,
     });
     if (error) {
-      const message = error.message.includes("INSUFFICIENT_DIAMONDS") ? "Diamantes insuficientes" : "A compra não pôde ser concluída";
+      const message = error.message.match(/shop\.[a-z_]+/)?.[0] ?? (error.message.includes("INSUFFICIENT_DIAMONDS") ? "Diamantes insuficientes" : "A compra não pôde ser concluída");
       throw new Error(message);
     }
     return { data: JSON.stringify(saved) };

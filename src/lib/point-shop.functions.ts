@@ -43,7 +43,7 @@ export const buyPointOffer = createServerFn({ method: "POST" })
     });
     if (error) {
       const code = Object.keys(ERRORS).find((key) => error.message.includes(key));
-      throw new Error(code ? ERRORS[code]! : "point.failed");
+      throw new Error(error.message.match(/shop\.[a-z_]+/)?.[0] ?? (code ? ERRORS[code] ?? "point.failed" : "point.failed"));
     }
     return {
       save: JSON.stringify(clientGameSnapshot((saved ?? {}) as Record<string, unknown>)),

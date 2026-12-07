@@ -1,5 +1,16 @@
 # Roadmap
 
+## Estoque individual das lojas oficiais
+- [x] Persistir catálogo, limites diários/semanais/mensais, grupos compartilhados e compras atômicas
+- [x] Integrar Mercado, Poções, Arena e Guilda com relógio do servidor e estoque real
+- [x] Adicionar gestão administrativa, métricas, histórico e renovação confirmada/auditada; operações testadas em transação desfeita
+- [x] Traduzir e testar limites, concorrência, duplicidade, reset UTC e telas estreitas; 67 testes e compra Cloud com recarga passaram
+- [x] Manter limites semanais existentes; novos limites raros ficam para depois, conforme resposta do proprietário
+- [ ] Ativar produtos hoje ilustrativos — exige preço aprovado e entrega existente, sem inventar recompensas
+- [ ] Validar compras e edição administrativa no Telegram real — requer sessão/dispositivo do jogador; digitação administrativa não foi validada no navegador automatizado
+- [x] Aplicar três compras diárias por pacote de Ouro/Energia e limites por VIP
+- [x] Aumento por VIP aprovado: +1 compra por nível, VIP 0=3 e VIP 15=18 por pacote
+
 ## Administradores fora da competição
 - [x] Excluir administradores dos rankings global/Supremo, ranking de chefes da Guilda e adversários da Arena no servidor
 - [x] Bloquear desafios diretos e classificação sazonal administrativa sem apagar progresso

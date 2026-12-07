@@ -1,7 +1,7 @@
 export const HERO_POTIONS = [
   { id: "basic", xp: 100, rarity: "n", quantity: 20, gems: 200, dailyLimit: 10, chapter: 1 },
-  { id: "medium", xp: 500, rarity: "r", quantity: 20, gems: 900, dailyLimit: 8, chapter: 2 },
-  { id: "advanced", xp: 2_500, rarity: "sr", quantity: 10, gems: 2_000, dailyLimit: 5, chapter: 5 },
+  { id: "medium", xp: 500, rarity: "r", quantity: 20, gems: 900, dailyLimit: 5, chapter: 2 },
+  { id: "advanced", xp: 2_500, rarity: "sr", quantity: 10, gems: 2_000, dailyLimit: 3, chapter: 5 },
   { id: "superior", xp: 5_000, rarity: "ssr", quantity: 10, gems: 3_800, dailyLimit: 4, chapter: 10 },
   { id: "legendary", xp: 10_000, rarity: "ur", quantity: 10, gems: 7_200, dailyLimit: 3, chapter: 15 },
   { id: "divine", xp: 50_000, rarity: "lr", quantity: 5, gems: 17_000, dailyLimit: 2, chapter: 25 },

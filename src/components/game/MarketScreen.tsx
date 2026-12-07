@@ -24,6 +24,7 @@ import { heroById } from "@/game/heroes";
 import { Button } from "@/components/ui/button";
 import { PotionShop } from "./PotionShop";
 import { PointShop } from "./PointShop";
+import { ShopStockIndicator, useShopStock } from "./ShopStock";
 const REF_ITEMS = [
   { id: "frag", name: "Fragmento de Herói", qty: "x10", price: "500.000", cur: "gold", art: "hero", cat: "herois" },
   { id: "asc", name: "Pedra de Ascensão", qty: "x10", price: "120.000", cur: "gold", art: ascensionArt.url, cat: "materiais" },
@@ -56,8 +57,7 @@ export function MarketScreen() {
   const [quantityText, setQuantityText] = useState("1");
   const [note, setNote] = useState("");
   const [guide, setGuide] = useState(false);
-  const [clock, setClock] = useState(() => 6 * 3600 + 14 * 60 + 32);
-  useEffect(() => { const t = setInterval(() => setClock((c) => (c > 0 ? c - 1 : 86399)), 1000); return () => clearInterval(t); }, []);
+  const stock = useShopStock();
   const [busy, setBusy] = useState(false);
   const requestId = useRef("");
   const hydrated = useHydrated();
@@ -93,7 +93,7 @@ export function MarketScreen() {
   };
 
   const asta = heroById("bc-asta")?.portraitAsset;
-  const hhmmss = [Math.floor(clock / 3600), Math.floor(clock / 60) % 60, clock % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  const hhmmss = stock.clock.label;
   const soon = (name: string) => setNote(t("market.soon", { name }));
   const refShown = category === "todos" ? REF_ITEMS : REF_ITEMS.filter((i) => i.cat === category);
 
@@ -121,14 +121,15 @@ export function MarketScreen() {
             <div className="mk2-cats">{CATEGORIES.map(([id, label]) => <button key={id} className={!showPotions && category === id ? "is-active" : ""} onClick={() => { setCategory(id); setShowPotions(false); }}>{t(`market.cat.${id}`) || label}</button>)}<Button variant="ghost" className={showPotions ? "is-active" : ""} onClick={() => setShowPotions(true)}>{t("potion.shop")}</Button></div>
             {showPotions ? <PotionShop /> : <>
             <div className="mk2-grid">
-              {refShown.map((item) => <button key={item.id} className="mk2-item" onClick={() => {
+              {refShown.map((item) => <Button variant="ghost" key={item.id} className="mk2-item" disabled onClick={() => {
                 soon(t(`market.item.${item.id}`));
               }}>
                 <span className="mk2-art">{item.art === "hero" ? <>{asta && <img src={asta} alt="" />}<em className="mk2-ssr">SSR</em></> : <img src={item.art} alt="" />}</span>
                 <strong>{t(`market.item.${item.id}`)}</strong>
                 <small>★ {item.qty}</small>
-                <span className="mk2-price"><GameArt name={item.cur} />{item.price}</span>
-              </button>)}
+                {(() => { const product = stock.product(`ref-${item.id}`); return product && <ShopStockIndicator product={product} />; })()}
+                <span className="mk2-price">{t("shop.unavailable")}</span>
+              </Button>)}
             </div>
             </>}
           </section>
@@ -141,12 +142,14 @@ export function MarketScreen() {
               <span><img src={awakenArt.url} alt="" /><i>x20</i></span>
               <span><img src={bookArt.url} alt="" /><i>x10</i></span>
             </div>
-            <button className="mk2-buy" onClick={() => soon(t("market.bundle"))}><GameArt name="diamond" />{fmt(FRAGMENT_BUNDLE.diamonds)}</button>
+            <Button variant="ghost" className="mk2-buy" disabled>{t("shop.unavailable")}</Button>
+            {(() => { const product = stock.product("fragment-bundle"); return product && <ShopStockIndicator product={product} />; })()}
           </aside>
           <div className="mk2-timer"><span className="mk2-hourglass" aria-hidden /><p>{t("market.refresh")}<b>{hhmmss}</b></p></div>
         </> : <section className="mk2-catalog mk2-points"><PointShop key={tab} shop={tab} /></section>}
 
         {note && <p className="market-note" role="status">{note}</p>}
+        {stock.error && <p className="market-note" role="alert">{t(stock.error)}</p>}
         {selected && <div className="market-modal-backdrop" onClick={() => !busy && setSelected(null)}>
           <section className="market-modal" role="dialog" aria-modal="true" aria-label={t("market.buy_x", { name: offerName(selected) })} onClick={(event) => event.stopPropagation()}>
             <GameArt name={selected.gold ? "gold" : "energy"} />

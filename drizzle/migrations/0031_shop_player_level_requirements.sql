@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN SELECT pg_get_functiondef('public.shop_purchase(bigint,text,integer,text)'::regprocedure) INTO d; d:=replace(d,'v_save->>''level''','v_save->>''playerLevel'''); EXECUTE d; SELECT pg_get_functiondef('public.shop_player_view(bigint)'::regprocedure) INTO d; d:=replace(d,'v_save->>''level''','v_save->>''playerLevel'''); EXECUTE d; END $$;

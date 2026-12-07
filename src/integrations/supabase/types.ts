@@ -1650,6 +1650,201 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_admin_audit: {
+        Row: {
+          action: string
+          actor_id: number
+          after_data: Json | null
+          before_data: Json | null
+          created_at: string
+          id: string
+          product_id: string
+          reason: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: number
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          id?: string
+          product_id: string
+          reason: string
+          request_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: number
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          id?: string
+          product_id?: string
+          reason?: string
+          request_id?: string
+        }
+        Relationships: []
+      }
+      shop_products: {
+        Row: {
+          active: boolean
+          currency: string
+          daily_limit: number | null
+          deliverable: boolean
+          id: string
+          item_kind: string
+          item_ref: string
+          min_level: number
+          min_stage: number
+          min_tower: number
+          monthly_limit: number | null
+          price: number
+          quantity: number
+          shared_key: string | null
+          shop: string
+          updated_at: string
+          vip_daily_step: number
+          vip_required: number
+          weekly_limit: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          currency: string
+          daily_limit?: number | null
+          deliverable?: boolean
+          id: string
+          item_kind: string
+          item_ref: string
+          min_level?: number
+          min_stage?: number
+          min_tower?: number
+          monthly_limit?: number | null
+          price: number
+          quantity: number
+          shared_key?: string | null
+          shop: string
+          updated_at?: string
+          vip_daily_step?: number
+          vip_required?: number
+          weekly_limit?: number | null
+        }
+        Update: {
+          active?: boolean
+          currency?: string
+          daily_limit?: number | null
+          deliverable?: boolean
+          id?: string
+          item_kind?: string
+          item_ref?: string
+          min_level?: number
+          min_stage?: number
+          min_tower?: number
+          monthly_limit?: number | null
+          price?: number
+          quantity?: number
+          shared_key?: string | null
+          shop?: string
+          updated_at?: string
+          vip_daily_step?: number
+          vip_required?: number
+          weekly_limit?: number | null
+        }
+        Relationships: []
+      }
+      shop_purchase_receipts: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          item_quantity: number
+          packages: number
+          product_id: string
+          request_id: string
+          spent: number
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency: string
+          id?: string
+          item_quantity: number
+          packages: number
+          product_id: string
+          request_id: string
+          spent: number
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          item_quantity?: number
+          packages?: number
+          product_id?: string
+          request_id?: string
+          spent?: number
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_purchase_receipts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_stock_baselines: {
+        Row: {
+          packages: number
+          period_start: string
+          product_id: string
+          telegram_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          packages: number
+          period_start: string
+          product_id: string
+          telegram_id: number
+        }
+        Update: {
+          packages?: number
+          period_start?: string
+          product_id?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_stock_baselines_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_stock_resets: {
+        Row: {
+          reset_at: string
+          stock_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          reset_at?: string
+          stock_key: string
+        }
+        Update: {
+          reset_at?: string
+          stock_key?: string
+        }
+        Relationships: []
+      }
       social_mission_claims: {
         Row: {
           claimed_at: string
@@ -2513,6 +2708,41 @@ export type Database = {
           p_telegram_id: number
         }
         Returns: Json
+      }
+      shop_admin_metrics: { Args: { p_actor: number }; Returns: Json }
+      shop_admin_mutate: {
+        Args: {
+          p_actor: number
+          p_patch: Json
+          p_product: string
+          p_reason: string
+          p_request: string
+          p_reset: boolean
+        }
+        Returns: Json
+      }
+      shop_daily_limit: {
+        Args: { p_id: string; p_vip: number }
+        Returns: number
+      }
+      shop_player_view: { Args: { p_user?: number }; Returns: Json }
+      shop_purchase: {
+        Args: {
+          p_packages: number
+          p_product_id: string
+          p_request_id: string
+          p_telegram_id: number
+        }
+        Returns: Json
+      }
+      shop_stock_used: {
+        Args: {
+          p_now: string
+          p_product: string
+          p_start: string
+          p_user: number
+        }
+        Returns: number
       }
       summon_commit: {
         Args: {

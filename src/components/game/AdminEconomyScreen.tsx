@@ -15,6 +15,7 @@ import { AdminPveDifficultySection } from "./AdminPveDifficultySection";
 import { AdminSummonSection } from "./AdminSummonSection";
 import { AdminArenaSection } from "./AdminArenaSection";
 import { AdminWithdrawalsSection } from "./AdminWithdrawalsSection";
+import { AdminShopSection } from "./AdminShopSection";
 import { GameArt } from "./GameArt";
 
 export function AdminEconomyScreen() {
@@ -42,7 +43,7 @@ export function AdminEconomyScreen() {
     } catch (err) {
       setError(err instanceof Error ? serverMessage(t, err.message) : t("mining.err_admin_forbidden"));
     } finally { setBusy(false); }
-  }, [loadFn, t]);
+  }, [loadFn, locale]); // Translation functions change on render; reload only when the language changes.
 
   useEffect(() => { void load(); }, [load]);
 
@@ -88,6 +89,7 @@ export function AdminEconomyScreen() {
         {metrics && cfg && (
           <>
             <AdminWithdrawalsSection />
+            <AdminShopSection />
             <section className="grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-lg border border-border bg-card p-2"><span>{t("admin.gen_24h")}</span><b className="block text-sm text-primary">{numVal(metrics.generated24h)}</b></div>
               <div className="rounded-lg border border-border bg-card p-2"><span>{t("admin.gen_7d_30d")}</span><b className="block text-sm text-primary">{numVal(metrics.generated7d)} / {numVal(metrics.generated30d)}</b></div>

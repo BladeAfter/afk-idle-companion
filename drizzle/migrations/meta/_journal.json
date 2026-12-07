@@ -204,6 +204,34 @@
       "when": 1796640001340,
       "tag": "0028_exclude_administrators_from_arena_competition",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796640358123,
+      "tag": "0029_official_shop_player_stock",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796640573550,
+      "tag": "0030_shop_stock_reporting_and_serialization",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796640733331,
+      "tag": "0031_shop_player_level_requirements",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796640929063,
+      "tag": "0032_gold_energy_vip_stock_limits",
+      "breakpoints": true
     }
   ]
 }
