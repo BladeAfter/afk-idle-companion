@@ -16,7 +16,7 @@ export const MARKET_PRODUCT_RULES = {
   "ref-asc": { id: "ref-asc", itemKind: "fragment", itemRef: "clover-6", heroId: "clover-6", currency: "gold", price: 120_000, quantity: 10 },
   "ref-awk": { id: "ref-awk", itemKind: "fragment", itemRef: "clover-10", heroId: "clover-10", currency: "gold", price: 350_000, quantity: 5 },
   "ref-book": { id: "ref-book", itemKind: "fragment", itemRef: "clover-11", heroId: "clover-11", currency: "gold", price: 750_000, quantity: 1 },
-  "ref-gold": { id: "ref-gold", itemKind: "gold", itemRef: "gold", currency: "diamonds", price: 5_000, quantity: 500_000 },
+  "ref-gold": { id: "ref-gold", itemKind: "gold", itemRef: "gold", currency: "diamonds", price: 5_000, quantity: 250_000 },
   "fragment-bundle": { id: "fragment-bundle", itemKind: "fragment", itemRef: "clover-9", heroId: "clover-9", currency: "diamonds", price: 100_000, quantity: 50 },
 } as const satisfies Record<string, MarketProductRule>;
 

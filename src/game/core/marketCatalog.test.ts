@@ -19,7 +19,7 @@ describe("approved Market deliveries", () => {
     ["ref-asc", "clover-6", 120_000, 10, "gold"],
     ["ref-awk", "clover-10", 350_000, 5, "gold"],
     ["ref-book", "clover-11", 750_000, 1, "gold"],
-    ["ref-gold", "gold", 5_000, 500_000, "diamonds"],
+    ["ref-gold", "gold", 5_000, 250_000, "diamonds"],
     ["fragment-bundle", "clover-9", 100_000, 50, "diamonds"],
   ] as const)("%s keeps its approved hero/resource, price, quantity and currency", (id, itemRef, price, quantity, currency) => {
     const rule = MARKET_PRODUCT_RULES[id];
