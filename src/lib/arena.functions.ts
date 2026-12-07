@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 import type { HeroDef } from "@/game/heroes";
 import { makeUnit, simulate, type BattleResult } from "@/game/core/battle";
-import { arenaSeason } from "@/game/core/arena";
+import { arenaAttemptStatusPreview, arenaSeason, type ArenaAttemptStatus } from "@/game/core/arena";
 import { arenaStrongestIds, arenaTeamFromSave, arenaTeamPower, type ArenaSaveData } from "@/game/core/arenaHero";
 import type { ArenaHistoryEntry, ArenaPlayer, ArenaView } from "@/game/core/arena";
 import { effectiveVipLevel } from "@/game/core/vip";
@@ -85,11 +85,12 @@ async function updateDefense(db: Admin, id: number, name: string, ids: string[],
 }
 
 async function loadView(db: Admin, id: number): Promise<ArenaView> {
-  const [meResult, candidatesResult, rankingResult, historyResult] = await Promise.all([
+  const [meResult, candidatesResult, rankingResult, historyResult, attemptsResult] = await Promise.all([
     db.from("arena_profiles").select("*").eq("telegram_id", id).single(),
     db.from("arena_profiles").select("*").neq("telegram_id", id).gt("defense_power", 0).order("rating", { ascending: false }).limit(60),
     db.from("arena_profiles").select("*").order("rating", { ascending: false }).limit(20),
     db.from("arena_battles").select("*").or(`attacker_id.eq.${id},defender_id.eq.${id}`).order("created_at", { ascending: false }).limit(30),
+    db.rpc("get_arena_attempt_status", { p_telegram_id: id }),
   ]);
   if (meResult.error || !meResult.data) throw new Error("Perfil da Arena não encontrado");
   const meRating = meResult.data.rating;
@@ -118,7 +119,8 @@ async function loadView(db: Admin, id: number): Promise<ArenaView> {
       at: row.created_at,
     };
   });
-  return { me, opponents, ranking, history, season: arenaSeason(new Date()) };
+  const attempts = (attemptsResult.data as ArenaAttemptStatus | null) ?? arenaAttemptStatusPreview(vipMap.get(id) ?? 0);
+  return { me, opponents, ranking, history, season: arenaSeason(new Date()), attempts };
 }
 
 async function prepare(db: Admin, id: number, name: string, defenseIds?: string[]) {
@@ -203,9 +205,10 @@ export const challengeArena = createServerFn({ method: "POST" })
     if (error || !receipt) {
       const code = error?.message ?? "";
       if (code.includes("REQUEST_CONFLICT")) throw new Error("Esta tentativa já foi usada em outra batalha");
+      if (code.includes("ARENA_NO_ATTEMPTS")) throw new Error("Sem tentativas disponíveis na Arena hoje");
       throw new Error("Não foi possível registrar a batalha");
     }
-    const reward = receipt as unknown as { delta: number; gold: number };
+    const reward = receipt as unknown as { delta: number; gold: number; repeatCapped?: boolean };
     const { arenaHonor } = await import("@/game/core/pointShop");
     const { awardPoints } = await import("./point-shop.server");
     const honor = await awardPoints(
@@ -215,8 +218,45 @@ export const challengeArena = createServerFn({ method: "POST" })
     );
     const [view, updatedSave] = await Promise.all([loadView(db, user.id), readSave(db, user.id)]);
     return {
-      battle: { allies, enemies, seed, result, win: result.win, ratingDelta: reward.delta, gold: reward.gold, honor: honor.granted },
+      battle: {
+        allies,
+        enemies,
+        seed,
+        result,
+        win: result.win,
+        ratingDelta: reward.delta,
+        gold: reward.gold,
+        honor: honor.granted,
+        repeatCapped: Boolean(reward.repeatCapped),
+      },
       view,
       save: JSON.stringify(clientGameSnapshot({ ...updatedSave })),
+    };
+  });
+
+export const buyArenaAttempt = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ initData: init, requestId }).parse(data))
+  .handler(async ({ data }) => {
+    const user = await auth(data.initData);
+    const db = await admin();
+    const name = displayName(user).slice(0, 64);
+    await prepare(db, user.id, name);
+    const { data: result, error } = await db.rpc("buy_arena_attempt", {
+      p_telegram_id: user.id,
+      p_request_id: data.requestId,
+    });
+    if (error || !result) {
+      const code = error?.message ?? "";
+      if (code.includes("ARENA_BUY_LIMIT_REACHED")) throw new Error("Limite diário de compras na Arena atingido");
+      if (code.includes("INSUFFICIENT_DIAMONDS")) throw new Error("Diamantes insuficientes");
+      throw new Error("Não foi possível comprar a tentativa");
+    }
+    const payload = result as unknown as { save: Record<string, unknown>; cost: number; purchaseIndex: number };
+    const view = await loadView(db, user.id);
+    return {
+      view,
+      cost: payload.cost,
+      purchaseIndex: payload.purchaseIndex,
+      save: JSON.stringify(clientGameSnapshot({ ...(payload.save ?? {}) })),
     };
   });

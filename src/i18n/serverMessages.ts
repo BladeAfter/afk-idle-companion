@@ -45,6 +45,9 @@ const KEYS: Record<string, string> = {
  ,"Presente VIP já resgatado": "vip.err_gift_claimed"
  ,"Nível VIP insuficiente": "vip.err_level_required"
  ,"Não foi possível resgatar o presente VIP": "vip.err_claim_failed"
+ ,"Sem tentativas disponíveis na Arena hoje": "arena.err_no_attempts"
+ ,"Limite diário de compras na Arena atingido": "arena.err_buy_limit"
+ ,"Não foi possível comprar a tentativa": "arena.err_buy_failed"
 };
 
 export function serverMessage(t: (key: string, vars?: Record<string, string | number>) => string, message: string): string {

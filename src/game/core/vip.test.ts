@@ -32,6 +32,10 @@ describe('permanent VIP', () => {
   expect(loot.exp).toBe(129600);
   expect(loot.diamonds).toBe(idleLoot(1,36*3600000,0).diamonds);
   expect(vipDef(15).extraDungeonAttempts).toBe(5);
+  expect(vipDef(0).arenaDailyAttempts).toBe(5);
+  expect(vipDef(0).arenaDailyPurchases).toBe(2);
+  expect(vipDef(15).arenaDailyAttempts).toBe(20);
+  expect(vipDef(15).arenaDailyPurchases).toBe(10);
  });
  it('credits heroic consumption once and not free grants or basic gold summons', () => {
   const save={...initialCloudSave(1000),diamonds:10000,gold:100000};

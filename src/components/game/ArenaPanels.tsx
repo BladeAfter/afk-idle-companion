@@ -44,6 +44,7 @@ export function ArenaModal({ panel, view, online, busy, error, onClose, onSaveDe
                 <p>{t("arena.help_1")}</p>
                 <p>{t("arena.help_2")}</p>
                 <p>{t("arena.help_3")}</p>
+                <p>{t("arena.help_4")}</p>
               </div>
             )}
           </div>

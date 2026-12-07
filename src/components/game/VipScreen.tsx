@@ -126,6 +126,8 @@ export function VipScreen() {
     { key: "exp", label: t("vip.perk_afk_exp"), cur: `+${curDef.afkExpPct}%`, next: `+${selDef.afkExpPct}%`, up: selDef.afkExpPct > curDef.afkExpPct },
     { key: "cap", label: t("vip.perk_afk_cap"), cur: `${curDef.afkCapHours}h`, next: `${selDef.afkCapHours}h`, up: selDef.afkCapHours > curDef.afkCapHours },
     { key: "dung", label: t("vip.perk_dungeon"), cur: `+${curDef.extraDungeonAttempts}`, next: `+${selDef.extraDungeonAttempts}`, up: selDef.extraDungeonAttempts > curDef.extraDungeonAttempts },
+    { key: "arena", label: t("vip.perk_arena_attempts"), cur: `${curDef.arenaDailyAttempts}`, next: `${selDef.arenaDailyAttempts}`, up: selDef.arenaDailyAttempts > curDef.arenaDailyAttempts },
+    { key: "arenaBuy", label: t("vip.perk_arena_buys"), cur: `${curDef.arenaDailyPurchases}`, next: `${selDef.arenaDailyPurchases}`, up: selDef.arenaDailyPurchases > curDef.arenaDailyPurchases },
   ];
 
   return (

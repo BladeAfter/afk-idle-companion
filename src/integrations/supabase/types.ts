@@ -44,6 +44,48 @@ export type Database = {
           },
         ]
       }
+      arena_attempt_purchases: {
+        Row: {
+          created_at: string
+          day: string
+          diamonds_spent: number
+          id: string
+          purchase_index: number
+          request_id: string
+          telegram_id: number
+          vip_level: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          diamonds_spent: number
+          id?: string
+          purchase_index: number
+          request_id: string
+          telegram_id: number
+          vip_level: number
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          diamonds_spent?: number
+          id?: string
+          purchase_index?: number
+          request_id?: string
+          telegram_id?: number
+          vip_level?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_attempt_purchases_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
       arena_battles: {
         Row: {
           attacker_id: number
@@ -89,6 +131,39 @@ export type Database = {
           seed?: number
         }
         Relationships: []
+      }
+      arena_daily_attempts: {
+        Row: {
+          day: string
+          extra_purchased: number
+          telegram_id: number
+          updated_at: string
+          used_attempts: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          extra_purchased?: number
+          telegram_id: number
+          updated_at?: string
+          used_attempts?: number
+        }
+        Update: {
+          day?: string
+          extra_purchased?: number
+          telegram_id?: number
+          updated_at?: string
+          used_attempts?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_daily_attempts_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
       }
       arena_profiles: {
         Row: {
@@ -987,6 +1062,21 @@ export type Database = {
       }
     }
     Functions: {
+      arena_attempt_purchase_cost: {
+        Args: { p_purchase_index: number }
+        Returns: number
+      }
+      arena_daily_attempt_limit: { Args: { p_vip: number }; Returns: number }
+      arena_daily_purchase_limit: { Args: { p_vip: number }; Returns: number }
+      arena_rating_delta: {
+        Args: {
+          p_attacker_rating: number
+          p_attacker_win: boolean
+          p_defender_rating: number
+          p_same_opponent_today: number
+        }
+        Returns: number
+      }
       ascend_hero_stars: {
         Args: {
           p_base_hero: Json
@@ -1008,6 +1098,10 @@ export type Database = {
         }
         Returns: number
       }
+      buy_arena_attempt: {
+        Args: { p_request_id: string; p_telegram_id: number }
+        Returns: Json
+      }
       claim_ambassador_daily: { Args: { p_telegram_id: number }; Returns: Json }
       claim_referral: {
         Args: { p_code: string; p_invitee: number }
@@ -1024,6 +1118,10 @@ export type Database = {
           p_request: string
           p_user: number
         }
+        Returns: Json
+      }
+      get_arena_attempt_status: {
+        Args: { p_telegram_id: number }
         Returns: Json
       }
       point_award: {

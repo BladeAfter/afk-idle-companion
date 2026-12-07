@@ -29,7 +29,7 @@ export function TutorialGuide() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setReady(!document.querySelector('.language-shade, .ld-root') && g.languagePreference !== null);
-      setCovered(Boolean(document.querySelector('.battle-viewport, .summon-result-stage, .bf-backdrop, .summon-result, .potion-use-dialog')));
+      setCovered(Boolean(document.querySelector('.battle-viewport, .summon-result-stage, .bf-backdrop, .summon-result, .potion-use-dialog, .arn-modal')));
       setPanelMode(document.querySelector('.mission-title') ? "missions" : document.querySelector('.friend-dialog') ? "friendship" : null);
     }, 200);
     return () => window.clearInterval(timer);

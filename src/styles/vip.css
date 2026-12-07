@@ -276,11 +276,11 @@
 .vip-pips i { width: 5px; height: 5px; border-radius: 50%; background: #ffd466; box-shadow: 0 0 5px #ffd466; }
 .vip-tier-label { color: var(--ink-dim); font-size: 10.5px; font-weight: 800; text-align: center; flex: 0 0 auto; }
 
-.vip-panels { display: grid; gap: 7px; min-height: 0; }
+.vip-panels { display: grid; gap: 6px; min-height: 0; overflow-y: auto; }
 .vip-box {
   display: grid;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 5px;
+  padding: 7px 10px;
   border: 1px solid #cfa148;
   border-radius: 12px;
   background: linear-gradient(180deg, rgb(28 16 46 / 92%), rgb(16 9 29 / 95%));
@@ -289,16 +289,16 @@
 .vip-box header h2 { margin: 0; font: 800 12.5px/1.15 var(--font-display, serif); color: #ffe398; }
 .vip-box header span { font-size: 10px; font-weight: 800; color: #c7b4d9; }
 
-.vip-perks { display: grid; gap: 4px; }
+.vip-perks { display: grid; gap: 3px; }
 .vip-perk-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 4px 8px;
+  padding: 3.5px 8px;
   border-radius: 7px;
   background: rgb(11 6 22 / 72%);
-  font-size: 11.5px;
+  font-size: 11px;
 }
 .vip-perk-row > span { color: #e7dbc2; font-weight: 700; }
 .vip-perk-val { display: flex; align-items: center; gap: 5px; }

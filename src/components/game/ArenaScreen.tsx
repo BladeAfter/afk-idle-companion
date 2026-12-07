@@ -5,14 +5,15 @@ import { serverMessage } from "@/i18n/serverMessages";
 import { Link } from "@tanstack/react-router";
 import scene from "@/assets/arena/arena-coliseum.webp.asset.json";
 import { GameArt } from "./GameArt";
-import { challengeArena, getArena, saveArenaDefense } from "@/lib/arena.functions";
+import { buyArenaAttempt, challengeArena, getArena, saveArenaDefense } from "@/lib/arena.functions";
 import { flushCloudEconomy, replaceGame, teamPower, useGame } from "@/game/core/store";
 import { heroById, type HeroDef } from "@/game/heroes";
 import { loadFormation } from "@/game/heroes/formation";
-import { arenaLeague, arenaSeason, type ArenaBattlePayload, type ArenaPlayer, type ArenaView } from "@/game/core/arena";
+import { arenaAttemptStatusPreview, arenaLeague, arenaSeason, type ArenaBattlePayload, type ArenaPlayer, type ArenaView } from "@/game/core/arena";
 import { tgInitData } from "./GuildOnline";
 import { BattleFormationModal } from "./BattleFormationModal";
 import { BattleView, type BattleSetup } from "./BattleView";
+import { ArenaAttemptsBar, ArenaBuyAttemptModal, useArenaResetCountdown } from "./ArenaAttemptsBar";
 import { ArenaAvatar, ArenaModal, PlayerStats, type ArenaPanel } from "./ArenaPanels";
 import { HeroStars } from "./HeroStars";
 import { VipBadge } from "./VipBadge";
@@ -45,13 +46,23 @@ export function ArenaScreen() {
   const [fight, setFight] = useState<ActiveFight | null>(null);
   const [localPower, setLocalPower] = useState(0);
   const [countdown, setCountdown] = useState("");
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const [buyOpen, setBuyOpen] = useState(false);
 
   const [localDefense, setLocalDefense] = useState<HeroDef[]>([]);
+  const currentVip = effectiveVipLevel(g.vip, g.vipExp);
   const fallback = useMemo<ArenaView>(() => ({
-    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: localDefense[0]?.id ?? "", defense: localDefense, vip: effectiveVipLevel(g.vip, g.vipExp) },
+    me: { id: 0, name: g.playerName, rating: g.arenaPoints, rank: 0, wins: 0, losses: 0, defensePower: localPower, avatarHero: localDefense[0]?.id ?? "", defense: localDefense, vip: currentVip },
     opponents: [], ranking: [], history: [], season: arenaSeason(new Date()),
-  }), [g.playerName, g.arenaPoints, g.vip, g.vipExp, localPower, localDefense]);
+    attempts: arenaAttemptStatusPreview(currentVip),
+  }), [g.playerName, g.arenaPoints, currentVip, localPower, localDefense]);
   const current = view ?? fallback;
+
+  const applyView = useCallback((next: ArenaView) => {
+    setView(next);
+    const srv = Date.parse(next.attempts.serverNow);
+    if (Number.isFinite(srv)) setServerOffsetMs(srv - Date.now());
+  }, []);
 
   const load = useCallback(async () => {
     const initData = tgInitData();
@@ -59,11 +70,12 @@ export function ArenaScreen() {
     setOnline(true); setLoading(true); setError(null);
     try {
       const defenseIds = loadFormation().filter((id): id is string => !!id);
-      setView(await getArena({ data: { initData, defenseIds } }));
+      applyView(await getArena({ data: { initData, defenseIds } }));
     } catch (cause) {
       setError(errText(cause, "arena.load_failed"));
     } finally { setLoading(false); }
-  }, []);
+  }, [applyView]);
+  const resetLabel = useArenaResetCountdown(current.attempts.resetsAt, serverOffsetMs, online, () => void load());
 
   useEffect(() => {
     return initializeArenaOnce(() => Boolean(tgInitData()), () => void load());
@@ -101,13 +113,32 @@ export function ArenaScreen() {
     try {
       const initData = await syncProgress();
       const next = await saveArenaDefense({ data: { initData, teamIds } });
-      setView(next); setPanel(null); setNote(t("arena.defense_saved"));
+      applyView(next); setPanel(null); setNote(t("arena.defense_saved"));
     } catch (cause) { setError(errText(cause, "server.m20")); }
     finally { setBusy(false); }
   };
 
+  const handleBuyAttempt = async (requestId: string) => {
+    setBusy(true); setError(null);
+    try {
+      const initData = await syncProgress();
+      const res = await buyArenaAttempt({ data: { initData, requestId } });
+      replaceGame(JSON.parse(res.save));
+      applyView(res.view);
+      setNote(t("arena.buy_success", { cost: n(res.cost) }));
+    } catch (cause) {
+      setError(errText(cause, "arena.err_buy_failed"));
+      throw cause;
+    } finally { setBusy(false); }
+  };
+
   const challenge = async () => {
     if (!pending) return;
+    if (current.attempts.available <= 0) {
+      setPending(null);
+      setError(t("arena.err_no_attempts"));
+      return;
+    }
     setBusy(true); setError(null);
     try {
       const initData = await syncProgress();
@@ -143,10 +174,13 @@ export function ArenaScreen() {
 
   const finishBattle = () => {
     if (!fight) return;
-    setView(fight.view);
+    applyView(fight.view);
+    const pts = fight.payload.ratingDelta;
     setNote(fight.payload.win
-      ? t("arena.win_msg", { name: fight.opponentName, pts: fight.payload.ratingDelta, gold: fight.payload.gold })
-      : t("arena.loss_msg", { name: fight.opponentName, pts: fight.payload.ratingDelta, gold: fight.payload.gold }));
+      ? fight.payload.repeatCapped
+        ? t("arena.win_repeat_msg", { name: fight.opponentName, gold: fight.payload.gold })
+        : t("arena.win_msg", { name: fight.opponentName, pts, gold: fight.payload.gold })
+      : t("arena.loss_msg", { name: fight.opponentName, pts, gold: fight.payload.gold }));
     setFight(null);
   };
 
@@ -163,6 +197,12 @@ export function ArenaScreen() {
           <div className="arn-resource is-gold"><GameArt name="gold" className="arn-res-ico" /><span>{n(g.gold)}</span><Link to="/market" aria-label={t("arena.buy_gold")}>+</Link></div>
           <div className="arn-resource is-diamond"><GameArt name="diamond" className="arn-res-ico" /><span>{n(g.diamonds)}</span><Link to="/market" aria-label={t("arena.buy_diamonds")}>+</Link></div>
           <Link to="/" className="arn-home" aria-label={t("nav.home")}><GameArt name="home" /></Link>
+          <ArenaAttemptsBar
+            attempts={current.attempts}
+            resetLabel={resetLabel}
+            busy={busy}
+            onOpenBuy={() => { setError(null); setBuyOpen(true); }}
+          />
         </header>
 
         <section className="arn-season" aria-label={t("arena.season_label")}>
@@ -199,7 +239,11 @@ export function ArenaScreen() {
                     <p>{t("arena.power")} <b>{n(opponent.defensePower)}</b></p>
                   </div>
                   <ArenaTeam team={opponent.defense} />
-                  <button className="arn-challenge" disabled={busy || !online} onClick={() => { setError(null); setPending(opponent); }}>{t("tower.challenge")}</button>
+                  <button
+                    className="arn-challenge"
+                    disabled={busy || !online || current.attempts.available <= 0}
+                    onClick={() => { setError(null); setPending(opponent); }}
+                  >{t("tower.challenge")}</button>
                 </article>
               ) : (
                 <article className="arn-opponent is-empty" key={`empty-${index}`}>
@@ -220,6 +264,17 @@ export function ArenaScreen() {
         {busy && <div className="arn-busy" role="status">{t("arena.validating")}</div>}
         {pending && <BattleFormationModal onClose={() => setPending(null)} onFight={() => void challenge()} />}
         {panel && <ArenaModal panel={panel} view={view} online={online} busy={busy} error={error} onClose={() => setPanel(null)} onSaveDefense={(ids) => void saveDefense(ids)} />}
+        {buyOpen && (
+          <ArenaBuyAttemptModal
+            attempts={current.attempts}
+            diamonds={g.diamonds}
+            online={online}
+            busy={busy}
+            resetLabel={resetLabel}
+            onClose={() => setBuyOpen(false)}
+            onBuyAttempt={handleBuyAttempt}
+          />
+        )}
         {fight && <BattleView setup={fight.setup} onEnd={finishBattle} />}
       </main>
     </div>

@@ -120,6 +120,13 @@
       "when": 1796602362976,
       "tag": "0016_point_shops",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796603359553,
+      "tag": "0017_arena_vip_attempts_and_balance",
+      "breakpoints": true
     }
   ]
 }
