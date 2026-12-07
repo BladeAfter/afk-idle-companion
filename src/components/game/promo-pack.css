@@ -1,7 +1,7 @@
 .promo-backdrop{position:fixed;inset:0;z-index:80;background:rgb(6 3 14/.78);backdrop-filter:blur(3px)}
-.promo-pack{position:fixed;z-index:81;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,380px);max-height:92dvh;overflow:auto;padding:18px 16px 14px;border-radius:18px;text-align:center;color:#f6eedd;
+.promo-pack{--promo-gap:max(calc(var(--safe-top,0px) + var(--tg-content-top,0px)),env(safe-area-inset-top,0px),64px);position:fixed;z-index:81;left:50%;top:calc(50% + var(--promo-gap) / 2);transform:translate(-50%,-50%);width:min(92vw,380px);max-height:calc(96dvh - var(--promo-gap));overflow:auto;padding:18px 16px 14px;border-radius:18px;text-align:center;color:#f6eedd;
  background:radial-gradient(120% 70% at 50% 0%,#3b1c63 0%,#170a2b 55%,#0b0614 100%);border:1.5px solid #d6a74a;box-shadow:0 0 0 1px #5b2f8a inset,0 18px 50px rgb(0 0 0/.6),0 0 28px rgb(214 167 74/.25)}
-.promo-close{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;border-radius:999px;background:rgb(0 0 0/.45);border:1px solid #d6a74a80;color:#f6eedd}
+.promo-close{position:absolute;z-index:2;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:999px;background:rgb(0 0 0/.45);border:1px solid #d6a74a80;color:#f6eedd}
 .promo-kicker{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#e9c46a}
 .promo-title{font-family:var(--font-display,serif);font-size:1.35rem;font-weight:800;line-height:1.1;margin-top:2px;background:linear-gradient(180deg,#fff3c4,#d6a74a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .promo-tagline{font-size:.8rem;color:#d9c8f2;margin-top:2px}
