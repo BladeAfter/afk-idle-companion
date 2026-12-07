@@ -7642,5 +7642,2455 @@
     },
     "combatRig": "/combat/rigs/155.json",
     "specialId": null
+  },
+  {
+    "id": "clover-torvek",
+    "sourceId": 156,
+    "universe": "clover-originals",
+    "name": "Torvek",
+    "rarity": "n",
+    "element": "Fire",
+    "class": "Tank",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9670,
+    "attack": 783,
+    "defense": 524,
+    "speed": 104,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Guarda da Carvoaria",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Bastião de Cinzas",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-156.png",
+    "summonAsset": "/combat/units/hero-156.png",
+    "showcaseAsset": "/combat/units/hero-156.png",
+    "battleAsset": "/combat/units/hero-156.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-156.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/156.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-ilanor",
+    "sourceId": 157,
+    "universe": "clover-originals",
+    "name": "Ilanor",
+    "rarity": "n",
+    "element": "Water",
+    "class": "Tank",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9720,
+    "attack": 791,
+    "defense": 527,
+    "speed": 105,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Escudo do Cais",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Defesa do Quebra-Mar",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-157.png",
+    "summonAsset": "/combat/units/hero-157.png",
+    "showcaseAsset": "/combat/units/hero-157.png",
+    "battleAsset": "/combat/units/hero-157.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-157.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/157.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-bogdan",
+    "sourceId": 158,
+    "universe": "clover-originals",
+    "name": "Bogdan",
+    "rarity": "n",
+    "element": "Earth",
+    "class": "Tank",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9770,
+    "attack": 799,
+    "defense": 530,
+    "speed": 106,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Escudo de Ardósia",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Vigília da Pedreira",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-158.png",
+    "summonAsset": "/combat/units/hero-158.png",
+    "showcaseAsset": "/combat/units/hero-158.png",
+    "battleAsset": "/combat/units/hero-158.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-158.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/158.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-mavea",
+    "sourceId": 159,
+    "universe": "clover-originals",
+    "name": "Mávea",
+    "rarity": "n",
+    "element": "Wind",
+    "class": "Tank",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9820,
+    "attack": 783,
+    "defense": 533,
+    "speed": 104,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Guarda das Colinas",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Círculo de Vime",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-159.png",
+    "summonAsset": "/combat/units/hero-159.png",
+    "showcaseAsset": "/combat/units/hero-159.png",
+    "battleAsset": "/combat/units/hero-159.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-159.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/159.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-garren",
+    "sourceId": 160,
+    "universe": "clover-originals",
+    "name": "Garren",
+    "rarity": "n",
+    "element": "Dark",
+    "class": "Tank",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9670,
+    "attack": 791,
+    "defense": 536,
+    "speed": 105,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ronda do Escuro",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Sentinela da Lua",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-160.png",
+    "summonAsset": "/combat/units/hero-160.png",
+    "showcaseAsset": "/combat/units/hero-160.png",
+    "battleAsset": "/combat/units/hero-160.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-160.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/160.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-nyra",
+    "sourceId": 161,
+    "universe": "clover-originals",
+    "name": "Nyra",
+    "rarity": "n",
+    "element": "Dark",
+    "class": "Assassin",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8460,
+    "attack": 892,
+    "defense": 449,
+    "speed": 117,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Dois Gumes do Beco",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode causar sangramento."
+      },
+      {
+        "name": "Emboscada da Lua Nova",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode causar sangramento."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-161.png",
+    "summonAsset": "/combat/units/hero-161.png",
+    "showcaseAsset": "/combat/units/hero-161.png",
+    "battleAsset": "/combat/units/hero-161.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-161.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/161.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-pietro",
+    "sourceId": 162,
+    "universe": "clover-originals",
+    "name": "Pietro",
+    "rarity": "n",
+    "element": "Wind",
+    "class": "Assassin",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8510,
+    "attack": 876,
+    "defense": 452,
+    "speed": 115,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Facas do Mensageiro",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido."
+      },
+      {
+        "name": "Ataque na Corrente",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-162.png",
+    "summonAsset": "/combat/units/hero-162.png",
+    "showcaseAsset": "/combat/units/hero-162.png",
+    "battleAsset": "/combat/units/hero-162.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-162.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/162.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-ciela",
+    "sourceId": 163,
+    "universe": "clover-originals",
+    "name": "Ciela",
+    "rarity": "n",
+    "element": "Ice",
+    "class": "Assassin",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8560,
+    "attack": 884,
+    "defense": 455,
+    "speed": 116,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Talho Frio",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode congelar o alvo."
+      },
+      {
+        "name": "Gume da Primeira Geada",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode congelar o alvo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-163.png",
+    "summonAsset": "/combat/units/hero-163.png",
+    "showcaseAsset": "/combat/units/hero-163.png",
+    "battleAsset": "/combat/units/hero-163.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-163.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/163.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-rakun",
+    "sourceId": 164,
+    "universe": "clover-originals",
+    "name": "Rakun",
+    "rarity": "n",
+    "element": "Earth",
+    "class": "Assassin",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8410,
+    "attack": 892,
+    "defense": 458,
+    "speed": 117,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte de Cobre",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode causar sangramento."
+      },
+      {
+        "name": "Investida da Toca",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode causar sangramento."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-164.png",
+    "summonAsset": "/combat/units/hero-164.png",
+    "showcaseAsset": "/combat/units/hero-164.png",
+    "battleAsset": "/combat/units/hero-164.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-164.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/164.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-brysa",
+    "sourceId": 165,
+    "universe": "clover-originals",
+    "name": "Brysa",
+    "rarity": "n",
+    "element": "Fire",
+    "class": "Assassin",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8460,
+    "attack": 876,
+    "defense": 461,
+    "speed": 115,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fagulha Cortante",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode causar queimadura."
+      },
+      {
+        "name": "Gumes da Fogueira",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode causar queimadura."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-165.png",
+    "summonAsset": "/combat/units/hero-165.png",
+    "showcaseAsset": "/combat/units/hero-165.png",
+    "battleAsset": "/combat/units/hero-165.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-165.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/165.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-fiora",
+    "sourceId": 166,
+    "universe": "clover-originals",
+    "name": "Fiora",
+    "rarity": "n",
+    "element": "Forest",
+    "class": "Support",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9230,
+    "attack": 816,
+    "defense": 474,
+    "speed": 109,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Infusão do Bosque",
+        "kind": "skill",
+        "description": "Cura o aliado mais ferido e aplica regeneração."
+      },
+      {
+        "name": "Jardim de Bálsamo",
+        "kind": "ultimate",
+        "description": "Cura os aliados feridos e pode remover um efeito negativo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-166.png",
+    "summonAsset": "/combat/units/hero-166.png",
+    "showcaseAsset": "/combat/units/hero-166.png",
+    "battleAsset": "/combat/units/hero-166.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-166.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/166.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-emrik",
+    "sourceId": 167,
+    "universe": "clover-originals",
+    "name": "Emrik",
+    "rarity": "n",
+    "element": "Light",
+    "class": "Support",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9280,
+    "attack": 824,
+    "defense": 477,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lamparina da Guarda",
+        "kind": "skill",
+        "description": "Fortalece um aliado e concede escudo se estiver ferido."
+      },
+      {
+        "name": "Farol do Braseiro",
+        "kind": "ultimate",
+        "description": "Fortalece a equipe e protege os aliados feridos com escudos."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-167.png",
+    "summonAsset": "/combat/units/hero-167.png",
+    "showcaseAsset": "/combat/units/hero-167.png",
+    "battleAsset": "/combat/units/hero-167.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-167.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/167.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-nalia",
+    "sourceId": 168,
+    "universe": "clover-originals",
+    "name": "Nália",
+    "rarity": "n",
+    "element": "Water",
+    "class": "Support",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9130,
+    "attack": 808,
+    "defense": 480,
+    "speed": 108,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fonte de Campo",
+        "kind": "skill",
+        "description": "Cura o aliado mais ferido e aplica regeneração."
+      },
+      {
+        "name": "Círculo da Chuva",
+        "kind": "ultimate",
+        "description": "Cura os aliados feridos e pode remover um efeito negativo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-168.png",
+    "summonAsset": "/combat/units/hero-168.png",
+    "showcaseAsset": "/combat/units/hero-168.png",
+    "battleAsset": "/combat/units/hero-168.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-168.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/168.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-quilian",
+    "sourceId": 169,
+    "universe": "clover-originals",
+    "name": "Quilian",
+    "rarity": "n",
+    "element": "Wind",
+    "class": "Support",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9180,
+    "attack": 816,
+    "defense": 483,
+    "speed": 109,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Canção da Brisa",
+        "kind": "skill",
+        "description": "Fortalece ataque, defesa e velocidade de um aliado."
+      },
+      {
+        "name": "Refrão do Caminhante",
+        "kind": "ultimate",
+        "description": "Fortalece aliados e concede energia."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-169.png",
+    "summonAsset": "/combat/units/hero-169.png",
+    "showcaseAsset": "/combat/units/hero-169.png",
+    "battleAsset": "/combat/units/hero-169.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-169.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/169.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-hestri",
+    "sourceId": 170,
+    "universe": "clover-originals",
+    "name": "Hestri",
+    "rarity": "n",
+    "element": "Dark",
+    "class": "Support",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9230,
+    "attack": 824,
+    "defense": 486,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Sino do Silêncio",
+        "kind": "skill",
+        "description": "Reduz o ataque e a velocidade de um inimigo."
+      },
+      {
+        "name": "Chamado da Penumbra",
+        "kind": "ultimate",
+        "description": "Atordoa e silencia um inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-170.png",
+    "summonAsset": "/combat/units/hero-170.png",
+    "showcaseAsset": "/combat/units/hero-170.png",
+    "battleAsset": "/combat/units/hero-170.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-170.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/170.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-louen",
+    "sourceId": 171,
+    "universe": "clover-originals",
+    "name": "Louen",
+    "rarity": "n",
+    "element": "Light",
+    "class": "Ranger",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8830,
+    "attack": 859,
+    "defense": 459,
+    "speed": 112,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Bétula",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo."
+      },
+      {
+        "name": "Rajada da Colheita",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-171.png",
+    "summonAsset": "/combat/units/hero-171.png",
+    "showcaseAsset": "/combat/units/hero-171.png",
+    "battleAsset": "/combat/units/hero-171.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-171.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/171.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-begra",
+    "sourceId": 172,
+    "universe": "clover-originals",
+    "name": "Begra",
+    "rarity": "n",
+    "element": "Earth",
+    "class": "Ranger",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8680,
+    "attack": 867,
+    "defense": 462,
+    "speed": 113,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Virote de Barro",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo. Pode reduzir a defesa do alvo."
+      },
+      {
+        "name": "Rajada do Desfiladeiro",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo. Pode reduzir a defesa do alvo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-172.png",
+    "summonAsset": "/combat/units/hero-172.png",
+    "showcaseAsset": "/combat/units/hero-172.png",
+    "battleAsset": "/combat/units/hero-172.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-172.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/172.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-ornik",
+    "sourceId": 173,
+    "universe": "clover-originals",
+    "name": "Ornik",
+    "rarity": "n",
+    "element": "Ice",
+    "class": "Ranger",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8730,
+    "attack": 875,
+    "defense": 465,
+    "speed": 114,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Mira da Serra",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo."
+      },
+      {
+        "name": "Disparo de Neve",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-173.png",
+    "summonAsset": "/combat/units/hero-173.png",
+    "showcaseAsset": "/combat/units/hero-173.png",
+    "battleAsset": "/combat/units/hero-173.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-173.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/173.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-tassil",
+    "sourceId": 174,
+    "universe": "clover-originals",
+    "name": "Tassil",
+    "rarity": "n",
+    "element": "Lightning",
+    "class": "Ranger",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 8780,
+    "attack": 859,
+    "defense": 468,
+    "speed": 112,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Tiro da Centelha",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo."
+      },
+      {
+        "name": "Virote da Oficina",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-174.png",
+    "summonAsset": "/combat/units/hero-174.png",
+    "showcaseAsset": "/combat/units/hero-174.png",
+    "battleAsset": "/combat/units/hero-174.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-174.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/174.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-renilde",
+    "sourceId": 175,
+    "universe": "clover-originals",
+    "name": "Renilde",
+    "rarity": "n",
+    "element": "Lightning",
+    "class": "Warrior",
+    "stars": 1,
+    "level": 1,
+    "maxHp": 9370,
+    "attack": 859,
+    "defense": 506,
+    "speed": 108,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Talho de Aço Azul",
+        "kind": "skill",
+        "description": "Golpeia o alvo e pode atingir outro inimigo da mesma linha."
+      },
+      {
+        "name": "Rasgo da Estrada",
+        "kind": "ultimate",
+        "description": "Executa um golpe amplo que também pode atingir outro inimigo da mesma linha."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-175.png",
+    "summonAsset": "/combat/units/hero-175.png",
+    "showcaseAsset": "/combat/units/hero-175.png",
+    "battleAsset": "/combat/units/hero-175.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-175.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/175.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-obel",
+    "sourceId": 176,
+    "universe": "clover-originals",
+    "name": "Obel",
+    "rarity": "r",
+    "element": "Light",
+    "class": "Tank",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 10450,
+    "attack": 853,
+    "defense": 524,
+    "speed": 106,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Égide da Vigília",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Guardião do Alvorecer",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-176.png",
+    "summonAsset": "/combat/units/hero-176.png",
+    "showcaseAsset": "/combat/units/hero-176.png",
+    "battleAsset": "/combat/units/hero-176.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-176.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/176.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-kernis",
+    "sourceId": 177,
+    "universe": "clover-originals",
+    "name": "Kernis",
+    "rarity": "r",
+    "element": "Ice",
+    "class": "Tank",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 10500,
+    "attack": 837,
+    "defense": 527,
+    "speed": 104,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Barreira da Serra",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Baluarte de Cristal",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-177.png",
+    "summonAsset": "/combat/units/hero-177.png",
+    "showcaseAsset": "/combat/units/hero-177.png",
+    "battleAsset": "/combat/units/hero-177.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-177.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/177.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-sadren",
+    "sourceId": 178,
+    "universe": "clover-originals",
+    "name": "Sadren",
+    "rarity": "r",
+    "element": "Water",
+    "class": "Assassin",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 9190,
+    "attack": 945,
+    "defense": 455,
+    "speed": 116,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Corte de Canal",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode causar sangramento."
+      },
+      {
+        "name": "Vulto da Maré Alta",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode causar sangramento."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-178.png",
+    "summonAsset": "/combat/units/hero-178.png",
+    "showcaseAsset": "/combat/units/hero-178.png",
+    "battleAsset": "/combat/units/hero-178.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-178.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/178.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-viska",
+    "sourceId": 179,
+    "universe": "clover-originals",
+    "name": "Viska",
+    "rarity": "r",
+    "element": "Lightning",
+    "class": "Assassin",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 9240,
+    "attack": 953,
+    "defense": 458,
+    "speed": 117,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Fio Condutor",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode reduzir a defesa do alvo."
+      },
+      {
+        "name": "Dupla Descarga",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode reduzir a defesa do alvo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-179.png",
+    "summonAsset": "/combat/units/hero-179.png",
+    "showcaseAsset": "/combat/units/hero-179.png",
+    "battleAsset": "/combat/units/hero-179.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-179.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/179.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-nvir",
+    "sourceId": 180,
+    "universe": "clover-originals",
+    "name": "Nvir",
+    "rarity": "r",
+    "element": "Earth",
+    "class": "Support",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 9860,
+    "attack": 865,
+    "defense": 486,
+    "speed": 108,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Selo da Fundição",
+        "kind": "skill",
+        "description": "Fortalece um aliado e concede escudo se estiver ferido."
+      },
+      {
+        "name": "Proteção de Pedra-Sabão",
+        "kind": "ultimate",
+        "description": "Fortalece a equipe e protege os aliados feridos com escudos."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-180.png",
+    "summonAsset": "/combat/units/hero-180.png",
+    "showcaseAsset": "/combat/units/hero-180.png",
+    "battleAsset": "/combat/units/hero-180.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-180.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/180.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-sahari",
+    "sourceId": 181,
+    "universe": "clover-originals",
+    "name": "Sahari",
+    "rarity": "r",
+    "element": "Light",
+    "class": "Support",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 9910,
+    "attack": 873,
+    "defense": 474,
+    "speed": 109,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Pó de Sol",
+        "kind": "skill",
+        "description": "Cura o aliado mais ferido e aplica regeneração."
+      },
+      {
+        "name": "Restauração Solar",
+        "kind": "ultimate",
+        "description": "Cura os aliados feridos e pode remover um efeito negativo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-181.png",
+    "summonAsset": "/combat/units/hero-181.png",
+    "showcaseAsset": "/combat/units/hero-181.png",
+    "battleAsset": "/combat/units/hero-181.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-181.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/181.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-morwen",
+    "sourceId": 182,
+    "universe": "clover-originals",
+    "name": "Morwen",
+    "rarity": "r",
+    "element": "Forest",
+    "class": "Support",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 9960,
+    "attack": 881,
+    "defense": 477,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Acorde das Folhas",
+        "kind": "skill",
+        "description": "Fortalece ataque, defesa e velocidade de um aliado."
+      },
+      {
+        "name": "Hino do Carvalho",
+        "kind": "ultimate",
+        "description": "Fortalece aliados e concede energia."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-182.png",
+    "summonAsset": "/combat/units/hero-182.png",
+    "showcaseAsset": "/combat/units/hero-182.png",
+    "battleAsset": "/combat/units/hero-182.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-182.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/182.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-corsin",
+    "sourceId": 183,
+    "universe": "clover-originals",
+    "name": "Corsin",
+    "rarity": "r",
+    "element": "Dark",
+    "class": "Support",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 10010,
+    "attack": 865,
+    "defense": 480,
+    "speed": 108,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Contrasselo",
+        "kind": "skill",
+        "description": "Reduz o ataque e a velocidade de um inimigo."
+      },
+      {
+        "name": "Minuto Roubado",
+        "kind": "ultimate",
+        "description": "Atordoa e silencia um inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-183.png",
+    "summonAsset": "/combat/units/hero-183.png",
+    "showcaseAsset": "/combat/units/hero-183.png",
+    "battleAsset": "/combat/units/hero-183.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-183.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/183.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-yaelis",
+    "sourceId": 184,
+    "universe": "clover-originals",
+    "name": "Yaelis",
+    "rarity": "r",
+    "element": "Fire",
+    "class": "Ranger",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 9380,
+    "attack": 927,
+    "defense": 468,
+    "speed": 113,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Carvão",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo. Pode causar queimadura."
+      },
+      {
+        "name": "Flecha do Braseiro",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo. Pode causar queimadura."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-184.png",
+    "summonAsset": "/combat/units/hero-184.png",
+    "showcaseAsset": "/combat/units/hero-184.png",
+    "battleAsset": "/combat/units/hero-184.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-184.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/184.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-klem",
+    "sourceId": 185,
+    "universe": "clover-originals",
+    "name": "Klem",
+    "rarity": "r",
+    "element": "Wind",
+    "class": "Ranger",
+    "stars": 2,
+    "level": 1,
+    "maxHp": 9430,
+    "attack": 935,
+    "defense": 471,
+    "speed": 114,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Mira da Corrente",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo."
+      },
+      {
+        "name": "Virotes do Vendaval",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-185.png",
+    "summonAsset": "/combat/units/hero-185.png",
+    "showcaseAsset": "/combat/units/hero-185.png",
+    "battleAsset": "/combat/units/hero-185.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-185.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/185.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-delga",
+    "sourceId": 186,
+    "universe": "clover-originals",
+    "name": "Delga",
+    "rarity": "sr",
+    "element": "Forest",
+    "class": "Tank",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 12100,
+    "attack": 948,
+    "defense": 524,
+    "speed": 104,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Muralha de Hera",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Bastião da Seiva",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-186.png",
+    "summonAsset": "/combat/units/hero-186.png",
+    "showcaseAsset": "/combat/units/hero-186.png",
+    "battleAsset": "/combat/units/hero-186.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-186.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/186.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-banor",
+    "sourceId": 187,
+    "universe": "clover-originals",
+    "name": "Banor",
+    "rarity": "sr",
+    "element": "Lightning",
+    "class": "Tank",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 12150,
+    "attack": 956,
+    "defense": 527,
+    "speed": 105,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Égide da Bobina",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Barreira Trovejante",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-187.png",
+    "summonAsset": "/combat/units/hero-187.png",
+    "showcaseAsset": "/combat/units/hero-187.png",
+    "battleAsset": "/combat/units/hero-187.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-187.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/187.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-saor",
+    "sourceId": 188,
+    "universe": "clover-originals",
+    "name": "Saor",
+    "rarity": "sr",
+    "element": "Dark",
+    "class": "Tank",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 12000,
+    "attack": 964,
+    "defense": 530,
+    "speed": 106,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Guarda das Catacumbas",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Portão de Obsidiana",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-188.png",
+    "summonAsset": "/combat/units/hero-188.png",
+    "showcaseAsset": "/combat/units/hero-188.png",
+    "battleAsset": "/combat/units/hero-188.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-188.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/188.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-kosma",
+    "sourceId": 189,
+    "universe": "clover-originals",
+    "name": "Kosma",
+    "rarity": "sr",
+    "element": "Ice",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10490,
+    "attack": 1061,
+    "defense": 458,
+    "speed": 115,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Rasgo do Granizo",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode congelar o alvo."
+      },
+      {
+        "name": "Emboscada do Inverno",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode congelar o alvo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-189.png",
+    "summonAsset": "/combat/units/hero-189.png",
+    "showcaseAsset": "/combat/units/hero-189.png",
+    "battleAsset": "/combat/units/hero-189.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-189.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/189.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-lurion",
+    "sourceId": 190,
+    "universe": "clover-originals",
+    "name": "Lurion",
+    "rarity": "sr",
+    "element": "Light",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10540,
+    "attack": 1069,
+    "defense": 461,
+    "speed": 116,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Lâminas de Vidro",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode causar sangramento."
+      },
+      {
+        "name": "Estilhaço Luminoso",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode causar sangramento."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-190.png",
+    "summonAsset": "/combat/units/hero-190.png",
+    "showcaseAsset": "/combat/units/hero-190.png",
+    "battleAsset": "/combat/units/hero-190.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-190.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/190.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-sivra",
+    "sourceId": 191,
+    "universe": "clover-originals",
+    "name": "Sivra",
+    "rarity": "sr",
+    "element": "Forest",
+    "class": "Assassin",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10590,
+    "attack": 1077,
+    "defense": 449,
+    "speed": 117,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ferrão da Turfa",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode envenenar o alvo."
+      },
+      {
+        "name": "Chuva de Espinhos",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode envenenar o alvo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-191.png",
+    "summonAsset": "/combat/units/hero-191.png",
+    "showcaseAsset": "/combat/units/hero-191.png",
+    "battleAsset": "/combat/units/hero-191.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-191.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/191.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-iveka",
+    "sourceId": 192,
+    "universe": "clover-originals",
+    "name": "Iveka",
+    "rarity": "sr",
+    "element": "Fire",
+    "class": "Support",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 11330,
+    "attack": 979,
+    "defense": 477,
+    "speed": 108,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Ânimo da Forja",
+        "kind": "skill",
+        "description": "Fortalece ataque, defesa e velocidade de um aliado."
+      },
+      {
+        "name": "Canto Incandescente",
+        "kind": "ultimate",
+        "description": "Fortalece aliados e concede energia."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-192.png",
+    "summonAsset": "/combat/units/hero-192.png",
+    "showcaseAsset": "/combat/units/hero-192.png",
+    "battleAsset": "/combat/units/hero-192.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-192.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/192.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-dastor",
+    "sourceId": 193,
+    "universe": "clover-originals",
+    "name": "Dastor",
+    "rarity": "sr",
+    "element": "Earth",
+    "class": "Ranger",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10830,
+    "attack": 1049,
+    "defense": 465,
+    "speed": 113,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Virote de Basalto",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo. Pode reduzir a defesa do alvo."
+      },
+      {
+        "name": "Disparo do Mineiro",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo. Pode reduzir a defesa do alvo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-193.png",
+    "summonAsset": "/combat/units/hero-193.png",
+    "showcaseAsset": "/combat/units/hero-193.png",
+    "battleAsset": "/combat/units/hero-193.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-193.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/193.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-celka",
+    "sourceId": 194,
+    "universe": "clover-originals",
+    "name": "Celka",
+    "rarity": "sr",
+    "element": "Water",
+    "class": "Ranger",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10880,
+    "attack": 1057,
+    "defense": 468,
+    "speed": 114,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha de Coral",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo."
+      },
+      {
+        "name": "Arco do Estuário",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-194.png",
+    "summonAsset": "/combat/units/hero-194.png",
+    "showcaseAsset": "/combat/units/hero-194.png",
+    "battleAsset": "/combat/units/hero-194.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-194.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/194.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-munir",
+    "sourceId": 195,
+    "universe": "clover-originals",
+    "name": "Munir",
+    "rarity": "sr",
+    "element": "Fire",
+    "class": "Mage",
+    "stars": 3,
+    "level": 1,
+    "maxHp": 10930,
+    "attack": 1051,
+    "defense": 468,
+    "speed": 110,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Círculo de Carvão",
+        "kind": "skill",
+        "description": "Conjura magia contra os inimigos na linha do alvo. Pode causar queimadura."
+      },
+      {
+        "name": "Vórtice de Brasa",
+        "kind": "ultimate",
+        "description": "Intensifica a magia em área na linha do alvo. Pode causar queimadura."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-195.png",
+    "summonAsset": "/combat/units/hero-195.png",
+    "showcaseAsset": "/combat/units/hero-195.png",
+    "battleAsset": "/combat/units/hero-195.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-195.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/195.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-orvina",
+    "sourceId": 196,
+    "universe": "clover-originals",
+    "name": "Orvina",
+    "rarity": "lr",
+    "element": "Fire",
+    "class": "Tank",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 12000,
+    "attack": 956,
+    "defense": 524,
+    "speed": 105,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Coroa de Carvão",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Portão da Caldeira",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-196.png",
+    "summonAsset": "/combat/units/hero-196.png",
+    "showcaseAsset": "/combat/units/hero-196.png",
+    "battleAsset": "/combat/units/hero-196.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-196.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/196.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-talvyr",
+    "sourceId": 197,
+    "universe": "clover-originals",
+    "name": "Talvyr",
+    "rarity": "lr",
+    "element": "Water",
+    "class": "Tank",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 12050,
+    "attack": 964,
+    "defense": 527,
+    "speed": 106,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Vigília Abissal",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Barreira de Madrepérola",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-197.png",
+    "summonAsset": "/combat/units/hero-197.png",
+    "showcaseAsset": "/combat/units/hero-197.png",
+    "battleAsset": "/combat/units/hero-197.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-197.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/197.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-keidra",
+    "sourceId": 198,
+    "universe": "clover-originals",
+    "name": "Keidra",
+    "rarity": "lr",
+    "element": "Lightning",
+    "class": "Tank",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 12100,
+    "attack": 948,
+    "defense": 530,
+    "speed": 104,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Égide do Clarão",
+        "kind": "skill",
+        "description": "Provoca inimigos e ergue um escudo para proteger a linha de frente."
+      },
+      {
+        "name": "Barreira da Tempestade",
+        "kind": "ultimate",
+        "description": "Ergue escudos para aliados e atrai o ataque inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-198.png",
+    "summonAsset": "/combat/units/hero-198.png",
+    "showcaseAsset": "/combat/units/hero-198.png",
+    "battleAsset": "/combat/units/hero-198.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-198.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/198.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-azerin",
+    "sourceId": 199,
+    "universe": "clover-originals",
+    "name": "Azerin",
+    "rarity": "lr",
+    "element": "Dark",
+    "class": "Assassin",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 10590,
+    "attack": 1069,
+    "defense": 458,
+    "speed": 116,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Estocada da Umbra",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode causar sangramento."
+      },
+      {
+        "name": "Último Eclipse",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode causar sangramento."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-199.png",
+    "summonAsset": "/combat/units/hero-199.png",
+    "showcaseAsset": "/combat/units/hero-199.png",
+    "battleAsset": "/combat/units/hero-199.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-199.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/199.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-maelis",
+    "sourceId": 200,
+    "universe": "clover-originals",
+    "name": "Maélis",
+    "rarity": "lr",
+    "element": "Water",
+    "class": "Assassin",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 10440,
+    "attack": 1077,
+    "defense": 461,
+    "speed": 117,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Gumes de Esmeralda",
+        "kind": "skill",
+        "description": "Prioriza inimigos vulneráveis com um golpe rápido. Pode reduzir a defesa do alvo."
+      },
+      {
+        "name": "Lâminas da Maré Morta",
+        "kind": "ultimate",
+        "description": "Concentra o dano em alvos vulneráveis da retaguarda. Pode reduzir a defesa do alvo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-200.png",
+    "summonAsset": "/combat/units/hero-200.png",
+    "showcaseAsset": "/combat/units/hero-200.png",
+    "battleAsset": "/combat/units/hero-200.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-200.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/200.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-kiona",
+    "sourceId": 201,
+    "universe": "clover-originals",
+    "name": "Kiona",
+    "rarity": "lr",
+    "element": "Forest",
+    "class": "Support",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 11380,
+    "attack": 979,
+    "defense": 474,
+    "speed": 108,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Orvalho da Vida",
+        "kind": "skill",
+        "description": "Cura o aliado mais ferido e aplica regeneração."
+      },
+      {
+        "name": "Alvorada do Bosque",
+        "kind": "ultimate",
+        "description": "Cura os aliados feridos e pode remover um efeito negativo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-201.png",
+    "summonAsset": "/combat/units/hero-201.png",
+    "showcaseAsset": "/combat/units/hero-201.png",
+    "battleAsset": "/combat/units/hero-201.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-201.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/201.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-drasen",
+    "sourceId": 202,
+    "universe": "clover-originals",
+    "name": "Drasen",
+    "rarity": "lr",
+    "element": "Dark",
+    "class": "Support",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 11430,
+    "attack": 987,
+    "defense": 477,
+    "speed": 109,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Toque do Eclipse",
+        "kind": "skill",
+        "description": "Reduz o ataque e a velocidade de um inimigo."
+      },
+      {
+        "name": "Último Badalo",
+        "kind": "ultimate",
+        "description": "Atordoa e silencia um inimigo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-202.png",
+    "summonAsset": "/combat/units/hero-202.png",
+    "showcaseAsset": "/combat/units/hero-202.png",
+    "battleAsset": "/combat/units/hero-202.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-202.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/202.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-astrya",
+    "sourceId": 203,
+    "universe": "clover-originals",
+    "name": "Astrya",
+    "rarity": "lr",
+    "element": "Light",
+    "class": "Ranger",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 10930,
+    "attack": 1057,
+    "defense": 465,
+    "speed": 114,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Flecha do Firmamento",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo. Pode reduzir a defesa do alvo."
+      },
+      {
+        "name": "Estrela Cadente",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo. Pode reduzir a defesa do alvo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-203.png",
+    "summonAsset": "/combat/units/hero-203.png",
+    "showcaseAsset": "/combat/units/hero-203.png",
+    "battleAsset": "/combat/units/hero-203.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-203.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/203.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-veldrik",
+    "sourceId": 204,
+    "universe": "clover-originals",
+    "name": "Veldrik",
+    "rarity": "lr",
+    "element": "Lightning",
+    "class": "Ranger",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 10780,
+    "attack": 1041,
+    "defense": 468,
+    "speed": 112,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Virote do Relâmpago Branco",
+        "kind": "skill",
+        "description": "Dispara à distância, atravessa parte da defesa do alvo e pode acertar um segundo inimigo."
+      },
+      {
+        "name": "Salva Celeste",
+        "kind": "ultimate",
+        "description": "Atravessa parte da defesa do alvo e encadeia um novo disparo."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-204.png",
+    "summonAsset": "/combat/units/hero-204.png",
+    "showcaseAsset": "/combat/units/hero-204.png",
+    "battleAsset": "/combat/units/hero-204.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-204.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/204.json",
+    "specialId": null
+  },
+  {
+    "id": "clover-yrven",
+    "sourceId": 205,
+    "universe": "clover-originals",
+    "name": "Yrven",
+    "rarity": "lr",
+    "element": "Wind",
+    "class": "Warrior",
+    "stars": 6,
+    "level": 1,
+    "maxHp": 11490,
+    "attack": 1038,
+    "defense": 506,
+    "speed": 108,
+    "skills": [
+      {
+        "name": "Ataque",
+        "kind": "basic",
+        "description": ""
+      },
+      {
+        "name": "Gume da Ventania",
+        "kind": "skill",
+        "description": "Golpeia o alvo e pode atingir outro inimigo da mesma linha. Pode causar sangramento."
+      },
+      {
+        "name": "Machado das Alturas",
+        "kind": "ultimate",
+        "description": "Executa um golpe amplo que também pode atingir outro inimigo da mesma linha. Pode causar sangramento."
+      }
+    ],
+    "portraitAsset": "/combat/units/hero-205.png",
+    "summonAsset": "/combat/units/hero-205.png",
+    "showcaseAsset": "/combat/units/hero-205.png",
+    "battleAsset": "/combat/units/hero-205.png",
+    "animationConfig": {
+      "states": {
+        "idle": "/combat/units/hero-205.png",
+        "attack": null,
+        "skill": null,
+        "ultimate": null,
+        "hit": null,
+        "victory": null,
+        "defeat": null
+      }
+    },
+    "combatRig": "/combat/rigs/205.json",
+    "specialId": null
   }
 ]

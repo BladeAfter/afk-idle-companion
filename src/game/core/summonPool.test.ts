@@ -38,8 +38,8 @@ describe("approved summon tiers", () => {
   it("keeps a basic summon available when all original candidates have ascended", () => {
     const ascensions = Object.fromEntries(summonPool("basic", {}).filter(hero => (hero.sourceId ?? Infinity) <= 125).map(hero => [hero.id, 5]));
     const draw = summonRoller("basic", ascensions)!;
-    expect(draw(.1).rarity).toBe("n");
-    expect(draw(.9).rarity).toBe("sr");
+    const rarities = [.1, .5, .9].map(roll => draw(roll).rarity);
+    expect(new Set(rarities)).toEqual(new Set(["n", "r", "sr"]));
   });
 
   it("uses the restricted pool on the server without changing the 10000 gem charge", () => {

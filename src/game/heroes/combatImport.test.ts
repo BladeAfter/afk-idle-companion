@@ -8,8 +8,8 @@ import { combatRole } from "../core/heroClasses";
 import { migrateRoster, rosterId } from "./migrateRoster";
 import aliases from "./legacyAliases.json";
 describe("imported combat package", () => {
-  it("ships all 156 heroes and their joint profiles", () => {
-    expect(ALL_HEROES).toHaveLength(156);
+  it("ships all 206 heroes and their joint profiles", () => {
+    expect(ALL_HEROES).toHaveLength(206);
     expect(ALL_HEROES.filter((h) => h.universe === "dragon-ball")).toHaveLength(20);
     for (const h of ALL_HEROES) {
       expect(existsSync(`public${h.battleAsset}`)).toBe(true);
@@ -18,14 +18,30 @@ describe("imported combat package", () => {
       expect(rig.bones.length).toBeGreaterThanOrEqual(28);
     }
   });
-  it("registers the 30 new heroes in their classes and eligible summon pools", () => {
-    const additions = ALL_HEROES.filter(hero => (hero.sourceId ?? 0) >= 126);
-    expect(additions).toHaveLength(30);
-    const byRarity = { n: 6, sr: 12, lr: 12 } as const;
+  it.each([
+    {
+      start: 126, size: 30,
+      byRarity: { n: 6, sr: 12, lr: 12 },
+      byClass: { Tank: 7, Assassin: 7, Support: 7, Ranger: 6, Warrior: 2, Mage: 1 },
+      healers: 3, controllers: 2,
+    },
+    {
+      start: 156, size: 50,
+      byRarity: { n: 20, r: 10, sr: 10, lr: 10 },
+      byClass: { Tank: 13, Assassin: 12, Support: 12, Ranger: 10, Warrior: 2, Mage: 1 },
+      healers: 4, controllers: 3,
+    },
+  ])("registers the $size heroes starting at $start in their classes and eligible summon pools", ({
+    start, size, byRarity, byClass, healers, controllers,
+  }) => {
+    const additions = ALL_HEROES.filter(hero => {
+      const id = hero.sourceId ?? -1;
+      return id >= start && id < start + size;
+    });
+    expect(additions).toHaveLength(size);
     for (const [rarity, count] of Object.entries(byRarity)) {
       expect(additions.filter(hero => hero.rarity === rarity)).toHaveLength(count);
     }
-    const byClass = { Tank: 7, Assassin: 7, Support: 7, Ranger: 6, Warrior: 2, Mage: 1 } as const;
     for (const [role, count] of Object.entries(byClass)) {
       expect(additions.filter(hero => hero.class === role)).toHaveLength(count);
     }
@@ -35,8 +51,8 @@ describe("imported combat package", () => {
       expect(heroic.has(hero.id)).toBe(hero.rarity === "lr");
       expect(basic.has(hero.id)).toBe(hero.rarity !== "lr");
     }
-    expect(additions.filter(hero => combatRole(hero) === "Healer")).toHaveLength(3);
-    expect(additions.filter(hero => combatRole(hero) === "Controller")).toHaveLength(2);
+    expect(additions.filter(hero => combatRole(hero) === "Healer")).toHaveLength(healers);
+    expect(additions.filter(hero => combatRole(hero) === "Controller")).toHaveLength(controllers);
   });
   it("replaces all creatures with 100 regular enemies and 30 bosses", () => {
     expect(REGULARS).toHaveLength(100);
