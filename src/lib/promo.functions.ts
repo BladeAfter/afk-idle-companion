@@ -47,6 +47,8 @@ export const createPromoInvoice = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ initData: init, packId }).parse(d))
   .handler(async ({ data }) => {
     const { user, token, supabaseAdmin } = await session(data.initData);
+    const { data: cfg } = await supabaseAdmin.from("promo_packs").select("price_stars").eq("id", data.packId).maybeSingle();
+    if (!cfg || Number(cfg.price_stars) <= 0) throw new Error("promo.unavailable");
     const { data: order, error } = await supabaseAdmin.rpc("promo_pack_create_order", { p_telegram_id: user.id, p_pack_id: data.packId });
     if (error) throw new Error(error.message.match(/promo\.[a-z_]+/)?.[0] ?? "promo.failed");
     const o = order as { orderId: string; stars: number; title: string };
@@ -87,7 +89,7 @@ const rewardsSchema = z.object({
 });
 export const saveAdminPromoPack = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ initData: init, pack: z.object({
-    id: packId, title: z.string().min(1).max(60), heroId: z.string().max(64).nullable(), priceStars: z.number().int().min(1).max(100_000),
+    id: packId, title: z.string().min(1).max(60), heroId: z.string().max(64).nullable(), priceStars: z.number().int().min(0).max(100_000),
     referenceValue: z.string().max(30), rewards: rewardsSchema, imageUrl: z.string().url().max(500).nullable(),
     startsAt: z.string().datetime(), endsAt: z.string().datetime(), purchaseLimit: z.number().int().min(1).max(100),
     popupEveryHours: z.number().int().min(1).max(720), active: z.boolean(),

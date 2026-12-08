@@ -32,7 +32,7 @@ export function PromoTonDirect(props: Props) {
   }, []);
   const connector = useMemo(() => ready ? new TonConnect({ manifestUrl: TON_CONNECT_MANIFEST_URL, storage: tonStorageForAccount(ready.account) }) : null, [ready]);
   if (!ready || !connector) return null;
-  return <TonConnectUIProvider connector={connector} restoreConnection={ready.security.status === "verified"}><Runner {...props} /></TonConnectUIProvider>;
+  return <TonConnectUIProvider connector={connector} restoreConnection={ready.security.status === "verified"} actionsConfiguration={{ twaReturnUrl: "https://t.me/IdleMultiversebot" }}><Runner {...props} /></TonConnectUIProvider>;
 }
 
 function Runner({ packId, onNote, onBusy, onDone }: Props) {
@@ -74,7 +74,7 @@ function Runner({ packId, onNote, onBusy, onDone }: Props) {
       const proof = { address: wallet.account.address, network: wallet.account.chain, ...(wallet.account.publicKey ? { publicKey: wallet.account.publicKey } : {}), proof: { ...item.proof, stateInit: wallet.account.walletStateInit } };
       void linkTelegramWallet({ data: { initData: initData(), requestId: crypto.randomUUID(), proof } }).then(() => pay(wallet.account.address)).catch(fail);
     });
-    const offModal = ui.onModalStateChange((s) => { if (s.status === "closed" && s.closeReason === "action-cancelled" && !ui.account) { onBusy(false); onNote(t("promo.cancelled")); } });
+    const offModal = ui.onModalStateChange((s) => { if (s.status === "closed" && s.closeReason === "action-cancelled" && !ui.account && !linking.current) { onBusy(false); onNote(t("promo.ton_connect_closed")); } });
     if (!started.current) {
       started.current = true;
       void ui.connectionRestored.then((restored) => {

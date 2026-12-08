@@ -274,6 +274,13 @@
       "when": 1796666320446,
       "tag": "0038_promo_pack_deliver_shards",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796688173555,
+      "tag": "0039_promo_goku_pack_ton_only",
+      "breakpoints": true
     }
   ]
 }

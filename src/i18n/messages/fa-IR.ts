@@ -2042,6 +2042,7 @@ const messages: Record<string, string> = {
  "promo.waiting": "در انتظار تأیید تلگرام…",
  "promo.done": "بسته تحویل شد! جوایز اضافه شد.",
  "promo.cancelled": "پرداخت لغو شد.",
+ "promo.ton_connect_closed": "Wallet not connected. Tap Pay TON again and pick your wallet.",
  "promo.sold_out": "قبلاً خریداری شده",
  "promo.telegram_only": "فقط داخل تلگرام در دسترس است.",
  "promo.failed": "خرید انجام نشد.",

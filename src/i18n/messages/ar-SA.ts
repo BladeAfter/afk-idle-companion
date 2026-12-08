@@ -2042,6 +2042,7 @@ const messages: Record<string, string> = {
  "promo.waiting": "بانتظار تأكيد تيليجرام…",
  "promo.done": "تم تسليم الحزمة! أضيفت المكافآت.",
  "promo.cancelled": "تم إلغاء الدفع.",
+ "promo.ton_connect_closed": "Wallet not connected. Tap Pay TON again and pick your wallet.",
  "promo.sold_out": "تم الشراء مسبقًا",
  "promo.telegram_only": "متاح داخل تيليجرام فقط.",
  "promo.failed": "تعذر إتمام الشراء.",

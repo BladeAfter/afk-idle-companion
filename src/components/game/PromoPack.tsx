@@ -95,7 +95,7 @@ export function PromoPackDialog({ pack, now, onClose, onDontShow, onBought }: { 
           {rewards.map(item => <li key={item.key}>{item.art && <img src={item.art} alt="" />}<strong>{n(item.qty)}</strong><small>{item.label}</small></li>)}
         </ul>
         <p className="promo-timer">{t("promo.ends", { t: formatCountdown(promoRemainingMs(pack, now())) })}</p>
-        <button type="button" className="promo-buy" disabled={busy || soldOut} onClick={() => void buy()}>{soldOut ? t("promo.sold_out") : t("promo.buy", { n: n(pack.priceStars) })}</button>
+        {pack.priceStars > 0 && <button type="button" className="promo-buy" disabled={busy || soldOut} onClick={() => void buy()}>{soldOut ? t("promo.sold_out") : t("promo.buy", { n: n(pack.priceStars) })}</button>}
         {pack.priceTonNano && !soldOut && <button type="button" className="promo-buy is-ton" disabled={busy} onClick={() => { if (!tgInitData()) { setNote(t("promo.telegram_only")); return; } setNote(""); setBusy(true); setTonRun(x => x + 1); }}>{t("promo.buy_ton", { n: tonText(pack.priceTonNano) })}</button>}
         {pack.referenceValue && <p className="promo-ref">{t("promo.reference", { v: pack.referenceValue })}</p>}
         <p className="promo-ref">{t("promo.limit", { n: n(pack.purchaseLimit) })}</p>

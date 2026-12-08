@@ -2042,6 +2042,7 @@ const messages: Record<string, string> = {
  "promo.waiting": "Waiting for Telegram confirmation…",
  "promo.done": "Pack delivered! Rewards added.",
  "promo.cancelled": "Payment cancelled.",
+ "promo.ton_connect_closed": "Wallet not connected. Tap Pay TON again and pick your wallet.",
  "promo.sold_out": "Already purchased",
  "promo.telegram_only": "Available inside Telegram only.",
  "promo.failed": "The purchase could not be completed.",
