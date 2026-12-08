@@ -120,3 +120,4 @@
 - [ ] Definir ofertas das lojas — aguardando preços, estoques e limites do proprietário
 
 - [x] Ativar chances Ouro 65/28/6,5/0,5 e Premium 35/40/20/4,85/0,14/0,01 — 12 promoções aplicadas, 1 milhão simulado por modalidade, 19 testes aprovados e configuração ativa conferida no Cloud.
+- Goku Adulto LR 5 TON pack (coins, Goku shards, EXP potions; transformations are Goku's own) — pending

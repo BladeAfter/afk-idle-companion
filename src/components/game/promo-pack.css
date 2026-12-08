@@ -6,7 +6,8 @@
 .promo-title{font-family:var(--font-display,serif);font-size:1.35rem;font-weight:800;line-height:1.1;margin-top:2px;background:linear-gradient(180deg,#fff3c4,#d6a74a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .promo-tagline{font-size:.8rem;color:#d9c8f2;margin-top:2px}
 .promo-hero{position:relative;margin:10px auto 8px;height:min(38dvh,250px);border-radius:14px;overflow:hidden;background:radial-gradient(60% 60% at 50% 60%,#7a3fc2aa,transparent 70%),linear-gradient(180deg,#24113f,#0e0719);border:1px solid #d6a74a55}
-.promo-hero>img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;object-position:center bottom}
+.promo-hero>img{position:absolute;left:10%;right:10%;top:34px;bottom:6px;width:80%;height:calc(100% - 40px);object-fit:contain;object-position:center bottom}
+.promo-hero .hero-insignia,.promo-hero .hero-evolution-stars{position:relative;z-index:1}
 .promo-hero .hero-image-rarity{position:absolute;top:8px;left:8px}
 .promo-sparks{position:absolute;inset:0;pointer-events:none;background:radial-gradient(2px 2px at 20% 30%,#ffe9a8,transparent),radial-gradient(2px 2px at 75% 25%,#d9b3ff,transparent),radial-gradient(1.5px 1.5px at 60% 70%,#ffe9a8,transparent),radial-gradient(1.5px 1.5px at 30% 80%,#d9b3ff,transparent);animation:promo-twinkle 3.2s ease-in-out infinite}
 @keyframes promo-twinkle{50%{opacity:.35;transform:translateY(-6px)}}
